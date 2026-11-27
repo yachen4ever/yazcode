@@ -25,6 +25,23 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
   `debugLog("read result:", JSON.stringify(...))`（仅 development 输出）属同类明文
   暴露，一并处置。新增 `settingLogRedaction.test.ts` 6 例（纯函数 + 沙箱 HOME 集成：
   捕获 console 断言输出无明文假 key 与地址、可见打码形态）。
+- **OV vendor host import 断链修复（P0，issue #49）**：26.5.12 前批（#43 白名单重建）把
+  `vendor/openviking/zcode/hosts/` 下 9 个非 zcode host 的 dispatch `.mjs`
+  （antigravity/qoder/cursor/trae/kimicode 及其 -turns/-transcript）连同 host 目录一并
+  裁掉，但 `hosts/index.mjs` 仍静态 import 它们 → 安装后 `hook.mjs` 启动即
+  `ERR_MODULE_NOT_FOUND`、`openviking.install` FAIL（minttest V2 #48 实测）。修复：
+  ① 从上游基线 `e13f0441` 重拷 9 个 `.mjs`（git blob sha 逐一核对，字节一致）；
+  ② 裁剪口径纠正（`vendor/openviking/README.md` 与门禁 `isTrimmed` 同步）——host
+  **目录**（skills/hooks.json/plugin.json）仍裁，dispatch `.mjs` 不再豁免、纳入内容
+  比对；③ 门禁新增**入口闭包结构守卫**：从 `zcode/scripts/hook.mjs` /
+  `servers/mcp-proxy.mjs` 传递解析相对 import，断链即 fail（内容比对不校验结构的
+  盲区显式化；守卫口径为入口闭包而非全量文件——上游 `hosts/<name>/runtime-index.mjs`
+  的相对 import 只在官方安装器部署形态下成立）；④ 比对基准新增 **baseline 回退**：
+  release/main 版本梯子全不匹配时（上游 main 已推进至 integration 0.5.40）回退
+  recorded 基线 `e13f0441` 做全量内容比对，`upstreamAhead` 前进信号保留——否则回退旧
+  release 会把「基线比 release 新」的差异整批误报漂移。测试 14/14（门禁 10 + 闭包
+  守卫 4）；`node vendor/openviking/zcode/scripts/hook.mjs` 实跑 exit 0、无
+  ERR_MODULE_NOT_FOUND。
 - **本批同时包含 26.5.11 已合入内容**：OpenViking vendored 0.5.36 同步 + vendor 漂移
   门禁适配（issue #43）与 Windows 构建 ZIP 解压修复（详见 26.5.11 节；26.5.11 号段
   空缺说明随发版 bump 补充）。
