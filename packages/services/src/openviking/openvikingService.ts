@@ -4,11 +4,11 @@ import path from "node:path";
 import { createServiceLogger } from "../logger/serviceLogger.js";
 import {
   buildOpenVikingMcpServerConfig,
-  INTEGRATION_ID,
   INTEGRATION_VERSION,
   verifyMcpProxyHandshake,
   type OpenVikingMcpServerConfig,
 } from "./mcpProxy.js";
+import { renderHooks } from "./hookCommands.js";
 import { type IOpenVikingService, type OpenVikingVerifyResult } from "./openviking.js";
 
 /**
@@ -22,11 +22,10 @@ import { type IOpenVikingService, type OpenVikingVerifyResult } from "./openviki
  * ③uninstall 会 rm 该共享目录，误删官方环境。改由启动幂等对账保证配置始终指向当前包路径。
  *
  * 官方安装脚本 install.sh 只支持 macOS/Linux，且渲染的 hook 命令是 POSIX 内联赋值
- * （`VAR='v' node script.mjs`），Windows shell 无法执行，因此本服务自行装配并把命令
- * 改写为 Windows 形式。
+ * （`VAR='v' node script.mjs`），Windows shell 无法执行，因此本服务自行装配：win32 改写为
+ * cmd set 链，POSIX 平台保留原式（26.5.13 起按平台分支，见 hookCommands.ts / #53）。
  */
 
-const HOOK_EVENTS = ["SessionStart", "UserPromptSubmit", "PreToolUse", "Stop"] as const;
 const VERIFY_TIMEOUT_MS = 8000;
 const logger = createServiceLogger("openviking");
 
@@ -90,93 +89,6 @@ function readPackagedIntegrationVersion(runtimeRoot: string): string | undefined
   );
   const version = integration.version;
   return typeof version === "string" ? version : undefined;
-}
-
-/** 引号感知切分：路径可能含空格，不能按空白硬拆。 */
-function tokenizeCommand(command: string): string[] {
-  const tokens: string[] = [];
-  let current = "";
-  let quote: string | null = null;
-  for (const char of command) {
-    if (quote) {
-      if (char === quote) quote = null;
-      else current += char;
-      continue;
-    }
-    if (char === "'" || char === '"') {
-      quote = char;
-      continue;
-    }
-    if (/\s/.test(char)) {
-      if (current) tokens.push(current);
-      current = "";
-      continue;
-    }
-    current += char;
-  }
-  if (current) tokens.push(current);
-  return tokens;
-}
-
-/**
- * 把官方 POSIX 内联赋值的 hook 命令改写为 Windows 可执行形式：
- *   VAR1='v1' node script.mjs arg   →   set "VAR1=v1" && node script.mjs arg
- * 只有 set 链用 &&；可执行文件与其参数同属一条命令，必须用空格分隔。
- */
-function rewriteHookCommandForWindows(command: string): string {
-  const withoutComment = command.replace(/\s+#\s*openviking-memory\s*$/u, "").trim();
-  const vars: string[][] = [];
-  let rest = withoutComment;
-  for (;;) {
-    const match = /^([A-Z_][A-Z0-9_]*)='([^']*)'\s+/u.exec(rest);
-    if (!match) break;
-    vars.push([match[1] ?? "", match[2] ?? ""]);
-    rest = rest.slice(match[0].length);
-  }
-  const parts = tokenizeCommand(rest).map((part) => (/\s/.test(part) ? `"${part}"` : part));
-  const setChain = vars.map(([name, value]) => `set "${name}=${value}"`).join(" && ");
-  return setChain ? `${setChain} && ${parts.join(" ")}` : parts.join(" ");
-}
-
-/**
- * 官方 host 模板渲染。
- *
- * `__OPENVIKING_PLUGIN_ROOT__` 指的是 **zcode host 目录本身**（<runtime>/zcode），
- * 不是 agent-integrations 根——官方 installer 就是这么传的。模板命令不带环境变量前缀，
- * 前缀由官方 write 阶段追加；这里按同样语义补上 POSIX 形式，再交给
- * rewriteHookCommandForWindows 转成 Windows 可执行形式。
- */
-function renderHooks(hostRoot: string, integrationVersion: string): Record<string, unknown> {
-  const templatePath = path.join(hostRoot, "hosts", "zcode", "hooks.json");
-  const template = JSON.parse(fs.readFileSync(templatePath, "utf8")) as {
-    hooks: Record<string, Array<{ matcher?: string; hooks: Array<Record<string, unknown>> }>>;
-  };
-  const envPrefix = [
-    ["OPENVIKING_INTEGRATION_ID", INTEGRATION_ID],
-    ["OPENVIKING_INTEGRATION_VERSION", integrationVersion],
-    ["OPENVIKING_HOOK_SOURCE", "zcode"],
-  ]
-    .map(([name, value]) => `${name}='${value}'`)
-    .join(" ");
-  const rendered: Record<string, unknown> = {};
-  for (const [event, groups] of Object.entries(template.hooks)) {
-    if (!(HOOK_EVENTS as readonly string[]).includes(event)) continue;
-    rendered[event] = groups.map((group) => ({
-      ...(group.matcher === undefined ? {} : { matcher: group.matcher }),
-      hooks: (group.hooks ?? []).map((hook) => {
-        const command = String(hook.command ?? "")
-          .replaceAll("__OPENVIKING_PLUGIN_ROOT__", hostRoot.replace(/\\/gu, "/"))
-          .replaceAll("__OPENVIKING_CLIENT_ID__", "zcode")
-          .trim();
-        return {
-          type: "command",
-          command: rewriteHookCommandForWindows(`${envPrefix} ${command}`),
-          timeout: hook.timeout,
-        };
-      }),
-    }));
-  }
-  return rendered;
 }
 
 function readJsonFile(file: string): Record<string, unknown> {
