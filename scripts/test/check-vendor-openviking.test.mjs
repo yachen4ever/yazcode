@@ -36,19 +36,28 @@ test("回归锚：二层文件映射保留子目录段（scripts/ 与 lib/instal
   );
 });
 
-test("裁剪豁免边界：非 zcode host 与声明文件豁免，LICENSE 永不豁免", () => {
+test("裁剪豁免边界：host 目录豁免，dispatch .mjs 不豁免（#49），LICENSE 永不豁免", () => {
   assert.equal(isTrimmed("examples/agent-hook-plugin/hosts/cursor/.mcp.json"), true);
-  assert.equal(isTrimmed("examples/agent-hook-plugin/hosts/cursor.mjs"), true);
+  assert.equal(isTrimmed("examples/agent-hook-plugin/hosts/cursor/skills/x/SKILL.md"), true);
+  // #49：hosts/index.mjs 静态 import 的 dispatch 运行时缺一即断链——必须随 vendor
+  // 拷入并接受内容比对，不再豁免。曾因豁免口径连 .mjs 一起裁掉（26.5.12 实证）。
+  assert.equal(isTrimmed("examples/agent-hook-plugin/hosts/cursor.mjs"), false);
+  assert.equal(isTrimmed("examples/agent-hook-plugin/hosts/cursor-transcript.mjs"), false);
+  assert.equal(isTrimmed("examples/agent-hook-plugin/hosts/antigravity.mjs"), false);
+  assert.equal(isTrimmed("examples/agent-hook-plugin/hosts/qoder-turns.mjs"), false);
+  assert.equal(isTrimmed("examples/agent-hook-plugin/hosts/trae-turns.mjs"), false);
   assert.equal(isTrimmed("examples/agent-hook-plugin/tests/zcode.test.mjs"), true);
   assert.equal(isTrimmed("examples/memory-plugin-shared/lib/recall-core.d.mts"), true);
   assert.equal(isTrimmed("examples/agent-hook-plugin/LICENSE"), false);
   assert.equal(isTrimmed("examples/agent-hook-plugin/scripts/hook.mjs"), false);
 });
 
-// ── 比对基准选择（26.5.11，issue #43 决策 b）────────────────────────────────────
+// ── 比对基准选择（26.5.11，issue #43 决策 b；26.5.12，issue #49 增补 baseline 回退）
+// ────────────────────────────────────────────────────────────────────────────────────
 // latest release 与 main HEAD 之间选「integration 版本与本地 vendored 一致」者
-// （release 优先）；均不一致 → 回退 release 并标记 upstreamAhead（正常报告漂移，
-// 不得放宽为永久绿）。
+// （release 优先）；均不一致 → baseline 回退（比对 recorded 基线 revision，内容仍全量
+// 校验，upstreamAhead=true 保留前进信号）；未提供 baseline（兼容旧调用）→ 回退 release
+// 并标记 upstreamAhead（正常报告漂移，不得放宽为永久绿）。
 
 test("pickComparisonTarget：release 版本匹配时优先 release", async () => {
   const { pickComparisonTarget } = await import("../check-vendor-openviking.mjs");
@@ -94,6 +103,39 @@ test("pickComparisonTarget：候选版本缺失（API 读失败）不造成假�
     main: { sha: "m1", tagName: "main@m1", integrationVersion: null },
   });
   assert.equal(target.upstreamAhead, true);
+});
+
+test("pickComparisonTarget：梯子全不匹配 → baseline 回退（#49，上游 main 已越过 vendored 版本）", async () => {
+  const { pickComparisonTarget } = await import("../check-vendor-openviking.mjs");
+  const target = pickComparisonTarget({
+    localIntegrationVersion: "0.5.36",
+    release: { sha: "r1", tagName: "v0.5.6", integrationVersion: "0.5.35" },
+    main: { sha: "m1", tagName: "main@m1", integrationVersion: "0.5.40" },
+    baseline: { sha: "b1", tagName: "baseline@b1", integrationVersion: "0.5.36" },
+  });
+  assert.equal(target.kind, "baseline");
+  assert.equal(target.sha, "b1");
+  // 比对的是 recorded 基线（vendored 来源本身），但上游前进信号必须保留——
+  // main 的 0.5.40 > vendored 0.5.36，下一轮同步排期依据。
+  assert.equal(target.upstreamAhead, true);
+});
+
+test("pickComparisonTarget：release/main 版本匹配时仍优先于 baseline", async () => {
+  const { pickComparisonTarget } = await import("../check-vendor-openviking.mjs");
+  const releaseMatch = pickComparisonTarget({
+    localIntegrationVersion: "0.5.36",
+    release: { sha: "r1", tagName: "v0.5.6", integrationVersion: "0.5.36" },
+    main: { sha: "m1", tagName: "main@m1", integrationVersion: "0.5.40" },
+    baseline: { sha: "b1", tagName: "baseline@b1", integrationVersion: "0.5.36" },
+  });
+  assert.equal(releaseMatch.kind, "release");
+  const mainMatch = pickComparisonTarget({
+    localIntegrationVersion: "0.5.36",
+    release: { sha: "r1", tagName: "v0.5.6", integrationVersion: "0.5.35" },
+    main: { sha: "m1", tagName: "main@m1", integrationVersion: "0.5.36" },
+    baseline: { sha: "b1", tagName: "baseline@b1", integrationVersion: "0.5.36" },
+  });
+  assert.equal(mainMatch.kind, "main");
 });
 
 test("readLocalIntegrationVersion：读到 vendored 的 0.5.36", async () => {

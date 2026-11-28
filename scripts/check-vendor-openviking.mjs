@@ -24,8 +24,8 @@
 
 import * as fs from "node:fs";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync, statSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const OWNER = "volcengine";
@@ -43,7 +43,13 @@ const VENDOR_TO_UPSTREAM = [
   },
 ];
 
-/** 上游有意不拷贝的内容：新增/删除不计入漂移。LICENSE 永不豁免。 */
+/** 上游有意不拷贝的内容：新增/删除不计入漂移。LICENSE 永不豁免。
+ *
+ * 注意（issue #49）：hosts/ 下非 zcode host 的**目录**（skills/hooks.json/plugin.json）
+ * 仍豁免，但 `hosts/<name>.mjs`、`hosts/<name>-turns.mjs` 等 dispatch 运行时**不豁免**——
+ * `hosts/index.mjs` 静态 import 它们，缺一即 ERR_MODULE_NOT_FOUND 断链（26.5.12 实证）。
+ * 这些 .mjs 必须随 vendor 拷入并接受内容比对；本列表只保留目录前缀（带尾斜杠）。
+ */
 export function isTrimmed(upstreamPath) {
   if (upstreamPath.endsWith("LICENSE") || upstreamPath.endsWith("LICENSE.txt")) return false;
   if (upstreamPath.endsWith(".d.mts")) return true;
@@ -53,23 +59,8 @@ export function isTrimmed(upstreamPath) {
     !upstreamPath.startsWith("examples/memory-plugin-shared/lib/")
   )
     return true;
-  for (const host of [
-    "hosts/cursor",
-    "hosts/trae",
-    "hosts/kimicode",
-    "hosts/antigravity",
-    "hosts/qoder",
-    "hosts/cursor.mjs",
-    "hosts/cursor-transcript.mjs",
-    "hosts/trae.mjs",
-    "hosts/trae-turns.mjs",
-    "hosts/kimicode.mjs",
-    "hosts/kimicode-turns.mjs",
-    "hosts/antigravity.mjs",
-    "hosts/qoder.mjs",
-    "hosts/qoder-turns.mjs",
-  ]) {
-    if (upstreamPath.startsWith(`examples/agent-hook-plugin/${host}`)) return true;
+  for (const host of ["cursor", "trae", "kimicode", "antigravity", "qoder"]) {
+    if (upstreamPath.startsWith(`examples/agent-hook-plugin/hosts/${host}/`)) return true;
   }
   for (const top of ["tests/", "DESIGN.md", "README.md", "README_CN.md"]) {
     if (
@@ -79,6 +70,67 @@ export function isTrimmed(upstreamPath) {
       return true;
   }
   return false;
+}
+
+/** 相对 import 抓取：静态 import/export-from、副作用 import、字面量动态 import()。
+ * 只匹配 `./`/`../` 开头的字面量说明符（模板串动态 import 不做静态断言）。 */
+const RELATIVE_IMPORT_PATTERNS = [
+  /\bfrom\s*["'](\.[^"']+)["']/g,
+  /\bimport\s*["'](\.[^"']+)["']/g,
+  /\bimport\s*\(\s*["'](\.[^"']+)["']\s*\)/g,
+];
+
+/**
+ * 运行时入口相对 import 闭包检查（issue #49 结构守卫）：门禁的内容比对不校验结构——
+ * host dispatch 表（hosts/index.mjs 静态 import 七个 host .mjs）整批缺失也不会产生
+ * 漂移（彼时被 isTrimmed 豁免），26.5.12 因此出现 ERR_MODULE_NOT_FOUND。本检查从部署
+ * 入口（scripts/hook.mjs、servers/mcp-proxy.mjs）做传递闭包，断言每个相对 import
+ * 目标都真实存在于 vendor 树内。
+ *
+ * 守卫口径是「入口闭包」而非「全部 vendored 文件」：上游 hosts/<name>/runtime-index.mjs
+ * 的相对 import（如 ./codebuddy.mjs）只在**官方安装器部署形态**（与 hosts/<name>.mjs
+ * 同目录展平）下成立，在 repo/vendor 树内本就不解析，全量口径会误报。
+ *
+ * 返回 { reachable, missing, files }；missing 项为 { from, specifier }
+ * （rootDir 相对路径），files 为闭包内全部文件（rootDir 相对路径，排序）。
+ */
+export function collectMissingRelativeImports({ rootDir, entryFiles }) {
+  const rootAbs = resolve(process.cwd(), rootDir);
+  const relOf = (absPath) => absPath.slice(rootAbs.length + 1);
+  const seen = new Set();
+  const missing = [];
+  const queue = entryFiles.map((entry) => join(rootAbs, entry));
+  while (queue.length > 0) {
+    const absPath = queue.shift();
+    if (seen.has(absPath)) continue;
+    seen.add(absPath);
+    if (!existsFile(absPath)) {
+      missing.push({ from: relOf(absPath), specifier: "<entry/import 目标不存在>" });
+      continue;
+    }
+    const source = readFileSync(absPath, "utf8");
+    for (const pattern of RELATIVE_IMPORT_PATTERNS) {
+      for (const match of source.matchAll(pattern)) {
+        const specifier = match[1];
+        const target = join(dirname(absPath), specifier);
+        if (!existsFile(target)) {
+          missing.push({ from: relOf(absPath), specifier });
+          continue;
+        }
+        if (target.endsWith(".mjs") && !seen.has(target)) queue.push(target);
+      }
+    }
+  }
+  const files = [...seen].map(relOf).sort();
+  return { reachable: seen.size, missing, files };
+}
+
+function existsFile(path) {
+  try {
+    return statSync(path).isFile();
+  } catch {
+    return false;
+  }
 }
 
 const token = process.env.GITHUB_TOKEN ?? "";
@@ -142,18 +194,21 @@ export function readLocalIntegrationVersion() {
 }
 
 /**
- * 比对基准选择（纯函数，测试直测；issue #43 决策 b）：
+ * 比对基准选择（纯函数，测试直测；issue #43 决策 b，issue #49 增补 baseline 回退）：
  * - candidates.release / candidates.main 各自带 integration 版本；
  * - 与 localIntegrationVersion 一致者优先（release 优先——「跟随 release」语义不变）；
- * - 均不一致 → 回退 release 并标记 upstreamAhead（上游已前进，正常报告漂移）；
- * - main 版本一致而 release 不一致（main 已 bump 过后 release 未发）→ 选 main，
- *   vendored 同步到 main HEAD 的轮次由此免于误报。
+ * - 均不一致 → **baseline 回退**（#49）：比对 recorded 基线 revision（vendored 来源），
+ *   内容仍全量校验；upstreamAhead=true（main 版本已前进，需安排下一轮同步）。
+ *   没有它，上游 main 先行 bump 越过 vendored 版本后，梯子全不匹配 → 回退旧 release，
+ *   会把「基线比 release 新」的内容差异整批误报成漂移；
+ * - 未提供 baseline（兼容旧调用）→ 维持原回退：release 并标记 upstreamAhead。
  */
-export function pickComparisonTarget({ localIntegrationVersion, release, main }) {
+export function pickComparisonTarget({ localIntegrationVersion, release, main, baseline }) {
   const matches = (candidate) =>
     candidate && candidate.integrationVersion === localIntegrationVersion;
   if (matches(release)) return { ...release, kind: "release", upstreamAhead: false };
   if (matches(main)) return { ...main, kind: "main", upstreamAhead: false };
+  if (matches(baseline)) return { ...baseline, kind: "baseline", upstreamAhead: true };
   return { ...release, kind: "release", upstreamAhead: true };
 }
 
@@ -233,6 +288,27 @@ async function main() {
   const baselineRevision = component.referenceRevision;
   console.log(`vendored baseline revision: ${baselineRevision}`);
 
+  // 结构守卫先于联网比对（issue #49）：入口相对 import 断链直接 fail，
+  // 不给「内容 0 漂移但运行时不可用」的假绿留窗口。
+  const closure = collectMissingRelativeImports({
+    rootDir: VENDOR_ROOT,
+    entryFiles: ["zcode/scripts/hook.mjs", "zcode/servers/mcp-proxy.mjs"],
+  });
+  if (closure.missing.length > 0) {
+    console.error(
+      `⚠️ vendor/openviking 运行时入口相对 import 断链（${closure.missing.length} 处）：`,
+    );
+    for (const entry of closure.missing) {
+      console.error(`  ${entry.from} -> ${entry.specifier}`);
+    }
+    console.error(
+      "部署入口（scripts/hook.mjs / servers/mcp-proxy.mjs）启动将报 ERR_MODULE_NOT_FOUND。",
+    );
+    process.exitCode = 1;
+    return;
+  }
+  console.log(`host import closure ok: ${closure.reachable} 个 .mjs 可达，0 断链`);
+
   await assertBaselineIsAncestorOfMain(baselineRevision);
   const localIntegrationVersion = readLocalIntegrationVersion();
   const release = await latestReleaseTagSha();
@@ -253,11 +329,19 @@ async function main() {
       url: `https://github.com/${OWNER}/${REPO}/commit/${mainSha}`,
       integrationVersion: mainIntegrationVersion,
     },
+    baseline: {
+      sha: baselineRevision,
+      tagName: `baseline@${baselineRevision.slice(0, 9)}`,
+      url: `https://github.com/${OWNER}/${REPO}/commit/${baselineRevision}`,
+      integrationVersion: localIntegrationVersion,
+    },
   });
   console.log(
     `upstream latest release: ${release.tagName} (${release.sha}, integration ${release.integrationVersion ?? "?"})`,
   );
-  console.log(`upstream main HEAD: ${mainSha.slice(0, 9)} (integration ${mainIntegrationVersion ?? "?"})`);
+  console.log(
+    `upstream main HEAD: ${mainSha.slice(0, 9)} (integration ${mainIntegrationVersion ?? "?"})`,
+  );
   console.log(
     `comparison target: ${target.kind} ${target.tagName} (${target.sha})——vendored integration ${localIntegrationVersion}${
       target.upstreamAhead ? "；上游已是更新版本，vendored 需跟进" : ""
@@ -290,10 +374,13 @@ async function main() {
   }
 
   if (drift.length === 0) {
+    const aheadNote = target.upstreamAhead
+      ? `；上游 main integration ${mainIntegrationVersion ?? "?"} 已前进，vendored（${localIntegrationVersion}）需安排下一轮同步`
+      : "";
     const ok =
       latestSha === baselineRevision
-        ? `✅ 无漂移：上游 ${tagName} 即 vendored 基线（${baselineRevision.slice(0, 9)}），vendored 内容与基线一致。`
-        : `✅ 无漂移：vendor/openviking 的 vendored 文件与上游 ${tagName} 一致（基线 ${baselineRevision.slice(0, 9)}，上游有非 vendored 内容变化属正常）。`;
+        ? `✅ 无漂移：比对基准为 vendored 基线 ${tagName}（${baselineRevision.slice(0, 9)}），vendored 内容与基线一致${aheadNote}。`
+        : `✅ 无漂移：vendor/openviking 的 vendored 文件与上游 ${tagName} 一致（基线 ${baselineRevision.slice(0, 9)}，上游有非 vendored 内容变化属正常）${aheadNote}。`;
     console.log(ok);
     appendSummary(ok);
     return;
