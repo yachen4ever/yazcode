@@ -80,6 +80,10 @@
    no-op；包内运行时缺失时 `warn` 且不改配置（fail-closed，宁可保留旧配置也不指向坏路径）。
    对账不握手（启动期不引入子进程自检），握手自检仍由 `install()` 承担。
    该对账同时是升级/换安装目录后的自愈路径与被官方安装器改写后的自愈路径。
+   **版本标记也参与对账**（26.5.13，issue #54）：hooks 命令里的
+   `OPENVIKING_INTEGRATION_VERSION` 必须与包内版本一致（缺失或新旧混杂都判未对齐），
+   否则视为未安装并触发重写——只校验路径会让标记冻结在首次安装值（workwin 实证
+   0.5.31 vs 包内 0.5.36），`getStatus` 的 installed 判定同步收紧为「路径+版本都对齐」。
 3. **`uninstall()` 仅移除 CLI 配置段**（hooks 事件组 + MCP 条目），不删除任何目录：
    `OPENVIKING_HOME/agent-integrations/` 归官方安装器域，yazcode 不写不删；`ovcli.conf`
    等凭据文件保留原位。
