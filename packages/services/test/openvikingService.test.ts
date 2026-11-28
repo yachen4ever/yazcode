@@ -10,6 +10,7 @@ import {
   createOpenVikingService,
   isIntegrationConfigured,
 } from "../src/openviking/openvikingService.js";
+import { renderHooks } from "../src/openviking/hookCommands.js";
 
 /** 假 mcp-proxy：对 initialize / tools/list 回最小 JSON-RPC，供安装期握手自检通过。 */
 const FAKE_MCP_SERVER = [
@@ -154,6 +155,15 @@ async function withSandbox(
   }
 }
 
+/** 从生成/合并后的 hooks 配置取某事件第一条命令（config.hooks = { enabled, events }）。 */
+function firstHookCommand(hooks: unknown, event: string): string {
+  const events = (hooks as { events?: Record<string, unknown> }).events ?? {};
+  const group = (events[event] as Array<{ hooks?: Array<{ command?: unknown }> }> | undefined)?.[0];
+  const command = group?.hooks?.[0]?.command;
+  assert.equal(typeof command, "string", `缺少 ${event} hook 命令`);
+  return command as string;
+}
+
 test("install：hooks/MCP 指向包内运行时，零复制，握手自检通过", async () => {
   await withSandbox(async (sandbox) => {
     const service = createOpenVikingService();
@@ -168,6 +178,16 @@ test("install：hooks/MCP 指向包内运行时，零复制，握手自检通过
     };
     const normalizedRoot = sandbox.runtimeRoot.replace(/\\/gu, "/");
     assert.ok(JSON.stringify(config.hooks).includes(`${normalizedRoot}/zcode/scripts/hook.mjs`));
+    // 生成路径断言（#53）：本测试主机为 Linux，install 生成必须是 POSIX 原式——
+    // 曾无平台分支生成 Windows set 语法，Linux 端命令串无法执行、hooks 静默失效。
+    const sessionStart = firstHookCommand(config.hooks, "SessionStart");
+    assert.ok(
+      sessionStart.startsWith(
+        "OPENVIKING_INTEGRATION_ID='openviking-memory' OPENVIKING_INTEGRATION_VERSION=",
+      ),
+      `Linux 生成的 hook 命令应为 POSIX 内联赋值原式: ${sessionStart}`,
+    );
+    assert.ok(!sessionStart.includes('set "'), `POSIX 形态不得含 cmd set 语法: ${sessionStart}`);
     assert.equal(
       config.mcp.servers.openviking?.args[0],
       path.join(sandbox.runtimeRoot, "zcode", "servers", "mcp-proxy.mjs"),
@@ -182,6 +202,47 @@ test("install：hooks/MCP 指向包内运行时，零复制，握手自检通过
     assert.equal(conf.api_key, "user-key");
     assert.equal(isIntegrationConfigured(), true);
   });
+});
+
+test("renderHooks：win32 → cmd set 链形态；linux/darwin → POSIX 内联赋值原式（#53）", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ov-render-hooks-"));
+  try {
+    const hostRoot = path.join(tmp, "zcode");
+    fs.mkdirSync(path.join(hostRoot, "hosts", "zcode"), { recursive: true });
+    fs.writeFileSync(path.join(hostRoot, "hosts", "zcode", "hooks.json"), JSON.stringify(HOOK_TEMPLATE));
+
+    const winSessionStart = firstHookCommand(
+      { events: renderHooks(hostRoot, "0.5.36", "win32") },
+      "SessionStart",
+    );
+    // Windows 是唯一生产环境：保持 cmd set 链形态（与 26.5.12 生成一致，无回归）
+    assert.match(winSessionStart, /^set "OPENVIKING_INTEGRATION_ID=openviking-memory"/u);
+    assert.match(winSessionStart, /set "OPENVIKING_INTEGRATION_VERSION=0\.5\.36"/u);
+    assert.match(winSessionStart, /set "OPENVIKING_HOOK_SOURCE=zcode"/u);
+    assert.ok(winSessionStart.includes("&&"), `set 链应以 && 串联: ${winSessionStart}`);
+
+    const expectedPrefix =
+      "OPENVIKING_INTEGRATION_ID='openviking-memory' " +
+      "OPENVIKING_INTEGRATION_VERSION='0.5.36' " +
+      "OPENVIKING_HOOK_SOURCE='zcode' node ";
+    for (const platform of ["linux", "darwin"] as const) {
+      const rendered = renderHooks(hostRoot, "0.5.36", platform);
+      for (const event of ["SessionStart", "UserPromptSubmit", "PreToolUse", "Stop"] as const) {
+        const command = firstHookCommand({ events: rendered }, event);
+        assert.ok(!command.includes('set "'), `${platform}/${event} 不得含 cmd set 语法: ${command}`);
+        assert.ok(
+          command.startsWith(expectedPrefix),
+          `${platform}/${event} 应为 POSIX 内联赋值原式: ${command}`,
+        );
+        assert.ok(
+          command.includes("scripts/hook.mjs") || command.includes("scripts/uri-guard.mjs"),
+          `${platform}/${event} 应保留模板命令原文: ${command}`,
+        );
+      }
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 test("getStatus：配置指向旧 agent-integrations 路径时判定未安装", async () => {

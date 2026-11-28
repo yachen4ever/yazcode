@@ -11,6 +11,20 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 
 每个版本的完整产物与说明见 [Releases](https://github.com/yachen4ever/yazcode/releases)。
 
+## 26.5.13 (2026-11-29)
+
+- **OV hook 命令按平台分支——修 Linux/macOS 端 hooks 静默失效（issue #53）**：
+  `openvikingService.renderHooks()` 曾无 `process.platform` 分支，无论什么平台都把官方
+  POSIX 内联赋值模板改写成 Windows cmd 形态（`set "OPENVIKING_INTEGRATION_ID=…" && … node …`）——
+  `set` 非 POSIX，Linux/macOS 主机上命令串无法执行，生成的 OV hooks 实际全部静默失效
+  （minttest 26.5.12 r3 #52 发现，存量缺陷）。修复：win32 保持 `rewriteHookCommandForWindows`
+  的 set 链形态（Windows 是唯一生产环境，行为不变）；linux/darwin 输出 POSIX 原式
+  （`VAR='v' VAR2='v2' node hook.mjs …`，envPrefix + 模板命令原文）。`renderHooks` 增加
+  可选 `platform` 参数（默认 `process.platform`）供双形态注入断言；单测覆盖 win32/linux/
+  darwin 三形态 + install 生成路径 POSIX 断言（12/12 绿）；Linux 本机以 `sh -c` 实跑生成的
+  POSIX 命令串（沙箱 OPENVIKING_HOME）：exit 0、零 shell 语法错误、hook 端到端完成
+  session-start。spec：`docs/specs/memory-provider-selection.md`「运行时来源与启动对账」。
+
 ## 26.5.12 (2026-11-26)
 
 - **settings 写盘日志凭据脱敏（安全类，issue #46）**：`settingService` 写盘日志曾

@@ -72,6 +72,9 @@
 
 1. **零复制**：`install()` 不再释放运行时副本；hooks 命令与 MCP server 直接指向包内绝对
    路径（`<root>/zcode/scripts/hook.mjs`、`<root>/zcode/servers/mcp-proxy.mjs`）。
+   hook 命令形态按平台分支（26.5.13，issue #53）：win32 输出 cmd `set "X=Y" && …` 链；
+   linux/darwin 保留官方 POSIX 内联赋值原式（`VAR='v' … node hook.mjs …`）——POSIX 平台
+   生成 set 语法无法执行，曾致 Linux 端 hooks 静默失效。
 2. **启动幂等对账**（`reconcileStartup()`，host 启动时触发）：仅当 CLI 配置存在
    `openviking` 段时动作——段内指向的插件根 ≠ 当前包路径则重写为包内路径；未启用时
    no-op；包内运行时缺失时 `warn` 且不改配置（fail-closed，宁可保留旧配置也不指向坏路径）。
