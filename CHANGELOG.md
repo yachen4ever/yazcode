@@ -46,6 +46,31 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
   门禁适配（issue #43）与 Windows 构建 ZIP 解压修复（详见 26.5.11 节；26.5.11 号段
   空缺说明随发版 bump 补充）。
 
+### 验收结论（2026-11-28/29，minttest 验证轮 + workwin 实机 26.5.10 → 26.5.12）
+
+- **minttest 三轮**（#48 → #51 → #52）：第一轮发现 **P0 缺陷**（vendor host import 断链：`antigravity.mjs`
+  等 9 个 dispatch `.mjs` 被白名单重建误裁 → hook 启动 `ERR_MODULE_NOT_FOUND` → install 回滚）；
+  修复（#49/PR #50：9 文件重拷 + **入口闭包守卫** + 门禁 baseline 回退）后 r2 仍失败——根因是
+  **修复未推 GitHub 镜像**（workflow 跑镜像，镜像 main 停在修复前 commit；leader 操作失误，已补推并
+  落档教训）；r3 双断言（构建源 headSha=`c350d43e` + 镜像树 9 个 host `.mjs` 逐一核对）后 R1 达成：
+  包内 9 文件齐、`node index.mjs` 无断链、install OK、CLI config 生成且版本 0.5.36×4、插件根指包内。
+- **#46 日志脱敏实证（win 实机）**：`writing settings to:` 行 `userKey` = `eWFj...JhOA`（长度 11）、
+  `url` = `http://***`、**无 108 位明文**；`memoryProvider`/`locale` 等非敏感字段保留。
+- **workwin 实机（26.5.10 → 26.5.12）**：三端哈希 `8e93c051…`（GitHub = m5air = workwin；过程中一度
+  误传 r2 的 exe，已核对替换）；setting.json / provider_config.json / **cli/config.json** 三文件双备份；
+  NSIS `/S` 静默安装 26.5.12 / 26.5.12.0；**包内断言 `antigravity.mjs` 在位、hosts `.mjs` 16 个**；
+  OV 服务 0.5.6 health/fs_ls 均 200（yacwork admin）。
+- **新发现 P1（转 26.5.13，#54）**：CLI config 的 `OPENVIKING_INTEGRATION_VERSION` 冻结在 0.5.31
+  （包内已 0.5.36）——`configPointsAt()` 只校验路径不校验版本，路径未变时对账恒 no-op。功能不受影响
+  （hook.mjs 实际加载包内 0.5.36 代码），仅诊断标记陈旧 + 上游 version 分支判定风险；#52 判据③ 当时被
+  误判为「设计如此」，此处正式纠正。
+- **观察（转 26.5.13，#53）**：hooks 命令恒生成 Windows cmd 语法（`renderHooks()` 无 `process.platform`
+  分支），Linux/macOS 上 `set` 非 POSIX → **OV hooks 静默失效**（存量缺陷，26.5.9 起；Windows 生产环境
+  不受影响）。
+- 门禁：typecheck 0 · lint 0 errors/95 warnings（=基线）· verify:pre-push 0 · services 134/134 ·
+  check-vendor 0 漂移（含入口闭包 42 个 .mjs 0 断链）· licenses 幂等。
+
+
 ## 26.5.11（号段空缺，未发布）
 
 > draft 构建（44 资产）并经 minttest 针对性验证轮（#45）后，用户决定跳过 26.5.11 发布（draft 撤销），
