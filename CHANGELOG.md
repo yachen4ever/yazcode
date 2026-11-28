@@ -24,6 +24,18 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
   darwin 三形态 + install 生成路径 POSIX 断言（12/12 绿）；Linux 本机以 `sh -c` 实跑生成的
   POSIX 命令串（沙箱 OPENVIKING_HOME）：exit 0、零 shell 语法错误、hook 端到端完成
   session-start。spec：`docs/specs/memory-provider-selection.md`「运行时来源与启动对账」。
+- **OV hooks 版本标记参与启动对账——修版本冻结在首次安装值（issue #54）**：
+  `configPointsAt()` 曾只比对「插件根路径 + MCP args 路径」，不校验 hooks 命令里的
+  `OPENVIKING_INTEGRATION_VERSION`——26.5.9→26.5.12 包内路径未变，对账恒判「已对齐」
+  永不重写，版本标记冻结在首次安装值（workwin 26.5.12 部署验收实证：包内 0.5.36、
+  hooks 仍标 0.5.31；即 #52 判据③ 的真缺陷定案）。修复：`configPointsAt` 增加版本
+  校验——标记缺失（旧版生成）或同文本内值不一致（半新半旧）都判未对齐，兼容 POSIX
+  与 win32 两种命令形态；不匹配 → 走既有重写路径（路径漂移重写行为不变，对齐后
+  no-op 幂等保持）。`getStatus()` 的 installed 判定同步收紧为「路径+版本都对齐」
+  （host 启动即跑对账自愈，用户态几乎不停留在未对齐）。可选增强（界面提示
+  「hooks 版本需对账」）不做：对账已自动自愈、status 需 UI 层改动，成本/收益不匹配
+  （PR 说明）。单测：版本陈旧（0.5.31）→ 重写 ×4 全部变 0.5.36、幂等字节不变、
+  既有 install/对账/uninstall 无回归（services 13/13）。
 
 ## 26.5.12 (2026-11-26)
 

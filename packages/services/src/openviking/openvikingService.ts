@@ -145,12 +145,22 @@ function mergeCliConfig(hooks: Record<string, unknown>, hostRoot: string): void 
  * CLI 配置里的 openviking 段是否指向给定 host 根。
  * hooks 与 MCP 必须同时指向（spec 约束 4：二者同进同出，不允许半开状态）；
  * 路径比较统一正斜杠（渲染时已把 Windows 反斜杠转正斜杠）。
+ * 版本标记也参与对账（#54）：hooks 命令里的 `OPENVIKING_INTEGRATION_VERSION` 必须与
+ * 包内 `INTEGRATION_VERSION` 一致——只校验路径会让标记冻结在首次安装值（workwin 实证
+ * 0.5.31 vs 包内 0.5.36，升级永不重写）。兼容 POSIX（`='0.5.36'`）与 win32（`set "…=0.5.36"`）
+ * 两种命令形态；标记缺失（旧版生成）或同文本内值不一致（半新半旧）都判未对齐。
  */
 function configPointsAt(hostRoot: string): boolean {
   const normalizedRoot = hostRoot.replace(/\\/gu, "/");
   const config = readJsonFile(cliConfigPath());
   const hooksText = JSON.stringify(config.hooks ?? {});
   if (!hooksText.includes(normalizedRoot) || !hooksText.includes("openviking")) return false;
+  const versionMarkers = new Set(
+    [...hooksText.matchAll(/OPENVIKING_INTEGRATION_VERSION=+'?([^'"&\s\\]+)/gu)].map(
+      (match) => match[1] ?? "",
+    ),
+  );
+  if (versionMarkers.size !== 1 || !versionMarkers.has(INTEGRATION_VERSION)) return false;
   const servers = (config.mcp as { servers?: Record<string, OpenVikingMcpServerConfig> } | undefined)
     ?.servers;
   const entry = servers?.openviking;

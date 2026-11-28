@@ -318,9 +318,47 @@ test("reconcileStartup：未启用 no-op；旧路径重写为包内；已一致�
     assert.ok(rewritten.includes(path.join(sandbox.runtimeRoot, "zcode").replace(/\\/gu, "/")));
     assert.equal((await service.getStatus()).installed, true);
 
-    // 已一致：内容不变（幂等）
+    // 已一致（路径+版本标记，#54）：内容不变（幂等）
     await service.reconcileStartup();
     assert.equal(fs.readFileSync(sandbox.cliConfig, "utf8"), rewritten);
+  });
+});
+
+test("reconcileStartup：hooks 版本标记冻结（0.5.31≠包内 0.5.36）→ 触发重写 ×4（#54）", async () => {
+  await withSandbox(async (sandbox) => {
+    const service = createOpenVikingService();
+    await service.install({ url: sandbox.url, userKey: "user-key" });
+    // 模拟 26.5.9 时代 install 写入的旧标记：包内已 0.5.36，config 四事件仍标 0.5.31
+    // （workwin 26.5.12 部署验收实证的冻结形态；旧 configPointsAt 只校验路径 → 永不重写）。
+    const config = JSON.parse(fs.readFileSync(sandbox.cliConfig, "utf8")) as {
+      hooks: { events: Record<string, Array<{ hooks: Array<{ command: string }> }>> };
+    };
+    let staleCount = 0;
+    for (const groups of Object.values(config.hooks.events)) {
+      for (const group of groups) {
+        for (const hook of group.hooks) {
+          if (hook.command.includes("OPENVIKING_INTEGRATION_VERSION='0.5.36'")) {
+            hook.command = hook.command.replaceAll(
+              "OPENVIKING_INTEGRATION_VERSION='0.5.36'",
+              "OPENVIKING_INTEGRATION_VERSION='0.5.31'",
+            );
+            staleCount += 1;
+          }
+        }
+      }
+    }
+    assert.equal(staleCount, 4, `install 应生成 4 个带版本标记的事件命令，实得 ${staleCount}`);
+    fs.writeFileSync(sandbox.cliConfig, JSON.stringify(config, null, 2));
+
+    await service.reconcileStartup();
+    const rewritten = fs.readFileSync(sandbox.cliConfig, "utf8");
+    const versions = [
+      ...rewritten.matchAll(/OPENVIKING_INTEGRATION_VERSION=+'?([^'"&\s\\]+)/gu),
+    ].map((match) => match[1] ?? "");
+    assert.equal(versions.length, 4, `四事件都应带版本标记: ${versions.join(",")}`);
+    assert.deepEqual([...new Set(versions)], ["0.5.36"]);
+    assert.ok(!rewritten.includes("0.5.31"), "陈旧版本标记应被全部重写");
+    assert.equal((await service.getStatus()).installed, true);
   });
 });
 
