@@ -37,6 +37,25 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
   （PR 说明）。单测：版本陈旧（0.5.31）→ 重写 ×4 全部变 0.5.36、幂等字节不变、
   既有 install/对账/uninstall 无回归（services 13/13）。
 
+### 验收结论（2026-11-29，minttest 验证轮 + workwin 实机 26.5.12 → 26.5.13）
+
+- **minttest 验证轮（issue #57）**：V1-V3 全 PASS——**#53**：hook 命令 0 处 `set "`、POSIX 原式、
+  `sh -c` 实跑 **exit 0 且产出合法 hookSpecificOutput JSON**（功能真实生效）；**#54**：0.5.31 冻结 →
+  重启 **10s 自愈**（零残留）→ 再重启**字节级幂等**（sha256 相同）；回归全保持（OV 0.5.6 / 对话 /
+  visual-judge `{"page":1,"verdict":"pass"}`），并附「消息记录带钩子标记」作为 hooks 在 Linux 链路
+  内实际触发的正向证据。
+- **workwin 实机（26.5.12 → 26.5.13）**：三端哈希 `85781f4c…`；三文件备份（setting / provider_config /
+  cli.config）；**#54 自愈实机实证**——现存真实冻结样本 `OPENVIKING_INTEGRATION_VERSION=0.5.31 ×4`
+  在启动后 **12 秒内自动刷成 0.5.36 ×4**（0.5.31 零残留）；**#53 win32 形态保持**——4 个事件全部
+  `set "…=0.5.36" && …` 链（未退化为 POSIX）；包内 hosts `.mjs` 16 个 + `antigravity.mjs` 在位。
+- **安装过程异常与处置**：首次 `/S` 卡在 `extract-started` 后进程消失 → 半装态（exe 已新版但资源目录空）；
+  **回滚 26.5.12 验证完整恢复**（hosts 16/scripts 4/antigravity ✓）→ 清残留后重试 26.5.13 成功
+  （exit 0、资源完整）。包自身完整（sha 与 GitHub 一致），属残留进程/文件锁的瞬时问题。
+- 保留基线：setting.json `BB479614…`、hide-ai-copilot `0A538A70…`（mtime 10/28 未变）、locale zh-CN；
+  OV 服务 0.5.6 health/fs_ls 200；日志脱敏保持（`eWFj...JhOA` len 11 / `http://***` / 无明文）。
+- 门禁：typecheck 0 · lint 0 errors/95 warnings（=基线）· verify:pre-push 0 · services 13/13。
+
+
 ## 26.5.12 (2026-11-26)
 
 - **settings 写盘日志凭据脱敏（安全类，issue #46）**：`settingService` 写盘日志曾
