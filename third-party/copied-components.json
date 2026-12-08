@@ -414,10 +414,13 @@
     "sha256": "081a54b68d890cdbcfdfb97b79f32504b4ed320f52d5f8abdae806e5cbee2ad6",
     "importRevision": "f3c0d54902086a38d07e45b0aec04404026c65e4",
     "license": "Apache-2.0",
-    "provenance": "Vendored from OpenViking examples/ at revision f3c0d54902086a38d07e45b0aec04404026c65e4 (release tag v0.5.8, 2026-12-07; integration version 1.0.1): agent-hook-plugin plus memory-plugin-shared/lib/install. OpenViking is dual-licensed: the server is AGPLv3, while examples/ is Apache-2.0 (stated in the upstream README component licence table), so this client integration is redistributable under Apache-2.0. 1.0.1 is an upstream architecture refactor: each harness is a hosts/<client>/ directory loaded dynamically and the shared runtime moved into the plugin's own lib/ (flow/ pipeline); zcode/scripts and zcode/servers now reference ../lib inside the same plugin root. Files are copied verbatim except the intentional trims documented in vendor/openviking/README.md (non-zcode host directories, skills/, *.d.mts, scripts/statusline.mjs, lib/setup-wizard.mjs, upstream README/DESIGN/tests and installer assets); integration.json ships the upstream 1.0.1 template and is rewritten by the install service at deploy time.",
+    "provenance": "Vendored from OpenViking examples/ at revision f3c0d54902086a38d07e45b0aec04404026c65e4 (release tag v0.5.8, 2026-12-07; integration version 1.0.1): agent-hook-plugin plus memory-plugin-shared/lib/install. OpenViking is dual-licensed: the server is AGPLv3, while examples/ is Apache-2.0 (stated in the upstream README component licence table), so this client integration is redistributable under Apache-2.0. 1.0.1 is an upstream architecture refactor: each harness is a hosts/<client>/ directory loaded dynamically and the shared runtime moved into the plugin's own lib/ (flow/ pipeline); zcode/scripts and zcode/servers now reference ../lib inside the same plugin root. Files are copied verbatim except the intentional trims documented in vendor/openviking/README.md (non-zcode host directories, skills/, *.d.mts, scripts/statusline.mjs, lib/setup-wizard.mjs, upstream README/DESIGN/tests and installer assets) and the modifiedFiles entry (hosts/zcode/host.mjs locate(): yazcode data root ~/.yazcode plus OPENVIKING_TRANSCRIPT_ROOT injection, legacy ~/.zcode fallback; issue #61, inline Modified by ZCode notice); integration.json ships the upstream 1.0.1 template and is rewritten by the install service at deploy time.",
     "roots": [
       "vendor/openviking/zcode",
       "vendor/openviking/memory-plugin-shared"
+    ],
+    "modifiedFiles": [
+      "vendor/openviking/zcode/hosts/zcode/host.mjs"
     ],
     "scope": "Client-side agent integration runtime shipped inside the desktop bundle; only activated when the user selects the OpenViking memory provider."
   },

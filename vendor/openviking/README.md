@@ -61,12 +61,18 @@ OpenViking」档位使用。
    （当前 `1.0.1`）。
 5. 同步后更新 `third-party/copied-components.json` 的 referenceRevision/importRevision
    与 provenance（release / integration 版本）。
-6. 校验无本机绝对路径、地址与凭据残留；`node scripts/check-vendor-openviking.mjs`
+6. **重新应用本 fork 修改**：`zcode/hosts/zcode/host.mjs` 的 `locate()` 带
+   `Modified by ZCode:` 段落（yazcode 数据根 `~/.yazcode` + `OPENVIKING_TRANSCRIPT_ROOT`
+   注入 + `~/.zcode` 回退，issue #61）。整体覆盖上游文件后必须补回，并保持
+   `copied-components.modifiedFiles` 登记一致；否则工具轨迹会再次丢失。
+7. 校验无本机绝对路径、地址与凭据残留；`node scripts/check-vendor-openviking.mjs`
    先跑**入口闭包结构守卫**（从 `zcode/scripts/hook.mjs`、`zcode/scripts/uri-guard.mjs`、
    `zcode/servers/mcp-proxy.mjs`、`zcode/hosts/zcode/host.mjs`、
    `zcode/scripts/ov-memory-doctor.mjs` 传递解析相对 import，断链即 fail），再按
    integration 版本在 latest release 与 main HEAD 间选比对基准、均不匹配回退 recorded
-   基线全量比对（issue #43 决策 b + #49 baseline 回退）——**0 漂移才绿，真实漂移必报**
+   基线全量比对（issue #43 决策 b + #49 baseline 回退）。比对对
+   `copied-components.modifiedFiles` 登记的本地修改豁免 M（仍校验上游存在，D 照报）
+   ——**0 漂移才绿，真实漂移必报**。
 
 ## 为什么 vendor 而不是运行时下载
 
@@ -85,7 +91,7 @@ zcode/                      → <OPENVIKING_HOME>/agent-integrations/zcode/
   scripts/ov-memory-doctor.mjs  运行时体检
   servers/mcp-proxy.mjs     stdio MCP 代理
   hosts/index.mjs           host 动态加载器（按 client id）
-  hosts/zcode/host.mjs      zcode host 适配
+  hosts/zcode/host.mjs      zcode host 适配（含本 fork 的 locate() 数据根适配）
   hosts/zcode/decode.mjs    rollout 解码
   hosts/zcode/hooks.json    hook 模板
   hosts/zcode/openviking.integration.json
@@ -100,6 +106,16 @@ memory-plugin-shared/lib/   → <OPENVIKING_HOME>/agent-integrations/memory-plug
 
 `zcode/scripts`、`zcode/servers`、`zcode/hosts/zcode` 通过 `../lib/*` /
 `../../lib/*` 引用同一插件根内的共享运行时，`zcode/` 目录必须整体部署。
+
+## 本 fork 修改
+
+- `zcode/hosts/zcode/host.mjs` 的 `locate()`（issue #61）：上游按官方 ZCode 的
+  `~/.zcode/cli/rollout` 查找 rollout；yazcode 改读
+  `OPENVIKING_TRANSCRIPT_ROOT`（安装服务注入 `{dataBaseDir}/.yazcode/cli/rollout`），
+  再回退 `~/.yazcode` 与官方 `~/.zcode`。行内 `Modified by ZCode:` 声明 + 台账
+  `modifiedFiles` 登记；漂移门禁对该登记项豁免 M。
+
+除该文件外，vendor 内容与上游逐字节一致（裁剪项见上）。
 
 ## 与官方安装器的差异
 

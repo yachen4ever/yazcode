@@ -1,6 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
+import { getZCodeDataRootDir } from "../paths.js";
 import { INTEGRATION_ID } from "./mcpProxy.js";
 
 /** 官方模板中 yazcode 接管渲染的 hook 事件（与 host 侧启用集一致）。 */
@@ -53,16 +54,30 @@ export function rewriteHookCommandForWindows(command: string): string {
 }
 
 /**
+ * rollout 目录（host 的 locate() 读 `model-io-<sessionId>.jsonl`）。
+ *
+ * yazcode 的 CLI 数据根是 `{dataBaseDir}/.yazcode`（paths.ts 唯一解析来源），
+ * 上游 vendored host 默认按官方 ZCode 的 `~/.zcode` 查找，导致工具轨迹读不到
+ * （issue #61）。渲染 hook 时把目录经 `OPENVIKING_TRANSCRIPT_ROOT` 注入，host
+ * 侧优先读 env，并保留 `~/.zcode` 回退（#61 的 vendor 适配）。
+ */
+export function resolveTranscriptRoot(): string {
+  return path.join(getZCodeDataRootDir(), "cli", "rollout").replace(/\\/gu, "/");
+}
+
+/**
  * 官方 host 模板渲染。`__OPENVIKING_PLUGIN_ROOT__` 指 zcode host 目录本身
  * （<runtime>/zcode），官方 installer 就这么传；命令前缀由官方 write 阶段追加，这里
  * 按同语义补 POSIX 前缀后按平台渲染：win32 → cmd set 链
  * （rewriteHookCommandForWindows），其余平台保留 POSIX 原式——26.5.12 前无平台分支，
- * POSIX 平台生成 set 语法无法执行、hooks 静默失效（#53）。platform 仅供测试注入。
+ * POSIX 平台生成 set 语法无法执行、hooks 静默失效（#53）。platform 与 transcriptRoot
+ * 仅供测试注入。
  */
 export function renderHooks(
   hostRoot: string,
   integrationVersion: string,
   platform: NodeJS.Platform = process.platform,
+  transcriptRoot: string = resolveTranscriptRoot(),
 ): Record<string, unknown> {
   const templatePath = path.join(hostRoot, "hosts", "zcode", "hooks.json");
   const template = JSON.parse(fs.readFileSync(templatePath, "utf8")) as {
@@ -72,6 +87,7 @@ export function renderHooks(
     ["OPENVIKING_INTEGRATION_ID", INTEGRATION_ID],
     ["OPENVIKING_INTEGRATION_VERSION", integrationVersion],
     ["OPENVIKING_HOOK_SOURCE", "zcode"],
+    ["OPENVIKING_TRANSCRIPT_ROOT", transcriptRoot],
   ]
     .map(([name, value]) => `${name}='${value}'`)
     .join(" ");

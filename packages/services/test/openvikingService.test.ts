@@ -11,6 +11,7 @@ import {
   isIntegrationConfigured,
 } from "../src/openviking/openvikingService.js";
 import { renderHooks } from "../src/openviking/hookCommands.js";
+import { setDataBaseDir } from "../src/paths.js";
 
 /** 假 mcp-proxy：对 initialize / tools/list 回最小 JSON-RPC，供安装期握手自检通过。 */
 const FAKE_MCP_SERVER = [
@@ -156,6 +157,9 @@ async function withSandbox(
   };
   process.env.HOME = home;
   process.env.OPENVIKING_HOME = ovHome;
+  // transcript 根由 paths.getDataBaseDir() 惰性缓存 HOME；显式设沙箱数据根，
+  // 避免跨用例复用上一轮的 defaultDataBaseDir 缓存（#61）。
+  setDataBaseDir(home);
   proc.resourcesPath = resourcesDir;
   // 防止 cwd 上溯在仓库里找到真实的 vendor/openviking（「运行时缺失」用例依赖这一点）。
   process.chdir(tmp);
@@ -169,6 +173,7 @@ async function withSandbox(
     });
   } finally {
     process.chdir(prev.cwd);
+    setDataBaseDir(null);
     proc.resourcesPath = prev.resourcesPath;
     if (prev.HOME === undefined) delete process.env.HOME;
     else process.env.HOME = prev.HOME;
@@ -212,6 +217,14 @@ test("install：hooks/MCP 指向包内运行时，零复制，握手自检通过
       `Linux 生成的 hook 命令应为 POSIX 内联赋值原式: ${sessionStart}`,
     );
     assert.ok(!sessionStart.includes('set "'), `POSIX 形态不得含 cmd set 语法: ${sessionStart}`);
+    // #61：transcript 根按 yazcode 数据根注入（不是官方 ZCode 的 ~/.zcode）。
+    const expectedTranscriptRoot = path
+      .join(sandbox.home, ".yazcode", "cli", "rollout")
+      .replace(/\\/gu, "/");
+    assert.ok(
+      sessionStart.includes(`OPENVIKING_TRANSCRIPT_ROOT='${expectedTranscriptRoot}'`),
+      `hook 命令应注入 yazcode transcript 根: ${sessionStart}`,
+    );
     assert.equal(
       config.mcp.servers.openviking?.args[0],
       path.join(sandbox.runtimeRoot, "zcode", "servers", "mcp-proxy.mjs"),
@@ -238,22 +251,28 @@ test("renderHooks：win32 → cmd set 链形态；linux/darwin → POSIX 内联�
       JSON.stringify(HOOK_TEMPLATE),
     );
 
+    const transcriptRoot = "/tmp/yazcode-data/.yazcode/cli/rollout";
     const winSessionStart = firstHookCommand(
-      { events: renderHooks(hostRoot, "1.0.1", "win32") },
+      { events: renderHooks(hostRoot, "1.0.1", "win32", transcriptRoot) },
       "SessionStart",
     );
     // Windows 是唯一生产环境：保持 cmd set 链形态（与 26.5.12 生成一致，无回归）
     assert.match(winSessionStart, /^set "OPENVIKING_INTEGRATION_ID=openviking-memory"/u);
     assert.match(winSessionStart, /set "OPENVIKING_INTEGRATION_VERSION=1\.0\.1"/u);
     assert.match(winSessionStart, /set "OPENVIKING_HOOK_SOURCE=zcode"/u);
+    assert.ok(
+      winSessionStart.includes(`set "OPENVIKING_TRANSCRIPT_ROOT=${transcriptRoot}"`),
+      `win32 应注入 transcript 根: ${winSessionStart}`,
+    );
     assert.ok(winSessionStart.includes("&&"), `set 链应以 && 串联: ${winSessionStart}`);
 
     const expectedPrefix =
       "OPENVIKING_INTEGRATION_ID='openviking-memory' " +
       "OPENVIKING_INTEGRATION_VERSION='1.0.1' " +
-      "OPENVIKING_HOOK_SOURCE='zcode' node ";
+      "OPENVIKING_HOOK_SOURCE='zcode' " +
+      `OPENVIKING_TRANSCRIPT_ROOT='${transcriptRoot}' node `;
     for (const platform of ["linux", "darwin"] as const) {
-      const rendered = renderHooks(hostRoot, "1.0.1", platform);
+      const rendered = renderHooks(hostRoot, "1.0.1", platform, transcriptRoot);
       for (const event of ["SessionStart", "UserPromptSubmit", "PreToolUse", "Stop"] as const) {
         const command = firstHookCommand({ events: rendered }, event);
         assert.ok(
@@ -401,6 +420,51 @@ test("reconcileStartup：hooks 版本标记冻结（0.5.36≠包内 1.0.1）→ 
     assert.deepEqual([...new Set(versions)], ["1.0.1"]);
     assert.ok(!rewritten.includes("0.5.36"), "陈旧版本标记应被全部重写");
     assert.equal((await service.getStatus()).installed, true);
+  });
+});
+
+test("reconcileStartup：transcript 根缺失或仍指旧数据根 → 重写注入（#61）", async () => {
+  await withSandbox(async (sandbox) => {
+    const service = createOpenVikingService();
+    await service.install({ url: sandbox.url, userKey: "user-key" });
+    const expectedRoot = path.join(sandbox.home, ".yazcode", "cli", "rollout").replace(/\\/gu, "/");
+    const legacyRoot = path.join(sandbox.home, ".zcode", "cli", "rollout").replace(/\\/gu, "/");
+
+    // 模拟 26.5.14 存量配置：路径与版本都对齐，但没有 transcript 根（或仍指官方 ~/.zcode）。
+    const config = JSON.parse(fs.readFileSync(sandbox.cliConfig, "utf8")) as {
+      hooks: { events: Record<string, Array<{ hooks: Array<{ command: string }> }>> };
+    };
+    let staleCount = 0;
+    for (const groups of Object.values(config.hooks.events)) {
+      for (const group of groups) {
+        for (const hook of group.hooks) {
+          if (hook.command.includes(`OPENVIKING_TRANSCRIPT_ROOT='${expectedRoot}'`)) {
+            hook.command = hook.command.replaceAll(
+              `OPENVIKING_TRANSCRIPT_ROOT='${expectedRoot}'`,
+              `OPENVIKING_TRANSCRIPT_ROOT='${legacyRoot}'`,
+            );
+            staleCount += 1;
+          }
+        }
+      }
+    }
+    assert.equal(staleCount, 4, `install 应在四事件注入 transcript 根，实得 ${staleCount}`);
+    fs.writeFileSync(sandbox.cliConfig, JSON.stringify(config, null, 2));
+    assert.deepEqual(await service.getStatus(), { installed: false });
+
+    await service.reconcileStartup();
+    const rewritten = fs.readFileSync(sandbox.cliConfig, "utf8");
+    const roots = [...rewritten.matchAll(/OPENVIKING_TRANSCRIPT_ROOT=+'?([^'"&\s\\]+)/gu)].map(
+      (match) => match[1] ?? "",
+    );
+    assert.equal(roots.length, 4, `四事件都应带 transcript 根: ${roots.join(",")}`);
+    assert.deepEqual([...new Set(roots)], [expectedRoot]);
+    assert.ok(!rewritten.includes(legacyRoot), "旧数据根标记应被全部重写");
+    assert.equal((await service.getStatus()).installed, true);
+
+    // 对齐后幂等。
+    await service.reconcileStartup();
+    assert.equal(fs.readFileSync(sandbox.cliConfig, "utf8"), rewritten);
   });
 });
 
