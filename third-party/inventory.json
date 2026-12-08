@@ -633,7 +633,7 @@
     "apps/zcode-cli/packages/zcode-cua-plugin/package.json": "09f5fb7e3deef1953580342703157160fc7d9afb381a7406e04f56e9661aa9c9",
     "apps/zcode-cli/tools/prompt-trajectory/package.json": "7f161fc87f36691f01eb8c2034bd89cf28107da36db02bc20e76f059edd36af6",
     "apps/zcode-cli/tools/typescript/package.json": "23d7e50d2089d205ce3022c5bafbb6b3e31d000e41ac678a5934e0b72627cf3a",
-    "package.json": "1bfb7ae45e19c9d4ebbc401b270cde2aaad8148c3951a48c133dc4d79503d1de",
+    "package.json": "9c3faa9dd83f66697893dfedb8388f4021db550fe48496f8b106729c0f2cabe1",
     "packages/client/package.json": "e76f441549130dc3e5e68072a36b6cb9044e19a6625f1e813f19a4def2b1b689",
     "packages/desktop/package.json": "a3856884831221a9bfc15b28bf12edecdaf3e20d1f2e00beda9146b29b1b26b3",
     "packages/desktop/src/renderer/public/material-icons/3d.svg": "9527b849f0fba57ca7640e2717b3a19cb5f5e046712cbbd8b75d73af338c68fb",
@@ -3063,7 +3063,7 @@
     "scripts/license-texts/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "scripts/native-search-tools-config.mjs": "281d368464f61363fa2d8ab74f416962fe730dd0a0572db5564475f876bb65aa",
     "scripts/remote-native-search-tools-config.mjs": "472322a66f84c7452f96aa9e16e9c4e0600f7c2588a03dc6bc869229161b1cb2",
-    "third-party/copied-components.json": "5e22f121c9df1956d8392a68ebe033d40ce0f283ec78e287b27e4b4533e082b2",
+    "third-party/copied-components.json": "869120bcb8640729f4aeab859e6b73bd332e126d60ce7b94962562b6e084fd73",
     "third-party/embedded-components.json": "9586ccca15897f56d4ca1d703dffe9e02880fedd766c1dff93f7ac1f52ea891a",
     "third-party/native-search/licenses/00373c9bf56a894b2ed67586596bc1e8b0630cabbaf1ab46c75fc754b6bcd1ce.txt": "00373c9bf56a894b2ed67586596bc1e8b0630cabbaf1ab46c75fc754b6bcd1ce",
     "third-party/native-search/licenses/01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f.txt": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f",
@@ -3285,7 +3285,7 @@
     "vendor/openviking/zcode/hosts/zcode/fixtures/tool-notice.json": "51ae22885f2394afe902a1ddc4846f7f33597254136806bc21319516d7f48215",
     "vendor/openviking/zcode/hosts/zcode/fixtures/tool-pass.json": "2dcf730f22c880d34b19d5e4e70f6726799ba261d6fe4427cd7a79a5dffaf70c",
     "vendor/openviking/zcode/hosts/zcode/hooks.json": "260335b0e520324458371902c48866719dd337ddf0ab4eaab5952ea5e3b489aa",
-    "vendor/openviking/zcode/hosts/zcode/host.mjs": "c6e9d0226a5b2666b6de366e763d547674437cf178d98b6d67f83e4a2ccb23b1",
+    "vendor/openviking/zcode/hosts/zcode/host.mjs": "3c7aede326cd3020000f977a43230de3bc51eaa6a0080df38933b0b236563536",
     "vendor/openviking/zcode/hosts/zcode/openviking.integration.json": "1ea85becdf552192d4aabc3a350d3d06d51e5f1f03d92a85183377d514e3141a",
     "vendor/openviking/zcode/lib/agent-hook-runtime.mjs": "b7e7501a1238ef535e745eef0ca46de11596032f7b3d47460fb60ec6d45e482b",
     "vendor/openviking/zcode/lib/async-writer.mjs": "2e5415193020cd4ea8b23f820acf0063d5393289b4f06b582205153888fffda6",
@@ -30951,10 +30951,13 @@
       "sha256": "081a54b68d890cdbcfdfb97b79f32504b4ed320f52d5f8abdae806e5cbee2ad6",
       "importRevision": "f3c0d54902086a38d07e45b0aec04404026c65e4",
       "license": "Apache-2.0",
-      "provenance": "Vendored from OpenViking examples/ at revision f3c0d54902086a38d07e45b0aec04404026c65e4 (release tag v0.5.8, 2026-12-07; integration version 1.0.1): agent-hook-plugin plus memory-plugin-shared/lib/install. OpenViking is dual-licensed: the server is AGPLv3, while examples/ is Apache-2.0 (stated in the upstream README component licence table), so this client integration is redistributable under Apache-2.0. 1.0.1 is an upstream architecture refactor: each harness is a hosts/<client>/ directory loaded dynamically and the shared runtime moved into the plugin's own lib/ (flow/ pipeline); zcode/scripts and zcode/servers now reference ../lib inside the same plugin root. Files are copied verbatim except the intentional trims documented in vendor/openviking/README.md (non-zcode host directories, skills/, *.d.mts, scripts/statusline.mjs, lib/setup-wizard.mjs, upstream README/DESIGN/tests and installer assets); integration.json ships the upstream 1.0.1 template and is rewritten by the install service at deploy time.",
+      "provenance": "Vendored from OpenViking examples/ at revision f3c0d54902086a38d07e45b0aec04404026c65e4 (release tag v0.5.8, 2026-12-07; integration version 1.0.1): agent-hook-plugin plus memory-plugin-shared/lib/install. OpenViking is dual-licensed: the server is AGPLv3, while examples/ is Apache-2.0 (stated in the upstream README component licence table), so this client integration is redistributable under Apache-2.0. 1.0.1 is an upstream architecture refactor: each harness is a hosts/<client>/ directory loaded dynamically and the shared runtime moved into the plugin's own lib/ (flow/ pipeline); zcode/scripts and zcode/servers now reference ../lib inside the same plugin root. Files are copied verbatim except the intentional trims documented in vendor/openviking/README.md (non-zcode host directories, skills/, *.d.mts, scripts/statusline.mjs, lib/setup-wizard.mjs, upstream README/DESIGN/tests and installer assets) and the modifiedFiles entry (hosts/zcode/host.mjs locate(): yazcode data root ~/.yazcode plus OPENVIKING_TRANSCRIPT_ROOT injection, legacy ~/.zcode fallback; issue #61, inline Modified by ZCode notice); integration.json ships the upstream 1.0.1 template and is rewritten by the install service at deploy time.",
       "roots": [
         "vendor/openviking/zcode",
         "vendor/openviking/memory-plugin-shared"
+      ],
+      "modifiedFiles": [
+        "vendor/openviking/zcode/hosts/zcode/host.mjs"
       ],
       "scope": "Client-side agent integration runtime shipped inside the desktop bundle; only activated when the user selects the OpenViking memory provider.",
       "files": [
@@ -31024,7 +31027,7 @@
         },
         {
           "file": "vendor/openviking/zcode/hosts/zcode/host.mjs",
-          "sha256": "c6e9d0226a5b2666b6de366e763d547674437cf178d98b6d67f83e4a2ccb23b1"
+          "sha256": "3c7aede326cd3020000f977a43230de3bc51eaa6a0080df38933b0b236563536"
         },
         {
           "file": "vendor/openviking/zcode/hosts/zcode/openviking.integration.json",

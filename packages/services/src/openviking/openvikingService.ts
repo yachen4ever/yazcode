@@ -8,7 +8,7 @@ import {
   verifyMcpProxyHandshake,
   type OpenVikingMcpServerConfig,
 } from "./mcpProxy.js";
-import { renderHooks } from "./hookCommands.js";
+import { renderHooks, resolveTranscriptRoot } from "./hookCommands.js";
 import { type IOpenVikingService, type OpenVikingVerifyResult } from "./openviking.js";
 
 /**
@@ -151,6 +151,8 @@ function mergeCliConfig(hooks: Record<string, unknown>, hostRoot: string): void 
  * 包内 `INTEGRATION_VERSION` 一致——只校验路径会让标记冻结在首次安装值（workwin 实证
  * 0.5.31 vs 包内 0.5.36，升级永不重写）。兼容 POSIX（`='0.5.36'`）与 win32（`set "…=0.5.36"`）
  * 两种命令形态；标记缺失（旧版生成）或同文本内值不一致（半新半旧）都判未对齐。
+ * transcript 根也参与对账（#61）：`OPENVIKING_TRANSCRIPT_ROOT` 缺失或仍指向旧数据根时
+ * 重写——仅在版本匹配时返回，否则 1.0.1 存量配置永远不会拿到工具轨迹修复。
  */
 function configPointsAt(hostRoot: string): boolean {
   const normalizedRoot = hostRoot.replace(/\\/gu, "/");
@@ -163,6 +165,11 @@ function configPointsAt(hostRoot: string): boolean {
     ),
   );
   if (versionMarkers.size !== 1 || !versionMarkers.has(INTEGRATION_VERSION)) return false;
+  if (
+    !hooksText.includes("OPENVIKING_TRANSCRIPT_ROOT") ||
+    !hooksText.includes(resolveTranscriptRoot())
+  )
+    return false;
   const servers = (
     config.mcp as { servers?: Record<string, OpenVikingMcpServerConfig> } | undefined
   )?.servers;

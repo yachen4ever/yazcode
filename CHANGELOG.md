@@ -11,6 +11,35 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 
 每个版本的完整产物与说明见 [Releases](https://github.com/yachen4ever/yazcode/releases)。
 
+## 26.5.15
+
+- **OV capture 工具轨迹缺失修复——rollout 路径适配 yazcode 数据根（P1，issue #61）**：
+  vendored `hosts/zcode/host.mjs` 的 `locate()` 写死官方 ZCode 的
+  `~/.zcode/cli/rollout/model-io-<sessionId>.jsonl`，而 yazcode 的 CLI 数据根是
+  `~/.yazcode`（`paths.ts` 的 `getDataBaseDir()` / `getZCodeDataRootDir()`）——Stop
+  捕获读不到 rollout，服务端只落纯文本、工具轨迹（Bash/Read/Agent 等）全部丢失
+  （minttest 26.5.14 验证轮 #60 补充观察 S1）。该缺口自 0.5.36 的
+  `hosts/zcode-turns.mjs` 就存在，属本 fork 的数据根适配问题，非上游缺陷。
+  修复采用**装配侧注入 + vendored 最小读取**：
+  - `renderHooks` 在 hook 命令前缀注入 `OPENVIKING_TRANSCRIPT_ROOT`
+    （`getZCodeDataRootDir()/cli/rollout`，正斜杠归一），随平台渲染为 POSIX 内联赋值
+    或 win32 `set` 链；
+  - `host.mjs` 的 `locate()` 只新增「读 env → `~/.yazcode` → `~/.zcode` 回退」的候选
+    解析，保留上游官方目录兼容；文件带行内 `Modified by ZCode:` 声明并登记
+    `copied-components.modifiedFiles`（唯一 fork 修改），门禁按登记豁免 M、仍校验上游
+    存在；
+  - `configPointsAt()` 把 `OPENVIKING_TRANSCRIPT_ROOT` 纳入启动对账：缺失或仍指旧
+    数据根（含 1.0.1 存量配置）→ 重写注入，无需重装；`getStatus` 同步判未对齐。
+  - **S2（中止回合）契约结论：设计预期，不改**。zcode host 只映射 `stop` →
+    `turnEnd`（无 session-end）；CLI 仅在完成 assistant 收口后调用 Stop hooks，
+    用户取消路径（`TurnCancelled`）不触发。故中止回合没有捕获触发点；若会话继续、
+    后续回合的 Stop 解码整份 rollout，会顺带补采该回合的 user 轮（无 assistant
+    块），否则保持未捕获。未新增兜底捕获路径。
+  - 测试：`ov-transcript-path` 3 例（yazcode 根优先 + `~/.zcode` 回退 + env 注入
+    优先 + 含 toolCalls rollout → tool_use/tool_result）、services 覆盖 install 注入
+    与存量配置自愈 ×4/幂等、台账登记守卫；`check-vendor` 对 v0.5.8 0 漂移（登记修改
+    1 处）、licenses 重生成幂等；typecheck / lint / verify:pre-push 全绿。
+
 ## 26.5.14
 
 - **OV vendored 同步 0.5.36 → 1.0.1（上游 v0.5.8 tag，架构重构级，issue #58）**：

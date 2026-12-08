@@ -5,6 +5,7 @@
  * and a pass-through prints nothing at all.
  */
 
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import { sanitizeCapturedText } from "../../lib/capture-utils.mjs";
@@ -40,8 +41,22 @@ export default {
     };
   },
   locate(sessionId) {
+    if (!sessionId) return null;
     const home = process.env.HOME || process.env.USERPROFILE || "";
-    return sessionId && home ? join(home, ".zcode", "cli", "rollout", `model-io-${sessionId}.jsonl`) : null;
+    // Modified by ZCode: yazcode keeps CLI data under ~/.yazcode (official ZCode
+    // uses ~/.zcode). OPENVIKING_TRANSCRIPT_ROOT is injected by yazcode's hook
+    // renderer from getZCodeDataRootDir()/cli/rollout; the official path stays as
+    // a fallback for users who also run the upstream client.
+    const candidates = [
+      process.env.OPENVIKING_TRANSCRIPT_ROOT || "",
+      home ? join(home, ".yazcode", "cli", "rollout") : "",
+      home ? join(home, ".zcode", "cli", "rollout") : "",
+    ].filter(Boolean);
+    for (const root of candidates) {
+      const path = join(root, `model-io-${sessionId}.jsonl`);
+      if (existsSync(path)) return path;
+    }
+    return candidates.length > 0 ? join(candidates[0], `model-io-${sessionId}.jsonl`) : null;
   },
   decode,
   tool(payload) {

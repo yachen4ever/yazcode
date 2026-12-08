@@ -98,6 +98,35 @@
 5. **状态所有者不变**：`packages/services` 仍是安装/卸载/校验/对账的唯一 owner；CLI 配置
    是落盘事实，UI 只经服务读状态。
 
+### rollout 路径与工具轨迹捕获（26.5.15，issue #61）
+
+**事实源**：CLI 把每个会话的 model-io 轨迹写入
+`{dataBaseDir}/.yazcode/cli/rollout/model-io-<sessionId>.jsonl`（`paths.ts` 的
+`getDataBaseDir()` / `getZCodeDataRootDir()` 是唯一解析来源）。vendored 上游 host 默认
+找官方 ZCode 的 `~/.zcode`，导致 yazcode 侧 Stop 捕获读不到 rollout，只落纯文本。
+
+规则：
+
+1. **注入**：`renderHooks()` 在 hook 命令前缀写
+   `OPENVIKING_TRANSCRIPT_ROOT=<getZCodeDataRootDir()/cli/rollout>`（正斜杠归一），与
+   其他 `OPENVIKING_*` 变量一起按平台渲染（#53 形态）。
+2. **解析**：vendored `hosts/zcode/host.mjs` 的 `locate()` 按
+   `OPENVIKING_TRANSCRIPT_ROOT` → `{HOME}/.yazcode/cli/rollout` →
+   `{HOME}/.zcode/cli/rollout` 顺序取**存在**的文件；都不存在时返回首选候选路径，
+   由 `facts.transcript = "optional"` 的读取侧按「无 transcript」处理。`~/.zcode`
+   回退保留给同时运行官方客户端的用户。
+3. **对账**：`OPENVIKING_TRANSCRIPT_ROOT` 参与 `configPointsAt()`——缺失或值不是当前
+   数据根即判未对齐，启动时重写；1.0.1 存量配置无需重装即自愈。
+4. **vendored 修改纪律**：该文件是本 fork 唯一的上游修改，行内带
+   `Modified by ZCode:` 声明，登记在 `copied-components.modifiedFiles`；漂移门禁对
+   登记项豁免 M、仍校验上游存在（D 照报），licenses 重生成保留修改声明。
+
+**捕获触发边界（S2 结论）**：zcode host 只映射 `stop` → `turnEnd`（无 session-end /
+compaction）；CLI 仅在完成 assistant 收口后运行 Stop hooks，用户取消
+（`TurnCancelled`）路径不触发。因此中止回合在取消时不会被捕获——这是宿主事件契约的
+设计预期，不新增兜底捕获。若会话继续、后续回合产生 Stop，`decode` 会解码整份
+rollout，顺带补采中止回合的 user 轮（无 assistant/tool 块）；否则该回合保持未捕获。
+
 ### 连接配置对账（26.5.10，issue #38）
 
 **双密钥源脱钩**：settings 表单事实源（`setting.json` 的 `openvikingConnection`）与运行时

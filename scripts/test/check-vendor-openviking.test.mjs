@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { isTrimmed, localBlobMap } from "../check-vendor-openviking.mjs";
 
@@ -146,4 +147,20 @@ test("pickComparisonTarget：release/main 版本匹配时仍优先于 baseline",
 test("readLocalIntegrationVersion：读到 vendored 的 1.0.1", async () => {
   const { readLocalIntegrationVersion } = await import("../check-vendor-openviking.mjs");
   assert.equal(readLocalIntegrationVersion(), "1.0.1");
+});
+
+test("登记修改：host.mjs 在 modifiedFiles 且带行内 Modified by ZCode 声明（#61）", () => {
+  const components = JSON.parse(readFileSync("third-party/copied-components.json", "utf8"));
+  const component = components.find((entry) => entry.id === "openviking-client-integration");
+  assert.ok(component, "缺少 openviking-client-integration 台账条目");
+  const modified = component.modifiedFiles ?? [];
+  assert.ok(
+    modified.includes("vendor/openviking/zcode/hosts/zcode/host.mjs"),
+    "locate() 的 fork 适配必须登记在 modifiedFiles（check-vendor 据此豁免 M）",
+  );
+  const source = readFileSync("vendor/openviking/zcode/hosts/zcode/host.mjs", "utf8");
+  assert.ok(
+    source.includes("Modified by ZCode:"),
+    "修改文件必须带行内 Modified by ZCode: 声明（licenses 门禁）",
+  );
 });

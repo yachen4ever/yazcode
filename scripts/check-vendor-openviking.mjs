@@ -17,6 +17,8 @@
  * - 已知裁剪范围（有意不拷贝，不计入漂移）：非 zcode host 目录、skills/、上游
  *   README/DESIGN、plugin 测试、*.d.mts 与 lib/setup-wizard.mjs（官方安装器散件）、
  *   memory-plugin-shared 下除 lib/ 外的内容、agent-hook-plugin 顶层非 vendored 清单文件。
+ * - 本 fork 的登记修改（third-party/copied-components.json 的 modifiedFiles）豁免 M：
+ *   对应文件带行内 `Modified by ZCode:` 声明，仍校验上游存在（D 照报）。
  * - LICENSE 变化永远不豁免（许可快照必须跟随）。
  *
  * 退出码：0 = 无漂移；1 = 有漂移（详情进 stdout 与 $GITHUB_STEP_SUMMARY）。
@@ -442,6 +444,14 @@ async function main() {
 
   const upstream = await upstreamTree(latestSha);
   const local = localBlobMap();
+  // 本 fork 明确登记的上游文件修改（copied-components.modifiedFiles）不报 M；
+  // 仍校验文件在上游存在（D 照报），且只有 modifiedFiles 内的路径享有豁免。
+  const modifiedFiles = new Set(component.modifiedFiles ?? []);
+  if (modifiedFiles.size > 0) {
+    console.log(
+      `intentional local modifications: ${modifiedFiles.size}（copied-components.modifiedFiles）`,
+    );
+  }
 
   const drift = [];
   for (const [rel, { blob, upstreamPath }] of local) {
@@ -449,7 +459,7 @@ async function main() {
     const upstreamBlob = upstream.get(upstreamPath);
     if (upstreamBlob === undefined) {
       drift.push({ type: "D", path: upstreamPath });
-    } else if (upstreamBlob !== blob) {
+    } else if (upstreamBlob !== blob && !modifiedFiles.has(rel)) {
       drift.push({ type: "M", path: upstreamPath });
     }
   }
@@ -465,10 +475,14 @@ async function main() {
     const aheadNote = target.upstreamAhead
       ? `；上游 main integration ${mainIntegrationVersion ?? "?"} 已前进，vendored（${localIntegrationVersion}）需安排下一轮同步`
       : "";
+    const modifiedNote =
+      modifiedFiles.size > 0
+        ? `；已登记本 fork 修改 ${modifiedFiles.size} 处（modifiedFiles，线上须带 Modified by ZCode 声明）`
+        : "";
     const ok =
       latestSha === baselineRevision
-        ? `✅ 无漂移：比对基准为 vendored 基线 ${tagName}（${baselineRevision.slice(0, 9)}），vendored 内容与基线一致${aheadNote}。`
-        : `✅ 无漂移：vendor/openviking 的 vendored 文件与上游 ${tagName} 一致（基线 ${baselineRevision.slice(0, 9)}，上游有非 vendored 内容变化属正常）${aheadNote}。`;
+        ? `✅ 无漂移：比对基准为 vendored 基线 ${tagName}（${baselineRevision.slice(0, 9)}），vendored 内容与基线一致${modifiedNote}${aheadNote}。`
+        : `✅ 无漂移：vendor/openviking 的 vendored 文件与上游 ${tagName} 一致（基线 ${baselineRevision.slice(0, 9)}，上游有非 vendored 内容变化属正常）${modifiedNote}${aheadNote}。`;
     console.log(ok);
     appendSummary(ok);
     return;
