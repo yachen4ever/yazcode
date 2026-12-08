@@ -14,8 +14,8 @@
  * - M：本地存在的文件内容与上游不同；
  * - D：本地存在的文件在上游已删除/移动；
  * - A：上游新增、且不在「已知裁剪范围」的文件（新 host、新共享模块等需要重新裁剪决策的信号）。
- * - 已知裁剪范围（有意不拷贝，不计入漂移）：非 zcode host（cursor/trae/kimicode*）、上游
- *   README/DESIGN、plugin 测试、*.d.mts 与 lib/setup-wizard.mjs（MANIFEST 外散件）、
+ * - 已知裁剪范围（有意不拷贝，不计入漂移）：非 zcode host 目录、skills/、上游
+ *   README/DESIGN、plugin 测试、*.d.mts 与 lib/setup-wizard.mjs（官方安装器散件）、
  *   memory-plugin-shared 下除 lib/ 外的内容、agent-hook-plugin 顶层非 vendored 清单文件。
  * - LICENSE 变化永远不豁免（许可快照必须跟随）。
  *
@@ -45,30 +45,48 @@ const VENDOR_TO_UPSTREAM = [
 
 /** 上游有意不拷贝的内容：新增/删除不计入漂移。LICENSE 永不豁免。
  *
- * 注意（issue #49）：hosts/ 下非 zcode host 的**目录**（skills/hooks.json/plugin.json）
- * 仍豁免，但 `hosts/<name>.mjs`、`hosts/<name>-turns.mjs` 等 dispatch 运行时**不豁免**——
- * `hosts/index.mjs` 静态 import 它们，缺一即 ERR_MODULE_NOT_FOUND 断链（26.5.12 实证）。
- * 这些 .mjs 必须随 vendor 拷入并接受内容比对；本列表只保留目录前缀（带尾斜杠）。
+ * 1.0.1 架构（issue #58）：各 harness 收敛为 `hosts/<client>/` 目录，`hosts/index.mjs`
+ * 按 client id **动态** import（不再静态 import 各 host dispatch），因此非 zcode host
+ * 目录可以整目录裁掉而不会在入口闭包产生断链（对比 26.5.12 #49 的静态表断链）。
+ * `hosts/index.mjs` 本身必须随 vendor 保留并接受比对。
+ * `skills/` 按用户决策不 vendor；`scripts/statusline.mjs` 只服务 Claude Code 状态栏
+ * （静态 import 已裁掉的 hosts/claude-code），不进入 zcode 运行时。
  */
 export function isTrimmed(upstreamPath) {
   if (upstreamPath.endsWith("LICENSE") || upstreamPath.endsWith("LICENSE.txt")) return false;
   if (upstreamPath.endsWith(".d.mts")) return true;
-  if (upstreamPath === "examples/memory-plugin-shared/lib/setup-wizard.mjs") return true;
+  const PLUGIN = "examples/agent-hook-plugin/";
+  // 非 zcode host 目录：动态 import 未命中时 loadHost 返回 null，不会断链。
+  if (upstreamPath.startsWith(`${PLUGIN}hosts/`)) {
+    const name = upstreamPath.slice(`${PLUGIN}hosts/`.length).split("/")[0];
+    if (name !== "zcode" && name !== "index.mjs") return true;
+  }
+  if (upstreamPath.startsWith(`${PLUGIN}skills/`)) return true;
+  if (upstreamPath === `${PLUGIN}scripts/statusline.mjs`) return true;
+  // 官方安装器 / 其他 harness 的配置资产，不进入 yazcode 运行时。
+  for (const top of [
+    "tests/",
+    "DESIGN.md",
+    "README.md",
+    "README_CN.md",
+    ".gitignore",
+    ".mcp.json",
+    ".claude-plugin/",
+    ".codex-plugin/",
+    "commands/",
+    "hooks/",
+    "mods/",
+  ]) {
+    if (upstreamPath === `${PLUGIN}${top}` || upstreamPath.startsWith(`${PLUGIN}${top}`))
+      return true;
+  }
+  // 安装向导仅官方安装器使用；与旧版 MANIFEST 剔除口径一致。
+  if (upstreamPath === `${PLUGIN}lib/setup-wizard.mjs`) return true;
   if (
     upstreamPath.startsWith("examples/memory-plugin-shared/") &&
     !upstreamPath.startsWith("examples/memory-plugin-shared/lib/")
   )
     return true;
-  for (const host of ["cursor", "trae", "kimicode", "antigravity", "qoder"]) {
-    if (upstreamPath.startsWith(`examples/agent-hook-plugin/hosts/${host}/`)) return true;
-  }
-  for (const top of ["tests/", "DESIGN.md", "README.md", "README_CN.md"]) {
-    if (
-      upstreamPath === `examples/agent-hook-plugin/${top}` ||
-      upstreamPath.startsWith(`examples/agent-hook-plugin/${top}`)
-    )
-      return true;
-  }
   return false;
 }
 
@@ -81,15 +99,79 @@ const RELATIVE_IMPORT_PATTERNS = [
 ];
 
 /**
+ * 去掉注释再做 import 扫描：1.0.1 的 host.mjs / decode.mjs 用 JSDoc
+ * `@param {import("../../lib/flow/host.d.mts")}` 引用类型声明。类型声明不参与
+ * 运行时模块解析（且 *.d.mts 按裁剪规则不 vendor），把注释里的 import() 当成
+ * 运行时依赖会产生假断链。字符串内容保留，避免误删真实 import 说明符。
+ */
+function stripComments(source) {
+  let out = "";
+  let index = 0;
+  let state = "code";
+  while (index < source.length) {
+    const char = source[index];
+    const next = source[index + 1];
+    if (state === "code") {
+      if (char === "/" && next === "/") {
+        state = "line";
+        index += 2;
+        continue;
+      }
+      if (char === "/" && next === "*") {
+        state = "block";
+        index += 2;
+        continue;
+      }
+      if (char === "'") state = "single";
+      else if (char === '"') state = "double";
+      else if (char === "`") state = "template";
+      out += char;
+      index += 1;
+      continue;
+    }
+    if (state === "line") {
+      if (char === "\n") {
+        state = "code";
+        out += char;
+      }
+      index += 1;
+      continue;
+    }
+    if (state === "block") {
+      if (char === "*" && next === "/") {
+        state = "code";
+        index += 2;
+      } else {
+        index += 1;
+      }
+      continue;
+    }
+    // 字符串 / 模板字面量：原样保留，处理转义。
+    out += char;
+    if (char === "\\") {
+      out += source[index + 1] ?? "";
+      index += 2;
+      continue;
+    }
+    if (
+      (state === "single" && char === "'") ||
+      (state === "double" && char === '"') ||
+      (state === "template" && char === "`")
+    )
+      state = "code";
+    index += 1;
+  }
+  return out;
+}
+
+/**
  * 运行时入口相对 import 闭包检查（issue #49 结构守卫）：门禁的内容比对不校验结构——
- * host dispatch 表（hosts/index.mjs 静态 import 七个 host .mjs）整批缺失也不会产生
- * 漂移（彼时被 isTrimmed 豁免），26.5.12 因此出现 ERR_MODULE_NOT_FOUND。本检查从部署
- * 入口（scripts/hook.mjs、servers/mcp-proxy.mjs）做传递闭包，断言每个相对 import
- * 目标都真实存在于 vendor 树内。
+ * 运行时文件整批缺失/错位也不会产生漂移，hook.mjs 启动才发现 ERR_MODULE_NOT_FOUND。
+ * 本检查从部署入口做传递闭包，断言每个相对 import 目标都真实存在于 vendor 树内。
  *
- * 守卫口径是「入口闭包」而非「全部 vendored 文件」：上游 hosts/<name>/runtime-index.mjs
- * 的相对 import（如 ./codebuddy.mjs）只在**官方安装器部署形态**（与 hosts/<name>.mjs
- * 同目录展平）下成立，在 repo/vendor 树内本就不解析，全量口径会误报。
+ * 1.0.1（issue #58）入口：scripts/hook.mjs、scripts/uri-guard.mjs、
+ * servers/mcp-proxy.mjs 为静态入口；hosts/index.mjs 改为动态 import，闭包不会
+ * 自动到达 hosts/zcode/host.mjs，必须把它（及 decode.mjs）显式列入 entryFiles。
  *
  * 返回 { reachable, missing, files }；missing 项为 { from, specifier }
  * （rootDir 相对路径），files 为闭包内全部文件（rootDir 相对路径，排序）。
@@ -108,7 +190,7 @@ export function collectMissingRelativeImports({ rootDir, entryFiles }) {
       missing.push({ from: relOf(absPath), specifier: "<entry/import 目标不存在>" });
       continue;
     }
-    const source = readFileSync(absPath, "utf8");
+    const source = stripComments(readFileSync(absPath, "utf8"));
     for (const pattern of RELATIVE_IMPORT_PATTERNS) {
       for (const match of source.matchAll(pattern)) {
         const specifier = match[1];
@@ -292,7 +374,13 @@ async function main() {
   // 不给「内容 0 漂移但运行时不可用」的假绿留窗口。
   const closure = collectMissingRelativeImports({
     rootDir: VENDOR_ROOT,
-    entryFiles: ["zcode/scripts/hook.mjs", "zcode/servers/mcp-proxy.mjs"],
+    entryFiles: [
+      "zcode/scripts/hook.mjs",
+      "zcode/scripts/uri-guard.mjs",
+      "zcode/servers/mcp-proxy.mjs",
+      "zcode/hosts/zcode/host.mjs",
+      "zcode/scripts/ov-memory-doctor.mjs",
+    ],
   });
   if (closure.missing.length > 0) {
     console.error(

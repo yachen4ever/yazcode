@@ -53,7 +53,9 @@ function cliConfigPath(): string {
 function resolvePackagedRuntimeRoot(): string {
   const isRuntimeRoot = (candidate: string): boolean =>
     fs.existsSync(path.join(candidate, "zcode", "scripts", "hook.mjs")) &&
-    fs.existsSync(path.join(candidate, "memory-plugin-shared", "lib", "MANIFEST"));
+    // 1.0.1（#58）：lib/ 从 memory-plugin-shared 迁入 zcode 自身，hook.mjs 直接
+    // import ../lib/agent-hook-runtime.mjs；原 MANIFEST 断言已不存在。
+    fs.existsSync(path.join(candidate, "zcode", "lib", "agent-hook-runtime.mjs"));
 
   const resourcesPath = (process as { resourcesPath?: string }).resourcesPath;
   if (resourcesPath) {
@@ -82,7 +84,7 @@ function packagedHostRootOrThrow(): string {
   return path.join(root, "zcode");
 }
 
-/** 包内 integration.json 的版本锚点（与 vendored 版本一致，当前 0.5.31）。 */
+/** 包内 integration.json 的版本锚点（与 vendored 版本一致，当前 1.0.1）。 */
 function readPackagedIntegrationVersion(runtimeRoot: string): string | undefined {
   const integration = readJsonFile(
     path.join(runtimeRoot, "zcode", "hosts", "zcode", "openviking.integration.json"),
@@ -161,8 +163,9 @@ function configPointsAt(hostRoot: string): boolean {
     ),
   );
   if (versionMarkers.size !== 1 || !versionMarkers.has(INTEGRATION_VERSION)) return false;
-  const servers = (config.mcp as { servers?: Record<string, OpenVikingMcpServerConfig> } | undefined)
-    ?.servers;
+  const servers = (
+    config.mcp as { servers?: Record<string, OpenVikingMcpServerConfig> } | undefined
+  )?.servers;
   const entry = servers?.openviking;
   if (!entry || !Array.isArray(entry.args)) return false;
   const expected = path.join(hostRoot, "servers", "mcp-proxy.mjs").replace(/\\/gu, "/");
@@ -247,7 +250,11 @@ async function fetchHealth(
   try {
     body = await response.json();
   } catch {
-    return { ok: false, reason: "not_openviking", message: "该地址的 /health 响应不是 OpenViking 服务。" };
+    return {
+      ok: false,
+      reason: "not_openviking",
+      message: "该地址的 /health 响应不是 OpenViking 服务。",
+    };
   }
   const payload = body as { healthy?: boolean; version?: string };
   if (!payload?.healthy) {
@@ -343,7 +350,9 @@ async function reconcileConnectionConfig(
   logger.warn("检测到 OV 连接配置由外部安装器更新，已同步设置表单事实源");
 }
 
-export function createOpenVikingService(options: OpenVikingServiceOptions = {}): IOpenVikingService {
+export function createOpenVikingService(
+  options: OpenVikingServiceOptions = {},
+): IOpenVikingService {
   return {
     async verifyConnection({ url, userKey }) {
       const trimmedUrl = url.trim();

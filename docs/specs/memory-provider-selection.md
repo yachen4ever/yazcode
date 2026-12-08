@@ -72,6 +72,9 @@
 
 1. **零复制**：`install()` 不再释放运行时副本；hooks 命令与 MCP server 直接指向包内绝对
    路径（`<root>/zcode/scripts/hook.mjs`、`<root>/zcode/servers/mcp-proxy.mjs`）。
+   1.0.1（26.5.14，issue #58）起共享运行时位于 `<root>/zcode/lib/`（`flow/` 流水线），
+   `resolvePackagedRuntimeRoot()` 以 `zcode/scripts/hook.mjs` + `zcode/lib/agent-hook-runtime.mjs`
+   断言运行时完整性（原 `memory-plugin-shared/lib/MANIFEST` 已不存在）。
    hook 命令形态按平台分支（26.5.13，issue #53）：win32 输出 cmd `set "X=Y" && …` 链；
    linux/darwin 保留官方 POSIX 内联赋值原式（`VAR='v' … node hook.mjs …`）——POSIX 平台
    生成 set 语法无法执行，曾致 Linux 端 hooks 静默失效。
@@ -84,6 +87,8 @@
    `OPENVIKING_INTEGRATION_VERSION` 必须与包内版本一致（缺失或新旧混杂都判未对齐），
    否则视为未安装并触发重写——只校验路径会让标记冻结在首次安装值（workwin 实证
    0.5.31 vs 包内 0.5.36），`getStatus` 的 installed 判定同步收紧为「路径+版本都对齐」。
+   26.5.14 同步到 integration 1.0.1 后机制不变；0.5.36 → 1.0.1 的存量配置由同一
+   版本对账在启动时重写。
 3. **`uninstall()` 仅移除 CLI 配置段**（hooks 事件组 + MCP 条目），不删除任何目录：
    `OPENVIKING_HOME/agent-integrations/` 归官方安装器域，yazcode 不写不删；`ovcli.conf`
    等凭据文件保留原位。
