@@ -53,6 +53,31 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
   召回上下文（与服务端 0.5.7 兼容），`uri-guard.mjs` / `mcp-proxy.mjs` 均 exit 0、
   0 处 `ERR_MODULE_NOT_FOUND`。
 
+### 验收结论（2026-12-08，minttest 验证轮 + workwin 实机 26.5.13 → 26.5.14）
+
+- **minttest 验证轮（issue #60，V1-V4 全 PASS）**——重点验证「1.0.1 新架构行为面」而非仅文件存在：
+  - **V1 新架构召回**：CLI config `0.5.36 ×4 → 1.0.1 ×4` 迁移完成（陈旧 extraction 路径同步重写）；
+    SessionStart 983 字符 + UserPromptSubmit 3586 字符**真实注入**，并用 rollout 逐条核验「内容确实
+    进了模型请求上下文」；UI 侧模型按召回 URI 读取记忆。
+  - **V2 Stop 捕获**：服务端 `zc-sess_…` 落盘、user/assistant 原文可读、客户端 cursor 对齐（capturedTurnIds=2）。
+  - **V3 POSIX 形态（#53 保持）**：0 处 `set "`、4 条 POSIX 原式、`sh -c` exit 0 且产出合法
+    `hookSpecificOutput` JSON（additionalContext 904 字符含 14 条 URI）。
+  - **V4 回归**：OV **0.5.7**（服务端已升级）、对话/任务列表、visual-judge `{"page":1,"verdict":"pass"}`。
+- **minttest 补充观察 S1（转 26.5.15，#61）**：capture 只落文本、缺工具轨迹——根因 `host.mjs` 的
+  rollout 路径写死 `~/.zcode/` 而 yazcode 数据根是 `~/.yazcode/`（**存量缺口**，0.5.36 同行为，
+  非本版引入；上游按官方目录适配，属本 fork 该适配）。同 rollout 交给 `decode.mjs` 可直接产出
+  tool_use，证明解码器无问题、是落库没落。
+- **workwin 实机（26.5.13 → 26.5.14）**：三端哈希 `c94a589a…`；三文件备份（setting / provider_config /
+  cli.config）；`Start-Process /S` 静默安装**一次成功**（20s，未用 schtasks——沿用 26.5.13 的教训）；
+  新架构断言：`host.mjs`/`decode.mjs` 在位、`lib/flow` 9 个 `.mjs`、**skills 已裁**、integration **1.0.1**。
+- **workwin 版本迁移实证**：CLI config 由 **`0.5.36 ×4` 在 12 秒内自动刷新为 `1.0.1 ×4`**（零残留）；
+  **win32 形态保持**——4 事件全部 `set "…=1.0.1" && …` 链；MCP 路径指向包内。
+- 保留基线：locale zh-CN、hide-ai-copilot `0A538A70…`（未变）；OV 服务 **0.5.7** health/fs_ls 200；
+  日志脱敏保持（`eWFj...JhOA` len 11 / `http://***` / 无明文）。
+- 门禁：typecheck 0 · lint 0 errors/95 warnings（=基线）· services 136/136 · test:scripts 48/48 ·
+  check-vendor 0 漂移（对 v0.5.8）· 入口闭包 41 个 `.mjs` 0 断链 · licenses 幂等。
+
+
 ## 26.5.13 (2026-11-29)
 
 - **OV hook 命令按平台分支——修 Linux/macOS 端 hooks 静默失效（issue #53）**：
