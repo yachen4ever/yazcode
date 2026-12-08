@@ -5,28 +5,37 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { collectMissingRelativeImports } from "../check-vendor-openviking.mjs";
 
-// issue #49 结构守卫：vendor 内容比对不校验 import 结构——hosts/index.mjs 静态
-// import 的 host dispatch .mjs 被 26.5.12 白名单重建误裁后，漂移比对全绿但
-// hook.mjs 启动即 ERR_MODULE_NOT_FOUND。本测试钉死「部署入口闭包零断链」。
-
+// 部署入口闭包守卫：vendor 内容比对不校验 import 结构——运行时文件整批缺失/错位时，
+// 漂移比对可能全绿而 hook.mjs 启动即 ERR_MODULE_NOT_FOUND（26.5.12 #49 实证）。
+// 1.0.1 起 hosts/index.mjs 改为按 client id 动态 import（不再静态 import 各 host），
+// 静态闭包不会有 hosts/zcode/host.mjs，因此它（连同 decode.mjs）必须作为显式入口；
+// host.mjs 的 `../../lib/flow/*` 相对引用构成 zcode/lib 的主依赖链（issue #58）。
 const VENDOR_ROOT = "vendor/openviking";
-const ENTRY_FILES = ["zcode/scripts/hook.mjs", "zcode/servers/mcp-proxy.mjs"];
-
-/** #49 误裁清单（上游 e13f0441 重拷）：必须留在入口闭包内，防再次「清理」掉。 */
-const REGRESSION_ANCHORS = [
-  "zcode/hosts/index.mjs",
-  "zcode/hosts/antigravity.mjs",
-  "zcode/hosts/cursor.mjs",
-  "zcode/hosts/cursor-transcript.mjs",
-  "zcode/hosts/kimicode.mjs",
-  "zcode/hosts/kimicode-turns.mjs",
-  "zcode/hosts/qoder.mjs",
-  "zcode/hosts/qoder-turns.mjs",
-  "zcode/hosts/trae.mjs",
-  "zcode/hosts/trae-turns.mjs",
+const ENTRY_FILES = [
+  "zcode/scripts/hook.mjs",
+  "zcode/scripts/uri-guard.mjs",
+  "zcode/servers/mcp-proxy.mjs",
+  "zcode/hosts/zcode/host.mjs",
 ];
 
-test("真实 vendor 树：两个部署入口的相对 import 闭包零断链", () => {
+/** 闭包锚：新架构的关键文件，缺一即入口不可用或 lib/flow 迁移不完整。 */
+const REGRESSION_ANCHORS = [
+  "zcode/hosts/index.mjs",
+  "zcode/hosts/zcode/host.mjs",
+  "zcode/hosts/zcode/decode.mjs",
+  "zcode/lib/agent-hook-runtime.mjs",
+  "zcode/lib/capture-utils.mjs",
+  "zcode/lib/uri-guard.mjs",
+  "zcode/lib/flow/index.mjs",
+  "zcode/lib/flow/capture.mjs",
+  "zcode/lib/flow/prompt.mjs",
+  "zcode/lib/flow/start.mjs",
+  "zcode/lib/flow/pointer.mjs",
+  "zcode/lib/flow/tool.mjs",
+  "zcode/lib/flow/turns.mjs",
+];
+
+test("真实 vendor 树：部署入口的相对 import 闭包零断链", () => {
   const { reachable, missing } = collectMissingRelativeImports({
     rootDir: VENDOR_ROOT,
     entryFiles: ENTRY_FILES,
@@ -41,7 +50,7 @@ test("真实 vendor 树：两个部署入口的相对 import 闭包零断链", (
   );
 });
 
-test("回归锚：#49 误裁的 9 个 host .mjs 全部在入口闭包内", () => {
+test("回归锚：zcode host/decode 与 lib/flow 全部在入口闭包内", () => {
   const { files } = collectMissingRelativeImports({
     rootDir: VENDOR_ROOT,
     entryFiles: ENTRY_FILES,
@@ -49,7 +58,7 @@ test("回归锚：#49 误裁的 9 个 host .mjs 全部在入口闭包内", () =>
   for (const anchor of REGRESSION_ANCHORS) {
     assert.ok(
       files.includes(anchor),
-      `${anchor} 不在部署入口闭包内——若已被「清理」，index.mjs 的 import 断链会复现`,
+      `${anchor} 不在部署入口闭包内——1.0.1 的 hosts/zcode 与 lib/flow 迁移不完整`,
     );
   }
 });
@@ -96,6 +105,30 @@ test("负例 fixture：入口文件自身缺失也按断链报告", () => {
     });
     assert.equal(result.missing.length, 1);
     assert.equal(result.files.length, 1);
+  } finally {
+    rmSync(sandbox, { recursive: true, force: true });
+  }
+});
+
+test("JSDoc 类型引用不算运行时断链（1.0.1 host.mjs/decode.mjs 的 host.d.mts）", () => {
+  const sandbox = mkdtempSync(join(tmpdir(), "ov-import-closure-"));
+  try {
+    writeFileSync(
+      join(sandbox, "entry.mjs"),
+      [
+        '/** @param {import("./missing.d.mts").DecodeInput} input */',
+        'import { ok } from "./ok.mjs";',
+        "export const run = (input) => ok;",
+        "",
+      ].join("\n"),
+    );
+    writeFileSync(join(sandbox, "ok.mjs"), "export const ok = 1;\n");
+    const result = collectMissingRelativeImports({
+      rootDir: sandbox,
+      entryFiles: ["entry.mjs"],
+    });
+    assert.deepEqual(result.missing, []);
+    assert.deepEqual(result.files, ["entry.mjs", "ok.mjs"]);
   } finally {
     rmSync(sandbox, { recursive: true, force: true });
   }

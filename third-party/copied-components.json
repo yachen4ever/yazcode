@@ -408,13 +408,13 @@
   },
   {
     "id": "openviking-client-integration",
-    "referenceRevision": "e13f0441eaf2a1beacba9002b5720aeb8bae970e",
-    "source": "https://raw.githubusercontent.com/volcengine/OpenViking/e13f0441eaf2a1beacba9002b5720aeb8bae970e/examples/LICENSE",
+    "referenceRevision": "f3c0d54902086a38d07e45b0aec04404026c65e4",
+    "source": "https://raw.githubusercontent.com/volcengine/OpenViking/f3c0d54902086a38d07e45b0aec04404026c65e4/examples/LICENSE",
     "file": "third-party/upstream/081a54b68d890cdbcfdfb97b79f32504b4ed320f52d5f8abdae806e5cbee2ad6.txt",
     "sha256": "081a54b68d890cdbcfdfb97b79f32504b4ed320f52d5f8abdae806e5cbee2ad6",
-    "importRevision": "e13f0441eaf2a1beacba9002b5720aeb8bae970e",
+    "importRevision": "f3c0d54902086a38d07e45b0aec04404026c65e4",
     "license": "Apache-2.0",
-    "provenance": "Vendored from OpenViking examples/ at revision e13f0441eaf2a1beacba9002b5720aeb8bae970e (upstream release v0.5.6, integration version 0.5.36, main HEAD): agent-hook-plugin plus memory-plugin-shared/lib per its MANIFEST. OpenViking is dual-licensed: the server is AGPLv3, while examples/ is Apache-2.0 (stated in the upstream README component licence table), so this client integration is redistributable under Apache-2.0. Files are copied verbatim except the intentionally trimmed non-zcode hosts (cursor/trae/kimicode/antigravity/qoder, see vendor/openviking/README.md); lib/ov-http.mjs is byte-identical to upstream at this revision (the historical yazcode-local error-handling hardening has been absorbed upstream — re-check before overwriting on future syncs); integration.json ships the upstream 0.5.36 template and is rewritten by the install service at deploy time.",
+    "provenance": "Vendored from OpenViking examples/ at revision f3c0d54902086a38d07e45b0aec04404026c65e4 (release tag v0.5.8, 2026-12-07; integration version 1.0.1): agent-hook-plugin plus memory-plugin-shared/lib/install. OpenViking is dual-licensed: the server is AGPLv3, while examples/ is Apache-2.0 (stated in the upstream README component licence table), so this client integration is redistributable under Apache-2.0. 1.0.1 is an upstream architecture refactor: each harness is a hosts/<client>/ directory loaded dynamically and the shared runtime moved into the plugin's own lib/ (flow/ pipeline); zcode/scripts and zcode/servers now reference ../lib inside the same plugin root. Files are copied verbatim except the intentional trims documented in vendor/openviking/README.md (non-zcode host directories, skills/, *.d.mts, scripts/statusline.mjs, lib/setup-wizard.mjs, upstream README/DESIGN/tests and installer assets); integration.json ships the upstream 1.0.1 template and is rewritten by the install service at deploy time.",
     "roots": [
       "vendor/openviking/zcode",
       "vendor/openviking/memory-plugin-shared"

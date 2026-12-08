@@ -11,6 +11,48 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 
 每个版本的完整产物与说明见 [Releases](https://github.com/yachen4ever/yazcode/releases)。
 
+## 26.5.14
+
+- **OV vendored 同步 0.5.36 → 1.0.1（上游 v0.5.8 tag，架构重构级，issue #58）**：
+  OpenViking 客户端集成从 0.5.36 跨到 **1.0.1**（上游 release tag `v0.5.8`，
+  commit `f3c0d54902086a38d07e45b0aec04404026c65e4`；main HEAD 已是未发布的 1.0.2，
+  按任务书不取）。1.0.1 是结构性重构而非小改：
+  - 各 harness 收敛为 `hosts/<client>/` 目录（`host.mjs` + `decode.mjs` + `hooks.json`
+    + `fixtures/`），`hosts/index.mjs` 改为按 client id **动态 import**，旧静态 dispatch
+    表（cursor/trae/kimicode/qoder/antigravity `*.mjs`）全部消失；
+  - 共享运行时从 `examples/memory-plugin-shared/lib` 迁入插件自身 `lib/`，采集/提交/
+    召回/离线队列/会话开场收敛到 `lib/flow/`；`scripts/` 与 `servers/` 改走同一插件根内
+    的 `../lib/*`，不再跨目录依赖 `memory-plugin-shared`（上游该目录只剩 `install/`）；
+  - vendored 树按新映射重建：`zcode/lib/`（含 `flow/`）、`zcode/hosts/zcode/`（含
+    `host.mjs`/`decode.mjs`/`fixtures/`）、`zcode/hosts/index.mjs`、`scripts/`
+    （`hook.mjs`/`uri-guard.mjs`/`ov-memory-doctor.mjs`）、`servers/`、`plugin.json`；
+    删除旧 dispatch 运行时、`scripts/request-budget.mjs` 与
+    `memory-plugin-shared/lib/*.mjs`+`MANIFEST`；`skills/` 按用户决策不 vendor；
+    非 zcode host 目录、`scripts/statusline.mjs`（只服务 Claude Code 状态栏）、
+    `*.d.mts`、`lib/setup-wizard.mjs` 按门禁 `isTrimmed` 白名单裁剪。
+  - **运行时装配**：`INTEGRATION_VERSION` 同步为 `1.0.1`；
+    `resolvePackagedRuntimeRoot()` 的运行时断言从 `zcode/scripts/hook.mjs` +
+    `memory-plugin-shared/lib/MANIFEST` 改为 `zcode/scripts/hook.mjs` +
+    `zcode/lib/agent-hook-runtime.mjs`。`hooks.json` / `.mcp.json` 模板形态未变，
+    `__OPENVIKING_PLUGIN_ROOT__` 仍指向 `zcode/`，`renderHooks` 无需改渲染逻辑。
+  - **门禁与守卫**：`isTrimmed` 按动态 import 架构重定——非 zcode host 目录可整目录
+    裁剪（不再有 #49 的静态表断链）；`skills/` 加入白名单；入口闭包守卫入口改为
+    `scripts/hook.mjs` / `scripts/uri-guard.mjs` / `servers/mcp-proxy.mjs` /
+    `hosts/zcode/host.mjs` / `scripts/ov-memory-doctor.mjs`（动态 import 不会自动到达
+    host，必须显式列入）；扫描前剥离注释，避免 JSDoc 的
+    `import("../../lib/flow/host.d.mts")` 类型引用被误报为运行时断链。
+  - **#53/#54 语义在新架构上保持并重验**：`hooks.json` 未变，win32 `set` 链 /
+    POSIX 原式两形态单测继续通过；版本对账机制不变，`0.5.36` 存量标记在启动时重写为
+    `1.0.1`（单测覆盖）。台账 `copied-components.json` 的 referenceRevision/
+    importRevision 更新为 `f3c0d549…`，provenance 记录 v0.5.8 / integration 1.0.1
+    与裁剪范围；`THIRD-PARTY-NOTICES.md` + `inventory.json` 重生成并幂等（重跑哈希不变）。
+- **自验**：`pnpm typecheck` 0 错误；`pnpm lint` 0 errors / 95 warnings；
+  `pnpm --filter @zcode/services test` 136/136；`pnpm test:scripts` 48/48；
+  `node scripts/check-vendor-openviking.mjs` 比对 v0.5.8 **0 漂移**、入口闭包 41 个
+  `.mjs` 0 断链；实跑 `zcode/scripts/hook.mjs session-start zcode` exit 0 并返回真实
+  召回上下文（与服务端 0.5.7 兼容），`uri-guard.mjs` / `mcp-proxy.mjs` 均 exit 0、
+  0 处 `ERR_MODULE_NOT_FOUND`。
+
 ## 26.5.13 (2026-11-29)
 
 - **OV hook 命令按平台分支——修 Linux/macOS 端 hooks 静默失效（issue #53）**：

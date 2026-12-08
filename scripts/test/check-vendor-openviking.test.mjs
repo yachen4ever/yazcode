@@ -36,18 +36,23 @@ test("回归锚：二层文件映射保留子目录段（scripts/ 与 lib/instal
   );
 });
 
-test("裁剪豁免边界：host 目录豁免，dispatch .mjs 不豁免（#49），LICENSE 永不豁免", () => {
+test("裁剪豁免边界：非 zcode host 目录与 skills 豁免，zcode host/index 不豁免（#58）", () => {
+  // 1.0.1：hosts/index.mjs 动态 import，非 zcode host 目录可整目录裁掉（不再有 #49 的
+  // 「dispatch .mjs 静态 import 断链」问题）。
   assert.equal(isTrimmed("examples/agent-hook-plugin/hosts/cursor/.mcp.json"), true);
-  assert.equal(isTrimmed("examples/agent-hook-plugin/hosts/cursor/skills/x/SKILL.md"), true);
-  // #49：hosts/index.mjs 静态 import 的 dispatch 运行时缺一即断链——必须随 vendor
-  // 拷入并接受内容比对，不再豁免。曾因豁免口径连 .mjs 一起裁掉（26.5.12 实证）。
-  assert.equal(isTrimmed("examples/agent-hook-plugin/hosts/cursor.mjs"), false);
-  assert.equal(isTrimmed("examples/agent-hook-plugin/hosts/cursor-transcript.mjs"), false);
-  assert.equal(isTrimmed("examples/agent-hook-plugin/hosts/antigravity.mjs"), false);
-  assert.equal(isTrimmed("examples/agent-hook-plugin/hosts/qoder-turns.mjs"), false);
-  assert.equal(isTrimmed("examples/agent-hook-plugin/hosts/trae-turns.mjs"), false);
+  assert.equal(isTrimmed("examples/agent-hook-plugin/hosts/cursor/host.mjs"), true);
+  assert.equal(isTrimmed("examples/agent-hook-plugin/hosts/claude-code/state.mjs"), true);
+  assert.equal(isTrimmed("examples/agent-hook-plugin/hosts/index.mjs"), false);
+  assert.equal(isTrimmed("examples/agent-hook-plugin/hosts/zcode/host.mjs"), false);
+  assert.equal(isTrimmed("examples/agent-hook-plugin/hosts/zcode/fixtures/delta.jsonl"), false);
+  // skills 按用户决策不 vendor。
+  assert.equal(isTrimmed("examples/agent-hook-plugin/skills/openviking-memory/SKILL.md"), true);
+  // 只服务 Claude Code 状态栏，静态 import 已裁掉的 hosts/claude-code。
+  assert.equal(isTrimmed("examples/agent-hook-plugin/scripts/statusline.mjs"), true);
   assert.equal(isTrimmed("examples/agent-hook-plugin/tests/zcode.test.mjs"), true);
-  assert.equal(isTrimmed("examples/memory-plugin-shared/lib/recall-core.d.mts"), true);
+  assert.equal(isTrimmed("examples/agent-hook-plugin/lib/flow/host.d.mts"), true);
+  assert.equal(isTrimmed("examples/memory-plugin-shared/lib/install/owned-skill.mjs"), false);
+  assert.equal(isTrimmed("examples/memory-plugin-shared/README.md"), true);
   assert.equal(isTrimmed("examples/agent-hook-plugin/LICENSE"), false);
   assert.equal(isTrimmed("examples/agent-hook-plugin/scripts/hook.mjs"), false);
 });
@@ -138,7 +143,7 @@ test("pickComparisonTarget：release/main 版本匹配时仍优先于 baseline",
   assert.equal(mainMatch.kind, "main");
 });
 
-test("readLocalIntegrationVersion：读到 vendored 的 0.5.36", async () => {
+test("readLocalIntegrationVersion：读到 vendored 的 1.0.1", async () => {
   const { readLocalIntegrationVersion } = await import("../check-vendor-openviking.mjs");
-  assert.equal(readLocalIntegrationVersion(), "0.5.36");
+  assert.equal(readLocalIntegrationVersion(), "1.0.1");
 });

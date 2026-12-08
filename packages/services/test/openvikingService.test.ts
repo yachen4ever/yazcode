@@ -25,18 +25,38 @@ const FAKE_MCP_SERVER = [
 const HOOK_TEMPLATE = {
   hooks: {
     SessionStart: [
-      { hooks: [{ command: "node __OPENVIKING_PLUGIN_ROOT__/scripts/hook.mjs session-start", timeout: 10 }] },
+      {
+        hooks: [
+          {
+            command: "node __OPENVIKING_PLUGIN_ROOT__/scripts/hook.mjs session-start",
+            timeout: 10,
+          },
+        ],
+      },
     ],
     UserPromptSubmit: [
-      { hooks: [{ command: "node __OPENVIKING_PLUGIN_ROOT__/scripts/hook.mjs prompt-submit", timeout: 10 }] },
+      {
+        hooks: [
+          {
+            command: "node __OPENVIKING_PLUGIN_ROOT__/scripts/hook.mjs prompt-submit",
+            timeout: 10,
+          },
+        ],
+      },
     ],
     PreToolUse: [
       {
         matcher: "*",
-        hooks: [{ command: "node __OPENVIKING_PLUGIN_ROOT__/scripts/hook.mjs pre-tool", timeout: 10 }],
+        hooks: [
+          { command: "node __OPENVIKING_PLUGIN_ROOT__/scripts/hook.mjs pre-tool", timeout: 10 },
+        ],
       },
     ],
-    Stop: [{ hooks: [{ command: "node __OPENVIKING_PLUGIN_ROOT__/scripts/hook.mjs stop", timeout: 10 }] }],
+    Stop: [
+      {
+        hooks: [{ command: "node __OPENVIKING_PLUGIN_ROOT__/scripts/hook.mjs stop", timeout: 10 }],
+      },
+    ],
   },
 };
 
@@ -50,22 +70,26 @@ function writeFakeRuntime(runtimeRoot: string): void {
   fs.writeFileSync(path.join(hostDir, "hooks.json"), JSON.stringify(HOOK_TEMPLATE));
   fs.writeFileSync(
     path.join(hostDir, ".mcp.json"),
-    JSON.stringify({ mcpServers: { openviking: { command: "node", args: ["servers/mcp-proxy.mjs"] } } }),
+    JSON.stringify({
+      mcpServers: { openviking: { command: "node", args: ["servers/mcp-proxy.mjs"] } },
+    }),
   );
   fs.writeFileSync(
     path.join(hostDir, "openviking.integration.json"),
     JSON.stringify({
       schemaVersion: 1,
       id: "openviking-memory",
-      version: "0.5.31",
+      version: "1.0.1",
       clients: ["zcode"],
       capabilities: ["hooks", "mcp"],
     }),
   );
   fs.mkdirSync(path.join(zcode, "servers"), { recursive: true });
   fs.writeFileSync(path.join(zcode, "servers", "mcp-proxy.mjs"), FAKE_MCP_SERVER);
-  fs.mkdirSync(path.join(runtimeRoot, "memory-plugin-shared", "lib"), { recursive: true });
-  fs.writeFileSync(path.join(runtimeRoot, "memory-plugin-shared", "lib", "MANIFEST"), "ov-http.mjs\n");
+  // 1.0.1（#58）：运行时断言改为 zcode/lib/agent-hook-runtime.mjs，原
+  // memory-plugin-shared/lib/MANIFEST 已随上游架构重构消失。
+  fs.mkdirSync(path.join(zcode, "lib"), { recursive: true });
+  fs.writeFileSync(path.join(zcode, "lib", "agent-hook-runtime.mjs"), "// fake runtime\n");
 }
 
 interface Sandbox {
@@ -169,7 +193,7 @@ test("install：hooks/MCP 指向包内运行时，零复制，握手自检通过
     const service = createOpenVikingService();
     const status = await service.install({ url: sandbox.url, userKey: "user-key" });
     assert.equal(status.installed, true);
-    assert.equal(status.version, "0.5.31");
+    assert.equal(status.version, "1.0.1");
     assert.equal(status.source, "packaged");
 
     const config = JSON.parse(fs.readFileSync(sandbox.cliConfig, "utf8")) as {
@@ -209,27 +233,33 @@ test("renderHooks：win32 → cmd set 链形态；linux/darwin → POSIX 内联�
   try {
     const hostRoot = path.join(tmp, "zcode");
     fs.mkdirSync(path.join(hostRoot, "hosts", "zcode"), { recursive: true });
-    fs.writeFileSync(path.join(hostRoot, "hosts", "zcode", "hooks.json"), JSON.stringify(HOOK_TEMPLATE));
+    fs.writeFileSync(
+      path.join(hostRoot, "hosts", "zcode", "hooks.json"),
+      JSON.stringify(HOOK_TEMPLATE),
+    );
 
     const winSessionStart = firstHookCommand(
-      { events: renderHooks(hostRoot, "0.5.36", "win32") },
+      { events: renderHooks(hostRoot, "1.0.1", "win32") },
       "SessionStart",
     );
     // Windows 是唯一生产环境：保持 cmd set 链形态（与 26.5.12 生成一致，无回归）
     assert.match(winSessionStart, /^set "OPENVIKING_INTEGRATION_ID=openviking-memory"/u);
-    assert.match(winSessionStart, /set "OPENVIKING_INTEGRATION_VERSION=0\.5\.36"/u);
+    assert.match(winSessionStart, /set "OPENVIKING_INTEGRATION_VERSION=1\.0\.1"/u);
     assert.match(winSessionStart, /set "OPENVIKING_HOOK_SOURCE=zcode"/u);
     assert.ok(winSessionStart.includes("&&"), `set 链应以 && 串联: ${winSessionStart}`);
 
     const expectedPrefix =
       "OPENVIKING_INTEGRATION_ID='openviking-memory' " +
-      "OPENVIKING_INTEGRATION_VERSION='0.5.36' " +
+      "OPENVIKING_INTEGRATION_VERSION='1.0.1' " +
       "OPENVIKING_HOOK_SOURCE='zcode' node ";
     for (const platform of ["linux", "darwin"] as const) {
-      const rendered = renderHooks(hostRoot, "0.5.36", platform);
+      const rendered = renderHooks(hostRoot, "1.0.1", platform);
       for (const event of ["SessionStart", "UserPromptSubmit", "PreToolUse", "Stop"] as const) {
         const command = firstHookCommand({ events: rendered }, event);
-        assert.ok(!command.includes('set "'), `${platform}/${event} 不得含 cmd set 语法: ${command}`);
+        assert.ok(
+          !command.includes('set "'),
+          `${platform}/${event} 不得含 cmd set 语法: ${command}`,
+        );
         assert.ok(
           command.startsWith(expectedPrefix),
           `${platform}/${event} 应为 POSIX 内联赋值原式: ${command}`,
@@ -270,7 +300,11 @@ test("getStatus：配置指向旧 agent-integrations 路径时判定未安装", 
             ],
           },
         },
-        mcp: { servers: { openviking: { command: "node", args: [`${legacyRoot}/servers/mcp-proxy.mjs`] } } },
+        mcp: {
+          servers: {
+            openviking: { command: "node", args: [`${legacyRoot}/servers/mcp-proxy.mjs`] },
+          },
+        },
       }),
     );
     assert.deepEqual(await service.getStatus(), { installed: false });
@@ -283,7 +317,7 @@ test("getStatus：配置指向当前包路径时判定已安装并报告包内�
     await service.install({ url: sandbox.url, userKey: "user-key" });
     const status = await service.getStatus();
     assert.equal(status.installed, true);
-    assert.equal(status.version, "0.5.31");
+    assert.equal(status.version, "1.0.1");
     assert.equal(status.source, "packaged");
   });
 });
@@ -306,11 +340,19 @@ test("reconcileStartup：未启用 no-op；旧路径重写为包内；已一致�
           enabled: true,
           events: {
             SessionStart: [
-              { hooks: [{ type: "command", command: `node ${legacyRoot}/scripts/hook.mjs session-start` }] },
+              {
+                hooks: [
+                  { type: "command", command: `node ${legacyRoot}/scripts/hook.mjs session-start` },
+                ],
+              },
             ],
           },
         },
-        mcp: { servers: { openviking: { command: "node", args: [`${legacyRoot}/servers/mcp-proxy.mjs`] } } },
+        mcp: {
+          servers: {
+            openviking: { command: "node", args: [`${legacyRoot}/servers/mcp-proxy.mjs`] },
+          },
+        },
       }),
     );
     await service.reconcileStartup();
@@ -324,11 +366,11 @@ test("reconcileStartup：未启用 no-op；旧路径重写为包内；已一致�
   });
 });
 
-test("reconcileStartup：hooks 版本标记冻结（0.5.31≠包内 0.5.36）→ 触发重写 ×4（#54）", async () => {
+test("reconcileStartup：hooks 版本标记冻结（0.5.36≠包内 1.0.1）→ 触发重写 ×4（#54）", async () => {
   await withSandbox(async (sandbox) => {
     const service = createOpenVikingService();
     await service.install({ url: sandbox.url, userKey: "user-key" });
-    // 模拟 26.5.9 时代 install 写入的旧标记：包内已 0.5.36，config 四事件仍标 0.5.31
+    // 模拟 26.5.9 时代 install 写入的旧标记：包内已 1.0.1，config 四事件仍标 0.5.36
     // （workwin 26.5.12 部署验收实证的冻结形态；旧 configPointsAt 只校验路径 → 永不重写）。
     const config = JSON.parse(fs.readFileSync(sandbox.cliConfig, "utf8")) as {
       hooks: { events: Record<string, Array<{ hooks: Array<{ command: string }> }>> };
@@ -337,10 +379,10 @@ test("reconcileStartup：hooks 版本标记冻结（0.5.31≠包内 0.5.36）→
     for (const groups of Object.values(config.hooks.events)) {
       for (const group of groups) {
         for (const hook of group.hooks) {
-          if (hook.command.includes("OPENVIKING_INTEGRATION_VERSION='0.5.36'")) {
+          if (hook.command.includes("OPENVIKING_INTEGRATION_VERSION='1.0.1'")) {
             hook.command = hook.command.replaceAll(
+              "OPENVIKING_INTEGRATION_VERSION='1.0.1'",
               "OPENVIKING_INTEGRATION_VERSION='0.5.36'",
-              "OPENVIKING_INTEGRATION_VERSION='0.5.31'",
             );
             staleCount += 1;
           }
@@ -356,8 +398,8 @@ test("reconcileStartup：hooks 版本标记冻结（0.5.31≠包内 0.5.36）→
       ...rewritten.matchAll(/OPENVIKING_INTEGRATION_VERSION=+'?([^'"&\s\\]+)/gu),
     ].map((match) => match[1] ?? "");
     assert.equal(versions.length, 4, `四事件都应带版本标记: ${versions.join(",")}`);
-    assert.deepEqual([...new Set(versions)], ["0.5.36"]);
-    assert.ok(!rewritten.includes("0.5.31"), "陈旧版本标记应被全部重写");
+    assert.deepEqual([...new Set(versions)], ["1.0.1"]);
+    assert.ok(!rewritten.includes("0.5.36"), "陈旧版本标记应被全部重写");
     assert.equal((await service.getStatus()).installed, true);
   });
 });
