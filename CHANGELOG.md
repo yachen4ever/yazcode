@@ -11,6 +11,41 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 
 每个版本的完整产物与说明见 [Releases](https://github.com/yachen4ever/yazcode/releases)。
 
+## 26.5.15 验收结论
+
+- **minttest 双盲轮（issue #63）：V1-V4 全 PASS**。主判据「工具轨迹真的落库」以量级对照成立：服务端
+  `messages.jsonl` 由 26.5.14 的纯文本 **458 字节**增长到 **6899 字节 / 4 个工具块**（`Bash` `ls -la` +
+  `Read`，`tool_input`/`tool_output` 齐全）；rollout 源头 `model-io-sess_201d8dfa….jsonl` **372,767 字节**。
+- **存量自愈无重装实证**：minttest 是 26.5.14 装过的环境，config 原为「1.0.1 ×4、`OPENVIKING_TRANSCRIPT_ROOT`
+  0 次」——启动对账后 **0→4**，四条事件命令全部补齐 transcript 根。
+- **V2 回退不误伤**：`~/.zcode`（官方客户端数据）与 `~/.yazcode` 两目录并存、文件名交集为空，`locate()`
+  按存在性选择，未优先取官方目录。
+- **V3 install 分支**：真实走「卸载 → 重启 → install」全链，install 后 `TRANSCRIPT_ROOT ×4` / `1.0.1 ×4` /
+  `set "` **0 处**；补做重启后实效验证（新会话捕获 2938 字节 / 4 工具块）。
+- **V4 回归**：POSIX 形态保持（`sh -c` exit 0、3764 字符合法 `hookSpecificOutput`）；召回未退化
+  （SessionStart 3825 + UserPromptSubmit 3343 字符注入）；服务端实录 **0.5.8**（上轮 0.5.7）。
+- **workwin 实机部署（26.5.14 → 26.5.15）**：三端哈希 `338af21fe65a4457720551d768707240fa3c46f95190b5850951dd0d94e2e1d0`
+  （154,265,267 字节）一致；`cli/config.json` 与 `v2/setting.json` 带时间戳备份；`Start-Process /S` 静默安装
+  **一次成功（exitCode=0）**，20 秒内 `exeVersion=26.5.15.0` / `regVersion=26.5.15`。
+  静态断言全齐：`host.mjs`+`decode.mjs` 在位、`lib/flow` **9 个**、`lib/` 28 个、`skills` **不存在**（按决策未
+  vendor）、`integration=1.0.1`、`host.mjs` 含 `OPENVIKING_TRANSCRIPT_ROOT`（2 处）与 `yazcode`（4 处）。
+  **win32 形态保持**（原文核对）：`set "OPENVIKING_TRANSCRIPT_ROOT=C:/Users/YaCHEN/.yazcode/cli/rollout"` + `&&` 链。
+  **存量自愈又一次实机成立**：部署前 `transcriptRoot=0`（版本对但缺 env 的真实样本）→ 启动后 **4**。
+  基线保持：`locale=zh-CN`、`memoryProvider=openviking`、`hide-ai-copilot.user.js` 哈希 `0a538a70`、
+  MCP args 指向包内运行时。
+- **两条观察的分诊**（不当「差异不大」放过）：
+  1. **术语修正 = 我方任务书措辞错误**，非产品缺陷：实际落库线格式是
+     `{"type":"tool","tool_name","tool_status","tool_input","tool_output"}`（`capture-utils.mjs` 的
+     `buildToolPart()`），而我在判据里抄了 `decode.mjs` 的**内部表示命名**（`tool_use`/`tool_result`）。
+     按实质（工具名+输入+输出齐全）判定满足。教训：capture 判据一律写落库线格式字段名。
+  2. **install 后当前实例不热加载 hooks = 既有架构性质**（非 #61 引入）：hooks 在 agent 进程创建时由
+     `bootstrap/src/app/runtime-config.ts:166` 一次性快照，进程内无 reload 路径；`install()` 只写配置 +
+     握手自检，不重启不通知。对**首次安装**影响真实（装完立刻开会话那一轮无召回/捕获）。已开候选 **#64**
+     （26.5.16），方向 a 提示重启 / b 主动重启 agent（有打断在途 turn 风险），待用户裁定 + spec 先行。
+- **S2（中止回合不捕获）在本版落地为契约留档**：Stop hooks 只在 assistant 收口后触发
+  （`turn-stop.ts:201`），`TurnCancelled` 走 `pauseActiveTargetForCancellation`（`turn.ts:731`）不进 stop
+  hook，故中止回合无捕获触发点，属宿主事件契约设计预期，不加兜底。
+
 ## 26.5.15
 
 - **OV capture 工具轨迹缺失修复——rollout 路径适配 yazcode 数据根（P1，issue #61）**：
