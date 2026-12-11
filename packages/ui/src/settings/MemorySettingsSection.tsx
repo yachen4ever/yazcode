@@ -23,6 +23,7 @@ import {
   MemorySettingsViewer,
   type MemoryViewerLoadingState,
 } from "@/settings/MemorySettingsViewer.js";
+import { resolveOpenVikingFeedbackKind } from "@/settings/openVikingActivationFeedback.js";
 import { SettingsGroupCard, SettingsRow } from "@/settings/SettingsPageParts.js";
 
 type MemoryCatalogService = Pick<IMemoryService, "listProjectMemories">;
@@ -177,6 +178,9 @@ export function MemorySettingsSection({
   const [ovVerified, setOvVerified] = useState(false);
   const [ovError, setOvError] = useState<string | null>(null);
   const [ovVersion, setOvVersion] = useState<string | null>(null);
+  // install 只写配置，hooks 在 agent 进程创建时快照；成功后必须提示重启，
+  // 不能被随后的「连接已校验」状态覆盖（issue #64）。
+  const [ovActivated, setOvActivated] = useState(false);
 
   // 已保存的连接发生变化时（例如从设置文件载入）重新同步表单初值。
   useEffect(() => {
@@ -211,9 +215,11 @@ export function MemorySettingsSection({
   const handleActivate = useCallback(async () => {
     setOvError(null);
     setOvChecking(true);
+    setOvActivated(false);
     try {
       await onActivate({ url: ovUrl.trim(), userKey: ovUserKey.trim() });
       setOvVerified(true);
+      setOvActivated(true);
     } catch (error) {
       setOvError(getErrorMessage(error));
     } finally {
@@ -228,6 +234,7 @@ export function MemorySettingsSection({
       await onUninstall();
       setOvVerified(false);
       setOvVersion(null);
+      setOvActivated(false);
     } catch (error) {
       setOvError(getErrorMessage(error));
     } finally {
@@ -246,6 +253,20 @@ export function MemorySettingsSection({
     },
     [handleVerify, onMemoryProviderChange, ovVerified],
   );
+
+  const ovFeedbackKind = resolveOpenVikingFeedbackKind({
+    error: ovError,
+    activated: ovActivated,
+    verified: ovVerified,
+  });
+  const ovStatusDescription =
+    ovFeedbackKind === "error"
+      ? (ovError ?? "")
+      : ovFeedbackKind === "restart-required"
+        ? intl.formatMessage({ id: "settings.memory.ov.restartHint" })
+        : ovFeedbackKind === "verified"
+          ? intl.formatMessage({ id: "settings.memory.ov.verified" }, { version: ovVersion ?? "-" })
+          : intl.formatMessage({ id: "settings.memory.ov.notVerified" });
 
   return (
     <div className="space-y-6">
@@ -300,6 +321,7 @@ export function MemorySettingsSection({
                 className="w-72"
                 onChange={(event) => {
                   setOvUrl(event.target.value);
+                  setOvActivated(false);
                   resetCheck();
                 }}
               />
@@ -317,6 +339,7 @@ export function MemorySettingsSection({
                 className="w-72"
                 onChange={(event) => {
                   setOvUserKey(event.target.value);
+                  setOvActivated(false);
                   resetCheck();
                 }}
               />
@@ -326,16 +349,7 @@ export function MemorySettingsSection({
             label={intl.formatMessage({
               id: "settings.memory.ov.actions",
             })}
-            description={
-              ovError
-                ? ovError
-                : ovVerified
-                  ? intl.formatMessage(
-                      { id: "settings.memory.ov.verified" },
-                      { version: ovVersion ?? "-" },
-                    )
-                  : intl.formatMessage({ id: "settings.memory.ov.notVerified" })
-            }
+            description={ovStatusDescription}
             control={
               <div className="flex items-center gap-2">
                 <Button variant="outline" disabled={ovChecking} onClick={() => void handleVerify()}>

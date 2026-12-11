@@ -2178,6 +2178,8 @@ const faIR: Record<string, string> = {
   "settings.memory.ov.actions": "یکپارچه‌سازی OpenViking",
   "settings.memory.ov.verified":
     "اتصال تأیید شد (نسخه سرور {version}). لایه حافظه داخلی خاموش می‌ماند و تمام حافظه بر عهده OpenViking است.",
+  "settings.memory.ov.restartHint":
+    "یکپارچه‌سازی OpenViking ذخیره شد؛ برای اعمال، برنامه را دوباره راه‌اندازی کنید.",
   "settings.memory.ov.notVerified":
     "اتصال هنوز تأیید نشده است. اگر OpenViking در دسترس نباشد، خطا گزارش می‌شود و به حافظه محلی بازگشتی انجام نمی‌شود.",
   "settings.memoryDescription":
