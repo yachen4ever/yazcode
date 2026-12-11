@@ -7,5 +7,15 @@ export * from "./retry-policy.js";
 export * from "./workflow-model-failure-policy.js";
 export * from "./transform.js";
 export * from "./tool-transform.js";
+<<<<<<< ours
 export * from "./official-coding-plan-gateway.js";
 export * from "./vision-bridge.js";
+||||||| base
+export * from "./official-coding-plan-gateway.js";
+=======
+export { createProviderEndpointRoutingPort } from "./endpoint-routing-edition/index.js";
+export type { ProviderEndpointRoutingFactoryOptions } from "./provider-endpoint-routing-options.js";
+export * from "./provider-endpoint-routing-fetch.js";
+export { createModelRequestSecurityState } from "./request-security-edition/index.js";
+export type { ModelRequestSecurityState } from "./request-security.js";
+>>>>>>> upstream

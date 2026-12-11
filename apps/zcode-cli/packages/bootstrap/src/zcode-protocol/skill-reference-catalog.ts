@@ -29,9 +29,18 @@ export async function getSkillReferenceCatalog(
   // 每次新打开引用面板都读取当前 workspace catalog。
   const outcome = await listZCodeSkills({
     env: context.deps.env,
+    includeVisualize: true,
     logger: context.logger,
+<<<<<<< ours
     // 引用面板由协议宿主承载：visualize 技能目录在这里可见，普通 CLI 扫描仍过滤。
     includeVisualize: true,
+||||||| base
+=======
+    pluginPreparation: context.deps?.pluginPreparation,
+    pluginDiscovery: context.deps?.pluginDiscovery,
+    workspaceIdentity: params.workspace.workspaceIdentity,
+    remoteSessionId: params.workspace.remoteSessionId,
+>>>>>>> upstream
     workingDirectory: params.workspace.workspacePath,
   });
   return toResult("workspace", outcome);

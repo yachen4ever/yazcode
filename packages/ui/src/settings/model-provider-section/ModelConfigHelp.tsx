@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button.js";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 
-type ModelConfigHelpField =
+export type ModelConfigHelpField =
   | "contextWindow"
   | "maxOutputTokens"
   | "inputModalities"
@@ -46,7 +46,7 @@ export function ModelConfigHelp({ field }: { field: ModelConfigHelpField }) {
           type="button"
           size="icon-sm"
           variant="ghost"
-          className="ms-1 size-6 align-middle text-foreground-subtle"
+          className="ml-1 size-6 align-middle text-foreground-subtle"
           data-model-help={field}
           aria-label={intl.formatMessage(
             { id: "settings.modelProvider.fieldHelp" },
@@ -81,7 +81,7 @@ export function ModelConfigHelp({ field }: { field: ModelConfigHelpField }) {
         <div className="space-y-2">
           {copy.split("\n\n").map((paragraph, index) =>
             paragraph.startsWith("- ") ? (
-              <ul key={index} className="list-disc space-y-1 ps-4">
+              <ul key={index} className="list-disc space-y-1 pl-4">
                 {paragraph.split("\n").map((line, lineIndex) => (
                   <li key={lineIndex}>{emphasis(line.slice(2))}</li>
                 ))}

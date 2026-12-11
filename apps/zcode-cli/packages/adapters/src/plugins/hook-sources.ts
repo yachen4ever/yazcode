@@ -1,10 +1,16 @@
-import { readFileSync, realpathSync } from "node:fs";
+import { readFile, realpath } from "node:fs/promises";
 import { join } from "node:path";
-import type { HookEventName, PluginDiagnostic } from "@zcode/contracts";
+import type { HookEventName, HookPluginContext, PluginDiagnostic } from "@zcode/contracts";
 import { HookEventName as HookEventNameValue } from "@zcode/contracts";
-import { fileExists, isRecord, resolveInside } from "./helpers.js";
+import {
+  fileExistsAsync,
+  isRecord,
+  resolveInside,
+  rethrowPluginMaterialInterrupt,
+} from "./helpers.js";
 import type { LoadedPlugin } from "./types.js";
 
+<<<<<<< ours
 const STANDARD_HOOKS_PATH = join("hooks", "hooks.json");
 /**
  * Codex 插件规范把 hooks 放在插件根 `hooks.json`；ZCodium 原实现只探测
@@ -14,10 +20,15 @@ const STANDARD_HOOKS_PATH = join("hooks", "hooks.json");
  * 以 `hooks/hooks.json` 为准，避免两份 hook 同时触发。
  */
 const CODEX_HOOKS_PATH = "hooks.json";
+||||||| base
+const STANDARD_HOOKS_PATH = join("hooks", "hooks.json");
+=======
+export const STANDARD_HOOKS_PATH = join("hooks", "hooks.json");
+>>>>>>> upstream
 
 const SUPPORTED_HOOK_EVENTS = new Set<string>(Object.values(HookEventNameValue));
 
-interface PluginHookSource {
+export interface PluginHookSource {
   rawHooks: unknown;
   sourcePath: string;
   wrapper: boolean;
@@ -27,15 +38,16 @@ interface PluginHookSource {
  * 统一发现插件 hook 来源文件，避免详情枚举和真实 loader 对 `hooks/hooks.json`
  * 与 `manifest.hooks` 的读取口径漂移。
  */
-export function listPluginHookSources(input: {
+export async function listPluginHookSources(input: {
   diagnostics: PluginDiagnostic[];
   loaded: LoadedPlugin;
-}): PluginHookSource[] {
+}): Promise<PluginHookSource[]> {
   const sources: PluginHookSource[] = [];
   const loadedHookPaths = new Set<string>();
   const standardHooksPath = join(input.loaded.rootPath, STANDARD_HOOKS_PATH);
   const codexHooksPath = join(input.loaded.rootPath, CODEX_HOOKS_PATH);
 
+<<<<<<< ours
   // 优先 ZCode/Claude 约定的 hooks/hooks.json；缺席时回退到 Codex 的根 hooks.json。
   let primaryHooksPath: string | undefined;
   if (fileExists(standardHooksPath)) {
@@ -46,13 +58,29 @@ export function listPluginHookSources(input: {
 
   if (primaryHooksPath) {
     const source = loadPluginHookSource({
+||||||| base
+  if (fileExists(standardHooksPath)) {
+    const source = loadPluginHookSource({
+=======
+  if (
+    await (input.loaded.materials?.fileExists(standardHooksPath) ??
+      fileExistsAsync(standardHooksPath))
+  ) {
+    const source = await loadPluginHookSource({
+>>>>>>> upstream
       diagnostics: input.diagnostics,
       loaded: input.loaded,
       path: primaryHooksPath,
     });
     if (source) {
       sources.push(source);
+<<<<<<< ours
       loadedHookPaths.add(realpathOrSelf(primaryHooksPath));
+||||||| base
+      loadedHookPaths.add(realpathOrSelf(standardHooksPath));
+=======
+      loadedHookPaths.add(await realpathOrSelf(standardHooksPath));
+>>>>>>> upstream
     }
   }
 
@@ -73,7 +101,9 @@ export function listPluginHookSources(input: {
         });
         continue;
       }
-      if (!fileExists(hookFilePath)) {
+      if (
+        !(await (input.loaded.materials?.fileExists(hookFilePath) ?? fileExistsAsync(hookFilePath)))
+      ) {
         input.diagnostics.push({
           code: "plugin_hook_read_failed",
           message: `Plugin hooks file not found: ${hookSpec}`,
@@ -84,7 +114,7 @@ export function listPluginHookSources(input: {
         continue;
       }
 
-      const realPath = realpathOrSelf(hookFilePath);
+      const realPath = await realpathOrSelf(hookFilePath);
       if (loadedHookPaths.has(realPath)) {
         input.diagnostics.push({
           code: "plugin_hook_invalid",
@@ -96,7 +126,7 @@ export function listPluginHookSources(input: {
         continue;
       }
 
-      const source = loadPluginHookSource({
+      const source = await loadPluginHookSource({
         diagnostics: input.diagnostics,
         loaded: input.loaded,
         path: hookFilePath,
@@ -119,13 +149,13 @@ export function listPluginHookSources(input: {
 }
 
 /** 只抽取 hook 事件名，供 `plugins/describe` 展示；不会构造可执行 hook。 */
-export function listPluginHookEventNames(input: {
+export async function listPluginHookEventNames(input: {
   diagnostics: PluginDiagnostic[];
   loaded: LoadedPlugin;
-}): HookEventName[] {
+}): Promise<HookEventName[]> {
   const eventNames: HookEventName[] = [];
   const seen = new Set<string>();
-  for (const source of listPluginHookSources(input)) {
+  for (const source of await listPluginHookSources(input)) {
     const hooksRoot = source.wrapper
       ? isRecord(source.rawHooks)
         ? source.rawHooks.hooks
@@ -162,18 +192,21 @@ export function listPluginHookEventNames(input: {
   return eventNames;
 }
 
-function loadPluginHookSource(input: {
+async function loadPluginHookSource(input: {
   diagnostics: PluginDiagnostic[];
   loaded: LoadedPlugin;
   path: string;
-}): PluginHookSource | null {
+}): Promise<PluginHookSource | null> {
   try {
     return {
-      rawHooks: JSON.parse(readFileSync(input.path, "utf8")) as unknown,
+      rawHooks: input.loaded.materials
+        ? await input.loaded.materials.json(input.path)
+        : (JSON.parse(await readFile(input.path, "utf8")) as unknown),
       sourcePath: input.path,
       wrapper: true,
     };
   } catch (error) {
+    rethrowPluginMaterialInterrupt(error);
     input.diagnostics.push({
       code: "plugin_hook_read_failed",
       message:
@@ -186,10 +219,24 @@ function loadPluginHookSource(input: {
   }
 }
 
-function realpathOrSelf(path: string): string {
+async function realpathOrSelf(path: string): Promise<string> {
   try {
-    return realpathSync(path);
+    return await realpath(path);
   } catch {
     return path;
   }
+}
+
+export function createHookPluginContext(
+  loaded: LoadedPlugin,
+  dataPath: string,
+  sourcePath?: string,
+): HookPluginContext {
+  return {
+    dataPath,
+    id: loaded.id,
+    name: loaded.manifest.name,
+    rootPath: loaded.rootPath,
+    ...(sourcePath ? { sourcePath } : {}),
+  };
 }

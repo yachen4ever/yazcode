@@ -1,6 +1,6 @@
 {
   "name": "@zcode/zcode-cua",
-  "version": "0.6.3",
+  "version": "0.6.6",
   "private": true,
   "description": "ZCode Computer Use runtime adapter over @trycua/cua-driver. Without an injected driver client the runtime stays fail-closed.",
   "license": "Apache-2.0",
@@ -58,6 +58,10 @@
       "types": "./broker-server.d.ts",
       "import": "./broker-server.js"
     },
+    "./broker/in-process": {
+      "types": "./broker-in-process.d.ts",
+      "import": "./broker-in-process.js"
+    },
     "./broker/ports": {
       "types": "./broker-ports.d.ts",
       "import": "./broker-ports.js"
@@ -74,6 +78,7 @@
       "types": "./broker-helper-health.d.ts",
       "import": "./broker-helper-health.js"
     }
+<<<<<<< ours
   },
   "scripts": {
     "test": "node --test \"test/**/*.test.mjs\"",
@@ -82,4 +87,16 @@
   "dependencies": {
     "@trycua/cua-driver": "0.28.2"
   }
+||||||| base
+  }
+=======
+  },
+  "scripts": {
+    "build": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.27.1"
+  },
+  "zcodeCuaPlaceholder": true
+>>>>>>> upstream
 }

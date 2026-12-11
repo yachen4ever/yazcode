@@ -20,13 +20,24 @@ import { recordModelUsageFact } from "./usage-observability.js";
 import { createRuntimeModel } from "./runtime-model.js";
 import { normalizeStreamError } from "../helpers/index.js";
 import { auxiliaryModelOptions } from "../../model/auxiliary-model-options.js";
+<<<<<<< ours
 import { ModelRetryBudget } from "@zcode/contracts";
+||||||| base
+=======
+import { INPUT_PREDICTION_QUERY_SOURCE } from "./input-prediction-sidecar.js";
+>>>>>>> upstream
 
 const WORKSPACE_GENERATE_TEXT_TIMEOUT_MS = 60_000;
+<<<<<<< ours
 const CONNECTIVITY_PROBE_MAX_OUTPUT_TOKENS = 1;
 // 探测专属上限：黑洞/挂起 URL 在该窗口被截断，与 UI 侧 probeProviderConnectivity
 // 的 10s 兜底对齐；正常端点毫秒级完成，不受影响（issue #12 实测正常档 31ms）。
 const CONNECTIVITY_PROBE_TIMEOUT_MS = 10_000;
+||||||| base
+const CONNECTIVITY_PROBE_MAX_OUTPUT_TOKENS = 1;
+=======
+const CONNECTIVITY_PROBE_MAX_OUTPUT_TOKENS = 512;
+>>>>>>> upstream
 // 探测请求使用固定最小 prompt，避免多余推理开销；不可改写角色、文本或混入会话历史。
 const CONNECTIVITY_PROBE_SYSTEM = "You are ZCode connectivity probe.";
 const CONNECTIVITY_PROBE_USER = "hi";
@@ -58,12 +69,15 @@ export async function testModelConnectivity(
   input: ModelConnectivityTestInput,
   options?: { abortSignal?: AbortSignal; traceContext?: TraceContext },
 ): Promise<void> {
-  const baseModel = createRuntimeModel(this, { selection: input.selection });
-  // 连接探测不需要生成正文；复用辅助生成的 5,000 预算会等待多余推理和输出。
-  // 独立限制为 1 Token，仍使用最低公开档位，不改变其他辅助调用的预算。
+  const baseModel = createRuntimeModel(this, { selection: input.selection, scope: "workspace" });
+  // 1 Token 会被部分上游的输出下限校验拒绝；连接测试以独立的 512 预算为目标。
+  // 预算不能超过模型上限，否则合法的小容量模型会在本地 bind 时失败，无法发出请求。
   const model = baseModel.bind({
     reasoningLevel: baseModel.optionSpecs.reasoningLevel.values[0]!,
-    maxOutputTokens: CONNECTIVITY_PROBE_MAX_OUTPUT_TOKENS,
+    maxOutputTokens: Math.min(
+      CONNECTIVITY_PROBE_MAX_OUTPUT_TOKENS,
+      baseModel.optionSpecs.maxOutputTokens.max,
+    ),
   });
   // 探测禁止失败重试（26.5.7 前置调查 issue #12）：连接拒绝等 NetworkError 在物理层
   // 毫秒级失败，默认重试预算（10 次重试、2s→60s 退避）会把即时拒绝拖满退避曲线——
@@ -88,14 +102,20 @@ export async function testModelConnectivity(
       { role: "user", content: CONNECTIVITY_PROBE_USER },
     ],
   };
+  using statusSink = this.createModelStatusSink(traceContext, []);
   let finished = false;
   await runWithModelInvocationContext(
     {
       metadata: traceContextToLogContext(traceContext),
-      modelRequestSessionType: "other",
       modelCall: { operation: "workspace_generate_text" },
+<<<<<<< ours
       modelRetryBudget: ModelRetryBudget.Single,
       statusSink: this.createModelStatusSink(traceContext, []),
+||||||| base
+      statusSink: this.createModelStatusSink(traceContext, []),
+=======
+      statusSink,
+>>>>>>> upstream
       traceContext,
       refreshRuntimeHeadersBeforeAttempt: createRefreshRuntimeHeadersBeforeModelAttempt(this, {
         abortSignal,
@@ -156,10 +176,11 @@ async function generateWorkspaceTextImpl(
   assertWorkspaceModelInput(input);
   const requestedSelection = input.selection;
   const querySource = input.querySource.trim() || "workspace_generate_text";
-  const baseModel = createRuntimeModel(this, { selection: requestedSelection });
+  const baseModel = createRuntimeModel(this, { selection: requestedSelection, scope: "workspace" });
   // 辅助请求需要的是最低公开档位，不是扫描 off/nothink 等名称后强制关闭。
+  // 输入预测按键触发、要求低延迟，同样走最低档位。
   const model =
-    querySource === GIT_COMMIT_MESSAGE_QUERY_SOURCE
+    querySource === GIT_COMMIT_MESSAGE_QUERY_SOURCE || querySource === INPUT_PREDICTION_QUERY_SOURCE
       ? baseModel.bind(auxiliaryModelOptions(baseModel))
       : baseModel;
   const baseTraceContext = options?.traceContext ?? this.rootTraceContext;
@@ -207,10 +228,10 @@ async function generateWorkspaceTextImpl(
       : { options: { maxOutputTokens: requestMaxOutputTokens } }),
   };
 
+  using statusSink = this.createModelStatusSink(modelTraceContext, events);
   const result = await runWithModelInvocationContext(
     {
       metadata: traceContextToLogContext(modelTraceContext),
-      modelRequestSessionType: "other" as const,
       modelCall: {
         operation:
           querySource === GIT_COMMIT_MESSAGE_QUERY_SOURCE
@@ -220,7 +241,7 @@ async function generateWorkspaceTextImpl(
           ? { reasoning: { requestedLevel: model.options.reasoningLevel } }
           : {}),
       },
-      statusSink: this.createModelStatusSink(modelTraceContext, events),
+      statusSink,
       traceContext: modelTraceContext,
       refreshRuntimeHeadersBeforeAttempt: createRefreshRuntimeHeadersBeforeModelAttempt(this, {
         abortSignal,

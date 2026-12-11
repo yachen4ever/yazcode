@@ -5,18 +5,25 @@
   <p><strong>ZCode → ZCodium 审计脉络的私人工作 agent 发行版</strong></p>
 </div>
 
-> yazcode 是一个**私人使用**的 AI 工作区发行版：以 ZCode 为底座，面向桌面、浏览器与终端三端，覆盖编程、办公文档、数据分析与桌面自动化。所有数据落在本地，运行不依赖任何官方服务。
-
-## 底座：ZCode
-
-yazcode 的底座是 [ZCode](https://github.com/zai-org/ZCode)——Z.ai 于 2026 年 9 月开源的编程 Agent。底座提供的产品形态在本仓库中原样保留：
+ZCode 是 AI 编程工作台，提供桌面应用、浏览器界面和终端 Agent。本仓库包含客户端、后端服务、共享 UI，以及 Agent CLI 与运行时源码。
 
 - **一个 Agent，三种界面**：Electron 桌面端、浏览器工作区和 `yazcode` 终端 TUI 共用同一个 Agent 运行时与会话；支持 SSH 远程主机与手机浏览器远控。
 - **会规划、会改、会跑、会验证**：文件改动用 diff 呈现，终端命令带上下文；每一次编辑、命令和工具调用都可以要求审批——仅本次允许、本项目内一直允许，或完全放行。
 - **多智能体协作**：子代理、动态工作流、技能与定时自动化。
 - **插件、技能与 MCP**：内置技能与插件体系，各自独立开关；支持第三方插件市场。
 
-## 底座之上的变动
+- **2026-11-23**：更新至 ZCode v4.0.0 版本。
+- 2026-11-12：更新至 ZCode v3.18.2 版本。
+- 2026-11-12：更新至 ZCode v3.18.1 版本。
+- 2026-11-11：更新至 ZCode v3.18.0 版本。
+- 2026-11-03：更新至 ZCode v3.17.2 版本。
+- 2026-10-30：更新至 ZCode v3.17.1 版本。
+- 2026-10-29：更新至 ZCode v3.17.0 版本。
+- 2026-10-19：更新至 ZCode v3.16.2 版本。
+- 2026-10-16：更新至 ZCode v3.16.1 版本。
+- 2026-10-16：更新至 ZCode v3.15.4 版本。
+- 2026-10-10：更新至 ZCode v3.15.1 版本。
+- 2026-9-23：更新至 ZCode v3.14.3 版本。
 
 yazcode 在底座之上做了两类变动：**从其他开源仓库引入**（每项注明来源与许可）与 **yazcode 自研**。完整来源与修订声明见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
 
@@ -78,7 +85,19 @@ chmod +x yazcode-*-linux-x86_64.AppImage   # arm64 构建对应 -arm64 包
 
 ### CLI 发行包（.tar.gz）
 
+<<<<<<< ours
 自包含 bundle（TUI + Web + Agent），需要 Node.js 24；安装脚本与运行时代码都可以在本仓库审阅：
+||||||| base
+### CLI 源码开发
+
+直接开发 TUI 或 Agent 时，运行源码入口：
+=======
+### CLI 源码开发
+
+CLI 的模型配置、非交互调用、工具与扩展、批量评测和轨迹记录见 [CLI 使用指南](apps/zcode-cli/docs/usage/README.md)。
+
+直接开发 TUI 或 Agent 时，运行源码入口：
+>>>>>>> upstream
 
 ```bash
 tar -xzf yazcode-*.tar.gz && cd yazcode
@@ -86,7 +105,45 @@ tar -xzf yazcode-*.tar.gz && cd yazcode
 yazcode --help
 ```
 
+<<<<<<< ours
 ## 从源码构建
+||||||| base
+这个入口直接运行 Agent CLI，不经过发行包的 `--web` 分流。开发 Web 用 `pnpm dev:web`；验证统一的 `zcode` 命令，用下方解压后的 `bin/zcode.mjs`。
+
+## 配置
+
+根目录 [.env.example](.env.example) 提供服务地址与构建配置示例，可按需复制到 `.env`，本地覆盖放入 `.env.local`。Desktop 的开发环境通过 `dev:desktop:test` / `dev:desktop:prod` 选择。
+
+| 配置                                 | 用途                                             |
+| ------------------------------------ | ------------------------------------------------ |
+| `ZCODE_DATA_BASE_DIR`                | 应用数据基目录，数据写入其下的 `.zcode/`         |
+| `ZCODE_SERVER_WORKSPACE`             | Web 后端的工作区路径                             |
+| `ZCODE_BUILTIN_PROVIDER_CONFIG_FILE` | 本地 Provider 配置文件路径；未设置时使用内置配置 |
+| `ZCODE_DIST_BASE_URL`                | 命令行安装脚本使用的下载根地址                   |
+
+运行时变量可在启动命令的环境中显式设置。随客户端发布的默认配置见 [config/README.md](config/README.md)。
+=======
+这个入口直接运行 Agent CLI，不经过发行包的 `--web` 分流。开发 Web 用 `pnpm dev:web`；验证统一的 `zcode` 命令，用下方解压后的 `bin/zcode.mjs`。
+
+### UI Plugin 开发
+
+参见 [UI Plugin：能力、API 与调试](UI_PLUGIN.md)，从 Excalidraw 的画布协作示例开始，了解插件安装更新、页面 API 和宿主联调入口。
+
+**向 `zcode-plugins` 提交插件 PR 时，必须在 PR 模板中声明是否为 UI Plugin，并填写插件名称。** 判断标准见[提交 PR 时声明插件类型](UI_PLUGIN.md#提交-pr-时声明插件类型)。
+
+## 配置
+
+根目录 [.env.example](.env.example) 提供服务地址与构建配置示例，可按需复制到 `.env`，本地覆盖放入 `.env.local`。Desktop 的开发环境通过 `dev:desktop:test` / `dev:desktop:prod` 选择。
+
+| 配置                                 | 用途                                             |
+| ------------------------------------ | ------------------------------------------------ |
+| `ZCODE_DATA_BASE_DIR`                | 应用数据基目录，数据写入其下的 `.zcode/`         |
+| `ZCODE_SERVER_WORKSPACE`             | Web 后端的工作区路径                             |
+| `ZCODE_BUILTIN_PROVIDER_CONFIG_FILE` | 本地 Provider 配置文件路径；未设置时使用内置配置 |
+| `ZCODE_DIST_BASE_URL`                | 命令行安装脚本使用的下载根地址                   |
+
+运行时变量可在启动命令的环境中显式设置。随客户端发布的默认配置见 [config/README.md](config/README.md)。
+>>>>>>> upstream
 
 依赖：Git、Node.js **24.14.0**、pnpm **10.33.2**——[mise.toml](mise.toml) 是工具版本唯一事实源（`mise install` 一键装好）。
 

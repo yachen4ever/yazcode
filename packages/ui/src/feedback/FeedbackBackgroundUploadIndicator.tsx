@@ -28,7 +28,7 @@ interface FeedbackBackgroundUploadIndicatorProps {
   feedbackDialogOpen: boolean;
 }
 
-interface FeedbackBackgroundUploadIndicatorViewProps {
+export interface FeedbackBackgroundUploadIndicatorViewProps {
   status: FeedbackSubmissionJobStatus;
   progress: FeedbackSubmissionProgressState;
   ticketId?: string;
@@ -39,18 +39,18 @@ interface FeedbackBackgroundUploadIndicatorViewProps {
   defaultExpanded?: boolean;
 }
 
-function shouldOpenExistingFeedbackTicket(
+export function shouldOpenExistingFeedbackTicket(
   status: FeedbackSubmissionJobStatus,
   ticketId: string | undefined,
 ): ticketId is string {
   return Boolean(ticketId) && (status === "success" || status === "error");
 }
 
-type FeedbackBackgroundOpenTarget =
+export type FeedbackBackgroundOpenTarget =
   | { kind: "submission"; jobId: string }
   | { kind: "ticket"; ticketId: string };
 
-function getFeedbackBackgroundOpenTarget(
+export function getFeedbackBackgroundOpenTarget(
   job: Pick<FeedbackSubmissionJobSnapshot, "id" | "status" | "ticketId">,
 ): FeedbackBackgroundOpenTarget {
   if (shouldOpenExistingFeedbackTicket(job.status, job.ticketId)) {
@@ -82,7 +82,7 @@ export function FeedbackBackgroundUploadIndicator({
   }
 
   return (
-    <div className="pointer-events-none fixed end-3 bottom-3 z-[9998] flex max-h-[calc(100vh-1.5rem)] max-w-[calc(100vw-1.5rem)] flex-col items-end gap-2 overflow-y-auto sm:end-4 sm:bottom-4">
+    <div className="pointer-events-none fixed right-3 bottom-3 z-[9998] flex max-h-[calc(100vh-1.5rem)] max-w-[calc(100vw-1.5rem)] flex-col items-end gap-2 overflow-y-auto sm:right-4 sm:bottom-4">
       {jobs.map((job) => (
         <FeedbackBackgroundUploadJobCard
           key={job.id}
@@ -141,7 +141,7 @@ function FeedbackBackgroundUploadJobCard({
   );
 }
 
-function FeedbackBackgroundUploadIndicatorView({
+export function FeedbackBackgroundUploadIndicatorView({
   status,
   progress,
   ticketId,
@@ -188,7 +188,7 @@ function FeedbackBackgroundUploadIndicatorView({
         <button
           type="button"
           onClick={onOpen}
-          className="min-w-0 flex-1 rounded-md text-start outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           aria-label={intl.formatMessage({ id: "feedback.background.open" })}
         >
           <div className="min-w-0 truncate text-ui-base font-medium leading-5 text-foreground">
@@ -238,7 +238,7 @@ function FeedbackBackgroundUploadIndicatorView({
           >
             {expanded ? <ChevronDown className="size-3" /> : <ChevronUp className="size-3" />}
           </Button>
-          {/* paused-log 只能继续上传；如果允许隐藏，会把等待用户动作的后台 job 变成不可恢复的悬挂状态。*/}
+          {/* Bugfix: paused-log 只能继续上传；如果允许隐藏，会把等待用户动作的后台 job 变成不可恢复的悬挂状态。 */}
           {!isPaused ? (
             <Button
               type="button"
@@ -255,11 +255,11 @@ function FeedbackBackgroundUploadIndicatorView({
       </div>
       <div className={cn("bg-border", expanded ? "h-1" : "h-0.5")}>
         {progress.indeterminate ? (
-          <div className="h-full w-1/3 animate-pulse rounded-e-full bg-primary" />
+          <div className="h-full w-1/3 animate-pulse rounded-r-full bg-primary" />
         ) : (
           <div
             className={cn(
-              "h-full rounded-e-full transition-[width] duration-200",
+              "h-full rounded-r-full transition-[width] duration-200",
               isError
                 ? "bg-destructive"
                 : isSuccess

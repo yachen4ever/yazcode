@@ -35,12 +35,16 @@ interface ElicitationDialogProps {
   onFormDraftChange?: (requestId: string, draft: ElicitationFormDraft) => void;
 }
 
-type ElicitationAutoResolutionSnoozeSource = "panelHover" | "answer" | "navigation" | "countdown";
+export type ElicitationAutoResolutionSnoozeSource =
+  | "panelHover"
+  | "answer"
+  | "navigation"
+  | "countdown";
 
 const ELICITATION_FINAL_MINUTE_MS = 60_000;
 const PLAN_APPROVAL_APPROVE_VALUE = "approve";
 
-function getElicitationCountdownSeconds(
+export function getElicitationCountdownSeconds(
   autoResolution: InteractionAutoResolution | undefined,
   now: number,
 ): number | null {
@@ -98,18 +102,18 @@ function useElicitationCountdownSeconds(autoResolution: InteractionAutoResolutio
   return getElicitationCountdownSeconds(autoResolution, clockNow);
 }
 
-interface NormalizedElicitationQuestion extends ZCodeElicitationQuestion {
+export interface NormalizedElicitationQuestion extends ZCodeElicitationQuestion {
   key: string;
 }
 
-interface AnswerDraft {
+export interface AnswerDraft {
   selectedValues: string[];
   customAnswer: string;
 }
 
-type DraftState = Record<string, AnswerDraft>;
+export type DraftState = Record<string, AnswerDraft>;
 
-type ElicitationCustomInputKeyAction =
+export type ElicitationCustomInputKeyAction =
   | "advance"
   | "submit"
   | "previous"
@@ -117,7 +121,7 @@ type ElicitationCustomInputKeyAction =
   | "previousOption"
   | "nextOption";
 
-function resolveElicitationCustomInputKeyAction(event: {
+export function resolveElicitationCustomInputKeyAction(event: {
   key: string;
   advanceKind?: "next" | "submit";
   ctrlKey?: boolean;
@@ -157,7 +161,7 @@ function resolveElicitationCustomInputKeyAction(event: {
   return null;
 }
 
-function normalizeElicitationQuestions(
+export function normalizeElicitationQuestions(
   request: ZCodeElicitationRequest,
 ): NormalizedElicitationQuestion[] {
   const sourceQuestions =
@@ -196,7 +200,7 @@ function isPlanApprovalElicitationRequest(request: ZCodeElicitationRequest): boo
   );
 }
 
-function createInitialElicitationDrafts(
+export function createInitialElicitationDrafts(
   questions: readonly NormalizedElicitationQuestion[],
   request: ZCodeElicitationRequest,
 ): DraftState {
@@ -265,7 +269,7 @@ function getQuestionAnswers(question: NormalizedElicitationQuestion, drafts: Dra
   return [...draft.selectedValues, ...(customAnswer ? [customAnswer] : [])];
 }
 
-function buildElicitationResponseContent(
+export function buildElicitationResponseContent(
   questions: readonly NormalizedElicitationQuestion[],
   drafts: DraftState,
 ): Record<string, unknown> {
@@ -298,7 +302,7 @@ function buildElicitationResponseContent(
   return content;
 }
 
-function updateElicitationDraftsForOption(
+export function updateElicitationDraftsForOption(
   drafts: DraftState,
   question: NormalizedElicitationQuestion,
   optionValue: string,
@@ -321,7 +325,7 @@ function updateElicitationDraftsForOption(
   };
 }
 
-function getElicitationQuestionAdvanceKind(
+export function getElicitationQuestionAdvanceKind(
   questions: readonly NormalizedElicitationQuestion[],
   questionIndex: number,
 ): "next" | "submit" {
@@ -761,7 +765,7 @@ function ElicitationDialogContent({
         onFocus={() => setActiveOptionIndex(index)}
         onKeyDown={handleOptionKeyDown}
         className={cn(
-          "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-start outline-none transition-colors focus-visible:bg-hover",
+          "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left outline-none transition-colors focus-visible:bg-hover",
           isSelected ? "bg-selected" : isActive ? "bg-hover" : "hover:bg-hover",
         )}
       >
@@ -786,13 +790,13 @@ function ElicitationDialogContent({
             {index + 1}.
           </span>
         )}
-        {/* 界面字号可动态增大，固定 20px 行高会让大字号文字贴边或裁切。*/}
+        {/* 修复原因：界面字号可动态增大，固定 20px 行高会让大字号文字贴边或裁切。 */}
         <span className="min-w-0 flex-1 text-ui-base leading-normal">
           <span className="text-ui-base font-medium leading-normal text-foreground">
             {optionLabel}
           </span>
           {optionDescription ? (
-            <span className="ms-2 text-ui-base leading-normal text-foreground-subtle">
+            <span className="ml-2 text-ui-base leading-normal text-foreground-subtle">
               {optionDescription}
             </span>
           ) : null}
@@ -958,7 +962,7 @@ function ElicitationDialogContent({
 
   return (
     <div className="w-full shrink-0">
-      {/* 手机远控视口较短，长问题和多选项会把按钮顶出弹窗；卡片限高后让内容区内部滚动。*/}
+      {/* Bugfix: 手机远控视口较短，长问题和多选项会把按钮顶出弹窗；卡片限高后让内容区内部滚动。 */}
       <div
         ref={cardRef}
         tabIndex={activeOptionIndex < 0 ? 0 : -1}
@@ -971,22 +975,21 @@ function ElicitationDialogContent({
           <div
             data-elicitation-dialog-body="true"
             className={cn(
-              "flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain pe-1",
+              "flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain pr-1",
               !isDialogExpanded ? "max-md:hidden" : undefined,
             )}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1 text-ui-base font-medium leading-5">
-                <InteractionRequestOriginBadge origin={request.origin} className="me-2" />
                 {titleHeader ? (
                   <Badge
                     variant="outline"
-                    className="me-2 max-w-40 align-baseline text-ui-base truncate"
+                    className="mr-2 max-w-40 align-baseline text-ui-base truncate"
                   >
                     {titleHeader}
                   </Badge>
                 ) : null}
-                {/* 问题不能只放在会截断的标题行；移动端没有 hover，必须在 tag 后直接完整可读。*/}
+                {/* Bugfix: 问题不能只放在会截断的标题行；移动端没有 hover，必须在 tag 后直接完整可读。 */}
                 <span
                   title={titleQuestion}
                   className={cn(
@@ -998,6 +1001,7 @@ function ElicitationDialogContent({
                 >
                   {titleQuestion}
                 </span>
+                <InteractionRequestOriginBadge origin={request.origin} className="mt-2" />
                 {shouldOfferQuestionCollapse ? (
                   <Button
                     type="button"
@@ -1097,7 +1101,7 @@ function ElicitationDialogContent({
               <button
                 type="button"
                 onClick={() => setIsDialogExpanded(true)}
-                className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1 py-0.5 text-start text-ui-base font-medium text-foreground hover:bg-hover"
+                className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1 py-0.5 text-left text-ui-base font-medium text-foreground hover:bg-hover"
               >
                 {titleHeader ? (
                   <Badge

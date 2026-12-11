@@ -1,5 +1,7 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
+import { readFile, readdir } from "node:fs/promises";
+import { basename, join, resolve } from "node:path";
+import { parseRuntimeSubagentConfig } from "./runtime-subagents/index.js";
 import { migrateUserSubagentMarkdown, migrateSubagentStateFile } from "@zcode/shared/node";
 import { additionalDirectoryNamespace } from "@zcode/contracts";
 import {
@@ -9,12 +11,10 @@ import {
 } from "@zcode/core";
 import type { Logger, PluginMetadata } from "@zcode/contracts";
 import {
-  createAgentStateId,
   createPluginAgentStateId,
   parsePluginSubagentModelSelectionOverrides,
   modelSelectionSchema,
   type BuiltInSubagentModelSelectionOverrides,
-  type BuiltInSubagentName,
   type PluginSubagentModelSelectionOverrides,
 } from "@zcode/shared";
 
@@ -22,12 +22,17 @@ interface LoadZCodeAgentProfilesInput {
   logger?: Logger;
   storageRoot: string;
   workingDirectory: string;
+<<<<<<< ours
   /**
    * 多目录项目附加目录（docs/specs/multi-root-projects.md 信任边界白名单）：
    * 仅 subagents 发现消费——每目录追加 `.zcode/agents` project 根，
    * 来自附加目录的 profile 名做 `<basename>:<name>` 前缀（与插件 agent 同机制）。
    */
   additionalDirectories?: readonly string[];
+||||||| base
+=======
+  additionalDirectories?: readonly string[];
+>>>>>>> upstream
 }
 
 interface LoadZCodeAgentProfilesResult {
@@ -58,6 +63,7 @@ export async function loadZCodeAgentProfiles(
 ): Promise<LoadZCodeAgentProfilesResult> {
   const migration = await migrateUserSubagentMarkdown(join(input.storageRoot, "agents"));
   await migrateSubagentStateFile(join(input.storageRoot, "v2", "agents-state.json"));
+<<<<<<< ours
   const workingDirectory = input.workingDirectory;
   // 多目录项目附加目录（信任边界白名单）：project 作用域根，namespace = basename(目录)，
   // profile 名做前缀限定来源；permissionMode 剥离与 cwd 项目根同款生效（sanitizeProjectAgentProfile）。
@@ -75,7 +81,26 @@ export async function loadZCodeAgentProfiles(
     { path: join(input.storageRoot, "agents"), source: "user" },
     { path: join(workingDirectory, ".zcode", "agents"), source: "project" },
     ...additionalRoots,
+||||||| base
+  const roots = [
+    { path: join(input.storageRoot, "agents"), source: "user" as const },
+    { path: join(input.workingDirectory, ".zcode", "agents"), source: "project" as const },
+=======
+  const roots: Array<{ path: string; source: "user" | "project"; namespace?: string }> = [
+    { path: join(input.storageRoot, "agents"), source: "user" as const },
+    { path: join(input.workingDirectory, ".zcode", "agents"), source: "project" as const },
+>>>>>>> upstream
   ];
+  for (const directory of new Set(
+    (input.additionalDirectories ?? []).map((path) => resolve(path)),
+  )) {
+    if (directory === resolve(input.workingDirectory)) continue;
+    roots.push({
+      path: join(directory, ".zcode", "agents"),
+      source: "project",
+      namespace: basename(directory),
+    });
+  }
   const diagnostics: AgentProfileParseDiagnostic[] = [];
   for (const failure of migration.failures) {
     diagnostics.push({
@@ -89,6 +114,7 @@ export async function loadZCodeAgentProfiles(
       error: String(failure.error),
     });
   }
+<<<<<<< ours
   const agentState = readAgentState(input.storageRoot);
   const profiles: AgentProfile[] = [];
 
@@ -128,48 +154,104 @@ export async function loadZCodeAgentProfiles(
     diagnosticCount: diagnostics.length,
     module: "bootstrap.subagents",
     profileCount: profiles.length,
-  });
+||||||| base
+  const agentState = readAgentState(input.storageRoot);
+  const profiles: AgentProfile[] = [];
 
-  return {
-    builtInModelSelectionOverrides: agentState.builtInModelSelectionOverrides,
-    pluginAgentModelSelectionOverrides: agentState.pluginAgentModelSelectionOverrides,
-    diagnostics,
-    profiles,
-  };
-}
-
-function sanitizeProjectAgentProfile(profile: AgentProfile): AgentProfile {
-  if (profile.source !== "project" || profile.permissionMode === undefined) {
-    return profile;
+  for (const root of roots) {
+    for (const filePath of listMarkdownFiles(root.path)) {
+      const content = readFileSync(filePath, "utf8");
+      const result = parseAgentProfileFromMarkdown({
+        content,
+        path: filePath,
+        source: root.source,
+      });
+      if (result.diagnostic) {
+        diagnostics.push(result.diagnostic);
+        input.logger?.warn("Agent profile diagnostic", {
+          code: result.diagnostic.code,
+          message: result.diagnostic.message,
+          module: "bootstrap.subagents",
+          path: filePath,
+        });
+      }
+      if (result.profile) {
+        const profile = sanitizeProjectAgentProfile(result.profile);
+        if (isDisabledUserProfile(profile, agentState.disabledAgentIds)) {
+          continue;
+        }
+        profiles.push(profile);
+      }
+    }
   }
 
-  // 项目级 .zcode/agents/*.md 是仓库内容，不能通过 frontmatter
-  // 把 child runtime 切到 bypass/yolo；用户级与受信插件 profile 不受影响。
-  const { permissionMode: _permissionMode, ...safeProfile } = profile;
-  return safeProfile;
+  input.logger?.debug("Agent profiles loaded", {
+    diagnosticCount: diagnostics.length,
+    module: "bootstrap.subagents",
+    profileCount: profiles.length,
+=======
+  const agentState = await readAgentState(input.storageRoot);
+  const documents = (
+    await Promise.all(
+      roots.map(async (root) =>
+        Promise.all(
+          (await listMarkdownFiles(root.path)).map(async (path) => ({
+            path,
+            source: root.source,
+            namespace: root.namespace,
+            content: await readFile(path, "utf8"),
+          })),
+        ),
+      ),
+    )
+  ).flat();
+  const parsed = parseRuntimeSubagentConfig({
+    documents,
+    state: { ...agentState, disabledAgentIds: [...agentState.disabledAgentIds] },
+>>>>>>> upstream
+  });
+  for (const diagnostic of parsed.diagnostics)
+    input.logger?.warn("Agent profile diagnostic", {
+      ...diagnostic,
+      module: "bootstrap.subagents",
+    });
+  return { ...parsed, diagnostics: [...diagnostics, ...parsed.diagnostics] };
 }
 
-export function loadPluginAgentProfiles(
-  input: LoadPluginAgentProfilesInput,
-): LoadZCodeAgentProfilesResult {
-  const diagnostics: AgentProfileParseDiagnostic[] = [];
+export function loadPluginAgentTemplates(
+  input: Pick<LoadPluginAgentProfilesInput, "plugins" | "logger">,
+): { profiles: ParsedPluginAgentProfile[]; diagnostics: AgentProfileParseDiagnostic[] } {
   const parsedProfiles: ParsedPluginAgentProfile[] = [];
-  const reservedProfileNames = new Set([
-    ...RESERVED_AGENT_NAMES,
-    ...(input.reservedProfileNames ?? []),
-  ]);
-
+  const diagnostics: AgentProfileParseDiagnostic[] = [];
   for (const plugin of input.plugins) {
     if (!plugin.enabled) continue;
     const agents = plugin.components.find((group) => group.kind === "agent")?.items ?? [];
     for (const agent of agents) {
-      const filePath = join(plugin.rootPath, "agents", `${agent.name}.md`);
-      const result = parsePluginAgentProfile({ filePath, logger: input.logger, plugin });
+      // 名称可能来自 frontmatter，不能还原文件位置；只读取发现阶段保留的源路径。
+      if (!agent.path) continue;
+      const result = parsePluginAgentProfile({
+        filePath: agent.path,
+        logger: input.logger,
+        plugin,
+      });
       if (result.diagnostic) diagnostics.push(result.diagnostic);
       if (result.parsed) parsedProfiles.push(result.parsed);
     }
   }
 
+  return { profiles: parsedProfiles, diagnostics };
+}
+
+export function resolvePluginAgentProfiles(
+  input: LoadPluginAgentProfilesInput,
+  templates: ReturnType<typeof loadPluginAgentTemplates>,
+): LoadZCodeAgentProfilesResult {
+  const diagnostics = [...templates.diagnostics];
+  const parsedProfiles = templates.profiles;
+  const reservedProfileNames = new Set([
+    ...RESERVED_AGENT_NAMES,
+    ...(input.reservedProfileNames ?? []),
+  ]);
   const bareNameCounts = countBareProfileNames(parsedProfiles);
   const profiles: AgentProfile[] = [];
   for (const parsed of parsedProfiles) {
@@ -242,7 +324,9 @@ function parsePluginAgentProfile(input: {
       parsed: {
         bareName: result.profile.name,
         plugin: input.plugin,
-        profile: result.profile,
+        // 修复原因：插件 profile 按 user 解析，permissionMode 原样生效；bypassPermissions 会让
+        // 被委派的子会话在父会话 build 时以 yolo 运行。官方与第三方插件同一规则：声明只能收紧父会话模式。
+        profile: { ...result.profile, permissionModeRestrictOnly: true },
       },
     };
   } catch (error) {
@@ -279,13 +363,13 @@ function countBareProfileNames(
   return counts;
 }
 
-function readAgentState(storageRoot: string): {
+async function readAgentState(storageRoot: string): Promise<{
   builtInModelSelectionOverrides: BuiltInSubagentModelSelectionOverrides;
   pluginAgentModelSelectionOverrides: PluginSubagentModelSelectionOverrides;
   disabledAgentIds: Set<string>;
-} {
+}> {
   try {
-    const raw = readFileSync(join(storageRoot, "v2", "agents-state.json"), "utf8");
+    const raw = await readFile(join(storageRoot, "v2", "agents-state.json"), "utf8");
     const parsed = JSON.parse(raw) as {
       builtInModelSelectionOverrides?: unknown;
       pluginAgentModelSelectionOverrides?: unknown;
@@ -327,33 +411,17 @@ function normalizeBuiltInSelectionOverrides(
   return result;
 }
 
-function isDisabledUserProfile(
-  profile: AgentProfile,
-  disabledAgentIds: ReadonlySet<string>,
-): boolean {
-  if (profile.source !== "user") {
-    return false;
-  }
-  return disabledAgentIds.has(
-    createAgentStateId({
-      name: profile.name,
-      scope: "user",
-      source: "user",
-    }),
+async function listMarkdownFiles(root: string): Promise<string[]> {
+  const entries = await readdir(root, { withFileTypes: true }).catch(
+    (error: NodeJS.ErrnoException) => {
+      if (error.code === "ENOENT" || error.code === "ENOTDIR") return [];
+      throw error;
+    },
   );
-}
-
-function listMarkdownFiles(root: string): string[] {
-  if (!existsSync(root)) return [];
-  if (!statSync(root).isDirectory()) return [];
-
   const result: string[] = [];
-  for (const entry of readdirSync(root, { withFileTypes: true })) {
+  for (const entry of entries) {
     const path = join(root, entry.name);
-    if (entry.isDirectory()) {
-      result.push(...listMarkdownFiles(path));
-      continue;
-    }
+    // 与 Host / Settings 一致，只加载根目录直接文件；插件使用独立发现入口。
     if (entry.isFile() && /\.(md|markdown)$/iu.test(entry.name)) {
       result.push(path);
     }

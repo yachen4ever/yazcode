@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
-import { Loader2Icon, Pencil } from "lucide-react";
+import { LoaderCircle, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button.js";
 import {
   Dialog,
@@ -43,7 +43,7 @@ import {
   type RemoteModelDetectionControl,
 } from "@/settings/model-provider-section/RemoteModelDetectionSection.js";
 
-function selectFocusedInputText(event: Pick<FocusEvent<HTMLInputElement>, "currentTarget">) {
+export function selectFocusedInputText(event: Pick<FocusEvent<HTMLInputElement>, "currentTarget">) {
   event.currentTarget.select();
 }
 
@@ -153,7 +153,7 @@ export function ProviderModelMetadataDialog({
         className="max-h-[min(48rem,calc(100vh-4rem))] max-w-2xl grid-rows-[auto_minmax(0,1fr)_auto_auto] overflow-clip"
         data-no-model-drag="true"
       >
-        <DialogHeader className="pe-8">
+        <DialogHeader className="pr-8">
           <DialogTitle className="truncate">
             {intl.formatMessage({
               id:
@@ -176,7 +176,7 @@ export function ProviderModelMetadataDialog({
         {/* 保存期间锁定正文交互，不改变原有滚动容器；页脚单独显示提交状态。 */}
         <div
           inert={saving}
-          className="min-h-0 min-w-0 -me-3 space-y-4 overflow-y-auto pe-4"
+          className="min-h-0 min-w-0 -mr-3 space-y-4 overflow-y-auto pr-4"
           data-model-settings-scroll="true"
         >
           <ModelSettingsGroup group="basic">
@@ -269,7 +269,7 @@ export function ProviderModelMetadataDialog({
                       className="inline-flex shrink-0 items-center text-foreground-subtlest"
                       role="status"
                     >
-                      <Loader2Icon className="size-3.5 animate-spin" aria-hidden="true" />
+                      <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
                       <span className="sr-only">
                         {intl.formatMessage({ id: "common.loading" })}
                       </span>

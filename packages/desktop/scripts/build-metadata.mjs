@@ -96,9 +96,18 @@ export function collectBuildMetadata() {
   const desktopPackageJson = readJson(resolve(desktopDir, "package.json"));
 
   return {
+<<<<<<< ours
     // CI 发布时把完整 tag 版本（如 3.14.0-audit.20260922.6）通过 ZCODE_APP_VERSION 注入，
     // 安装包文件名与应用版本都会带上审计序号；本地构建回退到 package.json 版本。
     appVersion: normalizeVersion(process.env.ZCODE_APP_VERSION?.trim() || rootPackageJson.version),
+||||||| base
+    appVersion: normalizeVersion(rootPackageJson.version),
+=======
+    appVersion: normalizeVersion(rootPackageJson.version),
+    minCompatibleVersion: normalizeVersion(
+      rootPackageJson.zcodeCompatibility?.minCompatibleVersion ?? rootPackageJson.version,
+    ),
+>>>>>>> upstream
     buildCommitId: resolveCommitId(),
     buildTime: new Date().toISOString(),
     electronBuilderVersion: resolveInstalledPackageVersion(
@@ -114,7 +123,14 @@ export function readBuildMetadata() {
   }
 
   try {
-    return readJson(metadataPath);
+    const metadata = readJson(metadataPath);
+    return {
+      ...metadata,
+      minCompatibleVersion:
+        typeof metadata.minCompatibleVersion === "string" && metadata.minCompatibleVersion.length > 0
+          ? normalizeVersion(metadata.minCompatibleVersion)
+          : normalizeVersion(metadata.appVersion),
+    };
   } catch {
     return null;
   }

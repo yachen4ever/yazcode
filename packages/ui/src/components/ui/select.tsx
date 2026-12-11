@@ -27,11 +27,11 @@ const selectTriggerVariants = cva(
           "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 aria-expanded:bg-destructive aria-expanded:text-destructive-foreground",
       },
       size: {
-        xs: "h-5 rounded-sm ps-2 pe-1 text-ui-base [&_svg:not([class*='size-'])]:size-2.5",
-        sm: "h-6 rounded-md ps-2 pe-1 text-ui-base/relaxed [&_svg:not([class*='size-'])]:size-3",
+        xs: "h-5 rounded-sm pl-2 pr-1 text-ui-base [&_svg:not([class*='size-'])]:size-2.5",
+        sm: "h-6 rounded-md pl-2 pr-1 text-ui-base/relaxed [&_svg:not([class*='size-'])]:size-3",
         default:
-          "h-7 rounded-md ps-2 pe-1 text-ui-base/relaxed [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-8 rounded-lg ps-3 pe-2 text-ui-base [&_svg:not([class*='size-'])]:size-4",
+          "h-7 rounded-md pl-2 pr-1 text-ui-base/relaxed [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "h-8 rounded-lg pl-3 pr-2 text-ui-base [&_svg:not([class*='size-'])]:size-4",
       },
     },
     defaultVariants: {
@@ -103,7 +103,7 @@ function SelectContent({
         data-align-trigger={position === "item-aligned"}
         className={cn(
           // 可操作的 Select 必须高于 z-50 tooltip，避免提示遮住选项。
-          "relative z-[60] max-h-(--radix-select-content-available-height) min-w-32 origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg border border-popover-border bg-menu p-1 text-foreground shadow-md duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-end-2 data-[side=right]:slide-in-from-start-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 [app-region:no-drag]",
+          "relative z-[60] max-h-(--radix-select-content-available-height) min-w-32 origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg border border-popover-border bg-menu p-1 text-foreground shadow-md duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 [app-region:no-drag]",
           className,
         )}
         position={position}
@@ -157,11 +157,11 @@ const SelectItem = React.forwardRef<React.ElementRef<typeof SelectPrimitive.Item
         {...props}
       >
         {trailing ? (
-          <span className="pointer-events-auto absolute end-2 flex items-center justify-center">
+          <span className="pointer-events-auto absolute right-2 flex items-center justify-center">
             {trailing}
           </span>
         ) : null}
-        <span className="pointer-events-none absolute end-2 flex items-center justify-center">
+        <span className="pointer-events-none absolute right-2 flex items-center justify-center">
           <SelectPrimitive.ItemIndicator>
             <CheckIcon className="pointer-events-none size-4 text-foreground-subtle" />
           </SelectPrimitive.ItemIndicator>
@@ -173,6 +173,58 @@ const SelectItem = React.forwardRef<React.ElementRef<typeof SelectPrimitive.Item
 );
 
 SelectItem.displayName = "SelectItem";
+
+type SelectRichItemProps = Omit<React.ComponentProps<typeof SelectPrimitive.Item>, "children"> & {
+  /** 左侧 16–18px 图标。 */
+  icon?: React.ReactNode;
+  /** 进入 ItemText：触发器（SelectValue）只显示这一段。 */
+  title: React.ReactNode;
+  /** 标题同一行的标记（例如「默认」），不进触发器。 */
+  titleAdornment?: React.ReactNode;
+  /** 标题下一行的说明，不进触发器。 */
+  description?: React.ReactNode;
+};
+
+/**
+ * 两行选项：图标 + 标题 + 说明，选中态用尾部对勾（与输入框权限模式菜单同一版式）。
+ * 用于选项需要解释后果的设置；列表宜配 `position="popper"`，避免 item-aligned 盖住行标签。
+ */
+const SelectRichItem = React.forwardRef<
+  React.ElementRef<typeof SelectPrimitive.Item>,
+  SelectRichItemProps
+>(({ className, icon, title, titleAdornment, description, ...props }, ref) => {
+  return (
+    <SelectPrimitive.Item
+      ref={ref}
+      data-slot="select-item"
+      className={cn(
+        "relative flex min-h-13 w-full cursor-default items-start gap-3 rounded-md py-2 pr-8 pl-2 text-ui-base text-foreground outline-hidden select-none data-[highlighted]:bg-menu-hover data-[highlighted]:text-foreground data-disabled:pointer-events-none data-disabled:text-foreground-subtlest [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        className,
+      )}
+      {...props}
+    >
+      {icon ? (
+        <span className="mt-0.5 flex size-4.5 items-center justify-center">{icon}</span>
+      ) : null}
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="flex min-w-0 items-center gap-1.5">
+          <SelectPrimitive.ItemText>{title}</SelectPrimitive.ItemText>
+          {titleAdornment}
+        </span>
+        {description ? (
+          <span className="text-ui-sm text-foreground-subtle">{description}</span>
+        ) : null}
+      </span>
+      <span className="pointer-events-none absolute top-2.5 right-2 flex items-center justify-center">
+        <SelectPrimitive.ItemIndicator>
+          <CheckIcon className="pointer-events-none size-4 text-foreground-subtle" />
+        </SelectPrimitive.ItemIndicator>
+      </span>
+    </SelectPrimitive.Item>
+  );
+});
+
+SelectRichItem.displayName = "SelectRichItem";
 
 function SelectSeparator({
   className,
@@ -228,6 +280,7 @@ export {
   SelectContent,
   SelectGroup,
   SelectItem,
+  SelectRichItem,
   SelectLabel,
   SelectScrollDownButton,
   SelectScrollUpButton,

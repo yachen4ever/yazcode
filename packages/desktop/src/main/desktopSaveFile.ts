@@ -1,4 +1,15 @@
 import { copyFile, mkdtemp, open, rm, writeFile } from "node:fs/promises";
+<<<<<<< ours
+||||||| base
+import { lookup } from "node:dns/promises";
+import { BlockList } from "node:net";
+import type { LookupFunction } from "node:net";
+=======
+import { lookup } from "node:dns/promises";
+import type { LookupAddress } from "node:dns";
+import { BlockList } from "node:net";
+import type { LookupFunction } from "node:net";
+>>>>>>> upstream
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import type { SaveFileRequest, SaveFileResult } from "@zcode/shared";
@@ -6,8 +17,8 @@ import { PlatformChannels } from "@zcode/shared";
 import { BrowserWindow, dialog, ipcMain } from "electron";
 import { fetchRemoteWithGuard, RemoteFetchError } from "./remoteFetchGuard.js";
 
-const MAX_SAVE_FILE_BYTES = 50 * 1024 * 1024;
-const REMOTE_DOWNLOAD_TIMEOUT_MS = 30_000;
+export const MAX_SAVE_FILE_BYTES = 50 * 1024 * 1024;
+export const REMOTE_DOWNLOAD_TIMEOUT_MS = 30_000;
 const MAX_REMOTE_REDIRECTS = 5;
 
 class SaveFileError extends Error {
@@ -26,6 +37,7 @@ function parseRemoteImageUrl(value: unknown): URL | null {
   }
 }
 
+<<<<<<< ours
 /**
  * SSRF 守卫（BlockList + DNS 钉扎 + manual redirect 逐跳校验）已提取到
  * remoteFetchGuard.ts，与 P4 的用户脚本 URL 安装共用同一实现。本文件只保留
@@ -44,6 +56,29 @@ function guardErrorToSaveFileError(error: unknown): unknown {
       return new SaveFileError(error.code);
     default:
       return new SaveFileError("download_failed");
+||||||| base
+async function resolvePublicRemoteUrl(url: URL): Promise<Awaited<ReturnType<typeof lookup>>> {
+  const hostname = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  if (hostname === "localhost" || hostname.endsWith(".localhost")) {
+    throw new SaveFileError("remote_address_not_allowed");
+  }
+  let addresses: Awaited<ReturnType<typeof lookup>>;
+  try {
+    addresses = await lookup(hostname, { all: true, verbatim: true });
+  } catch {
+    throw new SaveFileError("download_failed");
+=======
+async function resolvePublicRemoteUrl(url: URL): Promise<LookupAddress[]> {
+  const hostname = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  if (hostname === "localhost" || hostname.endsWith(".localhost")) {
+    throw new SaveFileError("remote_address_not_allowed");
+  }
+  let addresses: LookupAddress[];
+  try {
+    addresses = await lookup(hostname, { all: true, verbatim: true });
+  } catch {
+    throw new SaveFileError("download_failed");
+>>>>>>> upstream
   }
 }
 
@@ -87,13 +122,12 @@ export function registerDesktopSaveFileIpcHandler(logger: { warn: (...args: unkn
       const suggestedName = basename(payload.suggestedName.trim()).slice(0, 120);
       const sourceUrl = parseRemoteImageUrl(payload.sourceUrl);
       const hasData = payload.data instanceof ArrayBuffer;
+      const data = hasData ? payload.data : undefined;
       if (!suggestedName || (sourceUrl === null && !hasData)) {
         return { success: false, error: "invalid_file_payload" };
       }
-      if (hasData && payload.data.byteLength === 0) {
-        return { success: false, error: "invalid_file_payload" };
-      }
-      if (hasData && payload.data.byteLength > MAX_SAVE_FILE_BYTES) {
+      // 通用“另存为”必须保留零字节原文件；远程下载仍单独拒绝空响应。
+      if (data && data.byteLength > MAX_SAVE_FILE_BYTES) {
         return { success: false, error: "file_too_large" };
       }
 
@@ -109,8 +143,8 @@ export function registerDesktopSaveFileIpcHandler(logger: { warn: (...args: unkn
       try {
         if (sourceUrl) {
           await downloadRemoteFile(sourceUrl, result.filePath);
-        } else if (hasData) {
-          await writeFile(result.filePath, new Uint8Array(payload.data));
+        } else if (data) {
+          await writeFile(result.filePath, new Uint8Array(data));
         }
         return { success: true, path: result.filePath };
       } catch (error) {

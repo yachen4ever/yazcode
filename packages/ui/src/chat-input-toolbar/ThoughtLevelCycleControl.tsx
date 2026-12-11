@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { type ZCodeConfigOption, type ZCodeProvider } from "@zcode/shared";
 import {
   TID_CHAT_THOUGHT_LEVEL_SELECT_ITEM,
   TID_CHAT_THOUGHT_LEVEL_SELECT_TRIGGER,
   testId,
-  type ZCodeConfigOption,
-  type ZCodeProvider,
-} from "@zcode/shared";
+} from "@zcode/shared/test-ids";
 import { BrainIcon, ChevronDownIcon } from "lucide-react";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { cn } from "@/components/lib/utils.js";
@@ -213,7 +212,7 @@ export function ThoughtLevelCycleControl({
       >
         <span
           className={cn(
-            "absolute bottom-0 start-0 w-full rounded-full bg-success transition-[height] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
+            "absolute bottom-0 left-0 w-full rounded-full bg-success transition-[height] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
             progressPercent > 0 ? "min-h-1" : undefined,
           )}
           style={{ height: `${progressPercent}%` }}
@@ -247,7 +246,7 @@ export function ThoughtLevelCycleControl({
           data-composer-collapse-priority={composerCollapsePriority}
           data-testid={TID_CHAT_THOUGHT_LEVEL_SELECT_TRIGGER}
         >
-          {/* 单档模型（如 Kimi K3）没有可切换状态，不能继续渲染带箭头的 Select。*/}
+          {/* Bugfix: 单档模型（只有一个思考档位）没有可切换状态，不能继续渲染带箭头的 Select。 */}
           {triggerContent}
         </span>
       </ControlHintTooltip>

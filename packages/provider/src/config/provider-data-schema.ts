@@ -16,6 +16,8 @@ export const zhipuAccountModeDataSchema = z.enum([
   "individual-coding-plan",
   "team-coding-plan",
   "off-peak",
+  // 加速卡访问类别；与 zcodeProviderAccountAccessSchema.mode 同值，改动需同步两处。
+  "highspeed",
 ]);
 export const providerVisibilityDataSchema = z.enum(["visible", "hidden"]);
 export const providerLogoDataSchema = z
@@ -56,7 +58,7 @@ export const providerAccessDataSchema = z.discriminatedUnion("type", [
   apiKeyAccessDataSchema,
   zhipuAccountAccessDataSchema,
 ]);
-const completeProviderAccessDataSchema = z.discriminatedUnion("type", [
+export const completeProviderAccessDataSchema = z.discriminatedUnion("type", [
   completeApiKeyAccessDataSchema,
   completeZhipuAccountAccessDataSchema,
 ]);
@@ -112,7 +114,6 @@ export const providerTemplateNameMapDataSchema = z
   .object({
     "zh-CN": z.string().min(1).optional(),
     "en-US": z.string().min(1).optional(),
-    "fa-IR": z.string().min(1).optional(),
   })
   .strict();
 export const providerTemplateDataSchema = z

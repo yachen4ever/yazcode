@@ -4,9 +4,25 @@ import assert from "node:assert/strict";
 import { after, describe, it } from "node:test";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
+<<<<<<< ours
 import path from "node:path";
 import { checkArchitecture } from "../architecture/index.mjs";
+||||||| base
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { test } from "node:test";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+=======
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { test } from "node:test";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { setTimeout } from "node:timers/promises";
+>>>>>>> upstream
 
+<<<<<<< ours
 const POLICY = `
 version: 1
 global:
@@ -14,6 +30,96 @@ global:
   forbidCycles: true
   forbidDeepImports: true
   managedOnly: true
+||||||| base
+import {
+  changedFilesFromGit,
+  checkArchitecture,
+  loadPolicy,
+  updateBaseline,
+} from "../architecture/index.mjs";
+
+const execFileAsync = promisify(execFile);
+
+async function git(cwd, ...args) {
+  return execFileAsync("git", args, { cwd });
+}
+
+async function initializeGit(cwd) {
+  await git(cwd, "init");
+  await git(cwd, "config", "user.name", "Architecture Test");
+  await git(cwd, "config", "user.email", "architecture-test@example.invalid");
+  await git(cwd, "config", "commit.gpgsign", "false");
+  await git(cwd, "-c", "core.hooksPath=", "commit", "--allow-empty", "-m", "fixture");
+}
+
+async function fixture(files, fn) {
+  const cwd = await mkdtemp(join(tmpdir(), "zcode-architecture-"));
+  try {
+    for (const [relative, content] of Object.entries(files)) {
+      const target = join(cwd, relative);
+      await mkdir(join(target, ".."), { recursive: true });
+      await writeFile(target, content);
+    }
+    return await fn(cwd);
+  } finally {
+    // Windows 上刚退出的 git.exe 释放目录句柄有延迟，rmdir 会间歇性 EBUSY，重试吸收。
+    await rm(cwd, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  }
+}
+
+const POLICY = `version: 1
+=======
+import {
+  changedFilesFromGit,
+  checkArchitecture,
+  loadPolicy,
+  updateBaseline,
+} from "../architecture/index.mjs";
+
+const execFileAsync = promisify(execFile);
+
+async function git(cwd, ...args) {
+  return execFileAsync("git", args, { cwd });
+}
+
+async function initializeGit(cwd) {
+  await git(cwd, "init");
+  await git(cwd, "config", "user.name", "Architecture Test");
+  await git(cwd, "config", "user.email", "architecture-test@example.invalid");
+  await git(cwd, "config", "commit.gpgsign", "false");
+  await git(cwd, "-c", "core.hooksPath=", "commit", "--allow-empty", "-m", "fixture");
+}
+
+async function fixture(files, fn) {
+  const cwd = await mkdtemp(join(tmpdir(), "zcode-architecture-"));
+  try {
+    for (const [relative, content] of Object.entries(files)) {
+      const target = join(cwd, relative);
+      await mkdir(join(target, ".."), { recursive: true });
+      await writeFile(target, content);
+    }
+    return await fn(cwd);
+  } finally {
+    // Windows 上 git 子进程与索引句柄会短暂滞留，直接 rm(recursive) 偶发
+    // EBUSY（本机连续多轮复现）；指数退避重试，仍失败则放过目录——它在
+    // 系统 temp 下，不影响测试结论。
+    // 注意：清理是 best-effort，这里绝不能 return/throw——finally 中的
+    // return 会丢弃 try 块挂起的断言异常，让治理测试空转通过（评审
+    // CR-01 修复），非 EBUSY 与重试耗尽一律 break 放过目录。
+    for (let attempt = 0; attempt < 6; attempt++) {
+      try {
+        await rm(cwd, { recursive: true, force: true });
+        break;
+      } catch (error) {
+        if (attempt === 5 || error.code !== "EBUSY") break;
+        await setTimeout(20 * 2 ** attempt);
+      }
+    }
+  }
+}
+
+const POLICY = `version: 1
+>>>>>>> upstream
 modules:
   - id: app
     roots: [app]
@@ -31,6 +137,7 @@ modules:
     publicEntrypoints: [shared/index.ts]
 `;
 
+<<<<<<< ours
 /** 最小合法工作区：两个 managed 模块各带 module.ts / contract.ts 与公开入口。 */
 const BASE_FILES = {
   "app/module.ts": "export const requires = ['shared'];\n",
@@ -50,6 +157,40 @@ async function makeWorkspace(extraFiles = {}, policy = POLICY) {
   // extraFiles 中值为 null 表示从基线文件里剔除该文件。
   for (const [relative, content] of Object.entries(merged)) {
     if (content !== null) files[relative] = content;
+||||||| base
+const POLICY_UNDECLARED = POLICY.replace("requires: [beta]", "requires: []");
+
+test("managed module documents satisfy artifacts without being checked as source", async () => {
+  const files = { "architecture-policy.yaml": POLICY };
+  for (const module of ["alpha", "beta"]) {
+    for (const name of ["module.ts", "contract.ts", "contract.example.ts", "contract.test.ts"]) {
+      files[`src/${module}/${name}`] = "export {};\n";
+    }
+    // 文档示例故意超过源码行数限制且含 import；它们不是可执行的跨模块依赖。
+    files[`src/${module}/CONTRACT.md`] = 'import "../beta/internal.js";\n'.repeat(30);
+=======
+const POLICY_UNDECLARED = POLICY.replace("requires: [beta]", "requires: []");
+
+test("fixture 回调中的断言异常必须向上传播（finally 清理不得吞异常）", async () => {
+  // 回归锚点：finally 清理循环曾用 return 收尾，JS 语义下会丢弃 try 块中
+  // 挂起的断言异常，导致整个治理测试文件空转通过（评审 CR-01）。
+  await assert.rejects(
+    fixture({ "architecture-policy.yaml": POLICY }, async () => {
+      throw new Error("intentional assertion failure");
+    }),
+    /intentional assertion failure/,
+  );
+});
+
+test("managed module needs contracts and documentation but no unit test", async () => {
+  const files = { "architecture-policy.yaml": POLICY };
+  for (const module of ["alpha", "beta"]) {
+    for (const name of ["module.ts", "contract.ts", "contract.example.ts"]) {
+      files[`src/${module}/${name}`] = "export {};\n";
+    }
+    // 文档示例故意超过源码行数限制且含 import；它们不是可执行的跨模块依赖。
+    files[`src/${module}/CONTRACT.md`] = 'import "../beta/internal.js";\n'.repeat(30);
+>>>>>>> upstream
   }
   for (const [relative, content] of Object.entries(files)) {
     const target = path.join(cwd, relative);
@@ -80,8 +221,35 @@ describe("policy 校验", () => {
       {},
       POLICY.replace("requires: [shared]", "requires: [nonexistent]"),
     );
+<<<<<<< ours
     workspaces.push(cwd);
     await assert.rejects(() => checkArchitecture({ cwd }), /依赖未知模块 nonexistent/);
+||||||| base
+    // 真 Git 输出跨过原缓冲区上限；不能用忽略缓存或截断列表假装修复。
+    for (let offset = 0; offset < paths.length; offset += 100) {
+      await Promise.all(
+        paths.slice(offset, offset + 100).map((file) => writeFile(join(cwd, file), "")),
+      );
+    }
+    assert.deepEqual((await changedFilesFromGit(cwd)).sort(), paths);
+    await git(cwd, "add", "src");
+    await git(cwd, "-c", "core.hooksPath=", "commit", "--quiet", "-m", "large tracked tree");
+    await rm(join(cwd, "src"), { recursive: true });
+    assert.deepEqual((await changedFilesFromGit(cwd)).sort(), paths);
+=======
+    assert.ok(Buffer.byteLength(paths.join("\0")) > 1024 * 1024);
+    // 真 Git 输出跨过原缓冲区上限；不能用忽略缓存或截断列表假装修复。
+    for (let offset = 0; offset < paths.length; offset += 100) {
+      await Promise.all(
+        paths.slice(offset, offset + 100).map((file) => writeFile(join(cwd, file), "")),
+      );
+    }
+    assert.deepEqual((await changedFilesFromGit(cwd)).sort(), paths);
+    await git(cwd, "add", "src");
+    await git(cwd, "-c", "core.hooksPath=", "commit", "--quiet", "-m", "large tracked tree");
+    await rm(join(cwd, "src"), { recursive: true });
+    assert.deepEqual((await changedFilesFromGit(cwd)).sort(), paths);
+>>>>>>> upstream
   });
 });
 
@@ -94,6 +262,7 @@ describe("managed 模块工件", () => {
   });
 });
 
+<<<<<<< ours
 describe("跨模块依赖与公开入口", () => {
   it("经公开入口的已声明依赖放行", async () => {
     const cwd = await makeWorkspace({
@@ -109,6 +278,48 @@ describe("跨模块依赖与公开入口", () => {
       [],
     );
   });
+||||||| base
+test("undeclared cross-module import is reported", async () => {
+  await fixture(
+    {
+      "architecture-policy.yaml": POLICY_UNDECLARED,
+      "src/alpha/contract.ts": "export type Alpha = string;\n",
+      "src/alpha/index.ts": 'import { beta } from "../beta/index.js";\nexport { beta };\n',
+      "src/beta/contract.ts": "export const beta = 1;\n",
+      "src/beta/index.ts": "export const beta = 1;\n",
+    },
+    async (cwd) => {
+      const result = await checkArchitecture({ cwd });
+      assert.ok(result.violations.some((v) => v.rule === "module-dependency"));
+    },
+  );
+});
+=======
+test("policy loader validates modules and global thresholds", async () => {
+  await fixture({ "architecture-policy.yaml": POLICY }, async (cwd) => {
+    const policy = await loadPolicy(cwd);
+    assert.equal(policy.version, 1);
+    assert.equal(policy.modules.length, 2);
+    assert.equal(policy.global.maxFileLines, 20);
+  });
+});
+
+test("undeclared cross-module import is reported", async () => {
+  await fixture(
+    {
+      "architecture-policy.yaml": POLICY_UNDECLARED,
+      "src/alpha/contract.ts": "export type Alpha = string;\n",
+      "src/alpha/index.ts": 'import { beta } from "../beta/index.js";\nexport { beta };\n',
+      "src/beta/contract.ts": "export const beta = 1;\n",
+      "src/beta/index.ts": "export const beta = 1;\n",
+    },
+    async (cwd) => {
+      const result = await checkArchitecture({ cwd });
+      assert.ok(result.violations.some((v) => v.rule === "module-dependency"));
+    },
+  );
+});
+>>>>>>> upstream
 
   it("跨模块深层导入（非公开入口）报 deep-import", async () => {
     const cwd = await makeWorkspace({

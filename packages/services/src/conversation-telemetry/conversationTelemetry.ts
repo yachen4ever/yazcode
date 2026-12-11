@@ -1,5 +1,5 @@
 import type { Event } from "@zcode/rpc";
-import type { ConversationTelemetryFact } from "@zcode/shared/zcode-protocol-v4";
+import type { ConversationTelemetryInput } from "@zcode/shared/zcode-protocol-v4";
 import type { IZCodeAgentService } from "#src/zcode-agent/zcodeAgent.js";
 
 export interface ConversationTelemetryWorkspaceTarget {
@@ -12,7 +12,7 @@ export interface ConversationTelemetryWorkspaceTarget {
  * agent service，不另开 RPC channel，也不让 Web/mobile 绕过 desktop-continuous 门禁。
  */
 export interface IConversationTelemetryService {
-  onFact(target: ConversationTelemetryWorkspaceTarget): Event<ConversationTelemetryFact>;
+  onFact(target: ConversationTelemetryWorkspaceTarget): Event<ConversationTelemetryInput>;
 }
 
 // 审计版保留 UI 仍使用的公开订阅 API：仅转发本地业务事实，不初始化 SDK、不产生网络上报。

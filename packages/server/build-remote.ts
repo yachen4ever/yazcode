@@ -1,13 +1,26 @@
 import { readFileSync } from "node:fs";
 import { build, type Plugin } from "esbuild";
-import { validateRemoteServerBundle } from "./buildRemoteValidation.js";
+import {
+  REMOTE_SERVER_NATIVE_EXTERNALS,
+  validateRemoteServerBundle,
+} from "./buildRemoteValidation.js";
 import { loadBuiltinProviderConfig } from "../../scripts/builtin-provider-config.mjs";
 import { stageThirdPartyNotices } from "../../scripts/third-party-notices.mjs";
 
+<<<<<<< ours
 const { version: packageVersion } = JSON.parse(readFileSync("../../package.json", "utf-8"));
 // 与 tsup.config.ts 同一版本注入规则：CI 发布时 server bundle 必须跟随
 // ZCODE_APP_VERSION（审计版本），否则远端部署的版本检查永远不匹配。
 const version = process.env.ZCODE_APP_VERSION?.trim() || packageVersion;
+||||||| base
+const { version } = JSON.parse(readFileSync("../../package.json", "utf-8"));
+=======
+const { version, zcodeCompatibility } = JSON.parse(readFileSync("../../package.json", "utf-8")) as {
+  version: string;
+  zcodeCompatibility?: { minCompatibleVersion?: string };
+};
+const minCompatibleVersion = zcodeCompatibility?.minCompatibleVersion ?? version;
+>>>>>>> upstream
 const { content: zcodeBuiltinProviderConfigJson } = await loadBuiltinProviderConfig();
 
 /**
@@ -38,6 +51,7 @@ const buildResult = await build({
   format: "cjs",
   target: "node22",
   plugins: [nativeAddonPlugin],
+  external: REMOTE_SERVER_NATIVE_EXTERNALS,
   // CJS 环境没有 import.meta.url，通过 banner 注入等价变量，
   // 再用 define 全局替换，这样源码无需关心最终打包格式。
   banner: {
@@ -47,6 +61,7 @@ const buildResult = await build({
     "import.meta.url": "__import_meta_url",
     "import.meta.dirname": "__import_meta_dirname",
     __ZCODE_VERSION__: JSON.stringify(version),
+    __ZCODE_MIN_COMPATIBLE_VERSION__: JSON.stringify(minCompatibleVersion),
     __ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__: JSON.stringify(zcodeBuiltinProviderConfigJson),
   },
   metafile: true,

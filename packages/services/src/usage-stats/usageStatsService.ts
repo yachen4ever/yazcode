@@ -4,6 +4,7 @@ import type {
   AppUsageSnapshot,
   CodingPlanUsageRequest,
   CodingPlanUsageSnapshot,
+  CodingPlanRegularTpsRequest,
   CodingPlanResetOpportunityRequest,
   CodingPlanResetOpportunityResult,
   CodingPlanResetScopeRequest,
@@ -18,7 +19,7 @@ import type {
   UsageStatsSnapshot,
 } from "@zcode/shared";
 import { isCodingPlanModelProviderId } from "@zcode/shared";
-import type { ICredentialService } from "../credential/credential.js";
+import type { OAuthAccountMaterial } from "#src/oauth/repo/oauthCredentialRepo.js";
 import type { IAccountRequestAuthService } from "../model-provider/accountRequestAuthService.js";
 import type { IZCodeAgentService } from "../zcode-agent/zcodeAgent.js";
 import type { IUsageStatsService } from "./usageStats.js";
@@ -35,19 +36,25 @@ import {
 
 interface UsageStatsServiceDependencies {
   apiClient: ApiClient;
+  loadOAuthAccountMaterial(family: "zai" | "bigmodel"): Promise<OAuthAccountMaterial | null>;
   accountRequestAuthService: Pick<
     IAccountRequestAuthService,
-    "resolveAccessCurrent" | "resolveCurrent" | "assertCurrent"
+    "resolveAccessCurrent" | "resolveCurrent"
   >;
   resolveApiAuthorization?: (
     request: UsageApiAuthorizationRequest,
   ) => Promise<UsageApiAuthorization | null>;
+<<<<<<< ours
   /**
    * 外部 API Key Provider 的余额查询目标解析器。
    * 缺省时 `getProviderBalanceSnapshot` 一律返回 `unsupported`。
    */
   resolveProviderBalanceTarget?: (providerId: string) => Promise<ProviderBalanceTarget | null>;
   credentialService?: Pick<ICredentialService, "load">;
+||||||| base
+  credentialService?: Pick<ICredentialService, "load">;
+=======
+>>>>>>> upstream
   env?: NodeJS.ProcessEnv;
   /** App Usage 经 ZCode Protocol 读取 agent 数据库真实统计。 */
   zcodeAgentService: Pick<IZCodeAgentService, "getAppUsageStats">;
@@ -57,6 +64,8 @@ interface UsageStatsServiceDependencies {
    */
   officialMcpCredentialSource?: OfficialMcpCredentialSource;
 }
+
+const CODING_PLAN_REGULAR_TPS_CACHE_MS = 5 * 60_000;
 
 function isCodingPlanProviderId(providerId: string | undefined): boolean {
   return Boolean(providerId && isCodingPlanModelProviderId(providerId));
@@ -73,14 +82,26 @@ export function createUsageStatsService(
   });
   const quotaProvider = new BigModelUsageQuotaProvider({
     apiClient: dependencies.apiClient,
+    loadOAuthAccountMaterial: dependencies.loadOAuthAccountMaterial,
     accountRequestAuthService: dependencies.accountRequestAuthService,
     resolveApiAuthorization: dependencies.resolveApiAuthorization,
-    credentialService: dependencies.credentialService,
     env: dependencies.env,
     ...(dependencies.officialMcpCredentialSource
       ? { officialMcpCredentialSource: dependencies.officialMcpCredentialSource }
       : {}),
   });
+  const regularTpsCache = new Map<string, { expiresAt: number; value: number | undefined }>();
+  const regularTpsInFlight = new Map<string, Promise<number | undefined>>();
+
+  function regularTpsCacheKey(request: CodingPlanRegularTpsRequest): string {
+    return JSON.stringify([
+      request.preferredProviderId,
+      // Team scope（organizationId/projectId）已内含在 accountAccess 里，整体入 key，
+      // 避免同一 provider 下不同账号或不同团队项目共用同一条 TPS 缓存。
+      request.accountAccess,
+      request.timeZone ?? null,
+    ]);
+  }
 
   return {
     async getAppUsageSnapshot(request: AppUsageRequest): Promise<AppUsageSnapshot> {
@@ -100,6 +121,33 @@ export function createUsageStatsService(
         throw new Error("no_bigmodel_api_key");
       }
       return quotaProvider.getCodingPlanUsageSnapshot(request);
+    },
+    async getCodingPlanRegularTps(
+      request: CodingPlanRegularTpsRequest,
+    ): Promise<number | undefined> {
+      if (!isCodingPlanProviderId(request.preferredProviderId)) {
+        throw new Error("no_bigmodel_api_key");
+      }
+      const key = regularTpsCacheKey(request);
+      const cached = regularTpsCache.get(key);
+      if (cached && cached.expiresAt > Date.now()) return cached.value;
+      const existing = regularTpsInFlight.get(key);
+      if (existing) return existing;
+
+      const requestPromise = quotaProvider
+        .getCodingPlanRegularTps(request)
+        .then((value) => {
+          regularTpsCache.set(key, {
+            expiresAt: Date.now() + CODING_PLAN_REGULAR_TPS_CACHE_MS,
+            value,
+          });
+          return value;
+        })
+        .finally(() => {
+          regularTpsInFlight.delete(key);
+        });
+      regularTpsInFlight.set(key, requestPromise);
+      return requestPromise;
     },
     async getCodingPlanResetStatus(
       request: CodingPlanResetScopeRequest,

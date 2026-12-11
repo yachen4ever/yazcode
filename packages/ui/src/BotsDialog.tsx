@@ -1,7 +1,7 @@
 /* eslint-disable max-lines -- BotsDialog 现在保留数据加载、保存和轮询编排；右侧卡片已拆到 BotsDialog/* 子组件，后续再继续下沉状态 hook。 */
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import QRCode from "qrcode";
-import { Bot, Loader2, Plus } from "lucide-react";
+import { Bot, LoaderCircle, Plus } from "lucide-react";
 import type {
   BotConfig,
   BotProvider,
@@ -34,7 +34,6 @@ import { isImeComposingKeyEvent } from "@/lib/imeComposition.js";
 import { logger } from "@/logger.js";
 import {
   BOT_PROVIDERS,
-  buildCurrentWorkspaceId,
   getBotProviderRegionTagLabelId,
   resolveBotProviderEntry,
   type BotProviderEntryId,
@@ -45,8 +44,8 @@ import {
   BotReplyGranularityCard,
   BotSummaryCard,
 } from "@/BotsDialog/BotSummaryCard.js";
-import { AstrBotSettingsCard, ASTRBOT_PLUGIN_URL } from "@/BotsDialog/AstrBotSettingsCard.js";
 import { ProviderSettingsCard } from "@/BotsDialog/ProviderSettingsCard.js";
+import { BoundGroupsCard } from "@/BotsDialog/BoundGroupsCard.js";
 import { WorkspaceAccessCard } from "@/BotsDialog/WorkspaceAccessCard.js";
 import { SettingsGroupCard } from "@/settings/SettingsPageParts.js";
 import {
@@ -85,14 +84,10 @@ function createDraftBot(params: { provider: BotProvider }): BotConfig {
 export function BotsDialog({
   open,
   onOpenChange,
-  workspacePath,
-  workspaceIdentity,
   entryProvider,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  workspacePath: string;
-  workspaceIdentity?: string;
   entryProvider?: BotProvider | null;
 }) {
   const { intl } = useZCodeIntl();
@@ -130,19 +125,6 @@ export function BotsDialog({
   const autoBindCreatingBotIdsRef = useRef(new Set<string>());
   const handledEntryProviderRef = useRef<BotProvider | null>(null);
 
-  const currentWorkspaceId = useMemo(
-    () => buildCurrentWorkspaceId(workspacePath, workspaceIdentity),
-    [workspaceIdentity, workspacePath],
-  );
-  const currentWorkspace = useMemo(
-    () => ({
-      id: currentWorkspaceId,
-      label: workspacePath.split(/[\\/]/u).filter(Boolean).at(-1) ?? workspacePath,
-      workspacePath,
-      workspaceIdentity,
-    }),
-    [currentWorkspaceId, workspaceIdentity, workspacePath],
-  );
   const selectedBot = config.bots.find((bot) => bot.id === selectedBotId) ?? null;
   const selectedBotState = botStates.find((state) => state.botId === selectedBotId) ?? null;
   const selectedBotName =
@@ -246,7 +228,7 @@ export function BotsDialog({
       const [nextConfig, nextStatus, nextWorkspaces, nextBotStates] = await Promise.all([
         botsService.getConfig(),
         botsService.getStatus(),
-        botsService.listWorkspaceRefs({ currentWorkspace }),
+        botsService.listWorkspaceRefs(),
         botsService.getBotStates(),
       ]);
       setConfig(nextConfig);
@@ -262,7 +244,7 @@ export function BotsDialog({
       logger.error("[BotsDialog] 加载 Bots 配置失败", message);
       toast(intl.formatMessage({ id: "bots.loadFailed" }, { error: message }));
     }
-  }, [botsService, creatingBot, currentWorkspace, intl]);
+  }, [botsService, creatingBot, intl]);
 
   useEffect(() => {
     if (
@@ -984,6 +966,7 @@ export function BotsDialog({
     // Bugfix: 删除机器人之前没有二次确认，误触会直接移除凭据和绑定入口。
     // 这里复用项目统一 ConfirmDialog，让破坏性操作和其它设置页保持一致。
     const confirmed = await confirmDialog({
+      confirmVariant: "destructive",
       title: intl.formatMessage(
         { id: "bots.deleteConfirmTitle" },
         { name: formatBotDisplayName(selectedBot.name, fallbackBotName) },
@@ -1031,19 +1014,19 @@ export function BotsDialog({
         onEscapeKeyDown={handleDialogEscapeKeyDown}
       >
         <DialogHeader>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Bot className="size-5 text-foreground" />
-            <DialogTitle className="text-lg font-medium text-foreground">
+            <DialogTitle className="text-ui-lg font-medium text-foreground">
               {intl.formatMessage({ id: "bots.title" })}
             </DialogTitle>
-            <DialogDescription className="ms-3">
+            <DialogDescription className="ml-3">
               {intl.formatMessage({ id: "bots.description" })}
             </DialogDescription>
           </div>
         </DialogHeader>
 
-        <div className="flex min-h-0 flex-1 gap-3">
-          <aside className="flex w-64 shrink-0 flex-col">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 md:flex-row">
+          <aside className="flex max-h-40 w-full shrink-0 flex-col md:max-h-none md:w-64">
             <div className="min-h-0 flex-1 overflow-y-auto">
               <Button
                 type="button"
@@ -1078,7 +1061,7 @@ export function BotsDialog({
                         setSelectedBotId(bot.id);
                       }}
                       className={cn(
-                        "mb-1 w-full rounded-xl px-2.5 pe-4 py-3 text-start transition-colors",
+                        "mb-1 w-full rounded-xl px-2.5 pr-4 py-3 text-left transition-colors",
                         selected
                           ? "bg-surface-hover text-foreground"
                           : "text-foreground-subtle hover:bg-surface-hover hover:text-foreground",
@@ -1135,7 +1118,7 @@ export function BotsDialog({
                         aria-busy={isCreatingThisProvider}
                         onClick={() => (implemented ? void handleAddBot(provider.id) : undefined)}
                         className={cn(
-                          "flex items-start gap-3 rounded-lg border border-card-border bg-card py-4 px-3 text-start transition-colors",
+                          "flex items-start gap-3 rounded-lg border border-card-border bg-card py-4 px-3 text-left transition-colors",
                           implemented && !isCreatingAnyProvider
                             ? "hover:border-input-border-focused hover:bg-surface-hover"
                             : "cursor-not-allowed opacity-60",
@@ -1145,7 +1128,7 @@ export function BotsDialog({
                       >
                         {isCreatingThisProvider ? (
                           <div className="flex size-10 items-center justify-center">
-                            <Loader2 className="size-6 shrink-0 animate-spin text-foreground-subtle" />
+                            <LoaderCircle className="size-6 shrink-0 animate-spin text-foreground-subtle" />
                           </div>
                         ) : (
                           <ProviderIcon
@@ -1203,45 +1186,30 @@ export function BotsDialog({
                   onPatchBot={patchSelectedBot}
                 />
 
-                {selectedBot.provider === "astrbot" ? (
-                  <AstrBotSettingsCard
-                    bot={selectedBot}
-                    runtime={selectedRuntime}
-                    bindCode={bindCode}
-                    bindExpired={bindExpired}
-                    bindRemainingMs={bindRemainingMs}
-                    bindCountdownProgress={bindCountdownProgress}
-                    onCreateBindCode={() => void handleCreateBindCode()}
-                    onUnbind={() => void handleUnbind()}
-                    onCopyBindCommand={() => void copyBindCommand()}
-                    onOpenPlugin={() => platform.openExternal(ASTRBOT_PLUGIN_URL)}
-                  />
-                ) : (
-                  <ProviderSettingsCard
-                    bot={selectedBot}
-                    runtime={selectedRuntime}
-                    credentialValue={credentialValue}
-                    bindCode={bindCode}
-                    bindExpired={bindExpired}
-                    bindRemainingMs={bindRemainingMs}
-                    bindCountdownProgress={bindCountdownProgress}
-                    feishuRegistration={feishuRegistration}
-                    feishuRegistrationLoading={feishuRegistrationLoading}
-                    weixinRegistration={weixinRegistration}
-                    weixinRegistrationLoading={weixinRegistrationLoading}
-                    weixinActivated={Boolean(selectedBotState?.weixinActivatedAt)}
-                    secretSaving={secretSaving}
-                    onCredentialValueChange={setCredentialValue}
-                    onSaveSecret={() => void handleSaveSecret()}
-                    onRemoveSecret={() => void handleRemoveSecret()}
-                    onOpenTelegramBotFather={handleOpenTelegramBotFather}
-                    onStartWeixinRegistration={() => void handleStartWeixinRegistration()}
-                    onStartFeishuRegistration={() => void handleStartFeishuRegistration()}
-                    onCreateBindCode={() => void handleCreateBindCode()}
-                    onUnbind={() => void handleUnbind()}
-                    onCopyBindCommand={() => void copyBindCommand()}
-                  />
-                )}
+                <ProviderSettingsCard
+                  bot={selectedBot}
+                  runtime={selectedRuntime}
+                  credentialValue={credentialValue}
+                  bindCode={bindCode}
+                  bindExpired={bindExpired}
+                  bindRemainingMs={bindRemainingMs}
+                  bindCountdownProgress={bindCountdownProgress}
+                  feishuRegistration={feishuRegistration}
+                  feishuRegistrationLoading={feishuRegistrationLoading}
+                  weixinRegistration={weixinRegistration}
+                  weixinRegistrationLoading={weixinRegistrationLoading}
+                  weixinActivated={Boolean(selectedBotState?.weixinActivatedAt)}
+                  secretSaving={secretSaving}
+                  onCredentialValueChange={setCredentialValue}
+                  onSaveSecret={() => void handleSaveSecret()}
+                  onRemoveSecret={() => void handleRemoveSecret()}
+                  onOpenTelegramBotFather={handleOpenTelegramBotFather}
+                  onStartWeixinRegistration={() => void handleStartWeixinRegistration()}
+                  onStartFeishuRegistration={() => void handleStartFeishuRegistration()}
+                  onCreateBindCode={() => void handleCreateBindCode()}
+                  onUnbind={() => void handleUnbind()}
+                  onCopyBindCommand={() => void copyBindCommand()}
+                />
 
                 <SettingsGroupCard>
                   <BotReplyGranularityCard bot={selectedBot} onPatchBot={patchSelectedBot} />
@@ -1254,12 +1222,18 @@ export function BotsDialog({
                   <WorkspaceAccessCard
                     bot={selectedBot}
                     workspaceRefs={workspaceRefs}
-                    currentWorkspace={currentWorkspace}
                     loading={workspaceAccessSaving}
                     onPatchAllowedWorkspaces={patchAllowedWorkspaces}
                     onToggleWorkspaceAccess={toggleWorkspaceAccess}
                   />
                 </SettingsGroupCard>
+
+                {isFeishuBotProvider(selectedBot.provider) && (
+                  <BoundGroupsCard
+                    key={selectedBot.id + ":" + selectedBot.providerUserId}
+                    bot={selectedBot}
+                  />
+                )}
 
                 <BotDangerCard onDelete={() => void handleDelete()} />
               </div>

@@ -10,6 +10,12 @@ export const ZCODE_AGENT_CA_CERT_ENV_KEY = "ZCODE_AGENT_CA_CERT";
 export const ZCODE_TOOL_ENV_PASSTHROUGH_ENV_KEY = "ZCODE_TOOL_ENV_PASSTHROUGH_JSON";
 export const ZCODE_CUA_PRODUCT_HELPER_ENV_KEY = "ZCODE_CUA_PRODUCT_HELPER";
 export const ZCODE_CUA_BROKER_SOCKET_ENV_KEY = "ZCODE_CUA_PERMISSION_BROKER_SOCKET";
+/** 独立 CLI 自签凭据组时的 socket 哨兵值：node_repl 见到它就在本进程内运行 broker。 */
+export const ZCODE_CUA_IN_PROCESS_BROKER_SOCKET = "in-process";
+// 官方命令端点（agent 侧代理，技术方案 5.8）：地址与 session token 只由 agent 按 session 注入
+// Bash/tool 子进程，不随 agent 全局 env 继承。
+export const ZCODE_OFFICIAL_ENDPOINT_ENV_KEY = "ZCODE_OFFICIAL_ENDPOINT";
+export const ZCODE_OFFICIAL_ENDPOINT_TOKEN_ENV_KEY = "ZCODE_OFFICIAL_ENDPOINT_TOKEN";
 /** Shared node_repl host marker; unlike the broker bearer values it is not a secret. */
 export const ZCODE_CUA_NODE_REPL_HOST_ENV_KEY = "ZCODE_CUA_NODE_REPL_HOST";
 // One-knob local-development bundle. Setting ZCODE_CUA_DEV_MODE implies the internal feature
@@ -71,7 +77,19 @@ const SANITIZED_RUNTIME_ENV_KEYS = [
   "ZCODE_CUA_PERMISSION_BROKER_TOKEN",
   "ZCODE_CUA_PERMISSION_BROKER_REFRESH_MARKER",
   "ZCODE_CUA_PLUGIN_AUTHORITY",
+<<<<<<< ours
   // 审计版不再捕获遥测配置；仍剔除旧环境变量，避免凭据泄漏给 Bash/MCP 子进程。
+||||||| base
+  // Agent OTLP Endpoint/Auth/Identity 只属于 CLI telemetry bootstrap，不能继续泄漏给
+  // Bash、MCP 或模型工具子进程。sanitize 前会捕获到本进程私有 Map，供 Agent 启动边界读取。
+=======
+  // 官方命令端点的地址与 token 属于某一个 session，由 agent 定向注入；从父进程继承来的
+  // 值（例如嵌套运行的 agent）一律剔除，避免一个 session 拿着另一个 session 的 token。
+  ZCODE_OFFICIAL_ENDPOINT_ENV_KEY,
+  ZCODE_OFFICIAL_ENDPOINT_TOKEN_ENV_KEY,
+  // Agent OTLP Endpoint/Auth/Identity 只属于 CLI telemetry bootstrap，不能继续泄漏给
+  // Bash、MCP 或模型工具子进程。sanitize 前会捕获到本进程私有 Map，供 Agent 启动边界读取。
+>>>>>>> upstream
   "OTEL_EXPORTER_OTLP_ENDPOINT",
   "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
   "OTEL_EXPORTER_OTLP_HEADERS",
@@ -101,6 +119,8 @@ const NON_TOOL_PASSTHROUGH_RUNTIME_ENV_KEYS = [
   ZCODE_CUA_BROKER_SOCKET_ENV_KEY,
   "ZCODE_CUA_PERMISSION_BROKER_REFRESH_MARKER",
   "ZCODE_CUA_PLUGIN_AUTHORITY",
+  ZCODE_OFFICIAL_ENDPOINT_ENV_KEY,
+  ZCODE_OFFICIAL_ENDPOINT_TOKEN_ENV_KEY,
   ZCODE_REMOTE_RUNTIME_NETWORK_AUTHORITY_ENV_KEY,
   ZCODE_REMOTE_HTTP_PROXY_ENV_KEY,
   ZCODE_REMOTE_NO_PROXY_ENV_KEY,
@@ -163,6 +183,67 @@ function captureZCodeCuaBrokerCredentials(env: Record<string, string | undefined
   }
 }
 
+<<<<<<< ours
+||||||| base
+function captureZCodeAgentTelemetryEnv(env: Record<string, string | undefined>): void {
+  Object.assign(capturedZCodeAgentTelemetryEnv, readZCodeAgentTelemetryEnv(env));
+}
+
+/**
+ * 只提取供 Agent telemetry bootstrap 使用的配置。宿主可在经过通用 env 清洗后，
+ * 将这组值定向传给 host/Agent；不得把它并入 Bash/MCP 的 tool env。
+ */
+export function readZCodeAgentTelemetryEnv(
+  env: Record<string, string | undefined>,
+): Record<string, string> {
+  const telemetryEnv: Record<string, string> = {};
+  for (const key of SANITIZED_RUNTIME_ENV_KEYS) {
+    if (!isZCodeAgentTelemetryEnvKey(key)) continue;
+    const value = env[key]?.trim();
+    if (value) telemetryEnv[key] = value;
+  }
+  return telemetryEnv;
+}
+
+export function getCapturedZCodeAgentTelemetryEnv(): Record<string, string> {
+  return { ...capturedZCodeAgentTelemetryEnv };
+}
+
+=======
+function captureZCodeAgentTelemetryEnv(env: Record<string, string | undefined>): void {
+  Object.assign(capturedZCodeAgentTelemetryEnv, readZCodeAgentTelemetryEnv(env));
+}
+
+/**
+ * 只提取供 Agent telemetry bootstrap 使用的配置。宿主可在经过通用 env 清洗后，
+ * 将这组值定向传给 host/Agent；不得把它并入 Bash/MCP 的 tool env。
+ */
+export function readZCodeAgentTelemetryEnv(
+  env: Record<string, string | undefined>,
+): Record<string, string> {
+  const telemetryEnv: Record<string, string> = {};
+  for (const key of SANITIZED_RUNTIME_ENV_KEYS) {
+    if (!isZCodeAgentTelemetryEnvKey(key)) continue;
+    const value = env[key]?.trim();
+    if (value) telemetryEnv[key] = value;
+  }
+  return telemetryEnv;
+}
+
+export function getCapturedZCodeAgentTelemetryEnv(): Record<string, string> {
+  return { ...capturedZCodeAgentTelemetryEnv };
+}
+
+export function mintStandaloneZCodeCuaBrokerCredentials(): boolean {
+  if (capturedCuaBrokerCredentials) return false;
+  capturedCuaBrokerCredentials = Object.freeze({
+    socket: ZCODE_CUA_IN_PROCESS_BROKER_SOCKET,
+    pluginAuthority: globalThis.crypto.randomUUID().replaceAll("-", ""),
+  });
+  return true;
+}
+
+>>>>>>> upstream
 export function getCapturedZCodeCuaBrokerCredentials(): {
   socket: string | undefined;
   pluginAuthority: string | undefined;

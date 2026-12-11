@@ -1,9 +1,17 @@
 import type { ReactNode } from "react";
+<<<<<<< ours
 import { TID_MODEL_PROVIDER_ADD_PROVIDER_BUTTON } from "@zcode/shared";
 import type {
   ModelProviderNavGroup,
   ModelProviderNavItem,
 } from "@/settings/model-provider-section/constants.js";
+||||||| base
+import { TID_MODEL_PROVIDER_ADD_PROVIDER_BUTTON } from "@zcode/shared";
+import type { ModelProviderNavGroup } from "@/settings/model-provider-section/constants.js";
+=======
+import { TID_MODEL_PROVIDER_ADD_PROVIDER_BUTTON } from "@zcode/shared/test-ids";
+import type { ModelProviderNavGroup } from "@/settings/model-provider-section/constants.js";
+>>>>>>> upstream
 import { ModelProviderSectionNavigation } from "@/settings/model-provider-section/Navigation.js";
 import { ProviderConnectivityStatusContext } from "@/settings/model-provider-section/ProviderStatusIndicator.js";
 import { ProviderDetailFeedbackBoundary } from "@/settings/model-provider-section/ProviderDetailFeedback.js";
@@ -36,7 +44,7 @@ interface ModelProviderSectionLayoutProps {
   belowPanel?: ReactNode;
 }
 
-function shouldShowModelProviderRefreshLoading(params: {
+export function shouldShowModelProviderRefreshLoading(params: {
   presetLoading: boolean;
   customLoading: boolean;
 }): boolean {
@@ -85,36 +93,3 @@ export function ModelProviderSectionLayout({
 
         <div className="overflow-clip rounded-xl border border-border bg-card">
           <div
-            className="grid min-h-[36rem] grid-cols-[56px_minmax(0,1fr)] gap-0 md:grid-cols-[224px_minmax(0,1fr)]"
-            data-model-provider-split-panel="true"
-          >
-            <div
-              className="min-w-0 border-e border-border"
-              data-model-provider-navigation-scroll="true"
-            >
-              <ModelProviderSectionNavigation
-                navigationGroups={navigationGroups}
-                selectedNodeKey={selectedNodeKey}
-                presetLoading={presetLoading}
-                customLoading={customLoading}
-                onSelectNavItem={onSelectNavItem}
-                onReorderProviderIds={onReorderProviderIds}
-                reorderableProviderIds={reorderableProviderIds}
-              />
-            </div>
-            <div
-              className="relative min-w-0 p-4 pb-20 sm:p-6 sm:pb-24"
-              data-model-provider-detail-scroll="true"
-            >
-              <ProviderDetailFeedbackBoundary key={selectedNodeKey ?? "unselected-provider"}>
-                {children}
-              </ProviderDetailFeedbackBoundary>
-            </div>
-          </div>
-        </div>
-
-        {belowPanel}
-      </div>
-    </ProviderConnectivityStatusContext.Provider>
-  );
-}

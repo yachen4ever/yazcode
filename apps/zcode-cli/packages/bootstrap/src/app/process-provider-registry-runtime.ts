@@ -65,6 +65,46 @@ export async function startProcessProviderRegistryRuntime(
       ? {
           // 去智谱化：停用 CDN 远端源与数据目录缓存，bundled 仓库文件是唯一事实源。
           zcodeBuiltinFilePath: bundledFile,
+<<<<<<< ours
+||||||| base
+          zcodeBuiltinActiveFilePath: paths.zcodeBuiltinFilePath,
+          zcodeBuiltinRemote: {
+            controlFilePath: join(
+              dirname(paths.zcodeBuiltinFilePath),
+              "zcode-builtin-refresh.json",
+            ),
+            resolveEndpointKey: () => resolveRuntimeZCodeEndpointOrigin(env),
+            fetchRelease: (endpointOrigin, signal) =>
+              downloadZCodeBuiltinRelease({
+                endpointOrigin,
+                signal,
+                appVersion: ZCODE_VERSION,
+                platform: resolveZCodeBuiltinClientPlatform(),
+                request: options.standalone?.request ?? globalThis.fetch,
+              }),
+            onRefreshResult: options.standalone?.onBuiltinRefreshResult,
+          },
+=======
+          zcodeBuiltinActiveFilePath: paths.zcodeBuiltinFilePath,
+          zcodeBuiltinRemote: {
+            controlFilePath: join(
+              dirname(paths.zcodeBuiltinFilePath),
+              "zcode-builtin-refresh.json",
+            ),
+            resolveEndpointKey: () => resolveRuntimeZCodeEndpointOrigin(env),
+            fetchRelease: (endpointOrigin, signal, { reuseUrl }) =>
+              downloadZCodeBuiltinRelease({
+                endpointOrigin,
+                signal,
+                appVersion: ZCODE_VERSION,
+                platform: resolveZCodeBuiltinClientPlatform(),
+                request: options.standalone?.request ?? globalThis.fetch,
+                resolveZcodeJwtToken: () => credentialStore?.load("zcodejwttoken"),
+                ...(reuseUrl ? { reuseUrl } : {}),
+              }),
+            onRefreshResult: options.standalone?.onBuiltinRefreshResult,
+          },
+>>>>>>> upstream
         }
       : {}),
     onZCodeBuiltinRefreshError: options.standalone?.onBuiltinRefreshError,
@@ -79,9 +119,15 @@ export async function startProcessProviderRegistryRuntime(
                 const snapshot = await readStandaloneAccountProviderConfigSnapshot(
                   credentialStore,
                   env,
-                  { revision: configRevision, providers: configuredProviders },
+                  {
+                    revision: configRevision,
+                    providers: configuredProviders,
+                  },
                 );
-                return { providers: snapshot.providers, states: snapshot.states ?? {} };
+                return {
+                  providers: snapshot.providers,
+                  states: snapshot.states ?? {},
+                };
               },
             });
             standaloneAccount.onDidRefreshError(({ error }) => {
@@ -117,7 +163,11 @@ export async function startProcessProviderRegistryRuntime(
       })
     : undefined;
   // 复用 AccountService 的串行、过期结果丢弃机制，凭据变化与 Built-in 变化不能各自发布。
+  const standaloneHeaders = credentialStore
+    ? createStandaloneProviderRuntimeHeadersPort(credentialStore, env)
+    : undefined;
   const disposeCredentialSubscription = credentialStore?.onDidChange?.(async () => {
+    await standaloneHeaders?.invalidateChangedCredentials();
     await standaloneAccount!.refresh("standalone-credentials-changed");
     await runtime.registryService.refresh("standalone-credentials-barrier");
   });
@@ -142,6 +192,7 @@ export async function startProcessProviderRegistryRuntime(
         },
         dispose() {
           disposeCredentialSubscription?.();
+          standaloneHeaders?.clearProjectTokens();
           disposeRecovery?.();
           standaloneAccount?.dispose();
           modelSelectionConfigRepository.dispose();
@@ -149,10 +200,7 @@ export async function startProcessProviderRegistryRuntime(
         },
         ...(credentialStore
           ? {
-              providerRuntimeHeadersPort: createStandaloneProviderRuntimeHeadersPort(
-                credentialStore,
-                env,
-              ),
+              providerRuntimeHeadersPort: standaloneHeaders!,
             }
           : {}),
         runtime,

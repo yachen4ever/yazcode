@@ -92,16 +92,24 @@
     "clean": "node ../../scripts/clean-dist.mjs",
     "test": "node --import tsx --test --test-isolation=none \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
+    "test": "vitest tests",
+    "coverage": "vitest run tests --coverage",
     "lint": "oxlint src",
     "lint:fix": "oxlint --write src"
   },
   "dependencies": {
     "@zcode/shared": "workspace:*",
-    "zod": "^3.24.0",
-    "zod-to-json-schema": "3.25.2"
+    "zod": "4.6.5"
   },
   "devDependencies": {
+<<<<<<< ours
     "@types/node": "^24.0.0",
     "tsx": "^4.20.0"
+||||||| base
+    "@types/node": "^24.0.0"
+=======
+    "@types/node": "^24.0.0",
+    "vitest": "^4.1.5"
+>>>>>>> upstream
   }
 }

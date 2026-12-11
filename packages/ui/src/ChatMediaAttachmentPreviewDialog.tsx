@@ -22,6 +22,7 @@ export interface ChatMediaAttachmentPreviewTarget {
   mediaType: string;
   url?: string;
   pdfSource?: PdfViewerSource;
+  textContent?: string;
 }
 
 export function ChatMediaAttachmentPreviewDialog({
@@ -80,14 +81,21 @@ export function ChatMediaAttachmentPreviewDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="rounded-xl max-w-5xl gap-0 overflow-hidden p-0" showCloseButton>
-        <DialogHeader className="gap-1 border-b border-popover-border px-4 py-3 pe-12">
+        <DialogHeader className="gap-1 border-b border-popover-border px-4 py-3 pr-12">
           <DialogTitle className="truncate">{attachment?.filename ?? title}</DialogTitle>
           <DialogDescription className="truncate text-ui-base">
             {attachment?.mediaType ?? title}
           </DialogDescription>
         </DialogHeader>
         <div className="flex max-h-[72vh] min-h-64 items-center justify-center bg-background-alt p-4">
-          {attachment?.pdfSource || attachment?.url ? (
+          {attachment?.textContent !== undefined ? (
+            <pre
+              data-text-attachment-preview="true"
+              className="max-h-[calc(72vh-2rem)] w-full overflow-auto whitespace-pre-wrap break-words p-4 font-sans text-ui-base text-foreground"
+            >
+              {attachment.textContent}
+            </pre>
+          ) : attachment?.pdfSource || attachment?.url ? (
             isPdf ? (
               <Suspense
                 fallback={
