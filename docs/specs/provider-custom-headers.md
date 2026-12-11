@@ -11,8 +11,8 @@ OpenCode Go（订阅制推理，经 debsvc new-api 网关渠道转发）要求�
 
 - `api.headers`（静态自定义头）已支持：`provider-data-schema.ts` 的
   `headers: z.record(z.string(), z.string())` → `resolver.ts` 投到
-  `resolved.headers` → `runner-options.ts` 的 `mergeRequestHeaders(provider,
-  attribution)` 合并进 AI SDK 请求；
+  `resolved.headers` → `runner-options.ts` 的
+  `mergeRequestHeaders(provider, attribution)` 合并进 AI SDK 请求；
 - `x-opencode-session` 自动注入仅覆盖官方域名（`isOpenCodeGoBaseUrl`：
   `opencode.ai/zen/go/v1`）——经 new-api 网关（自建 baseURL）时不注入；
 - 缺口：headers 值无动态占位符，无法表达「每会话 sessionId」。
@@ -51,15 +51,15 @@ new-api 插件保护头名单对齐）：
 
 ## 验收
 
-| 判据 | 看什么 |
-| --- | --- |
-| 占位符替换 | 单测：同会话两次解析值相同且 = strip 前缀后的会话 ID；不同会话不同 |
-| 静态头不变 | 无占位符 headers 原样输出 |
-| 未知占位符保留 | `{{foo}}` 原样输出；无会话 ID 时 `{{sessionId}}` 原样 |
-| 保护头 | 配置 Authorization 等被丢弃且列表返回；大小写不敏感 |
-| 官方 URL 回归 | `createModelRequestAttributionHeaders`：官方 URL 注入 `x-opencode-session`、网关 URL 不注入（新补单测锁定现状） |
-| 端到端（mock） | 替换后的头值经 fetch 发到本地 mock server，服务端收到 = 会话 ID |
-| 门禁 | typecheck / lint 0 errors（warnings ≤ 基线 95） |
+| 判据           | 看什么                                                                                                          |
+| -------------- | --------------------------------------------------------------------------------------------------------------- |
+| 占位符替换     | 单测：同会话两次解析值相同且 = strip 前缀后的会话 ID；不同会话不同                                              |
+| 静态头不变     | 无占位符 headers 原样输出                                                                                       |
+| 未知占位符保留 | `{{foo}}` 原样输出；无会话 ID 时 `{{sessionId}}` 原样                                                           |
+| 保护头         | 配置 Authorization 等被丢弃且列表返回；大小写不敏感                                                             |
+| 官方 URL 回归  | `createModelRequestAttributionHeaders`：官方 URL 注入 `x-opencode-session`、网关 URL 不注入（新补单测锁定现状） |
+| 端到端（mock） | 替换后的头值经 fetch 发到本地 mock server，服务端收到 = 会话 ID                                                 |
+| 门禁           | typecheck / lint 0 errors（warnings ≤ 基线 95）                                                                 |
 
 ## 配置示例
 
