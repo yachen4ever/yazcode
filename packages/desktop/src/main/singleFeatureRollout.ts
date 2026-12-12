@@ -2,7 +2,7 @@
  * 单功能灰度 rollout 的通用机制层：TTL 缓存、in-flight 去重、3s 请求超时、
  * awaitFirstDecision 有界裁决。解析层（每个 feature 各自的 resolveConfig）由调用方注入。
  *
- * 抽取原因：desktopContextPromptRollout 与 rendererActionTraceRollout 共享同一套
+ * 抽取原因：desktopContextPromptRollout 与 rendererActionRollout 共享同一套
  * /api/v1/client/configs 旁路请求机制，只有 `data.configs.<key>` 的解析不同；复制两份
  * 170 行机制代码会让超时/TTL 语义悄悄分叉。
  *

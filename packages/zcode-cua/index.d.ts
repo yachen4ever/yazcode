@@ -87,6 +87,8 @@ export interface ComputerUseRuntimeOptions {
   brokerSocketPath?: string;
   /** 兼容旧装配点；本次改造后未使用。 */
   refreshMarkerPath?: string;
+  /** 兼容上游 node_repl 独立 CLI 形态；本实现不启动外部 broker。 */
+  ensureBrokerAvailable?: () => Promise<void>;
   env?: Record<string, string | undefined>;
 }
 

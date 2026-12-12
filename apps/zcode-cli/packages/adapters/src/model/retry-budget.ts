@@ -48,7 +48,7 @@ export function retryBudgetAllows(
   retryBudgetAttempt: number,
   maxAttempts: number,
 ): boolean {
-  if (isSingleAttemptBudget(budget)) return false;
+  if (isSingleAttemptRetryBudget(budget)) return false;
   return isUnboundedRetryBudget(budget) || retryBudgetAttempt < maxAttempts;
 }
 
@@ -58,7 +58,7 @@ export function retryAttemptLoopContinues(
   attempt: number,
   loopMaxAttempts: number,
 ): boolean {
-  if (isSingleAttemptBudget(budget)) return attempt <= 1;
+  if (isSingleAttemptRetryBudget(budget)) return attempt <= 1;
   return isUnboundedRetryBudget(budget) || attempt <= loopMaxAttempts;
 }
 
@@ -67,6 +67,6 @@ export function retryBudgetMaxAttempts(
   budget: ModelRetryBudget | undefined,
   maxAttempts: number,
 ): number {
-  if (isSingleAttemptBudget(budget)) return 1;
+  if (isSingleAttemptRetryBudget(budget)) return 1;
   return isUnboundedRetryBudget(budget) ? UNBOUNDED_RETRY_MAX_ATTEMPTS : maxAttempts;
 }

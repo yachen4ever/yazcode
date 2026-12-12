@@ -36,7 +36,13 @@ test("构建入口在污染 env 与洁净 env 下读到同一事实源", async (
   const fromPolluted = await loadBuiltinProviderConfig({ env: polluted });
   const fromClean = await loadBuiltinProviderConfig({ env: clean });
   assert.equal(fromPolluted.sourcePath, fromClean.sourcePath);
-  assert.equal(fromPolluted.sourcePath, resolve(repoRoot, "config/provider/zcode-builtin.json"));
+  // 修复原因：V4 仓库只携带 .env.development / .env.production，不再有 .env；
+  // 未显式注入 ZCODE_ENV 时构建环境默认 test，事实源即 test 配置（此前断言依赖
+  // 开发者本地 .env=production，在洁净 checkout 上不成立）。
+  assert.equal(
+    fromPolluted.sourcePath,
+    resolve(repoRoot, "config/provider/zcode-builtin.test.json"),
+  );
   assert.equal(fromPolluted.content, fromClean.content);
 });
 
@@ -99,7 +105,7 @@ test("builtin provider 配置的构建期 decode 校验对宿主副本同样生�
     const config = await loadBuiltinProviderConfig({
       env: { ZCODE_BUILTIN_PROVIDER_CONFIG_FILE: fixture },
     });
-    assert.equal(config.sourcePath, resolve(repoRoot, "config/provider/zcode-builtin.json"));
+    assert.equal(config.sourcePath, resolve(repoRoot, "config/provider/zcode-builtin.test.json"));
     assert.notEqual(config.sourcePath, fixture);
   } finally {
     await rm(dir, { recursive: true, force: true });

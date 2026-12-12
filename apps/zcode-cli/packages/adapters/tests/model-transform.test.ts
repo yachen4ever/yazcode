@@ -164,7 +164,7 @@ describe("AI SDK model message transform", () => {
     ]);
   });
 
-  it("preserves non-leading system messages for OpenAI-compatible providers", () => {
+  it("hoists non-leading system messages for OpenAI-compatible providers", () => {
     const messages = toAiSdkMessages(
       [
         { role: "system", content: "first leading system" },
@@ -176,13 +176,15 @@ describe("AI SDK model message transform", () => {
       { providerKind: "openai-compatible" },
     );
 
+    // 本仓 delta（system-message-compat）：openai 兼容端点把中段 system 前移，
+    // 兼容拒绝中段 system 的严格模板（vLLM/Qwen）；信息不丢失，只是顺序归一。
     expect(messages).toEqual([
       {
         role: "system",
         content: "first leading systemsecond leading system",
       },
-      { role: "user", content: "question" },
       { role: "system", content: "mid-conversation system" },
+      { role: "user", content: "question" },
       { role: "assistant", content: "answer" },
     ]);
   });

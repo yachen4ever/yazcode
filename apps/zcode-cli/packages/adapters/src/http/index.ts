@@ -1,12 +1,11 @@
-import { assertOfficialPlatformAccessible } from "@zcode/shared";
 // ============================================================
 // Node HTTP Client Adapter
 // ============================================================
 
+import { assertOfficialPlatformAccessible } from "@zcode/shared";
 import http from "node:http";
 import https from "node:https";
 import { ProxyAgent } from "proxy-agent";
-import { readIncomingResponse, toWebResponse } from "../network/incoming-response.js";
 import {
   createHttpClientError,
   isHttpClientPortError,
@@ -27,7 +26,8 @@ import {
   defaultPublicDnsLookup,
   type DnsLookup,
 } from "./public-egress-policy.js";
-import { readResponseBody } from "./response-body.js";
+import { readIncomingResponse } from "../network/incoming-response.js";
+import { readResponseBody, type ResponseLike } from "./response-body.js";
 
 const TRACE_HEADER = "x-zcode-trace-id";
 const DEFAULT_TIMEOUT_MS = 180_000;
@@ -167,7 +167,7 @@ function fetchHttpResponse(
   proxyUrl: string | undefined,
   tlsCaCertificates: Buffer | undefined,
   publicDnsLookup: DnsLookup | undefined,
-): Promise<Response> {
+): Promise<ResponseLike & { statusText: string; url?: string }> {
   const useCustomTlsAgent = url.protocol === "https:" && tlsCaCertificates !== undefined;
   if (!proxyUrl && !useCustomTlsAgent && !publicDnsLookup) {
     return fetch(url.toString(), {
@@ -203,16 +203,14 @@ function fetchHttpResponse(
         lookup: proxyUrl ? undefined : lookup,
       },
       (message) => {
-        // 同 proxy-fetch：回调里抛 RangeError 没人接得住，会把 agent 进程带走。
-        let response: Response;
+        // 不包成 `Response`：它表示不了 999 之类的状态码，而这里只要状态、头与正文（与原生 fetch 一样原样带回）。
+        // 回调里抛出的东西没人接得住、会打死整个 agent 进程，所以一律转成这一次请求的 reject。
         try {
-          response = toWebResponse(readIncomingResponse(message));
+          resolve(readIncomingResponse(message));
         } catch (error) {
           message.destroy();
           reject(error);
-          return;
         }
-        resolve(response);
       },
     );
 

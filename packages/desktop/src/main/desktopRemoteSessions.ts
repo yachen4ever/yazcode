@@ -54,7 +54,7 @@ interface PendingConnect {
   requestId: string;
   webContentsId: number;
   win: BrowserWindow;
-  remoteUsageTelemetryEligible: boolean;
+  usageMetricsEligible: boolean;
   resolve: (sessionId: string) => void;
   onConnected?: (descriptor: WindowHostRemoteWorkspaceDescriptor) => void;
   reject: (error: Error) => void;
@@ -93,7 +93,7 @@ interface RemoteAttachmentRoute {
   attachmentState: "attachable" | "closed";
   connectedAtMonotonicMs: number;
   connectFinalized: boolean;
-  remoteUsageTelemetryEligible: boolean;
+  usageMetricsEligible: boolean;
   providerProvisioningDispose?: () => void;
 }
 
@@ -501,7 +501,7 @@ export function createRemoteWorkspaceSessionManager(options: {
     );
     if (!route.connectFinalized) {
       route.connectFinalized = true;
-      if (route.remoteUsageTelemetryEligible) {
+      if (route.usageMetricsEligible) {
         reportRemoteRouteConnected(route);
       }
     }
@@ -516,7 +516,7 @@ export function createRemoteWorkspaceSessionManager(options: {
         transition: "connected",
       });
     } catch (error) {
-      options.logger.warn("[remote-usage-arms] connected reporter failed", {
+      options.logger.warn("[remote-usage] connected reporter failed", {
         error,
       });
     }
@@ -559,7 +559,7 @@ export function createRemoteWorkspaceSessionManager(options: {
         existingRoute.mobileOnly = false;
         // 手机 scope 没有 renderer ready；桌面采用时重新走唯一的连接提交点。
         existingRoute.connectFinalized = false;
-        existingRoute.remoteUsageTelemetryEligible ||= pending.remoteUsageTelemetryEligible;
+        existingRoute.usageMetricsEligible ||= pending.usageMetricsEligible;
         existingRoute.initialAttachmentReady = (
           existingRoute.providerProvisioningReady ?? Promise.resolve()
         ).then(() => attachRendererPort(pending.win, existingRoute, "desktop-join"));
@@ -574,8 +574,8 @@ export function createRemoteWorkspaceSessionManager(options: {
       // logical session。过去这里覆盖 routesBySessionId，旧 candidate 的 ready ACK 会被
       // 判 stale，遗留 timer 最终又回收健康 attachment。重复 connect 只等待唯一 route ready。
       const promoteTelemetryEligibility =
-        !existingRoute.remoteUsageTelemetryEligible && pending.remoteUsageTelemetryEligible;
-      existingRoute.remoteUsageTelemetryEligible ||= pending.remoteUsageTelemetryEligible;
+        !existingRoute.usageMetricsEligible && pending.usageMetricsEligible;
+      existingRoute.usageMetricsEligible ||= pending.usageMetricsEligible;
       if (promoteTelemetryEligibility && existingRoute.connectFinalized) {
         reportRemoteRouteConnected(existingRoute);
       }
@@ -595,7 +595,7 @@ export function createRemoteWorkspaceSessionManager(options: {
       attachmentState: "attachable",
       connectedAtMonotonicMs: monotonicNowMs(),
       connectFinalized: false,
-      remoteUsageTelemetryEligible: pending.remoteUsageTelemetryEligible,
+      usageMetricsEligible: pending.usageMetricsEligible,
     };
     routesBySessionId.set(descriptor.remoteSessionId, route);
     const environmentKey = buildRemoteEnvironmentKey(descriptor.target);
@@ -804,7 +804,7 @@ export function createRemoteWorkspaceSessionManager(options: {
     mutate: () => void,
   ): void {
     const wasActive =
-      route.remoteUsageTelemetryEligible &&
+      route.usageMetricsEligible &&
       route.attachmentState === "attachable" &&
       route.connectFinalized;
     mutate();
@@ -821,7 +821,7 @@ export function createRemoteWorkspaceSessionManager(options: {
       });
     } catch (error) {
       // telemetry 是连接生命周期的旁路，不能因 reporter 异常回滚 route 退出状态。
-      options.logger.warn("[remote-usage-arms] disconnect gauge reporter failed", { error });
+      options.logger.warn("[remote-usage] disconnect gauge reporter failed", { error });
     }
     try {
       options.reportRemoteDisconnect?.({
@@ -830,7 +830,7 @@ export function createRemoteWorkspaceSessionManager(options: {
         durationMs: Math.max(0, Math.round(monotonicNowMs() - route.connectedAtMonotonicMs)),
       });
     } catch (error) {
-      options.logger.warn("[remote-usage-arms] disconnect reporter failed", {
+      options.logger.warn("[remote-usage] disconnect reporter failed", {
         error,
       });
     }
@@ -997,7 +997,7 @@ export function createRemoteWorkspaceSessionManager(options: {
       attachmentState: "attachable",
       connectedAtMonotonicMs: monotonicNowMs(),
       connectFinalized: true,
-      remoteUsageTelemetryEligible: false,
+      usageMetricsEligible: false,
     };
     routesBySessionId.set(descriptor.remoteSessionId, route);
     const environmentKey = buildRemoteEnvironmentKey(descriptor.target);
@@ -1188,7 +1188,7 @@ export function createRemoteWorkspaceSessionManager(options: {
     requestId?: string,
     context?: RemoteWorkspaceConnectContext,
     lifecycle?: {
-      remoteUsageTelemetryEligible?: boolean;
+      usageMetricsEligible?: boolean;
       onConnected?: (descriptor: WindowHostRemoteWorkspaceDescriptor) => void;
     },
   ): Promise<string> {
@@ -1223,7 +1223,7 @@ export function createRemoteWorkspaceSessionManager(options: {
         requestId: resolvedRequestId,
         webContentsId: win.webContents.id,
         win,
-        remoteUsageTelemetryEligible: lifecycle?.remoteUsageTelemetryEligible ?? false,
+        usageMetricsEligible: lifecycle?.usageMetricsEligible ?? false,
         onConnected: lifecycle?.onConnected,
         resolve,
         reject,
@@ -1422,7 +1422,7 @@ export function createRemoteWorkspaceSessionManager(options: {
   function getRemoteConnectionStats(): RemoteConnectionStats {
     const activeRoutes = Array.from(routesBySessionId.values()).filter(
       (route) =>
-        route.remoteUsageTelemetryEligible &&
+        route.usageMetricsEligible &&
         route.attachmentState === "attachable" &&
         route.connectFinalized,
     );

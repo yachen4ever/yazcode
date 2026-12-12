@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -19,6 +19,8 @@ import { createRecordingSubagentSessionStore } from "./subagent-test-store.js";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
 import { createTestModelFactory } from "./test-runtime-model.js";
+
+afterEach(() => vi.unstubAllEnvs());
 
 // 回归 2026-11-10：registry 只在进程内存里，App 重启、进程崩溃或 session 闲置被关闭后再打开，之前的
 // 子代理都不在 registry 里，SendMessage 原来直接返回找不到。新 port 模拟冷恢复后的新 runtime，
@@ -241,6 +243,11 @@ describe("SendMessage after a cold resume", () => {
   });
 
   it("continues the child history after the parent runtime is closed and opened again", async () => {
+    // 同 worker 串行跑过数百个文件后，HOME/USERPROFILE 可能被前序用例改到已删除的临时目录；
+    // 冷恢复会读写用户数据根，这里显式隔离，避免把环境泄漏误判为恢复失败。
+    const isolatedHome = await mkdtemp(join(tmpdir(), "zcode-subagent-cold-home-"));
+    vi.stubEnv("HOME", isolatedHome);
+    vi.stubEnv("USERPROFILE", isolatedHome);
     // 两个 runtime 只共用 session store 与输出目录：第一个关闭后（App 重启、session 闲置被关闭），
     // 第二个的 registry 是空的，event store 也是新的。
     const sessionId = createSessionId(`runtime-cold-resume-${crypto.randomUUID()}`);

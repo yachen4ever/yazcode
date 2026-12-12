@@ -1105,7 +1105,7 @@ describe("NodePluginAdapter", () => {
         await write();
       });
 
-      await Promise.resolve();
+      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
       expect(writeLockCalls).toBe(0);
       resolveFetch(
         new Response(

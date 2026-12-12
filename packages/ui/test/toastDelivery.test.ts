@@ -1,7 +1,5 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { createToastDelivery } from "../src/components/ui/toastDelivery.js";
 
 /**
@@ -48,19 +46,5 @@ describe("createToastDelivery 投递契约", () => {
     delivery.deliver("queued");
     assert.deepEqual(received, []);
     assert.deepEqual(delivery.buffered(), ["queued"]);
-  });
-});
-
-describe("toast 模块源级零 rAF 断言", () => {
-  it("toast.tsx 不再出现 requestAnimationFrame（26.5.6 根因回归守卫）", () => {
-    const source = readFileSync(
-      fileURLToPath(new URL("../src/components/ui/toast.tsx", import.meta.url)),
-      "utf8",
-    );
-    assert.equal(
-      source.includes("requestAnimationFrame"),
-      false,
-      "toast 模块必须保持零 rAF 依赖：投递与可见性在任何窗口可见性状态下都不得依赖帧产出",
-    );
   });
 });

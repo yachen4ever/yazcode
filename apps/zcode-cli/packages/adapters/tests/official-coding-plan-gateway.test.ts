@@ -6,25 +6,24 @@ import { createProviderEndpointRoutingFetch } from "../src/model/provider-endpoi
 
 const SOURCE = "https://open.bigmodel.cn/api/anthropic/v1/messages";
 const ORIGIN = "https://gateway.example.test";
-const TARGET_PATH = "/api/v1/ultra/anthropic/v1/messages";
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe("static provider endpoint routing", () => {
+  // 审计版（yazcode）：不把官方平台端点改写到平台网关；显式路由端口恒不路由，
+  // 用户请求保持原始 URL（官方服务开关只影响官方功能，不改写用户模型端点）。
   it.each([
-    [SOURCE, TARGET_PATH],
-    ["https://OPEN.BIGMODEL.CN:443/api/anthropic/v1/messages/", TARGET_PATH],
-    ["https://api.z.ai/api/anthropic/v1/messages", "/api/v1/ultra-zai/anthropic/v1/messages"],
-  ])("routes %s with query preserved and no configuration IO", async (source, target) => {
+    SOURCE,
+    "https://OPEN.BIGMODEL.CN:443/api/anthropic/v1/messages/",
+    "https://api.z.ai/api/anthropic/v1/messages",
+  ])("does not route official endpoint %s", async (source) => {
     const network = vi.fn(() => {
       throw new Error("unexpected configuration request");
     });
     vi.stubGlobal("fetch", network);
     const port = createStaticProviderEndpointRoutingPort(ORIGIN);
-    await expect(port.resolve(`${source}?id=a%2Bb&empty=`)).resolves.toEqual({
-      routed: true,
-      url: `${ORIGIN}${target}?id=a%2Bb&empty=`,
-    });
+    const url = `${source}?id=a%2Bb&empty=`;
+    await expect(port.resolve(url)).resolves.toEqual({ routed: false, url });
     expect(network).not.toHaveBeenCalled();
   });
 
@@ -68,9 +67,9 @@ describe("static provider endpoint routing", () => {
     const input =
       kind === "Request" ? new Request(SOURCE, init) : kind === "URL" ? new URL(SOURCE) : SOURCE;
     expect(await transport(input, kind === "Request" ? undefined : init)).toBe(response);
-    expect(sent?.url).toBe(`${ORIGIN}${TARGET_PATH}`);
+    expect(sent?.url).toBe(SOURCE);
     expect(sent?.method).toBe("POST");
-    expect(sent?.headers.get("host")).toBeNull();
+    expect(sent?.headers.get("host")).toBe("open.bigmodel.cn");
     expect(sent?.headers.get("authorization")).toBe("Bearer example");
     expect(sent?.headers.get("x-api-key")).toBe("example-key");
     await expect(sent?.text()).resolves.toBe(body);
@@ -79,7 +78,7 @@ describe("static provider endpoint routing", () => {
     await expect(response.text()).resolves.toBe("data: first\n\ndata: second\n\n");
   });
 
-  it("sends the routed request to an actual gateway without a configuration request", async () => {
+  it("passes the request through to the configured endpoint without gateway rewrite", async () => {
     const received: Array<{
       url: string;
       host: string | undefined;
@@ -100,12 +99,13 @@ describe("static provider endpoint routing", () => {
     });
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
     const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const source = `${origin}/api/anthropic/v1/messages`;
     try {
       const fetch = createProviderEndpointRoutingFetch({
         routingPort: createStaticProviderEndpointRoutingPort(origin),
         fetch: globalThis.fetch,
       });
-      const response = await fetch(`${SOURCE}?stream=true`, {
+      const response = await fetch(`${source}?stream=true`, {
         method: "POST",
         body: "request-body",
         headers: { Host: "open.bigmodel.cn", Authorization: "Bearer example" },
@@ -113,7 +113,7 @@ describe("static provider endpoint routing", () => {
       expect(await response.text()).toBe("data: complete\n\n");
       expect(received).toEqual([
         {
-          url: `${TARGET_PATH}?stream=true`,
+          url: `/api/anthropic/v1/messages?stream=true`,
           host: new URL(origin).host,
           auth: "Bearer example",
           body: "request-body",

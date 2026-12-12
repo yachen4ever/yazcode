@@ -11,6 +11,15 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 
 每个版本的完整产物与说明见 [Releases](https://github.com/yachen4ever/yazcode/releases)。
 
+## 26.6.0
+
+- **上游重基线**：整仓一次性重基线到 zai-org/ZCode v4.0.0（`a4b444514`），结果树 = 上游 v4.0.0 树 − 不携带部分 + 本仓 delta；以 `(main, a4b444514)` 双亲 merge 提交落地，此后上游同步为真增量 merge。
+- **采用上游原生实现**：v4 虚拟项目栈（`project-storage` / `project` contract，旧 `projects` / `project_roots` 经一次性迁移并入）、gen-ui 渲染链、官方插件与办公插件清单、3.15.1 系列修复、V4 CLI 测试框架（vitest + `tests/`）。
+- **继续剥离**：出站遥测（ARMS、telemetryCore、conversation telemetry、local TTFT exporter）、购买 UI、对话分享、官方账号入口；官方服务开关默认全部关闭，桌面/CLI 均不发起官方平台请求。
+- **退役**：fa-IR 语言包与 RTL、AstrBot 桥接、旧多目录项目实体与会话上下文登记、visual-judge 子代理、agent-model-inherit 守卫（上游已删除对应资产）。
+- **保留 / 合并本仓 delta**：OpenViking 记忆三态与内置 OV、视觉桥接、system 消息归一、多目录技能限定名（`namespace:name`）、Codex hooks 兼容、探针 10s 上限 / refresh 去重 / 探测 app 缓存、CUA modular client（0.6.3）、host-env 注入边界、用户脚本、SQLite 只增契约。
+- **测试与门禁**：CLI 包测试对齐上游 vitest；本地 node:test 只运行显式 `node:test` 文件（`scripts/run-package-node-tests.mjs`，排除 WDIO e2e 与浏览器验收 fixture）；bootstrap/adapters/core 测试入口加官方服务 setup、30s 超时与串行配置；`db:schema:check` 保留 `0004_projects` 历史迁移以满足只增契约。
+
 ## 26.5.15 验收结论
 
 - **minttest 双盲轮（issue #63）：V1-V4 全 PASS**。主判据「工具轨迹真的落库」以量级对照成立：服务端

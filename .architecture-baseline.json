@@ -74,6 +74,24 @@
       "global": false
     },
     {
+      "rule": "unmanaged-new-file",
+      "file": "apps/zcode-cli/packages/core/vitest.config.ts",
+      "module": "zcode-cli",
+      "detail": "zcode-cli",
+      "message": "新文件落在未受管模块 zcode-cli；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块",
+      "fingerprint": "1e8f63cd9531a55b",
+      "global": false
+    },
+    {
+      "rule": "unmanaged-new-file",
+      "file": "packages/shared/src/telemetrySkillName.ts",
+      "module": "shared",
+      "detail": "shared",
+      "message": "新文件落在未受管模块 shared；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块",
+      "fingerprint": "2fb50677c4a11ba1",
+      "global": false
+    },
+    {
       "rule": "deep-import",
       "file": "packages/services/src/project/projectService.ts",
       "module": "project",
@@ -206,6 +224,15 @@
       "detail": "contract.example.ts",
       "message": "模块 local-ttft-desktop 缺少 contract.example.ts",
       "fingerprint": "5bff5600ef32f1cb",
+      "global": false
+    },
+    {
+      "rule": "unmanaged-new-file",
+      "file": "apps/zcode-cli/packages/adapters/src/model/official-coding-plan-gateway.ts",
+      "module": "zcode-cli",
+      "detail": "zcode-cli",
+      "message": "新文件落在未受管模块 zcode-cli；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块",
+      "fingerprint": "5c4cd6358ba8bc25",
       "global": false
     },
     {
@@ -381,6 +408,15 @@
     },
     {
       "rule": "unmanaged-new-file",
+      "file": "apps/zcode-cli/packages/bootstrap/vitest.config.ts",
+      "module": "zcode-cli",
+      "detail": "zcode-cli",
+      "message": "新文件落在未受管模块 zcode-cli；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块",
+      "fingerprint": "876ec96770dc9333",
+      "global": false
+    },
+    {
+      "rule": "unmanaged-new-file",
       "file": "packages/ui/src/settings/model-provider-section/oauthActions.ts",
       "module": "ui",
       "detail": "ui",
@@ -440,6 +476,15 @@
       "detail": "CONTRACT.md",
       "message": "模块 local-ttft-renderer 缺少 CONTRACT.md",
       "fingerprint": "b8f39c758a271ac3",
+      "global": false
+    },
+    {
+      "rule": "unmanaged-new-file",
+      "file": "packages/desktop/src/main/singleFeatureRollout.ts",
+      "module": "desktop",
+      "detail": "desktop",
+      "message": "新文件落在未受管模块 desktop；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块",
+      "fingerprint": "bb9587a3f325884e",
       "global": false
     },
     {
@@ -539,6 +584,15 @@
       "detail": "ui",
       "message": "新文件落在未受管模块 ui；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块",
       "fingerprint": "deaaa206fea7ac32",
+      "global": false
+    },
+    {
+      "rule": "unmanaged-new-file",
+      "file": "apps/zcode-cli/packages/adapters/vitest.config.ts",
+      "module": "zcode-cli",
+      "detail": "zcode-cli",
+      "message": "新文件落在未受管模块 zcode-cli；请放入 managed 模块，或用 pnpm architecture:adopt <id> --root <dir> 为它所在目录登记模块",
+      "fingerprint": "e2376583964e12b3",
       "global": false
     },
     {

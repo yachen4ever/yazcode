@@ -42,10 +42,6 @@ import { shouldUseMidConversationSystem } from "../helpers/runtime-provider-requ
 import { buildContextHistoryEntries } from "./context-history-entries.js";
 import { resolveRuntimeEmbeddedSearchEnabled } from "./embedded-search-branch.js";
 import { getContextSourceShellDisplayName } from "./session-shell-environment.js";
-import {
-  ensureGenUiOutputDirectory,
-  resolveGenUiOutputDirectory,
-} from "../helpers/gen-ui-output.js";
 
 export { buildContextHistoryEntries };
 

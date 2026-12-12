@@ -186,12 +186,6 @@
     "source": "https://raw.githubusercontent.com/Brooooooklyn/canvas/db337893b9b53483050ca7b24c6d306e4da06741/LICENSE"
   },
   {
-    "package": "@napi-rs/canvas-linux-x64-musl@0.1.100",
-    "file": "third-party/upstream/8802fecf9da4367bc23bcf20b21cc143785fc6c92b152f3fa7fbe6ce08d344d6.txt",
-    "sha256": "8802fecf9da4367bc23bcf20b21cc143785fc6c92b152f3fa7fbe6ce08d344d6",
-    "source": "https://raw.githubusercontent.com/Brooooooklyn/canvas/db337893b9b53483050ca7b24c6d306e4da06741/LICENSE"
-  },
-  {
     "package": "@napi-rs/canvas-win32-arm64-msvc@0.1.100",
     "file": "third-party/upstream/8802fecf9da4367bc23bcf20b21cc143785fc6c92b152f3fa7fbe6ce08d344d6.txt",
     "sha256": "8802fecf9da4367bc23bcf20b21cc143785fc6c92b152f3fa7fbe6ce08d344d6",
@@ -199,12 +193,6 @@
   },
   {
     "package": "@napi-rs/canvas-win32-x64-msvc@0.1.100",
-    "file": "third-party/upstream/8802fecf9da4367bc23bcf20b21cc143785fc6c92b152f3fa7fbe6ce08d344d6.txt",
-    "sha256": "8802fecf9da4367bc23bcf20b21cc143785fc6c92b152f3fa7fbe6ce08d344d6",
-    "source": "https://raw.githubusercontent.com/Brooooooklyn/canvas/db337893b9b53483050ca7b24c6d306e4da06741/LICENSE"
-  },
-  {
-    "package": "@napi-rs/canvas-linux-arm64-musl@0.1.100",
     "file": "third-party/upstream/8802fecf9da4367bc23bcf20b21cc143785fc6c92b152f3fa7fbe6ce08d344d6.txt",
     "sha256": "8802fecf9da4367bc23bcf20b21cc143785fc6c92b152f3fa7fbe6ce08d344d6",
     "source": "https://raw.githubusercontent.com/Brooooooklyn/canvas/db337893b9b53483050ca7b24c6d306e4da06741/LICENSE"
@@ -447,14 +435,6 @@
     "evidence": "The package does not declare a license field; its license contains the MIT grant and copyright notice."
   },
   {
-    "package": "@arms/rum-browser@0.1.8",
-    "file": "third-party/upstream/2c976d327b293bd74c257cd53e9b4ecef97a06b1651baa3b24327c97192cb3de.txt",
-    "sha256": "2c976d327b293bd74c257cd53e9b4ecef97a06b1651baa3b24327c97192cb3de",
-    "source": "https://registry.npmjs.org/%40arms%2frum-browser%400.1.8",
-    "evidenceKind": "publisher-license-identifier-and-standard-terms",
-    "license": "ISC"
-  },
-  {
     "package": "@ubjs/node-win32-arm64-msvc@0.31.0-3",
     "repo": "jhugman/uniffi-bindgen-react-native",
     "refs": ["0.31.0-3", "@ubjs/node-win32-arm64-msvc@0.31.0-3", "0.31.0-3"],
@@ -463,59 +443,35 @@
     "source": "https://raw.githubusercontent.com/jhugman/uniffi-bindgen-react-native/0.31.0-3/LICENSE"
   },
   {
-    "package": "@arms/rum-electron@0.0.3",
-    "file": "third-party/upstream/38b6f63a0aa422b5c329e75f1aeecd2b02e83caab1747644c00810870d77bacb.txt",
-    "sha256": "38b6f63a0aa422b5c329e75f1aeecd2b02e83caab1747644c00810870d77bacb",
-    "source": "https://registry.npmjs.org/%40arms%2frum-electron%400.0.3",
-    "evidenceKind": "publisher-license-identifier-and-standard-terms",
-    "license": "MIT"
+    "package": "@trycua/cua-driver@0.28.2",
+    "acceptedMissingNotice": "npm 包内仅有 README 许可标签，无完整 LICENSE 文件；MPL-2.0 标准条款全文随本声明提供"
   },
   {
-    "package": "rrweb@2.0.0",
-    "file": "third-party/upstream/e49e62397b603438476e0d6b5ca3b6e6d4f23a80594e596aff29ac04fa3e1b1c.txt",
-    "sha256": "e49e62397b603438476e0d6b5ca3b6e6d4f23a80594e596aff29ac04fa3e1b1c",
-    "source": "https://raw.githubusercontent.com/rrweb-io/rrweb/rrweb%402.0.0/LICENSE"
+    "package": "@ubjs/core@0.31.0-3",
+    "acceptedMissingNotice": "npm 包内仅有 README 许可标签，无完整 LICENSE 文件；MPL-2.0 标准条款全文随本声明提供"
   },
   {
-    "package": "rrweb-snapshot@2.0.0",
-    "file": "third-party/upstream/e49e62397b603438476e0d6b5ca3b6e6d4f23a80594e596aff29ac04fa3e1b1c.txt",
-    "sha256": "e49e62397b603438476e0d6b5ca3b6e6d4f23a80594e596aff29ac04fa3e1b1c",
-    "source": "https://raw.githubusercontent.com/rrweb-io/rrweb/rrweb-snapshot%402.0.0/LICENSE"
+    "package": "@ubjs/node@0.31.0-3",
+    "acceptedMissingNotice": "npm 包内仅有 README 许可标签，无完整 LICENSE 文件；MPL-2.0 标准条款全文随本声明提供"
   },
   {
-    "package": "rrdom@2.0.0",
-    "file": "third-party/upstream/e49e62397b603438476e0d6b5ca3b6e6d4f23a80594e596aff29ac04fa3e1b1c.txt",
-    "sha256": "e49e62397b603438476e0d6b5ca3b6e6d4f23a80594e596aff29ac04fa3e1b1c",
-    "source": "https://raw.githubusercontent.com/rrweb-io/rrweb/rrdom%402.0.0/LICENSE"
+    "package": "@ubjs/node-darwin-arm64@0.31.0-3",
+    "acceptedMissingNotice": "npm 包内仅有 README 许可标签，无完整 LICENSE 文件；MPL-2.0 标准条款全文随本声明提供"
   },
   {
-    "package": "@rrweb/types@2.0.0",
-    "file": "third-party/upstream/e49e62397b603438476e0d6b5ca3b6e6d4f23a80594e596aff29ac04fa3e1b1c.txt",
-    "sha256": "e49e62397b603438476e0d6b5ca3b6e6d4f23a80594e596aff29ac04fa3e1b1c",
-    "source": "https://raw.githubusercontent.com/rrweb-io/rrweb/%40rrweb%2Ftypes%402.0.0/LICENSE"
+    "package": "@ubjs/node-darwin-x64@0.31.0-3",
+    "acceptedMissingNotice": "npm 包内仅有 README 许可标签，无完整 LICENSE 文件；MPL-2.0 标准条款全文随本声明提供"
   },
   {
-    "package": "@rrweb/utils@2.0.0",
-    "file": "third-party/upstream/e49e62397b603438476e0d6b5ca3b6e6d4f23a80594e596aff29ac04fa3e1b1c.txt",
-    "sha256": "e49e62397b603438476e0d6b5ca3b6e6d4f23a80594e596aff29ac04fa3e1b1c",
-    "source": "https://raw.githubusercontent.com/rrweb-io/rrweb/%40rrweb%2Futils%402.0.0/LICENSE"
+    "package": "@ubjs/node-linux-arm64-gnu@0.31.0-3",
+    "acceptedMissingNotice": "npm 包内仅有 README 许可标签，无完整 LICENSE 文件；MPL-2.0 标准条款全文随本声明提供"
   },
   {
-    "package": "@electron-internal/extract-zip@1.0.5",
-    "repo": "electron/extract-zip",
-    "refs": ["b83e459fd04c53b0a1c8438a6792df8f64be47fc"],
-    "file": "third-party/upstream/d8a3a14c4ea44385e299f072db9e8a73994e2ff2b344ea5ae5a39c09f11cc984.txt",
-    "sha256": "d8a3a14c4ea44385e299f072db9e8a73994e2ff2b344ea5ae5a39c09f11cc984",
-    "source": "https://registry.npmjs.org/@electron-internal%2fextract-zip/1.0.5",
-    "evidenceKind": "publisher-license-identifier-and-standard-terms",
-    "license": "BSD-2-Clause",
-    "reviewEvidence": {
-      "checkedOn": "2026-10-20",
-      "result": "The versioned npm archive and exact gitHead source tree contain no standalone LICENSE or copyright notice. The publisher BSD-2-Clause identifier and fixed SPDX standard terms are preserved; upstream authorization/copyright material is still required to close this review.",
-      "npmArchiveSha256": "939b4462974f8fa1b339dd4f420c62787ddf06903cc9c61f1f0661f096f5370b",
-      "sourceRevision": "b83e459fd04c53b0a1c8438a6792df8f64be47fc",
-      "sourceTreeUrl": "https://api.github.com/repos/electron/extract-zip/git/trees/b83e459fd04c53b0a1c8438a6792df8f64be47fc?recursive=1",
-      "upstreamLicenseFiles": []
-    }
+    "package": "@ubjs/node-linux-x64-gnu@0.31.0-3",
+    "acceptedMissingNotice": "npm 包内仅有 README 许可标签，无完整 LICENSE 文件；MPL-2.0 标准条款全文随本声明提供"
+  },
+  {
+    "package": "@ubjs/node-win32-x64-msvc@0.31.0-3",
+    "acceptedMissingNotice": "npm 包内仅有 README 许可标签，无完整 LICENSE 文件；MPL-2.0 标准条款全文随本声明提供"
   }
 ]

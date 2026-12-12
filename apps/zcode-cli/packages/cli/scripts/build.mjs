@@ -264,11 +264,14 @@ export const buildCli = async ({
 
   await build({
     banner: {
-      js: "#!/usr/bin/env node",
+      js: "#!/usr/bin/env node\nconst import_meta_url = require('node:url').pathToFileURL(__filename).href;",
     },
     bundle: true,
     define: {
       __CLI_VERSION__: JSON.stringify(cliVersion),
+      // CJS 产物没有 import.meta；内联的插件运行时用 createRequire(import.meta.url)
+      // 解析自身依赖，这里把它映射到当前 bundle 的真实文件 URL。
+      "import.meta.url": "import_meta_url",
     },
     entryPoints: [resolve(cliDirectory, "src/main.ts")],
     // Ink 7 and yoga-layout use top-level await, so the CJS CLI bundle loads the TUI

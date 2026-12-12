@@ -252,11 +252,14 @@ export interface V4GatewayHost {
   emitWireFrame(frame: RoutedTopicWireFrame): void;
   /** 当前进程 live ingest 的无正文事实；不缓存、不进入 topic replay。 */
   emitConversationTelemetryFact?(fact: ConversationTelemetryFact): void;
+  /** 接纳归属在原版 started 后独立通知，不扩展旧 strict fact。 */
+  emitTurnAdmissionTelemetry?(
+    fact: import("@zcode/shared/zcode-protocol-v4").TurnAdmissionTelemetry,
+  ): void;
   /** 当前进程 live 的模型请求指标；独立通知，不进 telemetry fact union。 */
   emitModelRequestMetrics?(
     fact: import("@zcode/shared/zcode-protocol-v4").ModelRequestMetricsFact,
   ): void;
-  emitLocalTtftFacts?(facts: import("@zcode/shared").LocalTtftFacts): void;
   /** 当前进程 live request_access 权限事实；不缓存、不进入 topic replay。 */
   emitCuaPermissionObservation?(observation: CuaPermissionObservation): void;
   /** 成功 UI 工具结果的窗口副作用；与 conversation 订阅、历史 hydration 无关。 */

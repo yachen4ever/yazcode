@@ -3893,14 +3893,9 @@ async function createRecord(
       // `enabled` 是内置层专属开关——只有 local 档位为 true；openviking 档位内置层
       // 完全不跑（抽取与注入都交给服务端），由设置保存时的连接校验保证集成存在，
       // 运行时不做回落检查。
-      ...(startupPreferences.memoryProvider === "local"
+      ...(startupPreferences.memoryEnabled
         ? { memory: { provider: "local" as const } }
-        : {
-            memory: {
-              provider: startupPreferences.memoryProvider ?? "disable",
-              enabled: false,
-            },
-          }),
+        : { memory: { provider: "disable" as const, enabled: false } }),
       // desktop-continuous session/create 由 UI 先解析 ~/.yazcode/.agents 的 enabled MCP，
       // 但 protocol app-server 自己不会读取 UI/main 侧的 MCP store；之前 createRecord 没把
       // params.mcpServers 注入 runtimeConfig，导致日志里 runtimeHasMcpConfig=false，工具永远不启动。

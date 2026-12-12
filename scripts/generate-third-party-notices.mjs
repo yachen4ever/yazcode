@@ -108,6 +108,13 @@ export async function generateThirdPartyNotices(root = repositoryRoot) {
     "Apache-2.0 licensed components",
     "Apache License, Version 2.0",
   );
+  // cua-driver / @ubjs 原生运行时为 MPL-2.0（或其组合）；npm 包内只有 README 标签，
+  // 标准条款全文随声明提供，满足 MPL-2.0 的 license 可得性要求。
+  addText(
+    await readInput("scripts/license-texts/MPL-2.0.txt"),
+    "MPL-2.0 licensed components",
+    "Mozilla Public License, Version 2.0",
+  );
   const patches = [];
   for (const [name, file] of Object.entries(pkg.pnpm?.patchedDependencies ?? {})) {
     patches.push({ package: name, file, sha256: hashBytes(await readInput(file)) });

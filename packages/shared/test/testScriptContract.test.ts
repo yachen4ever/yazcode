@@ -66,7 +66,9 @@ describe("测试脚本的加载器引入方式", () => {
       const manifest = await readManifest(relativePath);
       const test = manifest.scripts?.test;
       if (!test) continue;
-      // 用了 tsx 加载器的脚本必须以 node --import tsx 开头。
+      // 用了 tsx 加载器的脚本必须以 node --import tsx 开头；vitest 自带 TS 变换，
+      // 其组合脚本（vitest tests && node --import tsx ...）不在此契约内。
+      if (test.startsWith("vitest ")) continue;
       if (test.includes("tsx") && !/^node\s+--import\s+tsx\b/u.test(test)) {
         offenders.push(`${manifest.name ?? relativePath}: ${test}`);
       }

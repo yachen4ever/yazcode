@@ -151,7 +151,7 @@ import {
   type UserActionResult,
   type UserActionTrigger,
 } from "@/lib/userActionTelemetry.js";
-import type { SettingsUserActionFeatureId } from "@/lib/userActionTraceCatalog.js";
+import type { SettingsUserActionFeatureId } from "@/lib/userActionFeatureCatalog.js";
 
 function runSettingsActionAsync<T>(options: {
   featureId: SettingsUserActionFeatureId;

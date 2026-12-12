@@ -1040,7 +1040,6 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
             },
           }
         : {}),
-      agentTelemetry: modelTelemetry.agentExecution,
       // 主代理的模型请求过治理器的 observer：立即放行，但让治理器看见它的 429 / 成功。
       modelRequestAdmission: workflowConcurrencyGovernor.observer(),
       // 主代理的 subagent 不是 observer：和 workflow run 一样排队、看冷却，同一父会话共用一条队列。
@@ -1489,19 +1488,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
             await closeSession?.();
           }
         } finally {
-          try {
-            providerModelRuntime?.dispose();
-          } finally {
-            try {
-              await modelTelemetry.shutdown();
-            } catch (error) {
-              // 遥测失败不表示 session 仍占用运行资源，也不能覆盖真正的关闭错误。
-              logger.warn("Session telemetry shutdown failed", {
-                event: "session.telemetry_shutdown.failed",
-                error: error instanceof Error ? error.message : String(error),
-              });
-            }
-          }
+          providerModelRuntime?.dispose();
         }
       },
       ...workflowFacade,

@@ -6142,7 +6142,7 @@ describe("ZCodeProtocolAgentServer", () => {
     );
   });
 
-  it("closes the temporary app after provider connectivity testing", async () => {
+  it("keeps the temporary probe app for reuse after provider connectivity testing", async () => {
     const close = vi.fn(async () => {});
     const testModelConnectivity = vi.fn(async () => {});
     const server = new ZCodeProtocolAgentServer({
@@ -6160,7 +6160,9 @@ describe("ZCodeProtocolAgentServer", () => {
     });
 
     expect(testModelConnectivity).toHaveBeenCalledOnce();
-    expect(close).toHaveBeenCalledOnce();
+    // 26.5.8 本地 delta（probe-registry-refresh-dedup.md）：无活跃会话的探测 app
+    // 按 workspace 缓存复用，TTL 到期才 close；这里不再断言立即关闭。
+    expect(close).not.toHaveBeenCalled();
   });
 
   it("cancels an active workspace text generation by operation id", async () => {

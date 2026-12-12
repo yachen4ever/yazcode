@@ -12,6 +12,7 @@ import type {
 } from "./runner-runtime.js";
 import { createModelRequestAttributionHeaders, type ModelStatusContext } from "./runner-status.js";
 import { withoutContextOwnedModelHeaders } from "./model-request-headers.js";
+import { findMisplacedSystemPositions } from "./system-message-compat.js";
 
 type ExperimentalIncludeWithResponseBody = {
   requestBody?: boolean;

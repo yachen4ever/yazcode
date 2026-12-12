@@ -1,7 +1,7 @@
 import { stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
-import type { SkillRoot, SkillSource } from "@zcode/contracts";
+import { additionalDirectoryNamespace, type SkillRoot, type SkillSource } from "@zcode/contracts";
 
 const GIT_MARKER = ".git";
 const HOME_PREFIX = "~/";
@@ -13,7 +13,6 @@ const AGENTS_DIR = ".agents";
 
 export interface SkillRootResolutionOptions {
   homeDirectory?: string;
-  additionalDirectories?: readonly string[];
   extraRoots?: string[];
   extraResolvedRoots?: SkillRoot[];
   includeZcodeSkills?: boolean;
@@ -68,7 +67,7 @@ export async function resolveDefaultSkillRoots(
     roots.push(
       ...skillRootsForBase(directory, "project", nextPriority).map((item) => ({
         ...item,
-        namespace: basename(directory),
+        namespace: additionalDirectoryNamespace(directory),
       })),
     );
   }

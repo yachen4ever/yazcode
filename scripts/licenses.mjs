@@ -79,7 +79,7 @@ function classify(raw) {
     .split(/\s+AND\s+/i)
     .map((x) => x.trim())
     .filter(Boolean);
-  if (and.length > 1 && and.every((x) => GREEN.test(x))) return "green";
+  if (and.length > 1 && and.every((x) => isAllowedLicenseIdentifier(x))) return "green";
   // AND 表达式的义务取最严成员：含弱 copyleft（MPL/EPL/CDDL）成分即按该档分类，
   // 使逐包豁免（PROD_WEAK_ALLOW）有机会介入——否则整串落 "review" 永远进 bad。
   if (and.length > 1 && and.some((x) => /^(MPL|EPL|CDDL)/i.test(x))) return "yellow-weak";
@@ -117,6 +117,16 @@ const PROD_REVIEWED = [
     /^elkjs$/,
     "yellow-weak",
     "仅内部开发文档站 apps/dev-docs 使用，不随产品分发、不部署；按 EPL-2.0 使用",
+  ],
+  [
+    /^@trycua\/cua-driver/,
+    "yellow-weak",
+    "Computer Use 原生运行时（MIT AND MPL-2.0）：MPL 组件为独立、可替换的原生库，未修改源码；随包分发时在 THIRD-PARTY-NOTICES 附 MPL-2.0 原文",
+  ],
+  [
+    /^@ubjs\//,
+    "yellow-weak",
+    "cua-driver 的 N-API 运行时（MPL-2.0）：作为独立可替换依赖使用，未修改源码；随包分发时在 THIRD-PARTY-NOTICES 附 MPL-2.0 原文",
   ],
 ];
 function weakAllowReason(r) {

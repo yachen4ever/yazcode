@@ -464,6 +464,10 @@ describe("browser capability manifest", () => {
       "recordingCancel",
       "playwrightWaitForTimeout",
       "playwright",
+      // 本仓 delta（IAB userscripts）：api.json v12 新增的三个 userscript 命令。
+      "userscript_list",
+      "userscript_reload",
+      "userscript_set_enabled",
     ]);
     for (const object of Object.values(manifest.objects)) {
       for (const member of object.members) {
@@ -474,7 +478,7 @@ describe("browser capability manifest", () => {
 
   it("manifest 枚举 common Playwright 全对象图", () => {
     const manifest = loadBrowserApiManifest(docsRoot);
-    expect(manifest.version).toBe(11);
+    expect(manifest.version).toBe(12);
     expect(manifest.objects.PlaywrightAPI.members).toHaveLength(16);
     expect(manifest.objects.PlaywrightLocator.members).toHaveLength(32);
     expect(manifest.objects.PlaywrightFrameLocator.members).toHaveLength(7);

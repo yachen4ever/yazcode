@@ -87,3 +87,6 @@ __pycache__/
 .tmp-*
 # CR-01：afterPack 生成的 NSIS helper define，按架构命名，不得入库
 packages/desktop/build/generated/
+
+# adapters 测试在包目录下生成的 sqlite 备份（默认 dataBaseDir 回退）
+apps/zcode-cli/packages/adapters/backup/

@@ -23,8 +23,7 @@
     "coverage": "vitest run tests --coverage",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src",
-    "lint:fix": "oxlint --write src",
-    "test": "node --import tsx --test \"src/**/*.test.ts\""
+    "lint:fix": "oxlint --write src"
   },
   "dependencies": {
     "@zcode/adapters": "workspace:*",

@@ -3609,7 +3609,8 @@ describe("NodeExecutionAdapter", () => {
     };
     const originalPrepare = internals.prepareChildSpawn.bind(adapter);
     internals.prepareChildSpawn = async (request: unknown) => {
-      await new Promise((resolve) => setTimeout(resolve, 150));
+      // 准备阶段远长于 timeout；若计时器覆盖准备期，必然返回 timed_out。
+      await new Promise((resolve) => setTimeout(resolve, 1_000));
       return originalPrepare(request);
     };
 
@@ -3619,7 +3620,8 @@ describe("NodeExecutionAdapter", () => {
         file: process.execPath,
         args: ["-e", "process.exit(0)"],
       },
-      timeoutMs: 60,
+      // 留给真实 spawn + 退出的余量，避免 3 vCPU/并发负载下把正常退出误判为超时。
+      timeoutMs: 400,
     });
 
     expect(result.status).toBe("completed");

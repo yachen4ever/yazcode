@@ -1,6 +1,5 @@
 import { ZCODE_OFFICIAL_PLUGIN_MARKETPLACE } from "@zcode/contracts";
 
-const OFFICIAL_PLUGIN_ASSETS_BASE_URL = "https://cdn-zcode.z.ai/zcode/official-plugin/assets";
 // 内置插件的商店信息 seed（原样写入官方 marketplace.json 的条目 raw，键名与 CDN 目录
 // schema 一致：displayName_i18n / examplePrompts_i18n 等），解析复用 adapter 的
 // parseEntryStoreListing。icon 指向官方 assets CDN；请求失败时 UI 会安全降级为默认图标。
@@ -19,7 +18,7 @@ export interface OfficialPluginListingSeed {
   examplePrompts_i18n?: Record<string, string[]>;
 }
 
-const OFFICIAL_BROWSER_USE_PLUGIN_NAME = "browser-use";
+export const OFFICIAL_BROWSER_USE_PLUGIN_NAME = "browser-use";
 export const OFFICIAL_BROWSER_USE_PLUGIN_ID = `${OFFICIAL_BROWSER_USE_PLUGIN_NAME}@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE}`;
 export const OFFICIAL_VISUALIZE_PLUGIN_ID = `visualize@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE}`;
 /**
@@ -33,7 +32,7 @@ export const OFFICIAL_VISUALIZE_PLUGIN_ID = `visualize@${ZCODE_OFFICIAL_PLUGIN_M
  */
 export const OFFICIAL_NODE_REPL_HOST_PLUGIN_NAME = "node-repl-host";
 export const OFFICIAL_NODE_REPL_HOST_PLUGIN_ID = `${OFFICIAL_NODE_REPL_HOST_PLUGIN_NAME}@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE}`;
-const OFFICIAL_CUA_PLUGIN_NAME = "computer-use";
+export const OFFICIAL_CUA_PLUGIN_NAME = "computer-use";
 export const OFFICIAL_CUA_PLUGIN_ID = `${OFFICIAL_CUA_PLUGIN_NAME}@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE}`;
 
 export interface OfficialPluginDefinition {
@@ -63,36 +62,12 @@ export interface OfficialPluginDefinition {
   rootCandidates: readonly string[];
   /** Extra top-level paths intentionally staged as plugin runtime assets. */
   runtimeTopLevelPaths?: readonly string[];
-  /**
-   * 允许 seed 携带的顶层之下依赖子树（相对插件根）。seed 的目录遍历默认裁掉一切
-   * `node_modules` 目录；node_repl 宿主随包分发的 @trycua/cua-driver 原生运行时
-   * 位于 `dist/mcp/node_modules`，必须显式放行，否则首启 seed 会把它裁掉。
-   */
-  runtimeSubtrees?: readonly string[];
   version: string;
 }
 
 const ZAI_AUTHOR = { name: "Z.ai", url: "https://z.ai" } as const;
-// 审计版不连接官方 CDN；使用内嵌图标，保留本地插件定义。
+// 审计版不连接官方 CDN；官方插件 listing 使用内嵌图标。
 const OFFICIAL_PLUGIN_ICON = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23666%22/%3E%3C/svg%3E";
-
-// ---------------------------------------------------------------------------
-// CUA 原生运行时（@trycua/cua-driver）的 seed 契约。
-// 逻辑与 scripts/cua-driver-runtime-assets.mjs（桌面打包暂存）保持一致；两边必须
-// 同步维护。 来源：axiom-desu/ZCodium@main packages/shared/src/builtinPluginAssets.ts
-// （Apache-2.0）；本仓库 bootstrap 未引入该共享模块，故内联最小子集。
-// ---------------------------------------------------------------------------
-
-/** node_repl 宿主内为 CUA 运行时保留的依赖子树。 */
-const CUA_RUNTIME_MODULES_PATH = "dist/mcp/node_modules";
-
-function cuaNativePackage(platform: string, arch: string): string {
-  if (!["linux", "win32", "darwin"].includes(platform) || !["x64", "arm64"].includes(arch)) {
-    throw new Error(`Unsupported CUA target: ${platform}-${arch}`);
-  }
-  const suffix = platform === "linux" ? "-gnu" : platform === "win32" ? "-msvc" : "";
-  return `@trycua/cua-driver-${platform}-${arch}${suffix}`;
-}
 
 export const OFFICIAL_NODE_REPL_HOST_REQUIRED_SEED_PATHS = ["dist/mcp/server.js"] as const;
 const NODE_REPL_HOST_BUILD_IDENTITY_PATH = "dist/build-identity.json";
@@ -126,7 +101,7 @@ export const OFFICIAL_BROWSER_USE_REQUIRED_SEED_PATHS = [
   "skills/web-gui-tester/SKILL.md",
 ] as const;
 
-const OFFICIAL_CUA_REQUIRED_SEED_PATHS = [
+export const OFFICIAL_CUA_REQUIRED_SEED_PATHS = [
   "docs/computer-use.md",
   "scripts/computer-use-client.mjs",
   // client 的 4 个子模块缺任何一个都会装出「看得见 computer-use 却调不到方法」的残缺插件
@@ -138,13 +113,12 @@ const OFFICIAL_CUA_REQUIRED_SEED_PATHS = [
   "skills/computer-use/SKILL.md",
 ] as const;
 
-// zcode-guide 原本没有 requiredSeedPaths，seed 丢文件时会静默装出一个
-// 没有 /workflow 命令的插件——症状是命令不存在，没有任何诊断。commands/ 与技能正文都钉住。
-const OFFICIAL_ZCODE_GUIDE_REQUIRED_SEED_PATHS = [
-  "commands/workflow.md",
-  "skills/dynamic-workflows/SKILL.md",
-  "skills/dynamic-workflows/examples.md",
-  "skills/dynamic-workflows/patterns.md",
+// 修复原因（2026-08-24）：zcode-guide 原本没有 requiredSeedPaths，seed 丢文件时会静默装出一个
+// 残缺插件而没有任何诊断。0.3.0 起 `/workflow` 与 dynamic-workflows 技能不再随本插件发布
+// （命令编进 CLI，技能进 packages/bundled-skills，见 docs/dynamic-workflow/authoring.md），
+// 这里钉住的是配置指南技能正文。
+export const OFFICIAL_ZCODE_GUIDE_REQUIRED_SEED_PATHS = [
+  "skills/zcode-configuration-guide/SKILL.md",
 ] as const;
 
 // design 是纯内容型插件（技能 + 设计资源 + SessionStart hook，无 MCP），技能正文按需读取 references/
@@ -232,9 +206,6 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
     // server.js 内嵌 CUA Helper build id（每条 CI 流水线不同），由 scripts/build.mjs 同步写出。
     buildIdentityPath: NODE_REPL_HOST_BUILD_IDENTITY_PATH,
     name: OFFICIAL_NODE_REPL_HOST_PLUGIN_NAME,
-    // 随宿主分发的 @trycua/cua-driver 原生运行时子树；缺了它 Computer Use 在打包态
-    // 只能 fail-closed（真实现经 dist/mcp/node_modules 标准解析加载）。
-    runtimeSubtrees: [CUA_RUNTIME_MODULES_PATH],
     requiredSeedPaths: OFFICIAL_NODE_REPL_HOST_REQUIRED_SEED_PATHS,
     rootCandidates: [
       "packages/node-repl-host",
@@ -291,12 +262,6 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
     // package、manifest、definition 三处版本应保持一致，避免发布内容和安装版本再次分叉。
     version: "0.5.2",
   },
-  // 26.1.0 引入的上游官方办公插件（Apache-2.0，见 docs/specs/office-plugins-introduction.md）。
-  // 按上游 3.15.1 同款工厂注册；图标用内联 SVG 而非上游 CDN 资源——办公机离线，CDN 图标必然 404。
-  // 注意：这里只保留插件包真实存在的三件（documents/pdf/spreadsheets）。presentations 曾
-  // 在工厂清单里但 packages/presentations-plugin 从未 vendor，定义在 dev/打包态都解析不到
-  // root、被 filesystem seed 静默跳过（26.2.0 排查 gen-ui 时发现，连同重复的第二段工厂展开
-  // 一并清理）；补建插件包时再把这一行加回来，并同步 official-plugin-stage-list.mjs。
   ...(
     [
       // 版本按插件各自升，换新缓存目录：pdf 0.2.1 起面板带中日韩字体回退；0.2.1（pdf 0.2.2）起
@@ -477,7 +442,7 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
       "../../zcode-guide-plugin",
       "../../../zcode-guide-plugin",
     ],
-    version: "0.2.0",
+    version: "0.3.0",
   },
   {
     // 设计工作流（HTML 设计稿、交互原型、HTML 演示稿）。纯内容型，默认关闭；用户可启用、可停用、不可卸载。
@@ -538,12 +503,13 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
       "../../../zcode-cua-plugin",
     ],
     requiredSeedPaths: OFFICIAL_CUA_REQUIRED_SEED_PATHS,
-    // 本插件只携带 skill/docs/client script；@trycua/cua-driver 原生运行时由
-    // node-repl-host 的 runtimeSubtrees 承载（两插件共同启用同一个宿主）。
-    runtimeTopLevelPaths: [],
-    // 这里的 version 追踪上游 zcode-cua runtime 版本，使插件 UI 展示、缓存路径、
-    // marketplace 条目都对齐；具体版本由原子 producer bump 工作流维护。
-    version: "0.6.6",
+    // Bug 根因：迁移 node_repl 时把旧 MCP launcher 与 SDK 仍需的 Sharp runtime 一并裁掉了。
+    // Dev/desktop 会把最小 Sharp 闭包 stage 到这里；官方 cache 必须继续携带 node_modules，
+    // 否则 seed 原子替换后首次截图才会报 Cannot find module 'sharp'。
+    runtimeTopLevelPaths: ["node_modules"],
+    // 本仓携带 modularized CUA client（client + errors/envelope/keys/target），
+    // 版本跟本仓插件包 0.6.3 对齐；desktop stage list 同步要求这四个子模块。
+    version: "0.6.3",
   },
   {
     // ZCode Sites（技术方案 4）：Skill 指导 Agent 把项目改造并打包成 runner 可直接运行的产物包，
@@ -563,7 +529,7 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
       },
       examplePrompts: ["Deploy this project as a website"],
       examplePrompts_i18n: { "zh-CN": ["把这个项目部署成网站"] },
-      icon: `${OFFICIAL_PLUGIN_ASSETS_BASE_URL}/zcode-site/icon.png`,
+      icon: OFFICIAL_PLUGIN_ICON,
     },
     rootCandidates: [
       "packages/zcode-site-plugin",

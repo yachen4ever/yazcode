@@ -12,6 +12,7 @@ import {
 import { importLegacyAutomationSelections } from "#src/session/tasksDatabase/provider-selection-v2.js";
 import { OFFICIAL_GLM_SELECTION_MIGRATION_SQL } from "#src/session/tasksDatabase/official-glm-selection-v3.js";
 import { CONTROLLER_REMOTE_SCHEMA_SQL } from "#src/session/tasksDatabase/controller-remote-schema-v4.js";
+import { PROJECTS_MIGRATION_SQL } from "#src/session/tasksDatabase/projects-v4.js";
 import {
   adoptSourceServerWorkspaceSchema,
   SOURCE_SERVER_SCHEMA_CHECKSUM_INPUT,
@@ -94,6 +95,15 @@ const definitions = [
     touchedTables: ["automations"],
     apply: (db: DatabaseSync) => db.exec(OFFICIAL_GLM_SELECTION_MIGRATION_SQL),
     checksumInput: [OFFICIAL_GLM_SELECTION_MIGRATION_SQL],
+  },
+  {
+    // 0004_projects 是 26.5.x 多目录项目的数据面迁移（projects/project_roots + tasks 三列）。
+    // A3(a) 重基线后项目实体迁到 v4 虚拟项目栈，但 SQLite 只增契约要求旧表/列仍在；
+    // 保留这条历史迁移既让老库 checksum 对齐，也让新库保持只增 schema。
+    id: "0004_projects",
+    touchedTables: ["projects", "project_roots", "tasks"],
+    apply: (db: DatabaseSync) => db.exec(PROJECTS_MIGRATION_SQL),
+    checksumInput: [PROJECTS_MIGRATION_SQL],
   },
   {
     id: "0004_project_execution_scopes",

@@ -18,7 +18,6 @@ export interface ListZCodeSkillsOptions {
   includeVisualize?: boolean;
   logger?: Logger;
   /** 协议宿主（引用目录扫描）使用；CLI 命令缺省关闭。 */
-  includeVisualize?: boolean;
   projectConfigPath?: string;
   skipUserConfig?: boolean;
   userConfigPath?: string;

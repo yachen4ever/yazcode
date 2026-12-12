@@ -264,11 +264,10 @@ test("未显式配置 mirror 时按内网 deps 推导默认地址", () => {
     }),
     "https://deps.example.test/zcode/deps/electron-builder-binaries/",
   );
-  // 闭源树的内网默认机器是 intranet.example.invalid；与 bundle.mjs 的默认镜像同源。
-  assert.equal(
-    resolveVerifyMirror({}),
-    "http://intranet.example.invalid:12345/zcode/deps/electron-builder-binaries/",
-  );
+  // 修复原因：开源树 DEFAULT_INTRANET_MACHINE_HOST 为空（闭源树才注入
+  // intranet.example.invalid），未配置内网源时 resolveIntranetDepsBaseUrl 明确失败；
+  // 预检没有可推导的镜像地址，不能静默指向不存在的默认机器。
+  assert.throws(() => resolveVerifyMirror({}), /Configure ZCODE_DEPS_BASE_URL/);
 });
 
 // 评审 CR-02 回归：入口判断曾在 POSIX 上恒不匹配，CLI 以退出码 0 假成功。

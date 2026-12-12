@@ -303,9 +303,17 @@ function runChild(config: Record<string, unknown>): ChildHandle {
   // 用 `node --import tsx` 让驱动直接运行在本进程:tsx CLI 包装器会把自己的真正工作放进
   // 子进程,SIGKILL 包装器只会留下孤儿——孤儿持有 lease 且 PID 存活,owner-dead 回收就
   // 无法验证。--import 在进程内注册 loader,child.pid 即驱动进程本身。
+  // 同 worker 串行跑过 200+ 文件后，process.env 可能残留其他用例写入的
+  // ZCODE_* / 代理变量；子进程只应继承系统环境与显式凭据 secret。
+  const childEnv = Object.fromEntries(
+    Object.entries(process.env).filter(
+      ([key]) =>
+        !/^(?:ZCODE_|YAZCODE_|https?_proxy|all_proxy|no_proxy)/iu.test(key),
+    ),
+  );
   const child = spawn(process.execPath, ["--import", "tsx", CHILD_DRIVER, JSON.stringify(config)], {
     cwd: REPO_ROOT,
-    env: process.env,
+    env: childEnv,
     stdio: ["ignore", "pipe", "pipe"],
   });
   let stdout = "";

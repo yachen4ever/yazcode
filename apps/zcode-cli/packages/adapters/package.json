@@ -105,7 +105,6 @@
     "test": "vitest tests",
     "coverage": "vitest run tests --coverage",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test \"src/**/*.test.ts\"",
     "lint": "oxlint src",
     "lint:fix": "oxlint --write src"
   },

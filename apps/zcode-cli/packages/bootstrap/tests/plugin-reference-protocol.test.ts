@@ -156,9 +156,9 @@ describe("plugins/referenceCatalog protocol", () => {
       const zcodeGuide = result.plugins.find(
         (entry) => entry.pluginId === "zcode-guide@zcode-plugins-official",
       );
-      expect(zcodeGuide?.icon).toBe(
-        "https://cdn-zcode.z.ai/zcode/official-plugin/assets/zcode-guide/icon.png",
-      );
+      // 审计版不连接官方 CDN：官方插件 listing 图标使用内嵌 data URI（见
+      // official-plugin-definitions.ts OFFICIAL_PLUGIN_ICON），不再断言远端 URL。
+      expect(zcodeGuide?.icon).toMatch(/^data:image\/svg\+xml,/);
       // 内置 seed listing 的本地化显示名沿 display-only 通道进入 catalog，
       // 供 Picker 中文搜索/展示（插件 @ 引用中文搜索）。
       expect(zcodeGuide?.category).toBeUndefined();

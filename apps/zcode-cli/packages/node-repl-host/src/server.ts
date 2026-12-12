@@ -15,8 +15,21 @@ import {
   type NodeReplRequestMeta,
   type NodeReplRunResult,
 } from "@zcode/core/repl";
-import { type ComputerUseRuntime } from "@zcode/zcode-cua";
-import { assembleComputerUseRuntimeAsync, probeGnomeEnvironment } from "@zcode/zcode-cua/platform";
+import { createComputerUseRuntime, type ComputerUseRuntime } from "@zcode/zcode-cua";
+import {
+  startInProcessComputerUseBroker,
+  type InProcessComputerUseBroker,
+} from "@zcode/zcode-cua/broker/in-process";
+import {
+  BROKER_SOCKET_ENV,
+  IN_PROCESS_BROKER_SOCKET,
+  mintBrokerSocketPath,
+} from "@zcode/zcode-cua/broker/socketPath";
+// 只加载 broker 协议常量；shared 总入口会初始化无关领域的 schema。
+import {
+  NODE_REPL_BROWSER_BROKER_SOCKET_ENV,
+  NODE_REPL_BROWSER_BROKER_TOKEN_ENV,
+} from "@zcode/shared/node-repl-browser-broker";
 import { z } from "zod";
 import {
   createBrowserBridgeGlobals,
@@ -185,7 +198,10 @@ export function createNodeReplMcpRuntime(
   } = {},
 ): NodeReplMcpRuntime {
   const executeJs = input.executeJs ?? executeJsInWorker;
-  const cuaRuntime = input.cuaRuntime;
+  const cuaRuntime =
+    input.cuaRuntime ?? captureComputerUseRuntimeFromEnvironment();
+  // 本次调用的可信事实只由主线程的两个 broker 记进账本（20-node-repl-call-ledger.md）。
+  const ledger = createNodeReplCallLedger();
   const cuaBroker = cuaRuntime
     ? createNodeReplCuaBroker({ runtime: cuaRuntime, ledger, platform: process.platform })
     : undefined;
@@ -381,7 +397,7 @@ export async function main(): Promise<void> {
   // process.env，必然得到空值，导致 node_repl 永久把 Computer Use 判为 unavailable。
   // 这里在 main() 生命周期内先捕获 runtime；Worker 只收到二次 bridge token，
   // 不会接触 Helper 的原始 socket/token。
-  const computerUseRuntime = await captureComputerUseRuntimeFromEnvironment();
+  const computerUseRuntime = captureComputerUseRuntimeFromEnvironment();
   const handle = serveStdio(
     () => {
       const runtime = createNodeReplMcpRuntime({ cuaRuntime: computerUseRuntime });
@@ -431,26 +447,18 @@ if (!isMainThread && isWorkerCallData(workerData)) {
     });
 }
 
-/**
- * 按平台装配 Computer Use 运行时：
- * - Linux 老 GNOME 自动组装 compat（探测 shell/portal/WinRects 版本）；
- * - macOS / Linux 新合成器 / X11 走 cua-driver 原生。
- * 仅当 env 指定 driver socket / embedded 时才构造；driver 缺失保持 fail-closed。
- */
-export async function captureComputerUseRuntimeFromEnvironment(
+export function captureComputerUseRuntimeFromEnvironment(
   env: NodeJS.ProcessEnv = process.env,
-): Promise<ComputerUseRuntime | undefined> {
-  // 只认 cua-driver 的 socket；旧闭源 Helper 的 broker socket 不是 driver endpoint，
-  // 连同名 fallback 一并移除（见 computer-use-runtime.md P2）。
-  const socketPath = env.ZCODE_CUA_DRIVER_SOCKET?.trim();
-  const enabled = Boolean(socketPath) || env.ZCODE_CUA_DRIVER_EMBEDDED === "1";
-  if (!enabled) return undefined;
-  const { runtime } = await assembleComputerUseRuntimeAsync({
-    env,
-    socketPath,
-    probes: process.platform === "linux" ? probeGnomeEnvironment() : {},
+): ComputerUseRuntime | undefined {
+  const socketPath = env[BROKER_SOCKET_ENV]?.trim();
+  if (!socketPath) return undefined;
+  if (socketPath === IN_PROCESS_BROKER_SOCKET) {
+    return createInProcessComputerUseRuntime(env);
+  }
+  return createComputerUseRuntime({
+    brokerSocketPath: socketPath,
+    refreshMarkerPath: env.ZCODE_CUA_PERMISSION_BROKER_REFRESH_MARKER?.trim(),
   });
-  return runtime;
 }
 
 /**

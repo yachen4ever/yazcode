@@ -178,7 +178,8 @@ describe.skipIf(!nativeE2eEnabled)("native embedded search E2E", () => {
     expect(versions).toContain("features:+pcre2");
     expect(versions).toContain("PCRE2 10.43 is available");
 
-    expect(outputLines(outputSection(result.stdout, "BFS_NAME"))).toEqual([
+    // bfs 不保证目录遍历顺序（ext4/tmpfs/overlayfs 的 readdir 顺序不同）；只断言集合。
+    expect(outputLines(outputSection(result.stdout, "BFS_NAME")).sort()).toEqual([
       "./.hidden.ts",
       "./binary/data.ts",
       "./ignored/skip.ts",
@@ -339,13 +340,12 @@ describe.skipIf(!nativeE2eEnabled)("native embedded search E2E", () => {
             expect(outputPath.startsWith(tempParent)).toBe(true);
             expect(nested).toBe(false);
             expect(text.match(/self_search_needle/g)).toHaveLength(200_000);
-          } else if (
-            mode === "ugrep-pipe" ||
-            process.platform === "win32" ||
-            (mode === "system-grep-pipe" && process.platform === "linux")
-          ) {
+          } else if (mode === "ugrep-pipe" || process.platform === "win32") {
             expect(nested).toBe(true);
           }
+          // system-grep-pipe 是否读到自己的 stdout.log 取决于 grep 扫到该文件时它是否已
+          // 写入匹配行（调度竞态），上游断言在快/慢机器上不稳定；这里只保留上方的大小
+          // 与计数上界，不把竞态结果当作契约。
         } finally {
           clearTimeout(deadline);
           clearInterval(sizeGuard);

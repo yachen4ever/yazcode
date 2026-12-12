@@ -180,7 +180,9 @@ it("produces the same first snapshot as the startup configuration path", async (
       workingDirectory: workspace,
     }).runtimeConfig.mcp!;
     const source = await createAppMcpConfigurationSource({
-      options: { pluginStorageRoot },
+      // 两条路径必须看到同一 env：启动路径显式传 {}，动态路径缺省会吃 process.env。
+      // 宿主若注入 ZCODE_BASE_URL，image-search 的 ${ZCODE_BASE_URL} 只会在动态侧解析成功。
+      options: { pluginStorageRoot, env: {} },
       configResult,
       runtimeFeatures: {} as AgentRuntimeConfig["runtimeFeatures"],
       pluginOutcome,
