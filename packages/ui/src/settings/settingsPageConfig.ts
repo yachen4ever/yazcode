@@ -1,4 +1,6 @@
 import {
+  User,
+  RefreshCw,
   Archive,
   Share2,
   Folders,

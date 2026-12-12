@@ -57,7 +57,6 @@ import {
   IHooksService,
   IMemoryService,
   IOpenVikingService,
-  IProjectService,
   IOutputStyleService,
   ISettingsSyncService,
   IFeedbackService,
@@ -141,7 +140,6 @@ export class RemoteServiceAccess implements IServiceAccessor {
   readonly hooksService: IHooksService;
   readonly memoryService: IMemoryService;
   readonly openvikingService: IOpenVikingService;
-  readonly projectService: IProjectService;
   readonly outputStyleService: IOutputStyleService;
   readonly settingsSyncService: ISettingsSyncService;
   readonly feedbackService: IFeedbackService;
@@ -370,9 +368,6 @@ export class RemoteServiceAccess implements IServiceAccessor {
     );
     this.memoryService = ProxyChannel.toService<IMemoryService>(
       channelClient.getChannel(IMemoryService.channelName),
-    );
-    this.projectService = ProxyChannel.toService<IProjectService>(
-      channelClient.getChannel(IProjectService.channelName),
     );
     this.openvikingService = ProxyChannel.toService<IOpenVikingService>(
       channelClient.getChannel(IOpenVikingService.channelName),

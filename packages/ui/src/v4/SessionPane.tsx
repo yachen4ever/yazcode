@@ -153,10 +153,15 @@ import {
   type WorkflowRunSettingsChange,
 } from "@/components/workflow-timeline/workflowRunSettings.js";
 import { useWorkflowRunJournalSummaries } from "@/hooks/useWorkflowRunJournalSummaries.js";
+import { usePlanIdentitySnapshot } from "@/hooks/usePlanIdentitySnapshot.js";
 import { useBaseWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
 import { selectGenUiModelContext } from "@zcode/shared/gen-ui";
 import { useWorkspaceHomePath } from "@/hooks/useWorkspaceHomePath.js";
 import { prepareWorkspaceWithZCodeSessionService } from "@/hooks/useWorkspacePrepare.js";
+import {
+  createCodingPlanFunnelContext,
+  resolveCodingPlanEntryPlanState,
+} from "@/lib/codingPlanFunnelTelemetry.js";
 import { decodeCustomModelValue, encodeCustomModelValue } from "@/lib/zcodeCustomModelValue.js";
 import { parseModelPickerValue } from "@/lib/zcodeSessionProjection.js";
 import { prepareComposerRecentReceipt } from "@/lib/composerRecent.js";
@@ -387,11 +392,12 @@ import {
   dispatchConversationSelectionAdd,
   type ConversationSelectionReference,
 } from "@/lib/conversationSelectionReference.js";
-import { useWorkspaceProjectContext } from "@/hooks/useProjects.js";
 
 export interface SessionPaneProps {
   paneId: string;
   sessionId: string | null;
+  /** 低基数打开入口，由 pane 宿主提供；缺省仅用于兼容旧调用。 */
+  openTrigger?: SessionOpenTrigger;
   rootSessionId?: string;
   /** subagent 右侧详情等观察视图：不显示 composer/input，也不发送行内编辑类命令。 */
   readOnly?: boolean;
@@ -406,6 +412,7 @@ export interface SessionPaneProps {
   workspacePath: string;
   workspaceIdentity?: string;
   remoteSessionId?: string | null;
+  /** Prompt 模板埋点当前仅覆盖 Desktop；Web / 手机远控保留 UI 行为但不触发该事件。 */
   isDesktop?: boolean;
   compactForRemoteControl?: boolean;
   provider?: ZCodeProvider;
@@ -644,6 +651,7 @@ function createAgentPresentationCapabilities(agents: ReturnType<typeof useSubage
 export function SessionPane({
   paneId,
   sessionId,
+  openTrigger,
   rootSessionId,
   readOnly: workspaceReadOnly = false,
   readOnlyReason: workspaceReadOnlyReason,
@@ -1156,6 +1164,28 @@ export function SessionPane({
     workspacePath,
   ]);
   const sessionLeaseReady = lease?.sessionId === sessionId;
+  const shouldMeasureExistingSessionOpen =
+    sessionLeaseReady && newlyCreatedSessionIdRef.current !== sessionId;
+  useSessionOpenArmsTelemetry({
+    sessionId,
+    snapshot,
+    openTiming: sessionLeaseReady ? state.openTiming : undefined,
+    rendererTiming: sessionLeaseReady ? state.rendererTiming : undefined,
+    openKind: sessionLeaseReady ? lease?.openKind : undefined,
+    openTrigger,
+    startedAt: sessionLeaseReady ? lease?.startedAt : undefined,
+    status: state.status,
+    lastError: state.lastError,
+    enabled: shouldMeasureExistingSessionOpen,
+    readOnly,
+    reporter: platform,
+  });
+  useEffect(() => {
+    const newlyCreatedSessionId = newlyCreatedSessionIdRef.current;
+    if (newlyCreatedSessionId !== null && newlyCreatedSessionId !== sessionId) {
+      newlyCreatedSessionIdRef.current = null;
+    }
+  }, [sessionId]);
   const mobilePlanInteractionReconcileTimersRef = useRef(
     new Map<string, ReturnType<typeof setTimeout>>(),
   );
@@ -2162,6 +2192,13 @@ export function SessionPane({
     ],
   );
   const { settings: sharedSettings } = useSettings();
+  const readPlanIdentitySnapshot = usePlanIdentitySnapshot(
+    sharedSettings?.providerFamilyDomain,
+    sharedSettings?.providerFamilyDomain
+      ? sharedSettings.providerFamilyConnectionSelections?.[sharedSettings.providerFamilyDomain]
+      : undefined,
+    baseWorkspaceServices.usageStatsService,
+  );
   const appFollowupMode = resolveAppFollowupMode(sharedSettings);
   const messageStreamShowReasoning = sharedSettings?.messageStreamShowReasoning ?? true;
   const messageStreamShowTodos = sharedSettings?.messageStreamShowTodos ?? false;
@@ -2931,7 +2968,7 @@ export function SessionPane({
   );
 
   const handleOpenSelectionSideConversationWithPrompt = useCallback(
-    async (text: string): Promise<boolean> => {
+    async (text: string, telemetrySeed?: ConversationPromptTelemetrySeed): Promise<boolean> => {
       if (!sessionId || !selectionSideChatKey || !onOpenSelectionSideChat) {
         throw new Error("selection side chat is unavailable");
       }
@@ -2952,6 +2989,7 @@ export function SessionPane({
           sessionId,
           undefined,
           undefined,
+          telemetrySeed,
         );
         if (
           (ack.status !== "accepted" && ack.status !== "duplicate") ||
@@ -3701,6 +3739,7 @@ export function SessionPane({
       heldQueueDisposition: "clearQueueAndSend" | "keepQueueAndSend" | undefined,
       expectedHeldQueueItemIds?: readonly string[],
       submission?: ComposerSubmissionConfig,
+      onAccepted?: (messageId: string) => void,
     ): Promise<boolean | "confirmationRequired"> => {
       let type: CommandType | null = null;
       let payload: Record<string, unknown> = {};
@@ -3754,6 +3793,7 @@ export function SessionPane({
         targetSessionId,
         withBaseRevision ? baseRevision : undefined,
       );
+      if (ack.status === "accepted") onAccepted?.(ack.commandId);
       if (ack.reasonCode === "guard.heldQueueConfirmationStale") {
         return "confirmationRequired";
       }
@@ -3989,6 +4029,7 @@ export function SessionPane({
       if (sessionId && selectionSideSlashCommand) {
         const created = await handleOpenSelectionSideConversationWithPrompt(
           selectionSideSlashCommand.text,
+          options?.telemetrySeed,
         );
         return created ? ("sent" as const) : ("blocked" as const);
       }
@@ -5425,7 +5466,7 @@ export function SessionPane({
     shareHydratedSessionRef.current = key;
     void handleLoadAllOlder().catch((error) => {
       shareHydratedSessionRef.current = null;
-      logger.warn("[conversation-share] 补���分享目录失败", { error });
+      logger.warn("[conversation-share] 补齐分享目录失败", { error });
     });
   }, [handleLoadAllOlder, sessionId, shareActive, snapshot]);
 
@@ -5829,8 +5870,23 @@ export function SessionPane({
   const handleOpenQuotaUpgrade = useCallback(() => {
     const providerId = quotaBanner.upgradeProviderId;
     if (!providerId || !codingPlanUpgradeDialog) return;
+    const eventText = intl.formatMessage({
+      id: quotaBanner.upgradeActionLabelId,
+    });
+    // 横幅只建立漏斗上下文；coding_plan_upgrade_ck 仍由真实购买面板打开后统一上报。
     codingPlanUpgradeDialog.openCodingPlanUpgrade({
       providerId,
+      funnelContext: createCodingPlanFunnelContext({
+        providerId,
+        upgradeSource: "session_quota_alert",
+        eventRegion: "app.session",
+        eventText,
+        entryPlanState: resolveCodingPlanEntryPlanState({
+          providerId,
+          displayStatus: "purchased",
+          planLevel: "start",
+        }),
+      }),
     });
   }, [
     codingPlanUpgradeDialog,

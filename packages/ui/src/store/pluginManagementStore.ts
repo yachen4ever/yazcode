@@ -155,6 +155,7 @@ export const createPluginManagementStore = (initialService?: IPluginManagementSe
     plugins: [],
     marketplaces: [],
     marketplaceAvailabilityKnown: false,
+      officialMarketplaceEnabled: true,
     availablePlugins: [],
     installedPlugins: [],
     restorableBuiltins: [],

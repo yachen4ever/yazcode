@@ -58,12 +58,10 @@ export function WindowsCaptionMenuButton({
   const { intl, locale } = useZCodeIntl();
   const newTaskShortcutLabel = useShortcutCommandLabel("newTask");
   const openWorkspaceShortcutLabel = useShortcutCommandLabel("openWorkspace");
-  const openFeedbackSubmit = useFeedbackStore((state) => state.openSubmit);
   const openFeatureRequest = useFeedbackStore((state) => state.openFeatureRequest);
   const helpMenuActions = createHelpMenuActionHandlers({
     platform,
     intl,
-    openSubmit: openFeedbackSubmit,
   });
   const [updateState, setUpdateState] = useState<UpdateStatePayload | null>(null);
   const [stdioTapDevState, setStdioTapDevState] = useState({
@@ -275,9 +273,6 @@ export function WindowsCaptionMenuButton({
             {intl.formatMessage({ id: "sidebar.menu.community" })}
           </DropdownMenuItem>
         ) : null}
-        <DropdownMenuItem onSelect={helpMenuActions.openProductDocs}>
-          {intl.formatMessage({ id: "workspaceHeader.help.docs" })}
-        </DropdownMenuItem>
         <DropdownMenuItem onSelect={helpMenuActions.exportLogs}>
           {intl.formatMessage({ id: "titleBar.menu.help.exportLogs" })}
         </DropdownMenuItem>

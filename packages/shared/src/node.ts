@@ -57,3 +57,5 @@ export {
   type CredentialFileGuard,
   type SharedFileLockOptions,
 } from "./node/privateFilePersistence.js";
+
+export { createNodeNetworkCapture, withoutNetworkCapture } from "./node/networkCapture.js";

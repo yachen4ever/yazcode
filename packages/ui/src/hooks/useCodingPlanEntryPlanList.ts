@@ -16,7 +16,7 @@ export function useCodingPlanEntryPlanList(): CodingPlanEntryInventory {
   const { state, reload } = useProviderSettingsView();
   const providerSettingsView = state.status === "ready" ? state.view : null;
   const loading = state.status === "loading";
-  const { oauthService, codingPlanSubscriptionService } = useServices();
+  const { credentialService, codingPlanSubscriptionService } = useServices();
   const user = useZCodeStore((state) => state.user);
   // 不传当前选中的团队上下文，四种 Start/个人连接分别使用已有权益缓存。
   const { entitlements, refresh } = useCodingPlanEntitlements({
@@ -31,7 +31,7 @@ export function useCodingPlanEntryPlanList(): CodingPlanEntryInventory {
   const [teams, setTeams] = useState<{
     user: typeof user;
     view: typeof providerSettingsView;
-    sources: { identity: string | null; products: EnterpriseCodingPlanPricingProduct[] | null }[];
+    sources: { token: string | null; products: EnterpriseCodingPlanPricingProduct[] | null }[];
     generation: number;
   } | null>(null);
   useEffect(() => {
@@ -42,23 +42,15 @@ export function useCodingPlanEntryPlanList(): CodingPlanEntryInventory {
       refresh({ force: true, silent: true }),
       Promise.all(
         (["bigmodel", "zai"] as const).map(async (family) => {
-          let identity: string | null = null;
+          let token: string | null = null;
           try {
-            const account = await oauthService.getAccountAvailability();
-            if (!account.families.includes(family)) return { identity, products: [] };
-            identity = JSON.stringify([account.userId, account.sessionRevision, family]);
+            token = (await credentialService.load(`oauth:${family}:access_token`))?.trim() || null;
+            if (!token) return { token, products: [] };
             const result = await codingPlanSubscriptionService.getEnterprisePricing({
               authenticated: true,
               family,
             });
-            const current = await oauthService.getAccountAvailability();
-            // 查询期间换号或补关联后，旧套餐结果不能进入新账号的缓存。
-            if (
-              current.userId !== account.userId ||
-              current.sessionRevision !== account.sessionRevision
-            )
-              return { identity: null, products: null };
-            return { identity, products: result.productList };
+            return { token, products: result.productList };
           } catch (error) {
             logger.warn("[codingPlanInventory] 读取团队套餐失败", { family, error });
             return { token, products: null };
@@ -72,12 +64,12 @@ export function useCodingPlanEntryPlanList(): CodingPlanEntryInventory {
           view: providerSettingsView,
           generation,
           sources: sources.map((source, index) => {
-            // 刷新失败不等于未购；仅在账号、family 和会话版本一致时复用成功结果。
+            // 刷新失败不等于未购；仅在账号、family 和凭据一致时复用成功结果。
             const cached = previous?.sources[index];
             return source.products === null &&
-              source.identity &&
+              source.token &&
               previous?.user === user &&
-              cached?.identity === source.identity
+              cached?.token === source.token
               ? { ...source, products: cached.products }
               : source;
           }),
@@ -87,7 +79,7 @@ export function useCodingPlanEntryPlanList(): CodingPlanEntryInventory {
       cancelled = true;
     };
   }, [
-    oauthService,
+    credentialService,
     codingPlanSubscriptionService,
     user,
     providerSettingsView,

@@ -97,6 +97,8 @@ import { requestTaskNavigation } from "@/store/zcodeSessionStoreNavigation.js";
 import { useOptionalProjectDirectory } from "@/project-sidebar/ProjectDirectoryProvider.js";
 import type { ProjectTask } from "@/project-sidebar/contract.js";
 import { useOptionalPlatform } from "@/hooks/usePlatform.js";
+import { reportAppTelemetryEvent } from "@/lib/appTelemetry.js";
+import { runUserAction, runUserActionAsync } from "@/lib/userActionTelemetry.js";
 import { logger } from "@/logger.js";
 import { PluginUiModelContextChip, formatPluginDisplayName } from "@/plugin-ui/index.js";
 import type { AssistantPreviewCard } from "@/lib/assistantPreviewCards.js";
@@ -129,8 +131,6 @@ import { splitUserInputEpilogue } from "@/v4/ConversationUserInputEpilogue.js";
 import { ConversationHookDetailsAction } from "@/v4/ConversationHookDetailsAction.js";
 import { ConversationTimelineMarkerDivider } from "@/v4/ConversationShareReadonlyTimeline.js";
 import { formatMessageTimeLabel } from "@/v4/messageTimeLabel.js";
-import { useSessionDebug } from "@/hooks/useSessionDebug.js";
-import { formatSpeedLabels, shouldStartSessionDebugPolling } from "@/v4/speedLabels.js";
 import { parseConversationShareContext } from "@/lib/conversationShareContext.js";
 import {
   ForkDestinationMenu,
@@ -290,7 +290,12 @@ const CopyRowAction = memo(function CopyRowAction({
   const [copied, setCopied] = useState(false);
   const handleCopy = useCallback(() => {
     if (!text || !navigator.clipboard) return;
-    void navigator.clipboard.writeText(text).then(() => {
+    void runUserActionAsync({
+      input: { featureId: "conversation.history.feedback", action: "copy", trigger: "button" },
+      operation: () => navigator.clipboard.writeText(text),
+      completed: { resultSource: "platform_result" },
+      failureStage: "clipboard_write",
+    }).then(() => {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1200);
     });
@@ -1025,12 +1030,10 @@ const SingleUserInputRowView = memo(function SingleUserInputRowView({
   editWorkspaceRewindAvailability?: EditWorkspaceRewindAvailability;
   status?: string;
 }) {
-  const { intl, locale } = useZCodeIntl();
+  const { intl } = useZCodeIntl();
   // 引擎尾注折叠：正文只到 epilogueStart，
   // 之后的引擎文本折进气泡底部的披露。提示词上下文解析也只看正文——尾注里没有用户引用。
   const { body: bodyText, epilogue } = splitUserInputEpilogue(row.text, row.epilogueStart);
-  // 用户行时间戳：与 assistant 动作栏共用 messageTimeLabel 的相对日判定。
-  const timeLabel = formatMessageTimeLabel(row.createdAt, locale, intl);
   const parsedPrompt = useMemo(
     () => ({
       ...parseComposerPromptContexts(bodyText, {
@@ -1280,9 +1283,6 @@ const SingleUserInputRowView = memo(function SingleUserInputRowView({
             <PencilIcon className="size-3.5" />
           </MessageAction>
         ) : null}
-        {timeLabel ? (
-          <span className="select-none text-ui-sm text-foreground-subtlest">{timeLabel}</span>
-        ) : null}
       </MessageActions>
       {editingInComposer ? (
         <button
@@ -1361,20 +1361,6 @@ export const ConversationAssistantTextActions = memo(function ConversationAssist
 }) {
   const { intl, locale } = useZCodeIntl();
   const platform = useOptionalPlatform();
-  // 本条回复的模型速度（prefill/decode）：轮询 session-debug 快照，取
-  // 「row 创建之后首个完成的模型轮」——即产出这条回复的那一轮请求。
-  const debug = useSessionDebug({
-    workspacePath,
-    workspaceIdentity,
-    taskId: sessionId ?? null,
-    enabled: shouldStartSessionDebugPolling({ sessionId, workspacePath }),
-  });
-  const producingRound = debug.rounds.find((round) => round.recordedAt >= createdAt);
-  const numberFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-  const { decodeLabel, prefillLabel, durationLabel } = formatSpeedLabels(
-    producingRound,
-    numberFormat,
-  );
   const [localFeedback, setLocalFeedback] = useState<AssistantMessageFeedback | null>(feedback);
   const copyLabel = intl.formatMessage({ id: "chat.message.copy" });
   const likeLabel = intl.formatMessage({
@@ -1441,7 +1427,12 @@ export const ConversationAssistantTextActions = memo(function ConversationAssist
   );
   const handleFork = useCallback(() => {
     if (entityId) {
-      onFork?.({ rowId, entityId });
+      runUserAction({
+        input: { featureId: "conversation.history.branch", action: "fork", trigger: "button" },
+        operation: () => onFork?.({ rowId, entityId }),
+        completed: { resultSource: "optimistic_projection" },
+        failureStage: "fork",
+      });
     }
   }, [entityId, onFork, rowId]);
   const forkDestination = useForkDestination();
@@ -1679,8 +1670,8 @@ const AssistantTextRowView = memo(function AssistantTextRowView({
           />
         </div>
       ) : null}
-      {/* 完成态动作行常驻（复制 + fork + 反馈 + 时间）：一轮对用户是一个回复，
-          action 只在轮尾段（hideActions 由 TurnGroup 裁决），
+      {/* 完成态动作行悬停显现（对齐旧 MessageActions）：复制 + fork（图标 ghost）。
+          一轮对用户是一个回复：action 只在轮尾段（hideActions 由 TurnGroup 裁决），
           复制内容 = 整轮全部 text 段合并（copyText 覆盖）。 */}
       {row.state === "complete" && !hideActions && !deferActions ? (
         <ConversationAssistantTextActions
@@ -1691,8 +1682,6 @@ const AssistantTextRowView = memo(function AssistantTextRowView({
           compactForRemoteControl={context.compactForRemoteControl}
           feedback={readAssistantFeedback(row)}
           sessionId={context.sessionId}
-          workspacePath={context.workspacePath}
-          workspaceIdentity={context.workspaceIdentity}
           onFork={onFork}
           onRetry={onRetry}
           onFeedbackChange={onFeedbackChange}

@@ -163,7 +163,7 @@ export function useSavedWorkflowLauncher(params: {
             payload: { workspaceId },
             sessionId: null,
           }),
-          { projectId: target.projectId },
+          { projectId: target.projectId ?? "" },
         );
         if (createAck.status !== "accepted" || createAck.result?.type !== "createSession") {
           // 会话没建成：不发 start、不留会话，通用错误。

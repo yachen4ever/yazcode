@@ -231,7 +231,9 @@ export const ProjectSidebar = memo(function ProjectSidebar(props: ProjectSidebar
   const upgrade = useCallback<
     NonNullable<Parameters<typeof WorkspaceSidebarFooter>[0]["onUpgradeClick"]>
   >(
-    (providerId, funnelContext) => openCodingPlanUpgrade({ providerId, funnelContext }),
+    (providerId: string, _funnelContext?: unknown) => {
+      openCodingPlanUpgrade({ providerId });
+    },
     [openCodingPlanUpgrade],
   );
   const banner = useMemo(() => <SidebarBottomActivity />, []);

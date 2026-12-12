@@ -7430,7 +7430,6 @@ const zhCN: Record<string, string> = {
   "zcode.error.providerBusiness.3006": "当前模型不在可用范围内，请切换到允许的模型后重试。",
   "zcode.error.providerBusiness.3002": "请求过于频繁，请稍后重试。",
   "zcode.error.providerBusiness.3001": "请求参数错误，请检查输入后重试。",
-  "zcode.error.providerBusiness.3007": "请求被网关安全校验拒绝，请稍后重试或联系支持。",
   "zcode.error.providerBusiness.3008": "当前系统繁忙，请切换模型或稍后再试。",
   "zcode.error.providerBusiness.3009": "当前系统繁忙，请切换模型或稍后再试。",
   "zcode.error.providerBusiness.3010": "当前系统繁忙，请切换模型或稍后再试。",

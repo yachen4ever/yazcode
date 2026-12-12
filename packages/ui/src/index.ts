@@ -101,7 +101,8 @@ export {
 export { generateMobileDeviceFingerprint, setStreamClientId } from "./lib/streamClientId.js";
 export { GlobalDatabaseStartupLoading } from "./root/GlobalDatabaseStartupLoading.js";
 
-export { LocalTtftObserver, setLocalTtftObserver } from "@/v4/telemetry/local-ttft/contract.js";
+export type { LocalTtftObserver } from "@/v4/telemetry/local-ttft/contract.js";
+export { setLocalTtftObserver } from "@/v4/telemetry/local-ttft/contract.js";
 export {
   ensurePendingTaskDraft,
   readPendingTaskDraft,

@@ -1,3 +1,4 @@
+import { runUserAction } from "@/lib/userActionTelemetry.js";
 import { useCallback, useState } from "react";
 import {
   TID_V4_USER_INPUT_DIALOG,

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { ProjectRecord } from "@zcode/services";
+import { toProjectRecord } from "@/lib/projectRecordCompat.js";
 import type { IProjectService } from "@zcode/services";
 import { logger } from "@/logger.js";
 
@@ -47,7 +48,7 @@ export const useProjectStore = create<ProjectStoreState>((set, get) => ({
     const request = (async () => {
       set({ status: get().status === "idle" ? "loading" : get().status, error: null });
       try {
-        const projects = await service.listProjects();
+        const projects = (await service.readProjects()).map(toProjectRecord);
         set({ projects, status: "ready", error: null });
       } catch (error) {
         // 读模型失败不阻塞 UI：保留旧快照，错误态由调用方决定是否重试。

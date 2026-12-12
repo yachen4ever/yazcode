@@ -148,7 +148,7 @@ describe("反馈上传授权（manual review）", () => {
       for await (const [index, field] of requestFields.entries()) {
         await expect(field).toHaveAttribute("required");
         await expect(field).toHaveAttribute("aria-required", "true");
-        await expect(field).toHaveAttribute("aria-label", fieldLabels[index]);
+        await expect(field).toHaveAttribute("aria-label", fieldLabels[index] ?? "");
       }
       await expect(
         dialog.$(`button=${locale === "zh-CN" ? "提交需求" : "Submit request"}`),

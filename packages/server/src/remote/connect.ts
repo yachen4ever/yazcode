@@ -11,6 +11,8 @@ import {
   ZCODE_REMOTE_NO_PROXY_ENV_KEY,
   ZCODE_REMOTE_RUNTIME_NETWORK_AUTHORITY_ENV_KEY,
 } from "@zcode/shared";
+
+const ZCODE_DESKTOP_CONTEXT_PROMPT_ENABLED_ENV = "ZCODE_DESKTOP_CONTEXT_PROMPT_ENABLED";
 import type { IRemoteBackend } from "./backend.js";
 import { wrapStdioStream } from "./stdio-socket.js";
 import { performHandshake } from "./handshake.js";
@@ -383,7 +385,7 @@ function buildRemoteServerCommand(
   for (const [key, value] of Object.entries(
     pickRemoteRuntimeEnv(options?.remoteRuntimeEnv ?? {}),
   )) {
-    envParts.push(`${key}=${quotePosixShellArg(value)}`);
+    if (value !== undefined) envParts.push(`${key}=${quotePosixShellArg(value)}`);
   }
   const appVersion = options?.appVersion?.trim();
   if (appVersion) {

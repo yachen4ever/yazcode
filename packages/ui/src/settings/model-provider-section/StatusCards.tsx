@@ -8,7 +8,8 @@ import {
   type ZCodeAccountAccess,
   type ZCodeProviderAccountAccess,
 } from "@zcode/shared";
-import { InfoIcon, LoaderCircle } from "lucide-react";
+import {
+  Loader2Icon, InfoIcon, LoaderCircle } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
@@ -223,6 +224,7 @@ export function CodingPlanStatusPanel({
   onQuotaResetEntitlementRefresh?: () => void | Promise<void>;
 }) {
   const { intl } = useZCodeIntl();
+  const billingDiscount = useCodingPlanBillingDiscount();
   const [startPlanEntitlementRefreshing, setStartPlanEntitlementRefreshing] = useState(false);
   // 审计版：购买/升级流程已整体删除，徽标位不再受升级面板状态影响。
   const upgradePlansVisible = false;

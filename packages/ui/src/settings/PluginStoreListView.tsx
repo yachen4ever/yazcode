@@ -41,8 +41,6 @@ export function PluginStoreListView({
   onSearchSubmit,
   segment,
   onSegmentChange,
-  onOpenManage,
-  officialMarketplaceEnabled = true,
 }: {
   items: StorePluginItem[];
   order?: PluginStoreOrder | null;
@@ -54,9 +52,6 @@ export function PluginStoreListView({
   onQueryChange: (query: string) => void;
   segment: PluginStoreSegment;
   onSegmentChange: (segment: PluginStoreSegment) => void;
-  onOpenManage: () => void;
-  /** Host 注入的官方市场开关；关闭时“公开”分段为空并引导用户去设置打开。 */
-  officialMarketplaceEnabled?: boolean;
 }) {
   const { intl, locale } = useZCodeIntl();
   const isOfficeMode = useIsOfficeMode();
@@ -71,19 +66,22 @@ export function PluginStoreListView({
     () => items.filter((item) => resolvePluginStoreSegment(item) === segment),
     [items, segment],
   );
-  const officialMarketplaceDisabled = officialMarketplaceEnabled === false;
+  const { recommendations } = useUiPluginRecommendations(true);
+  const uiItems = useMemo(() => {
+    // 市场目录顺序与新标签页推荐顺序不同；复用推荐配置，未推荐项稳定排到末尾。
+    const ranks = new Map<string, number>();
+    for (const { pluginId } of recommendations) {
+      if (!ranks.has(pluginId)) ranks.set(pluginId, ranks.size);
+    }
+    return segmentItems
+      .filter(isUiPluginItem)
+      .sort(
+        (left, right) => (ranks.get(left.id) ?? ranks.size) - (ranks.get(right.id) ?? ranks.size),
+      );
+  }, [segmentItems, recommendations]);
   const publicItems = useMemo(
-    // 关闭官方市场开关时“公开”分段整体为空：缓存的市场/插件不再展示，
-    // 已安装列表（installedItems）不受影响，仍是用户可管理的本地资产。
-    () =>
-      officialMarketplaceDisabled
-        ? []
-        : items.filter((item) => isPublicStoreMarketplaceId(item.marketplace)),
-    [items, officialMarketplaceDisabled],
-  );
-  const personalItems = useMemo(
-    () => items.filter((item) => !isPublicStoreMarketplaceId(item.marketplace)),
-    [items],
+    () => segmentItems.filter((item) => !isUiPluginItem(item)),
+    [segmentItems],
   );
   const personalItems = publicItems;
   const resolveCategoryLabel = useMemo(() => {
@@ -222,18 +220,32 @@ export function PluginStoreListView({
             <CardGrid items={searchResults} actions={actions} locale={locale} />
           )}
         </StoreSection>
-      ) : segment === "public" ? (
-        <PublicSegment
-          actions={actions}
-          categoryGroups={categoryGroups}
-          expandedGroups={expandedGroups}
-          featuredItems={featuredItems}
-          loading={loading}
-          locale={locale}
-          officialMarketplaceDisabled={officialMarketplaceDisabled}
-          resolveCategoryLabel={resolveCategoryLabel}
-          onToggleGroup={toggleGroup}
-        />
+      ) : segment !== "personal" ? (
+        <>
+          {segment === "community" && segmentItems.length === 0 && !loading ? (
+            <p
+              data-testid="plugin-store-community-empty"
+              className="py-8 text-center text-ui-base text-foreground-subtle"
+            >
+              {intl.formatMessage({ id: "settings.plugins.store.communityEmpty" })}
+            </p>
+          ) : null}
+          {loading ||
+          categoryGroups.length > 0 ||
+          featuredItems.length > 0 ||
+          (segment === "public" && uiItems.length === 0) ? (
+            <PublicSegment
+              actions={actions}
+              categoryGroups={categoryGroups}
+              expandedGroups={expandedGroups}
+              featuredItems={featuredItems}
+              loading={loading}
+              locale={locale}
+              resolveCategoryLabel={resolveCategoryLabel}
+              onToggleGroup={toggleGroup}
+            />
+          ) : null}
+        </>
       ) : (
         <PersonalSegment
           actions={actions}
@@ -394,7 +406,6 @@ function PublicSegment({
   featuredItems,
   loading,
   locale,
-  officialMarketplaceDisabled,
   resolveCategoryLabel,
   onToggleGroup,
 }: {
@@ -404,7 +415,6 @@ function PublicSegment({
   featuredItems: StorePluginItem[];
   loading: boolean;
   locale: string;
-  officialMarketplaceDisabled: boolean;
   resolveCategoryLabel: (category: string) => string;
   onToggleGroup: (key: string) => void;
 }) {
@@ -417,13 +427,9 @@ function PublicSegment({
           ? intl.formatMessage({
               id: "settings.plugins.marketplace.catalogLoading",
             })
-          : officialMarketplaceDisabled
-            ? intl.formatMessage({
-                id: "settings.plugins.store.officialMarketplaceDisabled",
-              })
-            : intl.formatMessage({
-                id: "settings.plugins.marketplacePlugins.empty",
-              })}
+          : intl.formatMessage({
+              id: "settings.plugins.marketplacePlugins.empty",
+            })}
       </p>
     );
   }

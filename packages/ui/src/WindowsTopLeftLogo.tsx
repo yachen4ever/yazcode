@@ -1,3 +1,4 @@
+import { ZCodeStartupLogoBadge } from "@/root/RootStartupLoading.js";
 import { cn } from "@/components/lib/utils.js";
 import zaiLogoUrl from "@/assets/provider-icons/logo-open-audit.svg";
 

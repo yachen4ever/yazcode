@@ -26,10 +26,8 @@ import type {
   UsageEntitlementSnapshot,
   UserInfo,
   ZCodeInteractionBehavior,
-  OfficialServiceKey,
-  MemoryProvider,
 } from "@zcode/shared";
-import { normalizeOfficialServiceSwitches } from "@zcode/shared";
+import { BUILTIN_MODEL_PROVIDER_IDS, isLocale } from "@zcode/shared";
 import {
   TID_SETTINGS_BACK_BUTTON,
   TID_SETTINGS_PAGE,
@@ -97,8 +95,8 @@ import { SegmentPill } from "@/settings/PluginStoreListView.js";
 import { PluginsSection } from "@/settings/PluginsSection.js";
 import { HooksSection } from "@/settings/HooksSection.js";
 import { WorkspaceFileSearchSection } from "@/settings/WorkspaceFileSearchSection.js";
-import { MemorySettingsSection } from "@/settings/MemorySettingsSection.js";
-import { OfficialServicesSettingsSection } from "@/settings/OfficialServicesSection.js";
+import { MemorySettingsPage } from "@/settings/MemorySettingsSection.js";
+import { PersonalizationSection } from "@/settings/PersonalizationSection.js";
 import { BrowserSettingsSection } from "@/settings/BrowserSettingsSection.js";
 import { ComputerUseSection } from "@/settings/ComputerUseSection.js";
 import { ShortcutSettingsSection } from "@/settings/ShortcutSettingsSection.js";
@@ -147,6 +145,33 @@ import { useOptionalRemoteWorkspaceController } from "@/remote/useRemoteWorkspac
 import { AppearanceSectionContent } from "./settingsCodePreview.js";
 import type { SettingsSectionId } from "@/lib/settingsNavigation.js";
 import { requestPluginStoreOpen } from "@/lib/pluginStoreNavigation.js";
+import {
+  runUserAction,
+  runUserActionAsync,
+  type UserActionResult,
+  type UserActionTrigger,
+} from "@/lib/userActionTelemetry.js";
+import type { SettingsUserActionFeatureId } from "@/lib/userActionTraceCatalog.js";
+
+function runSettingsActionAsync<T>(options: {
+  featureId: SettingsUserActionFeatureId;
+  action: string;
+  trigger: UserActionTrigger;
+  operation: () => Promise<T>;
+  completed: UserActionResult;
+  failureStage?: string;
+}): Promise<T> {
+  return runUserActionAsync({
+    input: {
+      featureId: options.featureId,
+      action: options.action,
+      trigger: options.trigger,
+    },
+    operation: options.operation,
+    completed: options.completed,
+    failureStage: options.failureStage ?? "settings_commit",
+  });
+}
 
 function SettingsUsageProviderTabs({
   activeTab,
@@ -712,10 +737,8 @@ export function SettingsPage({
     }
   }, [activeSection, isDesktop, setActiveSettingsSection]);
   const handleOpenCodingPlanUpgradeSettings = useCallback(
-    (providerId: string) => {
-      openCodingPlanUpgrade({
-        providerId,
-      });
+    (providerId: string, _funnelContext?: unknown) => {
+      openCodingPlanUpgrade({ providerId });
     },
     [openCodingPlanUpgrade],
   );
@@ -802,7 +825,7 @@ export function SettingsPage({
     }
     return [...names];
   }, [sharedSettings?.recentProjects, workspaceTabs]);
-  const memoryProvider = sharedSettings?.memoryProvider ?? "disable";
+  const toolSearchMode = sharedSettings?.toolSearchMode ?? DEFAULT_APP_TOOL_SEARCH_MODE;
   const nativeSearchEnhancementsEnabled = sharedSettings?.nativeSearchEnhancementsEnabled !== false;
   const totalTokensReminderEnabled = sharedSettings?.totalTokensReminderEnabled === true;
   const agentAlwaysBackgroundEnabled = sharedSettings?.agentAlwaysBackgroundEnabled !== false;
@@ -973,7 +996,16 @@ export function SettingsPage({
   }, [sharedSettings]);
   const handleTerminalInheritSystemProfileChange = useCallback(
     async (enabled: boolean) => {
-      await services.settingService.update({ terminalInheritSystemProfile: enabled });
+      await runSettingsActionAsync({
+        featureId: "settings.terminal",
+        action: "toggle_system_profile",
+        trigger: "switch",
+        operation: () => services.settingService.update({ terminalInheritSystemProfile: enabled }),
+        completed: {
+          resultSource: "setting_service",
+          stateAfter: enabled ? "enabled" : "disabled",
+        },
+      });
       setTerminalInheritSystemProfile(enabled);
     },
     [services.settingService],
@@ -981,14 +1013,31 @@ export function SettingsPage({
   const handleTerminalFontFamilyChange = useCallback(
     async (fontFamily: string) => {
       const normalizedFontFamily = fontFamily.trim();
-      await services.settingService.update({ terminalFontFamily: normalizedFontFamily });
+      await runSettingsActionAsync({
+        featureId: "settings.terminal",
+        action: "save_font_family",
+        trigger: "button",
+        operation: () =>
+          services.settingService.update({ terminalFontFamily: normalizedFontFamily }),
+        completed: { resultSource: "setting_service", configured: normalizedFontFamily.length > 0 },
+      });
       setTerminalFontFamily(normalizedFontFamily);
     },
     [services.settingService],
   );
   const handleIntegratedTerminalShellChange = useCallback(
     async (selection: IntegratedTerminalShellSelection) => {
-      await services.settingService.update({ integratedTerminalShell: selection });
+      await runSettingsActionAsync({
+        featureId: "settings.terminal",
+        action: "change_shell",
+        trigger: "select",
+        operation: () =>
+          localHostServices.settingService.update({ integratedTerminalShell: selection }),
+        completed: {
+          resultSource: "setting_service",
+          valueAfter: selection.mode === "auto" ? "auto" : "explicit",
+        },
+      });
       setIntegratedTerminalShell(selection);
     },
     [localHostServices.settingService],
@@ -1007,82 +1056,96 @@ export function SettingsPage({
   );
   const handleNativeSearchEnhancementsEnabledChange = useCallback(
     async (enabled: boolean) => {
-      await updateSharedSettings({ nativeSearchEnhancementsEnabled: enabled });
+      await runSettingsActionAsync({
+        featureId: "settings.search",
+        action: "toggle_native_search",
+        trigger: "switch",
+        operation: () => updateSharedSettings({ nativeSearchEnhancementsEnabled: enabled }),
+        completed: {
+          resultSource: "shared_settings",
+          stateAfter: enabled ? "enabled" : "disabled",
+        },
+      });
     },
     [updateSharedSettings],
   );
   const handleTotalTokensReminderEnabledChange = useCallback(
     async (enabled: boolean) => {
-      await updateSharedSettings({ askUserQuestionAutoResolutionEnabled: enabled });
+      await runSettingsActionAsync({
+        featureId: "settings.conversation",
+        action: "toggle_total_tokens_reminder",
+        trigger: "switch",
+        operation: () => updateSharedSettings({ totalTokensReminderEnabled: enabled }),
+        completed: {
+          resultSource: "shared_settings",
+          stateAfter: enabled ? "enabled" : "disabled",
+        },
+      });
     },
     [updateSharedSettings],
   );
   const handleAgentAlwaysBackgroundEnabledChange = useCallback(
     async (enabled: boolean) => {
-      await updateSharedSettings({ modelIoFullRetentionEnabled: enabled });
-    },
-    [updateSharedSettings],
-  );
-  // OpenViking 集成：连接校验与安装/卸载都走本地 Host 的服务，与设置页其余
-  // 本地全局设置同一边界；远端 workspace 激活时也经 ProxyChannel 转发到本地 Host。
-  const handleOpenVikingVerify = useCallback(
-    async (params: { url: string; userKey: string }) =>
-      localHostServices.openvikingService.verifyConnection(params),
-    [localHostServices.openvikingService],
-  );
-
-  const handleOpenVikingActivate = useCallback(
-    async (params: { url: string; userKey: string }) => {
-      // 先安装（释放运行时 + 写配置），再落设置；安装失败时 provider 保持原值。
-      await localHostServices.openvikingService.install(params);
-      await updateSharedSettings({
-        memoryProvider: "openviking",
-        openvikingConnection: {
-          url: params.url.trim(),
-          userKey: params.userKey.trim(),
-          verifiedAt: Date.now(),
+      await runSettingsActionAsync({
+        featureId: "settings.conversation",
+        action: "toggle_agent_always_background",
+        trigger: "switch",
+        operation: () => updateSharedSettings({ agentAlwaysBackgroundEnabled: enabled }),
+        completed: {
+          resultSource: "shared_settings",
+          stateAfter: enabled ? "enabled" : "disabled",
         },
       });
     },
-    [localHostServices.openvikingService, updateSharedSettings],
+    [updateSharedSettings],
   );
-
-  const handleOpenVikingUninstall = useCallback(async () => {
-    await localHostServices.openvikingService.uninstall();
-    // 卸载后 provider 退回 disable：openviking 档位依赖运行时，没有它就没有记忆。
-    await updateSharedSettings({ memoryProvider: "disable" });
-  }, [localHostServices.openvikingService, updateSharedSettings]);
-
-  const handleMemoryProviderChange = useCallback(
-    async (provider: MemoryProvider) => {
-      await (async () => {
-        await updateSharedSettings({ memoryProvider: provider });
-        // 手动修改反向回写 record，换号同步不会复活旧值；失败不阻塞开关。
-        await onboardingRecordService
-          ?.updateRecordPreferences({ memoryEnabled: provider === "local" })
-          .catch((cause: unknown) => {
-            console.warn("[settings] 回写引导记录失败", String(cause));
-          });
-      })();
+  const handleAskUserQuestionAutoResolutionEnabledChange = useCallback(
+    async (enabled: boolean) => {
+      await runSettingsActionAsync({
+        featureId: "settings.conversation",
+        action: "toggle_ask_user_auto_resolution",
+        trigger: "switch",
+        operation: () => updateSharedSettings({ askUserQuestionAutoResolutionEnabled: enabled }),
+        completed: {
+          resultSource: "shared_settings",
+          stateAfter: enabled ? "enabled" : "disabled",
+        },
+      });
     },
     [updateSharedSettings],
   );
-  const handleOfficialServiceToggle = useCallback(
-    (key: OfficialServiceKey, enabled: boolean) => {
-      const next = normalizeOfficialServiceSwitches({
-        ...(sharedSettings?.officialServices ?? {}),
-        [key]: enabled,
+  const handleModelIoFullRetentionEnabledChange = useCallback(
+    async (enabled: boolean) => {
+      await runSettingsActionAsync({
+        featureId: "settings.conversation",
+        action: "toggle_model_io_retention",
+        trigger: "switch",
+        operation: () => updateSharedSettings({ modelIoFullRetentionEnabled: enabled }),
+        completed: {
+          resultSource: "shared_settings",
+          stateAfter: enabled ? "enabled" : "disabled",
+        },
       });
-      void updateSharedSettings({ officialServices: next });
     },
-    [sharedSettings?.officialServices, updateSharedSettings],
+    [updateSharedSettings],
   );
   const handleHttpProxyChange = useCallback(
     async (proxy: string) => {
       const normalizedProxy = proxy.trim();
-      await services.settingService.update({
-        // Bugfix: RPC 会丢弃 undefined；清空代理必须传空串，由服务层删除旧字段。
-        httpProxy: normalizedProxy,
+      await runSettingsActionAsync({
+        featureId: "settings.network",
+        action: "save_http_proxy",
+        trigger: "button",
+        operation: () =>
+          localHostServices.settingService.update({
+            // Bugfix: RPC 会丢弃 undefined；清空代理必须传空串，由服务层删除旧字段。
+            httpProxy: normalizedProxy,
+          }),
+        completed: {
+          resultSource: "setting_service",
+          configured: normalizedProxy.length > 0,
+          requiresRestart: true,
+        },
       });
       setHttpProxy(normalizedProxy);
       toast(intl.formatMessage({ id: "settings.httpProxySavedHint" }));
@@ -1096,9 +1159,16 @@ export function SettingsPage({
         .map((token) => token.trim())
         .filter(Boolean)
         .join(",");
-      await services.settingService.update({
-        // Bugfix: 清空 No Proxy 必须传空串，否则旧绕过规则会继续影响下次启动。
-        httpProxyNoProxy: normalizedNoProxy,
+      await runSettingsActionAsync({
+        featureId: "settings.network",
+        action: "save_no_proxy",
+        trigger: "button",
+        operation: () =>
+          localHostServices.settingService.update({
+            // Bugfix: 清空 No Proxy 必须传空串，否则旧绕过规则会继续影响下次启动。
+            httpProxyNoProxy: normalizedNoProxy,
+          }),
+        completed: { resultSource: "setting_service", configured: normalizedNoProxy.length > 0 },
       });
       setHttpProxyNoProxy(normalizedNoProxy);
       toast(intl.formatMessage({ id: "settings.httpProxySavedHint" }));
@@ -1108,9 +1178,20 @@ export function SettingsPage({
   const handleHttpProxyCaCertPathChange = useCallback(
     async (caCertPath: string) => {
       const normalizedCaCertPath = caCertPath.trim();
-      await services.settingService.update({
-        // Bugfix: 清空自定义 CA 必须传空串，否则旧 NODE_EXTRA_CA_CERTS 路径会残留。
-        httpProxyCaCertPath: normalizedCaCertPath,
+      await runSettingsActionAsync({
+        featureId: "settings.network",
+        action: "save_ca_certificate",
+        trigger: "button",
+        operation: () =>
+          localHostServices.settingService.update({
+            // Bugfix: 清空自定义 CA 必须传空串，否则旧 NODE_EXTRA_CA_CERTS 路径会残留。
+            httpProxyCaCertPath: normalizedCaCertPath,
+          }),
+        completed: {
+          resultSource: "setting_service",
+          configured: normalizedCaCertPath.length > 0,
+          requiresRestart: true,
+        },
       });
       setHttpProxyCaCertPath(normalizedCaCertPath);
       toast(intl.formatMessage({ id: "settings.httpProxySavedHint" }));
@@ -1119,7 +1200,14 @@ export function SettingsPage({
   );
   const handleDataBaseDirChange = useCallback(
     async (dir: string) => {
-      await services.settingService.updateDataBaseDir(dir || undefined);
+      await runSettingsActionAsync({
+        featureId: "settings.storage",
+        action: "change_data_directory",
+        trigger: "button",
+        operation: () => localHostServices.settingService.updateDataBaseDir(dir || undefined),
+        completed: { resultSource: "setting_service", requiresRestart: true },
+        failureStage: "data_directory_update",
+      });
       // Bugfix: 迁移失败时不能先把本地状态改成失败路径，否则设置页会误显示为已切换。
       setDataBaseDir(dir);
     },
@@ -1127,21 +1215,45 @@ export function SettingsPage({
   );
   const handleTaskAutoArchiveEnabledChange = useCallback(
     async (enabled: boolean) => {
-      await services.settingService.update({ taskAutoArchiveEnabled: enabled });
+      await runSettingsActionAsync({
+        featureId: "settings.task",
+        action: "toggle_auto_archive",
+        trigger: "switch",
+        operation: () => services.settingService.update({ taskAutoArchiveEnabled: enabled }),
+        completed: {
+          resultSource: "setting_service",
+          stateAfter: enabled ? "enabled" : "disabled",
+        },
+      });
       setTaskAutoArchiveEnabled(enabled);
     },
     [services.settingService],
   );
   const handleTaskAutoArchiveOlderThanDaysChange = useCallback(
     async (days: number) => {
-      await services.settingService.update({ taskAutoArchiveOlderThanDays: days });
+      await runSettingsActionAsync({
+        featureId: "settings.task",
+        action: "change_auto_archive_days",
+        trigger: "select",
+        operation: () => services.settingService.update({ taskAutoArchiveOlderThanDays: days }),
+        completed: { resultSource: "setting_service", valueAfter: String(days) },
+      });
       setTaskAutoArchiveOlderThanDays(days);
     },
     [services.settingService],
   );
   const handleCloseToTrayOnWindowsChange = useCallback(
     async (enabled: boolean) => {
-      await services.settingService.update({ closeToTrayOnWindows: enabled });
+      await runSettingsActionAsync({
+        featureId: "settings.desktop",
+        action: "toggle_close_to_tray",
+        trigger: "switch",
+        operation: () => localHostServices.settingService.update({ closeToTrayOnWindows: enabled }),
+        completed: {
+          resultSource: "setting_service",
+          stateAfter: enabled ? "enabled" : "disabled",
+        },
+      });
       platform.syncAppSettings?.({ closeToTrayOnWindows: enabled });
       setCloseToTrayOnWindows(enabled);
     },
@@ -1150,7 +1262,16 @@ export function SettingsPage({
   // keep-awake：走 useSettings 统一写盘 + syncAppSettings，和 Automations/创建页入口共享同一状态源。
   const handleKeepAwakeWhileRunningChange = useCallback(
     async (enabled: boolean) => {
-      await updateSharedSettings({ keepAwakeWhileRunning: enabled });
+      await runSettingsActionAsync({
+        featureId: "settings.desktop",
+        action: "toggle_keep_awake",
+        trigger: "switch",
+        operation: () => updateSharedSettings({ keepAwakeWhileRunning: enabled }),
+        completed: {
+          resultSource: "shared_settings",
+          stateAfter: enabled ? "enabled" : "disabled",
+        },
+      });
     },
     [updateSharedSettings],
   );
@@ -1172,7 +1293,20 @@ export function SettingsPage({
   );
   const handleDesktopChromiumHardwareAccelerationChange = useCallback(
     async (enabled: boolean) => {
-      await services.settingService.update({ desktopChromiumHardwareAccelerationEnabled: enabled });
+      await runSettingsActionAsync({
+        featureId: "settings.desktop",
+        action: "toggle_hardware_acceleration",
+        trigger: "switch",
+        operation: () =>
+          localHostServices.settingService.update({
+            desktopChromiumHardwareAccelerationEnabled: enabled,
+          }),
+        completed: {
+          resultSource: "setting_service",
+          stateAfter: enabled ? "enabled" : "disabled",
+          requiresRestart: true,
+        },
+      });
       setDesktopChromiumHardwareAccelerationEnabled(enabled);
       toast(
         intl.formatMessage({
@@ -1184,7 +1318,20 @@ export function SettingsPage({
   );
   const handleEmbeddedBrowserAllowInsecureCertificatesChange = useCallback(
     async (enabled: boolean) => {
-      await services.settingService.update({ embeddedBrowserAllowInsecureCertificates: enabled });
+      await runSettingsActionAsync({
+        featureId: "settings.browser",
+        action: "toggle_insecure_certificates",
+        trigger: "switch",
+        operation: () =>
+          localHostServices.settingService.update({
+            embeddedBrowserAllowInsecureCertificates: enabled,
+          }),
+        completed: {
+          resultSource: "setting_service",
+          stateAfter: enabled ? "enabled" : "disabled",
+          requiresRestart: true,
+        },
+      });
       setEmbeddedBrowserAllowInsecureCertificates(enabled);
       // 证书策略在 main 启动时装到 Session 上，改完必须重启才会换掉 verifyProc。
       toast(
@@ -1197,56 +1344,77 @@ export function SettingsPage({
   );
   const handleReceivePreviewUpdatesChange = useCallback(
     async (enabled: boolean) => {
-      await updateSharedSettings({ receivePreviewUpdates: enabled });
+      await runSettingsActionAsync({
+        featureId: "settings.update",
+        action: "toggle_preview_updates",
+        trigger: "switch",
+        operation: () => updateSharedSettings({ receivePreviewUpdates: enabled }),
+        completed: {
+          resultSource: "shared_settings",
+          stateAfter: enabled ? "enabled" : "disabled",
+        },
+      });
       setReceivePreviewUpdates(enabled);
     },
     [updateSharedSettings],
   );
   const handleAutoDownloadAndInstallUpdatesChange = useCallback(
     async (enabled: boolean) => {
-      await updateSharedSettings({ autoDownloadAndInstallUpdates: enabled });
+      await runSettingsActionAsync({
+        featureId: "settings.update",
+        action: "toggle_auto_update",
+        trigger: "switch",
+        operation: () => updateSharedSettings({ autoDownloadAndInstallUpdates: enabled }),
+        completed: {
+          resultSource: "shared_settings",
+          stateAfter: enabled ? "enabled" : "disabled",
+        },
+      });
       setAutoDownloadAndInstallUpdates(enabled);
     },
     [updateSharedSettings],
   );
   const handleMessageStreamShowReasoningChange = useCallback(
     async (enabled: boolean) => {
-      await updateSharedSettings({ messageStreamShowReasoning: enabled });
+      await runSettingsActionAsync({
+        featureId: "settings.conversation",
+        action: "toggle_show_reasoning",
+        trigger: "switch",
+        operation: () => updateSharedSettings({ messageStreamShowReasoning: enabled }),
+        completed: {
+          resultSource: "shared_settings",
+          stateAfter: enabled ? "enabled" : "disabled",
+        },
+      });
       setMessageStreamShowReasoning(enabled);
     },
     [updateSharedSettings],
   );
   const handleMessageStreamShowTodosChange = useCallback(
     async (enabled: boolean) => {
-      await updateSharedSettings({ messageStreamShowTodos: enabled });
+      await runSettingsActionAsync({
+        featureId: "settings.conversation",
+        action: "toggle_show_todos",
+        trigger: "switch",
+        operation: () => updateSharedSettings({ messageStreamShowTodos: enabled }),
+        completed: {
+          resultSource: "shared_settings",
+          stateAfter: enabled ? "enabled" : "disabled",
+        },
+      });
       setMessageStreamShowTodos(enabled);
-    },
-    [updateSharedSettings],
-  );
-  const handleToolGroupingExploreEnabledChange = useCallback(
-    async (enabled: boolean) => {
-      await updateSharedSettings({ toolGroupingExploreEnabled: enabled });
-      setToolGroupingExploreEnabled(enabled);
-    },
-    [updateSharedSettings],
-  );
-  const handleToolGroupingTerminalEnabledChange = useCallback(
-    async (enabled: boolean) => {
-      await updateSharedSettings({ toolGroupingTerminalEnabled: enabled });
-      setToolGroupingTerminalEnabled(enabled);
-    },
-    [updateSharedSettings],
-  );
-  const handleToolGroupingChangesEnabledChange = useCallback(
-    async (enabled: boolean) => {
-      await updateSharedSettings({ toolGroupingChangesEnabled: enabled });
-      setToolGroupingChangesEnabled(enabled);
     },
     [updateSharedSettings],
   );
   const handleZCodeInteractionBehaviorChange = useCallback(
     async (behavior: ZCodeInteractionBehavior) => {
-      await updateSharedSettings({ zcodeInteractionBehavior: behavior });
+      await runSettingsActionAsync({
+        featureId: "settings.conversation",
+        action: "change_interaction_behavior",
+        trigger: "select",
+        operation: () => updateSharedSettings({ zcodeInteractionBehavior: behavior }),
+        completed: { resultSource: "shared_settings", valueAfter: behavior },
+      });
       setZCodeInteractionBehavior(behavior);
     },
     [updateSharedSettings],
@@ -1254,11 +1422,21 @@ export function SettingsPage({
   const handleFooterLocaleChange = useCallback(
     (value: string) => {
       if (value === "system") {
-        setLocalePreference("system");
+        runUserAction({
+          input: { featureId: "settings.locale", action: "change_locale", trigger: "select" },
+          operation: () => setLocalePreference("system"),
+          completed: { resultSource: "local_commit", valueAfter: "system" },
+          failureStage: "local_commit",
+        });
         return;
       }
-      if (value === "zh-CN" || value === "en-US") {
-        setLocalePreference(value as Locale);
+      if (isLocale(value)) {
+        runUserAction({
+          input: { featureId: "settings.locale", action: "change_locale", trigger: "select" },
+          operation: () => setLocalePreference(value),
+          completed: { resultSource: "local_commit", valueAfter: value },
+          failureStage: "local_commit",
+        });
       }
     },
     [setLocalePreference],
@@ -1272,14 +1450,41 @@ export function SettingsPage({
         value === "zai-dark" ||
         value === "system"
       ) {
-        setTheme(value as Theme);
+        runUserAction({
+          input: { featureId: "settings.appearance", action: "change_theme", trigger: "select" },
+          operation: () => setTheme(value as Theme),
+          completed: { resultSource: "local_commit", valueAfter: value },
+          failureStage: "local_commit",
+        });
       }
     },
     [setTheme],
   );
   const handleCodePreviewSettingsChange = useCallback(
     (patch: Parameters<typeof setCodePreviewSettings>[0]) => {
-      return setCodePreviewSettings(patch);
+      const [key] = Object.keys(patch);
+      const action =
+        key === "lightTheme"
+          ? "change_code_light_theme"
+          : key === "darkTheme"
+            ? "change_code_dark_theme"
+            : key === "showLineNumbers"
+              ? "toggle_code_line_numbers"
+              : key === "wrapLongLines"
+                ? "toggle_code_line_wrap"
+                : "change_code_font_size";
+      const value = Object.values(patch)[0];
+      return runUserAction({
+        input: { featureId: "settings.appearance", action, trigger: "select" },
+        operation: () => setCodePreviewSettings(patch),
+        completed: {
+          resultSource: "local_commit",
+          ...(typeof value === "boolean"
+            ? { stateAfter: value ? ("enabled" as const) : ("disabled" as const) }
+            : { valueAfter: String(value) }),
+        },
+        failureStage: "local_commit",
+      });
     },
     [setCodePreviewSettings],
   );
@@ -1365,12 +1570,21 @@ export function SettingsPage({
                       })}
                       className="m-1 w-[calc(100%-0.5rem)] justify-start gap-2 rounded-xl bg-surface px-1.5 text-remote-foreground-muted hover:bg-surface-hover hover:text-foreground max-lg:m-1 max-lg:size-10 max-lg:justify-center max-lg:px-0"
                       onClick={() => {
-                        (() => {
-                          if (pluginNavigationOrigin === "plugin-store") {
-                            requestPluginStoreOpen("user");
-                          }
-                          onBack?.();
-                        })();
+                        runUserAction({
+                          input: {
+                            featureId: "settings.navigation",
+                            action: "back_to_workspace",
+                            trigger: "button",
+                          },
+                          operation: () => {
+                            if (pluginNavigationOrigin === "plugin-store") {
+                              requestPluginStoreOpen("user");
+                            }
+                            onBack?.();
+                          },
+                          completed: { resultSource: "local_commit" },
+                          failureStage: "navigation_commit",
+                        });
                       }}
                     >
                       <ArrowLeft className="size-4" />
@@ -1441,43 +1655,40 @@ export function SettingsPage({
                             const isActive = activeSection === id;
                             const label = intl.formatMessage({ id: titleId });
 
-                          return (
-                            <SettingsSidebarButton
-                              key={id}
-                              icon={Icon}
-                              label={label}
-                              active={isActive}
-                              aria-current={isActive ? "page" : undefined}
-                              data-testid={testId(TID_SETTINGS_SECTION_NAV, id)}
-                              onClick={() => {
-                                (() => {
-                                  setPluginNavigationOrigin(undefined);
-                                  setSettingsSectionNavigationVersion((version) => version + 1);
-                                  setActiveSettingsSection(id);
-                                })();
-                              }}
-                            >
-                              <span className="truncate text-ui-base text-foreground">{label}</span>
-                            </SettingsSidebarButton>
-                          );
-                        })}
+                            return (
+                              <SettingsSidebarButton
+                                key={id}
+                                icon={Icon}
+                                label={label}
+                                active={isActive}
+                                aria-current={isActive ? "page" : undefined}
+                                data-testid={testId(TID_SETTINGS_SECTION_NAV, id)}
+                                data-settings-section-nav={id}
+                                onClick={() => {
+                                  runUserAction({
+                                    input: {
+                                      featureId: "settings.navigation",
+                                      action: "open_section",
+                                      trigger: "button",
+                                    },
+                                    operation: () => navigateToSettingsSection(id),
+                                    completed: { resultSource: "local_commit", sectionId: id },
+                                    failureStage: "navigation_commit",
+                                  });
+                                }}
+                              >
+                                <span className="flex min-w-0 flex-1 items-center gap-2">
+                                  <span className="truncate text-ui-base text-foreground">
+                                    {label}
+                                  </span>
+                                </span>
+                              </SettingsSidebarButton>
+                            );
+                          })}
                       </div>
                     );
                   })}
                 </div>
-
-                <SettingsSidebarButton
-                  icon={Rocket}
-                  label={intl.formatMessage({ id: "settings.onboarding" })}
-                  className="mt-4 border border-dashed border-border hover:border-border-hover"
-                  onClick={() => {
-                    requestOnboardingDialog();
-                  }}
-                >
-                  <span className="text-ui-base text-foreground">
-                    {intl.formatMessage({ id: "settings.onboarding" })}
-                  </span>
-                </SettingsSidebarButton>
               </nav>
 
               <div className="max-lg:hidden">
@@ -1612,119 +1823,99 @@ export function SettingsPage({
                             ) : null}
                           </div>
                         ) : null}
-                      </div>
-                      <div className="space-y-8">
-                        {activeSection === "general" ? (
-                          <GeneralSectionContent
-                            localePreference={localePreference}
-                            interfaceMode={interfaceMode}
-                            setInterfaceMode={setInterfaceMode}
-                            isDesktop={isDesktop}
-                            isWindowsDesktop={isWindowsDesktop}
-                            platform={platform}
-                            notificationEnabled={notificationEnabled}
-                            notificationSoundEnabled={notificationSoundEnabled}
-                            closeToTrayOnWindows={closeToTrayOnWindows}
-                            keepAwakeWhileRunning={sharedSettings?.keepAwakeWhileRunning ?? false}
-                            desktopChromiumHardwareAccelerationEnabled={
-                              desktopChromiumHardwareAccelerationEnabled
-                            }
-                            receivePreviewUpdates={receivePreviewUpdates}
-                            autoDownloadAndInstallUpdates={autoDownloadAndInstallUpdates}
-                            dataBaseDir={dataBaseDir}
-                            terminalInheritSystemProfile={terminalInheritSystemProfile}
-                            terminalFontFamily={terminalFontFamily}
-                            integratedTerminalShell={integratedTerminalShell}
-                            integratedTerminalShellOptions={integratedTerminalShellOptions}
-                            nativeSearchEnhancementsEnabled={nativeSearchEnhancementsEnabled}
-                            httpProxy={httpProxy}
-                            httpProxyNoProxy={httpProxyNoProxy}
-                            httpProxyCaCertPath={httpProxyCaCertPath}
-                            defaultHomeDir={defaultHomeDir}
-                            showIntegratedTerminalShell={hostPlatform === "win32"}
-                            setLocalePreference={handleFooterLocaleChange}
-                            setNotificationEnabled={(enabled) => setNotificationEnabled(enabled)}
-                            setNotificationSoundEnabled={(enabled) =>
-                              setNotificationSoundEnabled(enabled)
-                            }
-                            taskAutoArchiveEnabled={taskAutoArchiveEnabled}
-                            taskAutoArchiveOlderThanDays={taskAutoArchiveOlderThanDays}
-                            messageStreamShowReasoning={messageStreamShowReasoning}
-                            messageStreamShowTodos={messageStreamShowTodos}
-                            toolGroupingExploreEnabled={toolGroupingExploreEnabled}
-                            toolGroupingTerminalEnabled={toolGroupingTerminalEnabled}
-                            toolGroupingChangesEnabled={toolGroupingChangesEnabled}
-                            zcodeInteractionBehavior={zcodeInteractionBehavior}
-                            askUserQuestionAutoResolutionEnabled={
-                              askUserQuestionAutoResolutionEnabled
-                            }
-                            modelIoFullRetentionEnabled={modelIoFullRetentionEnabled}
-                            onDataBaseDirChange={handleDataBaseDirChange}
-                            onSelectDataBaseDir={selectDirectory}
-                            onTerminalInheritSystemProfileChange={
-                              handleTerminalInheritSystemProfileChange
-                            }
-                            onTerminalFontFamilyChange={handleTerminalFontFamilyChange}
-                            onIntegratedTerminalShellChange={handleIntegratedTerminalShellChange}
-                            onNativeSearchEnhancementsEnabledChange={
-                              handleNativeSearchEnhancementsEnabledChange
-                            }
-                            onModelIoFullRetentionEnabledChange={
-                              handleModelIoFullRetentionEnabledChange
-                            }
-                            onHttpProxyChange={handleHttpProxyChange}
-                            onHttpProxyNoProxyChange={handleHttpProxyNoProxyChange}
-                            onHttpProxyCaCertPathChange={handleHttpProxyCaCertPathChange}
-                            onTaskAutoArchiveEnabledChange={handleTaskAutoArchiveEnabledChange}
-                            onTaskAutoArchiveOlderThanDaysChange={
-                              handleTaskAutoArchiveOlderThanDaysChange
-                            }
-                            onCloseToTrayOnWindowsChange={handleCloseToTrayOnWindowsChange}
-                            onKeepAwakeWhileRunningChange={handleKeepAwakeWhileRunningChange}
-                            onDesktopChromiumHardwareAccelerationChange={
-                              handleDesktopChromiumHardwareAccelerationChange
-                            }
-                            onReceivePreviewUpdatesChange={handleReceivePreviewUpdatesChange}
-                            onAutoDownloadAndInstallUpdatesChange={
-                              handleAutoDownloadAndInstallUpdatesChange
-                            }
-                            onMessageStreamShowReasoningChange={
-                              handleMessageStreamShowReasoningChange
-                            }
-                            onMessageStreamShowTodosChange={handleMessageStreamShowTodosChange}
-                            onToolGroupingExploreEnabledChange={
-                              handleToolGroupingExploreEnabledChange
-                            }
-                            onToolGroupingTerminalEnabledChange={
-                              handleToolGroupingTerminalEnabledChange
-                            }
-                            onToolGroupingChangesEnabledChange={
-                              handleToolGroupingChangesEnabledChange
-                            }
-                            onZCodeInteractionBehaviorChange={handleZCodeInteractionBehaviorChange}
-                            onAskUserQuestionAutoResolutionEnabledChange={
-                              handleAskUserQuestionAutoResolutionEnabledChange
-                            }
-                            onOpenOnboardingDialog={() => requestOnboardingDialog()}
-                          />
-                        ) : activeSection === "appearance" ? (
-                          <AppearanceSectionContent
-                            codePreviewSettings={codePreviewSettings}
-                            setCodePreviewSettings={handleCodePreviewSettingsChange}
-                            theme={theme}
-                            setTheme={(nextTheme) => handleFooterThemeChange(nextTheme)}
-                            uiFontSizePx={uiFontSizePx}
-                            setUiFontSizePx={(fontSizePx) => setUiFontSizePx(fontSizePx)}
-                          />
-                        ) : activeSection === "shortcuts" ? (
-                          <ShortcutSettingsSection isDesktop={Boolean(isDesktop)} />
-                        ) : activeSection === "modelProvider" ? (
-                          <ServiceProvider services={localHostServices}>
-                            {/* 模型配置属于本机全局事实源；激活远端 workspace 时也不能注入远端 Host。 */}
-                            <ModelProviderSection
-                              workspacePath={activeWorkspacePath ?? captionWorkspacePath ?? ""}
-                              connectivityWorkspacePath={
-                                localModelProviderConnectivityWorkspacePath
+                        <div className="space-y-8">
+                          {activeSection === "general" ? (
+                            <GeneralSectionContent
+                              localePreference={localePreference}
+                              interfaceMode={interfaceMode}
+                              setInterfaceMode={setInterfaceMode}
+                              isDesktop={isDesktop}
+                              isWindowsDesktop={isWindowsDesktop}
+                              isLinuxDesktop={isLinuxDesktop}
+                              linuxCloseToTray={linuxCloseToTray}
+                              platform={platform}
+                              notificationEnabled={notificationEnabled}
+                              notificationSoundEnabled={notificationSoundEnabled}
+                              closeToTrayOnWindows={closeToTrayOnWindows}
+                              keepAwakeWhileRunning={sharedSettings?.keepAwakeWhileRunning ?? false}
+                              mobilePushEnabled={sharedSettings?.mobilePushEnabled ?? true}
+                              onMobilePushEnabledChange={handleMobilePushEnabledChange}
+                              desktopChromiumHardwareAccelerationEnabled={
+                                desktopChromiumHardwareAccelerationEnabled
+                              }
+                              receivePreviewUpdates={receivePreviewUpdates}
+                              autoDownloadAndInstallUpdates={autoDownloadAndInstallUpdates}
+                              dataBaseDir={dataBaseDir}
+                              terminalInheritSystemProfile={terminalInheritSystemProfile}
+                              terminalFontFamily={terminalFontFamily}
+                              integratedTerminalShell={integratedTerminalShell}
+                              integratedTerminalShellOptions={integratedTerminalShellOptions}
+                              httpProxy={httpProxy}
+                              httpProxyNoProxy={httpProxyNoProxy}
+                              httpProxyCaCertPath={httpProxyCaCertPath}
+                              defaultHomeDir={defaultHomeDir}
+                              showIntegratedTerminalShell={hostPlatform === "win32"}
+                              setLocalePreference={handleFooterLocaleChange}
+                              setNotificationEnabled={(enabled) =>
+                                runUserAction({
+                                  input: {
+                                    featureId: "settings.notification",
+                                    action: "toggle_notification",
+                                    trigger: "switch",
+                                  },
+                                  operation: () => setNotificationEnabled(enabled),
+                                  completed: {
+                                    resultSource: "local_commit",
+                                    stateAfter: enabled ? "enabled" : "disabled",
+                                  },
+                                  failureStage: "local_commit",
+                                })
+                              }
+                              setNotificationSoundEnabled={(enabled) =>
+                                runUserAction({
+                                  input: {
+                                    featureId: "settings.notification",
+                                    action: "toggle_notification_sound",
+                                    trigger: "switch",
+                                  },
+                                  operation: () => setNotificationSoundEnabled(enabled),
+                                  completed: {
+                                    resultSource: "local_commit",
+                                    stateAfter: enabled ? "enabled" : "disabled",
+                                  },
+                                  failureStage: "local_commit",
+                                })
+                              }
+                              onDataBaseDirChange={handleDataBaseDirChange}
+                              onSelectDataBaseDir={selectDirectory}
+                              onTerminalInheritSystemProfileChange={
+                                handleTerminalInheritSystemProfileChange
+                              }
+                              onTerminalFontFamilyChange={handleTerminalFontFamilyChange}
+                              onIntegratedTerminalShellChange={handleIntegratedTerminalShellChange}
+                              onHttpProxyChange={handleHttpProxyChange}
+                              onHttpProxyNoProxyChange={handleHttpProxyNoProxyChange}
+                              onHttpProxyCaCertPathChange={handleHttpProxyCaCertPathChange}
+                              onCloseToTrayOnWindowsChange={handleCloseToTrayOnWindowsChange}
+                              onKeepAwakeWhileRunningChange={handleKeepAwakeWhileRunningChange}
+                              onDesktopChromiumHardwareAccelerationChange={
+                                handleDesktopChromiumHardwareAccelerationChange
+                              }
+                              onReceivePreviewUpdatesChange={handleReceivePreviewUpdatesChange}
+                              onAutoDownloadAndInstallUpdatesChange={
+                                handleAutoDownloadAndInstallUpdatesChange
+                              }
+                              onOpenOnboardingDialog={() =>
+                                runUserAction({
+                                  input: {
+                                    featureId: "settings.navigation",
+                                    action: "open_onboarding",
+                                    trigger: "button",
+                                  },
+                                  operation: openOccupationOnboarding,
+                                  completed: { resultSource: "local_commit" },
+                                  failureStage: "dialog_open",
+                                })
                               }
                             />
                           ) : activeSection === "agentBehavior" ? (
@@ -1903,143 +2094,185 @@ export function SettingsPage({
                                 })
                               }
                             />
-                          </ServiceProvider>
-                        ) : activeSection === "memory" ? (
-                          <ServiceProvider services={localHostServices}>
-                            {/* Memory catalog 始终使用本地 Host，避免远程 workspace 误读本机数据。 */}
-                            <MemorySettingsSection
-                              memoryProvider={memoryProvider}
-                              openvikingConnection={sharedSettings?.openvikingConnection}
-                              memoryService={localHostServices.memoryService}
-                              onMemoryProviderChange={handleMemoryProviderChange}
-                              onVerifyConnection={handleOpenVikingVerify}
-                              onActivate={handleOpenVikingActivate}
-                              onUninstall={handleOpenVikingUninstall}
-                              projectMemoryViewerAvailable={Boolean(isDesktop)}
+                          ) : activeSection === "shortcuts" ? (
+                            <ShortcutSettingsSection isDesktop={Boolean(isDesktop)} />
+                          ) : activeSection === "modelProvider" ? (
+                            <ServiceProvider services={localHostServices}>
+                              {/* 模型配置属于本机全局事实源；激活远端 workspace 时也不能注入远端 Host。 */}
+                              <ModelProviderSection
+                                workspacePath={activeWorkspacePath ?? captionWorkspacePath ?? ""}
+                                connectivityWorkspacePath={
+                                  localModelProviderConnectivityWorkspacePath
+                                }
+                                connectivityWorkspaceRequired={isRemoteModelProviderWorkspace}
+                                pendingModelProviderTarget={pendingModelProviderTarget}
+                                onConsumePendingModelProviderTarget={() =>
+                                  setPendingModelProviderTarget(undefined)
+                                }
+                              />
+                            </ServiceProvider>
+                          ) : activeSection === "personalization" ? (
+                            // 个性化指令编辑的是本机 ~/.zcode/AGENTS.md（Agent 实际读取的文件）。
+                            // 仅桌面本地入口可编辑：手机远控的 base services 可能归属远程
+                            // Source（remoteWorkspaceServiceCollection 注册的是远端 settingService），
+                            // 编辑会写错机器；Web 端只显示本地桌面端指引。
+                            <PersonalizationSection
+                              settingService={localHostServices.settingService}
+                              isDesktop={Boolean(isDesktop)}
+                            />
+                          ) : activeSection === "memory" ? (
+                            <MemorySettingsPage
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                              isDesktop={Boolean(isDesktop)}
                               workspaceDisplayNames={memoryWorkspaceDisplayNames}
                             />
-                          </ServiceProvider>
-                        ) : activeSection === "officialServices" ? (
-                          <OfficialServicesSettingsSection
-                            switches={sharedSettings?.officialServices}
-                            onToggle={handleOfficialServiceToggle}
-                          />
-                        ) : activeSection === "plugin" ? (
-                          <PluginsSection
-                            key={`plugin:${settingsSectionNavigationVersion}`}
-                            isDesktop={Boolean(isDesktop)}
-                            isMacDesktop={Boolean(isMacDesktop)}
-                            isWindowsDesktop={Boolean(isWindowsDesktop)}
-                            initialTab={pluginTab}
-                            initialScopeKey={pluginScopeKey}
-                            workspacePath={activeWorkspacePath}
-                            workspaceIdentity={activeWorkspaceIdentity}
-                            showMarketplaceBreadcrumb={pluginNavigationOrigin === "plugin-store"}
-                            onCreateTask={onCreateTask}
-                            onOpenPluginStore={(_returnScopeKey, intent) => {
-                              // 添加市场与浏览插件都先离开设置层，再显示商店。
-                              requestPluginStoreOpen({ returnScopeKey: "user", intent });
-                              onBack?.();
-                            }}
-                          />
-                        ) : activeSection === "mcp" ? (
-                          <PluginsSection
-                            key={`mcp:${settingsSectionNavigationVersion}`}
-                            mode="mcp"
-                            workspacePath={activeWorkspacePath}
-                            workspaceIdentity={activeWorkspaceIdentity}
-                            onCreateTask={onCreateTask}
-                            onOpenPluginStore={(_returnScopeKey, intent) => {
-                              // 添加市场与浏览插件都先离开设置层，再显示商店。
-                              requestPluginStoreOpen({ returnScopeKey: "user", intent });
-                              onBack?.();
-                            }}
-                          />
-                        ) : activeSection === "skill" ? (
-                          <PluginsSection
-                            key={`skill:${settingsSectionNavigationVersion}`}
-                            mode="skill"
-                            workspacePath={activeWorkspacePath}
-                            workspaceIdentity={activeWorkspaceIdentity}
-                            onCreateTask={onCreateTask}
-                            onOpenPluginStore={(_returnScopeKey, intent) => {
-                              // 添加市场与浏览插件都先离开设置层，再显示商店。
-                              requestPluginStoreOpen({ returnScopeKey: "user", intent });
-                              onBack?.();
-                            }}
-                          />
-                        ) : activeSection === "migration" ? (
-                          <MigrationSection
-                            workspacePath={activeWorkspacePath}
-                            workspaceIdentity={activeWorkspaceIdentity}
-                            isDesktop={isDesktop}
-                          />
-                        ) : activeSection === "usage" ? (
-                          <UsageStatsSection
-                            activeTab={usageActiveTab}
-                            providerSourcesLoading={usageProviderSettingsLoading}
-                            selectedCodingPlanSource={selectedUsageCodingPlanSource}
-                            workspaceIdentity={activeWorkspaceIdentity}
-                            workspacePath={activeWorkspacePath ?? undefined}
-                          />
-                        ) : activeSection === "subagents" ? (
-                          <SubagentsSection
-                            onManageModels={handleOpenModelProviderSettings}
-                            workspacePath={activeWorkspacePath}
-                            workspaceIdentity={activeWorkspaceIdentity}
-                          />
-                        ) : activeSection === "automations" ? (
-                          <AutomationsSection
-                            workspacePath={activeWorkspacePath}
-                            workspaceIdentity={activeWorkspaceIdentity}
-                          />
-                        ) : activeSection === "commands" ? (
-                          <PluginsSection
-                            mode="command"
-                            workspacePath={activeWorkspacePath}
-                            workspaceIdentity={activeWorkspaceIdentity}
-                            onCreateTask={onCreateTask}
-                            onOpenPluginStore={(_returnScopeKey, intent) => {
-                              // 添加市场与浏览插件都先离开设置层，再显示商店。
-                              requestPluginStoreOpen({ returnScopeKey: "user", intent });
-                              onBack?.();
-                            }}
-                          />
-                        ) : activeSection === "hooks" ? (
-                          <HooksSection
-                            workspacePath={activeWorkspacePath}
-                            workspaceIdentity={activeWorkspaceIdentity}
-                          />
-                        ) : activeSection === "workspaceFileSearch" ? (
-                          <WorkspaceFileSearchSection
-                            workspacePath={activeWorkspacePath}
-                            workspaceIdentity={activeWorkspaceIdentity}
-                          />
-                        ) : activeSection === "browser" ? (
-                          <BrowserSettingsSection
-                            isDesktop={Boolean(isDesktop)}
-                            isWindowsDesktop={isWindowsDesktop}
-                            workspacePath={activeWorkspacePath}
-                            workspaceIdentity={activeWorkspaceIdentity}
-                            embeddedBrowserAllowInsecureCertificates={
-                              embeddedBrowserAllowInsecureCertificates
-                            }
-                            onEmbeddedBrowserAllowInsecureCertificatesChange={
-                              handleEmbeddedBrowserAllowInsecureCertificatesChange
-                            }
-                          />
-                        ) : activeSection === "computerUse" ? (
-                          <ComputerUseSection
-                            isDesktop={Boolean(isDesktop)}
-                            isMacDesktop={Boolean(isMacDesktop)}
-                            isWindowsDesktop={Boolean(isWindowsDesktop)}
-                            workspacePath={activeWorkspacePath}
-                            workspaceIdentity={activeWorkspaceIdentity}
-                            remoteSessionId={activeWorkspaceTab?.remoteSessionId}
-                            remoteTarget={activeWorkspaceTab?.remoteTarget}
-                            localWorkspacePath={activeWorkspaceTab?.localWorkspacePath}
-                          />
-                        ) : null}
+                          ) : activeSection === "plugin" ? (
+                            <PluginsSection
+                              key={`plugin:${settingsSectionNavigationVersion}`}
+                              isDesktop={Boolean(isDesktop)}
+                              isMacDesktop={Boolean(isMacDesktop)}
+                              isWindowsDesktop={Boolean(isWindowsDesktop)}
+                              isWebRemoteControl={isWebRemoteControl}
+                              initialTab={pluginTab}
+                              initialScopeKey={pluginScopeKey}
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                              showMarketplaceBreadcrumb={pluginNavigationOrigin === "plugin-store"}
+                              onCreateTask={onCreateTask}
+                              onOpenPluginStore={(_returnScopeKey, intent) => {
+                                // 添加市场与浏览插件都先离开设置层，再显示商店。
+                                requestPluginStoreOpen({ returnScopeKey: "user", intent });
+                                onBack?.();
+                              }}
+                            />
+                          ) : activeSection === "mcp" ? (
+                            <PluginsSection
+                              key={`mcp:${settingsSectionNavigationVersion}`}
+                              mode="mcp"
+                              initialScopeKey={pluginScopeKey}
+                              isWebRemoteControl={isWebRemoteControl}
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                              onCreateTask={onCreateTask}
+                              onOpenPluginStore={(_returnScopeKey, intent) => {
+                                // 添加市场与浏览插件都先离开设置层，再显示商店。
+                                requestPluginStoreOpen({ returnScopeKey: "user", intent });
+                                onBack?.();
+                              }}
+                            />
+                          ) : activeSection === "skill" ? (
+                            <PluginsSection
+                              key={`skill:${settingsSectionNavigationVersion}`}
+                              mode="skill"
+                              isWebRemoteControl={isWebRemoteControl}
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                              onCreateTask={onCreateTask}
+                              onOpenPluginStore={(_returnScopeKey, intent) => {
+                                // 添加市场与浏览插件都先离开设置层，再显示商店。
+                                requestPluginStoreOpen({ returnScopeKey: "user", intent });
+                                onBack?.();
+                              }}
+                            />
+                          ) : activeSection === "migration" ? (
+                            <MigrationSection
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                              isDesktop={isDesktop}
+                            />
+                          ) : activeSection === "projects" ? (
+                            <ProjectManagement />
+                          ) : activeSection === "archives" ? (
+                            <div className="min-w-0 space-y-6">
+                              <TaskAutoArchiveSettings
+                                taskAutoArchiveEnabled={taskAutoArchiveEnabled}
+                                taskAutoArchiveOlderThanDays={taskAutoArchiveOlderThanDays}
+                                onTaskAutoArchiveEnabledChange={handleTaskAutoArchiveEnabledChange}
+                                onTaskAutoArchiveOlderThanDaysChange={
+                                  handleTaskAutoArchiveOlderThanDaysChange
+                                }
+                              />
+                              <ArchiveManagement />
+                            </div>
+                          ) : activeSection === "shares" ? (
+                            <SettingsShareManagement
+                              signedIn={Boolean(user)}
+                              onLogin={onLogin}
+                              onOpenTask={onOpenTask}
+                            />
+                          ) : activeSection === "usage" ? (
+                            <UsageStatsSection
+                              activeTab={usageActiveTab}
+                              providerSourcesLoading={usageProviderSettingsLoading}
+                              selectedCodingPlanSource={selectedUsageCodingPlanSource}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                              workspacePath={activeWorkspacePath ?? undefined}
+                            />
+                          ) : activeSection === "subagents" ? (
+                            <SubagentsSection
+                              onManageModels={handleOpenModelProviderSettings}
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                            />
+                          ) : activeSection === "automations" ? (
+                            <AutomationsSection
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                            />
+                          ) : activeSection === "commands" ? (
+                            <PluginsSection
+                              mode="command"
+                              isWebRemoteControl={isWebRemoteControl}
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                              onCreateTask={onCreateTask}
+                              onOpenPluginStore={(_returnScopeKey, intent) => {
+                                // 添加市场与浏览插件都先离开设置层，再显示商店。
+                                requestPluginStoreOpen({ returnScopeKey: "user", intent });
+                                onBack?.();
+                              }}
+                            />
+                          ) : activeSection === "hooks" ? (
+                            <HooksSection
+                              key={`hooks:${settingsSectionNavigationVersion}`}
+                              // 只有 worktree 审核意图才固定范围；其他入口保持原有默认范围。
+                              initialScopeKey={hookWorkspacePath ? pluginScopeKey : undefined}
+                              reviewWorkspacePath={hookWorkspacePath}
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                            />
+                          ) : activeSection === "workspaceFileSearch" ? (
+                            <WorkspaceFileSearchSection
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                            />
+                          ) : activeSection === "browser" ? (
+                            <BrowserSettingsSection
+                              isDesktop={Boolean(isDesktop)}
+                              isWindowsDesktop={isWindowsDesktop}
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                              embeddedBrowserAllowInsecureCertificates={
+                                embeddedBrowserAllowInsecureCertificates
+                              }
+                              onEmbeddedBrowserAllowInsecureCertificatesChange={
+                                handleEmbeddedBrowserAllowInsecureCertificatesChange
+                              }
+                            />
+                          ) : activeSection === "computerUse" ? (
+                            <ComputerUseSection
+                              isDesktop={Boolean(isDesktop)}
+                              isMacDesktop={Boolean(isMacDesktop)}
+                              isWindowsDesktop={Boolean(isWindowsDesktop)}
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                              remoteSessionId={activeWorkspaceTab?.remoteSessionId}
+                              remoteTarget={activeWorkspaceTab?.remoteTarget}
+                              localWorkspacePath={activeWorkspaceTab?.localWorkspacePath}
+                            />
+                          ) : null}
+                        </div>
                       </div>
                     </main>
                   </>

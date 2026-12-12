@@ -28,7 +28,6 @@ import {
 } from "@zcode/shared";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { Button } from "@/components/ui/button.js";
-import { toast } from "@/components/ui/toast.js";
 import { useConfirmDialog } from "@/hooks/useConfirmDialog.js";
 import { useModelProviders } from "@/hooks/useModelProviders.js";
 import { resolveEntitledAccountProviderAccess } from "@/lib/accountProviderAccess.js";
@@ -48,6 +47,7 @@ import { ModelProviderSectionLayout } from "./model-provider-section/SectionLayo
 import { ProviderTemplatePicker } from "./model-provider-section/ProviderTemplatePicker.js";
 import type { CodingPlanLoginOptions } from "./model-provider-section/codingPlanPricingCards.js";
 import { useModelProviderNavigation } from "./model-provider-section/useModelProviderNavigation.js";
+import { reportPresetSubscriptionSuccess } from "./model-provider-section/oauthActions.js";
 import {
   createCodingPlanProviderNodeKey,
   createCustomProviderNodeKey,
@@ -55,7 +55,6 @@ import {
 } from "./model-provider-section/utils.js";
 import {
   confirmAndDeleteModelProvider,
-  probeProviderConnectivity,
   refreshModelProviderSection,
   refreshProviderPanelAfterAuthChange as refreshModelProviderPanelAfterAuthChange,
 } from "./model-provider-section/modelProviderActions.js";
@@ -67,7 +66,6 @@ import { sortModelProvidersForDisplay } from "@/lib/modelProviderOrdering.js";
 import { readCodingPlanPurchaseTokenState } from "@/settings/model-provider-section/codingPlanPurchaseAuth.js";
 import { useSettings } from "@/hooks/useSettingService.js";
 import { resolveLogoutProviderFamilyDomain } from "@/lib/providerFamilyDomainSettings.js";
-import { VisionBridgeSettingsCard } from "@/settings/VisionBridgeSettingsCard.js";
 import {
   addPendingSettingsSectionListener,
   consumePendingSettingsModelProviderTarget,
@@ -315,14 +313,6 @@ export function ModelProviderSection({
     useState<BuiltinModelProviderId | null>(null);
   const [codingPlanDisconnectProviderId, setCodingPlanDisconnectProviderId] =
     useState<BuiltinModelProviderId | null>(null);
-  // 连通性复核失败集（26.5.5 发现 1）：最近一次手动刷新探测失败的 providerId，
-  // 经 Context 驱动导航绿点「最近连接失败」标注；纯内存，随下次手动刷新整体重置。
-  const [connectivityFailedProviderIds, setConnectivityFailedProviderIds] = useState<
-    ReadonlySet<string>
-  >(new Set());
-  // 探测读的是点击时刻的列表：经 ref 取当前值，避免 onRefresh 闭包捕获旧列表。
-  const modelProvidersRef = useRef(modelProviders);
-  modelProvidersRef.current = modelProviders;
   // 死代码清理：refreshToken 只被已下线的原生购买面板消费，这里仅保留 setter 供
   // 登录/解绑后的 refreshCodingPlanProducts 契约调用（保持共享 helper 签名不变）。
   const [, setCodingPlanProductsRefreshToken] = useState(0);
@@ -637,6 +627,10 @@ export function ModelProviderSection({
 
       presetSubscriptionCompletionProviderIdRef.current = presetSubscriptionProviderId;
       void (async () => {
+        void reportPresetSubscriptionSuccess({
+          platform,
+          presetId: presetSubscriptionProviderId,
+        });
         try {
           // Bugfix: 连接/重新授权成功后账号连接状态会先于本轮权益接口结果就绪。
           // pending 必须等本轮权益刷新完成后再清，否则 Plan Card 会短暂显示旧套餐态或非 loading 状态。
@@ -1161,7 +1155,6 @@ export function ModelProviderSection({
           }),
         );
       }}
-      unreachableProviderIds={connectivityFailedProviderIds}
       addProviderLabel={intl.formatMessage({ id: "settings.modelProvider.addProviderAction" })}
       onAddProvider={() => setTemplatePickerOpen(true)}
       navigationGroups={navigationGroups}
@@ -1169,18 +1162,6 @@ export function ModelProviderSection({
       onSelectNavItem={handleSelectNavItem}
       onReorderProviderIds={handleReorderProviderIds}
       reorderableProviderIds={reorderableProviderIds}
-      belowPanel={
-        /* 视觉桥接是与接入端点模块平级的全局设置区（belowPanel 插槽），不随选中 Provider 变化。 */
-        <VisionBridgeSettingsCard
-          modelProviders={modelProviders}
-          value={sharedSettings?.visionFallback}
-          onChange={(next) => {
-            void updateSharedSettings({ visionFallback: next }).catch((error) => {
-              logger.error("[ModelProviderSection] 保存视觉桥接设置失败", error);
-            });
-          }}
-        />
-      }
     >
       {(invalidProviderTarget || navigationUnavailable) && !templatePickerOpen ? (
         <p role="alert" className="mb-3 text-ui-base text-destructive">
@@ -1205,7 +1186,6 @@ export function ModelProviderSection({
         />
       ) : (
         <ModelProviderSectionDetail
-          providerListEmpty={!loading && navigationItems.length === 0}
           connectionSelections={effectiveConnectionSelections}
           activeProviderFamily={effectiveProviderFamilyDomain}
           providerSettingsView={providerSettingsView}

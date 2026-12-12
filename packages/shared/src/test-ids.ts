@@ -952,3 +952,9 @@ export const TID_EXTENSION_PERMISSIONS_NOTIFICATIONS = "extension-permissions-no
 export const TID_EXTENSION_PERMISSIONS_ACTION = "extension-permissions-action";
 /** 左侧主导航的 nav.primary 插槽条目（docs/plugins/extension-host.md §16.4）；`data-extension-item` 是条目全局 id。 */
 export const TID_NAV_PRIMARY_ITEM = "nav-primary-slot-item";
+
+export const TID_WORKSPACE_ITEM = "workspace-item";
+
+export const TID_WORKSPACE_CLOSE = "workspace-close";
+
+export const TID_WORKSPACE_FILE_TREE_BUTTON = "workspace-file-tree-button";

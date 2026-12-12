@@ -1214,15 +1214,6 @@ function TextContentPlugin({
 
       onChange(publication.publish);
 
-      const lagMs = performance.now() - startedAt;
-      // 程序化改写与 IME 组合态不算打字卡顿(判定在 recordInputLag 内统一短路)。
-      recordInputLag({
-        lagMs,
-        textLength: nextText.length,
-        isProgrammatic: tags.has(PROGRAMMATIC_UPDATE_TAG),
-        isComposing: composingRef.current || compositionCommit,
-        taskId: taskId ?? undefined,
-      });
     });
   }, [editor, onChange, onUserInputClear, onUserInputPresenceChange, onUserInputStart, taskId]);
 

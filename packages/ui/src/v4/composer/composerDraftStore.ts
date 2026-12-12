@@ -212,27 +212,12 @@ function getStorage(): Storage | null {
   }
 }
 
-/** 草稿存储键（P3d 导出供测试）：workspaceKey + 可选项目段；无项目段与存量键完全一致。 */
-export function buildV4ComposerDraftStorageKey(
+export function getV4ComposerDraftStorageKey(
   workspacePath: string,
   workspaceIdentity?: string,
-  draftProjectId?: string | null,
-): string {
-  return getV4ComposerDraftStorageKey(workspacePath, workspaceIdentity, draftProjectId);
-}
-
-function getV4ComposerDraftStorageKey(
-  workspacePath: string,
-  workspaceIdentity?: string,
-  draftProjectId?: string | null,
 ): string {
   const workspaceKey = workspaceIdentity?.trim() || workspacePath;
-  const projectId = draftProjectId?.trim();
-  // P3d 草稿隔离（docs/specs/multi-root-projects.md「P3d」）：草稿归属项目时键追加
-  // projectId 段，同 cwd 双项目不串草稿；无项目上下文回落原键，存量草稿继续可读。
-  return `${STORAGE_KEY_PREFIX}${encodeURIComponent(workspaceKey)}${
-    projectId ? `#p:${encodeURIComponent(projectId)}` : ""
-  }`;
+  return `${STORAGE_KEY_PREFIX}${encodeURIComponent(workspaceKey)}`;
 }
 
 function readDraftFile(key: string): V4DraftFile {

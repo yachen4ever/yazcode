@@ -45,6 +45,7 @@ import type { PaneWorkspaceScope } from "@/v4/paneLayoutStore.js";
 import { SessionDataLayer } from "@/v4/sessionDataLayer.js";
 import { acquireWorkspaceConnection } from "@/v4/workspaceConnectionRegistry.js";
 import type { AttachmentUploadOptions } from "@/v4/attachmentUploadTransaction.js";
+import { ConversationTelemetryPaneAttachment } from "@/v4/telemetry/ConversationTelemetryAttachment.js";
 
 export interface V4ConversationContextValue {
   layer: SessionDataLayer;
@@ -174,7 +175,7 @@ function ReadyV4ConversationProvider({
     return {
       layer,
       sendCommand: (envelope: CommandEnvelope, context?: { projectId?: string | null }) =>
-        transport.sendCommand(envelope, context),
+        transport.sendCommand(envelope, context ? { projectId: context.projectId ?? "" } : undefined),
       fileChanges: (params: V4ConversationFileChangesParams) => transport.fileChanges(params),
       fileRewindPreview: (params: V4ConversationFileRewindPreviewParams) =>
         transport.fileRewindPreview(params),
@@ -366,7 +367,7 @@ function ReadyV4PaneConversationProvider({
       value: {
         layer: lease.layer,
         sendCommand: (envelope: CommandEnvelope, context?: { projectId?: string | null }) =>
-          lease.transport.sendCommand(envelope, context),
+          lease.transport.sendCommand(envelope, context ? { projectId: context.projectId ?? "" } : undefined),
         fileChanges: (params: V4ConversationFileChangesParams) =>
           lease.transport.fileChanges(params),
         fileRewindPreview: (params: V4ConversationFileRewindPreviewParams) =>
@@ -420,11 +421,11 @@ function ReadyV4PaneConversationProvider({
 
   return (
     <ServiceProvider services={services}>
-      <>
+      <ConversationTelemetryPaneAttachment services={services} scope={scope}>
         <V4ConversationContext.Provider value={bundle.value}>
           {children}
         </V4ConversationContext.Provider>
-      </>
+      </ConversationTelemetryPaneAttachment>
     </ServiceProvider>
   );
 }

@@ -5,12 +5,12 @@ import type { Locale, UserInfo } from "@zcode/shared";
 import { memo, useCallback, useEffect, useState, type ReactNode } from "react";
 import { DesktopCommandIds, LOCALE_NATIVE_NAMES, SUPPORTED_LOCALES } from "@zcode/shared";
 import {
-  DesktopCommandIds,
+  TID_LOGIN_MENU_ITEM,
   TID_LOGIN_TRIGGER,
+  TID_LOGOUT_BUTTON,
   TID_TASK_SETTINGS_BUTTON,
 } from "@zcode/shared/test-ids";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar.js";
-import { ZCodeAboutLogo } from "@/components/ui/ZCodeAboutLogo.js";
 import { cn } from "@/components/lib/utils.js";
 import { Button } from "@/components/ui/button.js";
 import { toast } from "@/components/ui/toast.js";
@@ -21,6 +21,7 @@ import {
   DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -38,6 +39,7 @@ import {
   Maximize,
   Palette,
   Settings,
+  User,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -46,7 +48,6 @@ import { useOpenRewards } from "@/rewards/RewardsProvider.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { useShortcutCommandLabel } from "@/shortcuts/useShortcutBindings.js";
 import { useZCodeStore } from "@/store/StoreProvider.js";
-import { ZCODE_VERSION } from "@zcode/shared";
 import { normalizeInterfaceMode } from "@/lib/interfaceMode.js";
 import type { Theme } from "@/useTheme.js";
 import { WorkspaceWebRemoteControlTrigger } from "@/WorkspaceWebRemoteControlTrigger.js";
@@ -70,12 +71,18 @@ function getSidebarProfileName(user?: UserInfo | null): string {
     return username;
   }
 
-  return "yazcode";
+  return "ZCode";
 }
 
-function getSidebarProfileBadge(user: UserInfo | null | undefined): string {
-  // 审计版没有官方账户体系：未登录时显示应用名，不再显示 "Connect / 连接使用"。
-  return getSidebarProfileName(user);
+function getSidebarProfileBadge(
+  user: UserInfo | null | undefined,
+  formatMessage: ReturnType<typeof useZCodeIntl>["intl"]["formatMessage"],
+): string {
+  if (user) {
+    return getSidebarProfileName(user);
+  }
+
+  return formatMessage({ id: "sidebar.profile.notLoggedIn" });
 }
 
 function getAvatarFallbackText(user: UserInfo | null | undefined): string {
@@ -89,6 +96,10 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
   onLocaleChange,
   onThemeChange,
   onSettingsButtonClick,
+  onUsageClick,
+  onUpgradeClick,
+  onLogin,
+  onLogout,
   settingsButtonMode = "settings",
   user,
   workspacePath,
@@ -129,7 +140,7 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
   const zoomOutShortcutLabel = useShortcutCommandLabel("zoomOut");
   const resetZoomShortcutLabel = useShortcutCommandLabel("resetZoom");
   const isRestoringOAuthSession = useZCodeStore((state) => state.isRestoringOAuthSession);
-  const profileBadge = getSidebarProfileBadge(user);
+  const profileBadge = getSidebarProfileBadge(user, intl.formatMessage);
   const avatarFallbackText = getAvatarFallbackText(user);
   const avatarKey = user?.avatarUrl ?? user?.id ?? "guest";
   const showAuthRestoreLoading = !user && isRestoringOAuthSession;
@@ -163,7 +174,7 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
               <span className="sr-only">{intl.formatMessage({ id: "common.loading" })}</span>
             </>
           ) : (
-            <ZCodeAboutLogo className="size-4" />
+            <User className="size-4" />
           )}
         </AvatarFallback>
       </Avatar>
@@ -172,11 +183,6 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
           <span className="min-w-0 truncate text-ui-base font-semibold text-foreground">
             {profileBadge}
           </span>
-          {/* 审计版没有账户体系，应用名旁边直接露出版本号，省得用户去关于页找。 */}
-          <span className="shrink-0 text-[11px] leading-none text-muted-foreground">
-            v{ZCODE_VERSION}
-          </span>
-          {user ? <WorkspaceSidebarFooterPlanBadge state={usageSummaryState} /> : null}
         </div>
       </div>
     </>
@@ -185,6 +191,7 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
     settingsButtonMode === "back"
       ? intl.formatMessage({ id: "workspace.backToWorkspace" })
       : intl.formatMessage({ id: "settings.title" });
+  const usageButtonClick = onUsageClick ?? onSettingsButtonClick;
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [desktopZoomLevel, setDesktopZoomLevel] = useState(0);
   const runDesktopZoomCommand = useCallback(
@@ -419,7 +426,40 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
             ) : null}
-            {/* 审计版移除官方账户与升级入口：语言/主题/界面模式/缩放保留为本地偏好。*/}
+            {/* Bugfix: 升级入口状态不再以菜单开关为生命周期边界。 */}
+            <WorkspaceSidebarFooterUsageSummaryContent
+              state={usageSummaryState}
+              onUsageClick={usageButtonClick}
+              onUpgradeClick={onUpgradeClick}
+            />
+            {user ? (
+              <DropdownMenuItem onSelect={() => openRewards?.()} data-testid="rewards-menu-item">
+                <Gift className="size-4" />
+                {intl.formatMessage({ id: "rewards.menuTitle" })}
+                <Badge
+                  data-testid="rewards-reward-badge"
+                  className="-ml-0.5 h-auto border-0 px-1.5 py-0.5 text-ui-sm leading-none bg-[var(--color-plugin-paid-plan-badge)] text-[var(--color-plugin-paid-plan-badge-foreground)]"
+                >
+                  {intl.formatMessage({ id: "rewards.menuBadge" })}
+                </Badge>
+              </DropdownMenuItem>
+            ) : null}
+            {onLogin && !user ? (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={onLogin} data-testid={TID_LOGIN_MENU_ITEM}>
+                  <LogInIcon className="size-4" />
+                  {intl.formatMessage({ id: "app.login" })}
+                </DropdownMenuItem>
+              </>
+            ) : null}
+            {onLogout ? <DropdownMenuSeparator /> : null}
+            {onLogout ? (
+              <DropdownMenuItem onSelect={onLogout} data-testid={TID_LOGOUT_BUTTON}>
+                <LogOut className="size-4" />
+                {intl.formatMessage({ id: "app.logout" })}
+              </DropdownMenuItem>
+            ) : null}
           </DropdownMenuContent>
         </DropdownMenu>
         <div className="flex shrink-0 items-center gap-1.5">

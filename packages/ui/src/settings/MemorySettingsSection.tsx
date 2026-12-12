@@ -19,176 +19,13 @@ import {
   SelectValue,
 } from "@/components/ui/select.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
-import {
-  resolveDisplayedMemoryProvider,
-  shouldDeferMemoryProviderPersistence,
-} from "@/settings/memoryProviderSelection.js";
+import { useBaseWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
+import { useSettings } from "@/hooks/useSettingService.js";
 import {
   MemorySettingsViewer,
   type MemoryViewerLoadingState,
 } from "@/settings/MemorySettingsViewer.js";
-import { resolveOpenVikingFeedbackKind } from "@/settings/openVikingActivationFeedback.js";
 import { SettingsGroupCard, SettingsRow } from "@/settings/SettingsPageParts.js";
-
-interface MemorySettingsPageProps {
-  workspacePath?: string | null;
-  workspaceIdentity?: string | null;
-  isDesktop: boolean;
-  workspaceDisplayNames: readonly string[];
-}
-
-const LOCAL_MEMORY_DEVICE = { kind: "local" } as const;
-
-export function MemorySettingsPage(props: MemorySettingsPageProps) {
-  const services = useBaseWorkspaceServices();
-  // 手机保留当前 Host 的入口，不挂载桌面设备目录或申请 source-settings attachment。
-  if (props.isDesktop) return <DesktopMemorySettingsPage {...props} />;
-  return (
-    <ServiceProvider services={services}>
-      <MemoryDeviceSettings
-        services={services}
-        device={LOCAL_MEMORY_DEVICE}
-        isDesktop={false}
-        workspaceDisplayNames={props.workspaceDisplayNames}
-      />
-    </ServiceProvider>
-  );
-}
-
-/** 设备选择与其他配置页同源；开关属于设备，不提供项目级选项。 */
-function DesktopMemorySettingsPage({
-  workspacePath,
-  workspaceIdentity,
-  isDesktop,
-  workspaceDisplayNames,
-}: MemorySettingsPageProps) {
-  const scope = useSettingsScope({ workspacePath, workspaceIdentity });
-  const groups = useMemo(
-    () =>
-      scope.groups
-        .map((group) => ({
-          ...group,
-          options: group.options.filter((option) => option.kind === "user"),
-        }))
-        .filter((group) => group.options.length > 0),
-    [scope.groups],
-  );
-  const blocked = resolveSettingsScopeBlock(scope, true);
-  const user = scope.user.status === "ready" ? scope.user : null;
-
-  return (
-    <div className="space-y-6">
-      {isDesktop ? (
-        <div className="flex min-w-0 flex-wrap items-center gap-3">
-          <PluginScopeMenu
-            groups={groups}
-            selectedScopeKey={scope.selectedScopeKey}
-            selectedDevice={scope.device}
-            triggerTestId="settings-memory-device-trigger"
-            onScopeKeyChange={scope.setSelectedScopeKey}
-          />
-        </div>
-      ) : null}
-      {blocked ? (
-        <SettingsScopeBlockedNotice state={blocked} device={scope.device} />
-      ) : user ? (
-        // 切换设备时卸载旧投影，防止旧开关、保存错误和 catalog 短暂显示在新设备下。
-        <ServiceProvider services={user.unscopedServices} key={scope.selectedScopeKey}>
-          <MemoryDeviceSettings
-            services={user.unscopedServices}
-            device={scope.device}
-            isDesktop={isDesktop}
-            workspaceDisplayNames={workspaceDisplayNames}
-          />
-        </ServiceProvider>
-      ) : null}
-    </div>
-  );
-}
-
-function MemoryDeviceSettings({
-  services,
-  device,
-  isDesktop,
-  workspaceDisplayNames,
-}: {
-  services: IServiceAccessor;
-  device: SettingsScopeDevice;
-  isDesktop: boolean;
-  workspaceDisplayNames: readonly string[];
-}) {
-  const { intl } = useZCodeIntl();
-  const { settings, loading, error, refresh } = useSettings({ services });
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const isLocal = device.kind === "local";
-  const onMemoryEnabledChange = useCallback(
-    async (enabled: boolean) => {
-      setSaving(true);
-      setSaveError(null);
-      try {
-        await runUserActionAsync({
-          input: { featureId: "settings.memory", action: "toggle_memory", trigger: "switch" },
-          operation: async () => {
-            // 原先开关固定写 base Host，远端因此无效。整次写入绑定所选设备，不同步本机设置。
-            await updateSettingsAndRefreshSnapshot({
-              settingService: services.settingService,
-              patch: { memoryEnabled: enabled },
-            });
-            if (isLocal) {
-              await services.onboardingRecordService
-                ?.updateRecordPreferences({ memoryEnabled: enabled })
-                .catch((cause: unknown) =>
-                  logger.warn("[memory-settings] 回写引导记录失败", cause),
-                );
-            }
-          },
-          completed: {
-            resultSource: "shared_settings",
-            stateAfter: enabled ? "enabled" : "disabled",
-          },
-          failureStage: "settings_commit",
-        });
-      } catch (cause) {
-        const message = cause instanceof Error ? cause.message : String(cause);
-        setSaveError(message);
-        logger.warn("[memory-settings] 保存设备记忆开关失败", { device, error: message });
-      } finally {
-        setSaving(false);
-      }
-    },
-    [device, isLocal, services],
-  );
-  const readError = error instanceof Error ? error.message : error ? String(error) : null;
-
-  return (
-    <div className="space-y-6">
-      {readError || saveError ? (
-        <Alert data-testid="settings-memory-error">
-          <AlertDescription>{readError || saveError}</AlertDescription>
-          {readError ? (
-            <Button variant="outline" onClick={() => void refresh()}>
-              {intl.formatMessage({ id: "common.retry" })}
-            </Button>
-          ) : null}
-        </Alert>
-      ) : null}
-      {!settings && !readError ? (
-        <SettingsScopeBlockedNotice state="connecting" device={device} />
-      ) : settings ? (
-        <MemorySettingsSection
-          memoryEnabled={settings.memoryEnabled === true}
-          memoryService={services.memoryService}
-          onMemoryEnabledChange={onMemoryEnabledChange}
-          disabled={loading || saving || Boolean(readError)}
-          projectMemoryViewerAvailable={isDesktop && isLocal}
-          remoteDevice={!isLocal}
-          workspaceDisplayNames={workspaceDisplayNames}
-        />
-      ) : null}
-    </div>
-  );
-}
 
 type MemoryCatalogService = Pick<IMemoryService, "listProjectMemories">;
 
@@ -232,7 +69,6 @@ export function MemorySettingsSection({
   onActivate,
   onUninstall,
   projectMemoryViewerAvailable,
-  remoteDevice = false,
   workspaceDisplayNames = [],
 }: {
   memoryProvider: MemoryProvider;
@@ -243,7 +79,6 @@ export function MemorySettingsSection({
   onActivate: (params: { url: string; userKey: string }) => Promise<void>;
   onUninstall: () => Promise<void>;
   projectMemoryViewerAvailable: boolean;
-  remoteDevice?: boolean;
   workspaceDisplayNames?: readonly string[];
 }) {
   const { intl } = useZCodeIntl();
@@ -344,18 +179,6 @@ export function MemorySettingsSection({
   const [ovVerified, setOvVerified] = useState(false);
   const [ovError, setOvError] = useState<string | null>(null);
   const [ovVersion, setOvVersion] = useState<string | null>(null);
-  // install 只写配置，hooks 在 agent 进程创建时快照；成功后必须提示重启，
-  // 不能被随后的「连接已校验」状态覆盖（issue #64）。
-  const [ovActivated, setOvActivated] = useState(false);
-  // #70：从 disable/local 选 OpenViking 时先进入展示态，表单立即出现；
-  // 档位只在「保存并启用」成功后由激活回调落盘，不用空连接触发校验。
-  const [pendingProvider, setPendingProvider] = useState<MemoryProvider | null>(null);
-  const displayedProvider = resolveDisplayedMemoryProvider(memoryProvider, pendingProvider);
-
-  // 持久档位被外部改变（激活成功、设置同步、其他入口）时清掉展示态。
-  useEffect(() => {
-    setPendingProvider(null);
-  }, [memoryProvider]);
 
   // 已保存的连接发生变化时（例如从设置文件载入）重新同步表单初值。
   useEffect(() => {
@@ -390,11 +213,9 @@ export function MemorySettingsSection({
   const handleActivate = useCallback(async () => {
     setOvError(null);
     setOvChecking(true);
-    setOvActivated(false);
     try {
       await onActivate({ url: ovUrl.trim(), userKey: ovUserKey.trim() });
       setOvVerified(true);
-      setOvActivated(true);
     } catch (error) {
       setOvError(getErrorMessage(error));
     } finally {
@@ -409,7 +230,6 @@ export function MemorySettingsSection({
       await onUninstall();
       setOvVerified(false);
       setOvVersion(null);
-      setOvActivated(false);
     } catch (error) {
       setOvError(getErrorMessage(error));
     } finally {
@@ -419,37 +239,20 @@ export function MemorySettingsSection({
 
   const handleProviderChange = useCallback(
     (next: MemoryProvider) => {
-      // #70：从非 openviking 档位选择 OpenViking 只进入展示态；档位由「保存并启用」落盘。
-      if (shouldDeferMemoryProviderPersistence(memoryProvider, next)) {
-        setPendingProvider("openviking");
-        setOvError(null);
+      // 切到 openviking 前必须已有校验通过的连接，避免保存一个装不上的档位。
+      if (next === "openviking" && !ovVerified) {
+        void handleVerify().then(() => undefined);
         return;
       }
-      setPendingProvider(null);
       void onMemoryProviderChange(next);
     },
-    [memoryProvider, onMemoryProviderChange],
+    [handleVerify, onMemoryProviderChange, ovVerified],
   );
-
-  const ovFeedbackKind = resolveOpenVikingFeedbackKind({
-    error: ovError,
-    activated: ovActivated,
-    verified: ovVerified,
-  });
-  const ovStatusDescription =
-    ovFeedbackKind === "error"
-      ? (ovError ?? "")
-      : ovFeedbackKind === "restart-required"
-        ? intl.formatMessage({ id: "settings.memory.ov.restartHint" })
-        : ovFeedbackKind === "verified"
-          ? intl.formatMessage({ id: "settings.memory.ov.verified" }, { version: ovVersion ?? "-" })
-          : intl.formatMessage({ id: "settings.memory.ov.notVerified" });
 
   return (
     <div className="space-y-6">
       <SettingsGroupCard>
         <SettingsRow
-          searchId="settings.memory.workspaceMemory"
           label={intl.formatMessage({
             id: "settings.memory.provider",
           })}
@@ -458,7 +261,7 @@ export function MemorySettingsSection({
           })}
           control={
             <Select
-              value={displayedProvider}
+              value={memoryProvider}
               onValueChange={(value) => {
                 handleProviderChange(value as MemoryProvider);
               }}
@@ -486,7 +289,7 @@ export function MemorySettingsSection({
         />
       </SettingsGroupCard>
 
-      {displayedProvider === "openviking" ? (
+      {memoryProvider === "openviking" ? (
         <SettingsGroupCard>
           <SettingsRow
             label={intl.formatMessage({ id: "settings.memory.ov.url" })}
@@ -499,7 +302,6 @@ export function MemorySettingsSection({
                 className="w-72"
                 onChange={(event) => {
                   setOvUrl(event.target.value);
-                  setOvActivated(false);
                   resetCheck();
                 }}
               />
@@ -517,7 +319,6 @@ export function MemorySettingsSection({
                 className="w-72"
                 onChange={(event) => {
                   setOvUserKey(event.target.value);
-                  setOvActivated(false);
                   resetCheck();
                 }}
               />
@@ -527,7 +328,16 @@ export function MemorySettingsSection({
             label={intl.formatMessage({
               id: "settings.memory.ov.actions",
             })}
-            description={ovStatusDescription}
+            description={
+              ovError
+                ? ovError
+                : ovVerified
+                  ? intl.formatMessage(
+                      { id: "settings.memory.ov.verified" },
+                      { version: ovVersion ?? "-" },
+                    )
+                  : intl.formatMessage({ id: "settings.memory.ov.notVerified" })
+            }
             control={
               <div className="flex items-center gap-2">
                 <Button variant="outline" disabled={ovChecking} onClick={() => void handleVerify()}>
@@ -550,17 +360,10 @@ export function MemorySettingsSection({
       ) : null}
 
       {!projectMemoryViewerAvailable ? (
-        <div
-          data-testid={remoteDevice ? "settings-memory-remote-details" : undefined}
-          className="rounded-xl border border-dashed border-border bg-transparent px-4 py-8 text-center text-ui-base text-foreground-subtle"
-        >
-          {intl.formatMessage({
-            id: remoteDevice
-              ? "settings.memory.viewer.remoteUnavailable"
-              : "settings.memory.viewer.localOnly",
-          })}
+        <div className="rounded-xl border border-dashed border-border bg-transparent px-4 py-8 text-center text-ui-base text-foreground-subtle">
+          {intl.formatMessage({ id: "settings.memory.viewer.localOnly" })}
         </div>
-      ) : displayedProvider !== "local" ? null : (
+      ) : memoryProvider !== "local" ? null : (
         <MemorySettingsViewer
           catalogError={catalogError}
           catalogState={catalogState}
@@ -571,5 +374,47 @@ export function MemorySettingsSection({
         />
       )}
     </div>
+  );
+}
+
+
+/**
+ * 设置页记忆入口：把 v4 页面 props 适配到本仓三态 MemorySettingsSection。
+ * OpenViking 档位仍由 section 内的连接表单与激活回调处理。
+ */
+export function MemorySettingsPage(props: {
+  workspacePath?: string | null;
+  workspaceIdentity?: string | null;
+  isDesktop: boolean;
+  workspaceDisplayNames: readonly string[];
+}) {
+  const services = useBaseWorkspaceServices();
+  const { settings, refresh } = useSettings({ services });
+  const memoryProvider = settings?.memoryProvider ?? "disable";
+  const updateProvider = async (provider: MemoryProvider) => {
+    await services.settingService.update({ memoryProvider: provider });
+    await refresh();
+  };
+  const openViking = services.openvikingService;
+  return (
+    <MemorySettingsSection
+      memoryProvider={memoryProvider}
+      openvikingConnection={settings?.openvikingConnection}
+      memoryService={services.memoryService}
+      onMemoryProviderChange={updateProvider}
+      onVerifyConnection={async (connection) => {
+        if (!openViking) return { ok: false, reason: "unreachable" } as OpenVikingVerifyResult;
+        return openViking.verifyConnection(connection);
+      }}
+      onActivate={async (connection) => {
+        if (!openViking) throw new Error("openviking.service-unavailable");
+        await openViking.install(connection);
+      }}
+      onUninstall={async () => {
+        await openViking?.uninstall();
+      }}
+      projectMemoryViewerAvailable={props.isDesktop}
+      workspaceDisplayNames={props.workspaceDisplayNames}
+    />
   );
 }

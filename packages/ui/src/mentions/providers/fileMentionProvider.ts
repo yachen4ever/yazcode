@@ -5,7 +5,6 @@ import { buildFileMentionMarkdown } from "@/mentions/mentionMarkdown.js";
 import { WORKSPACE_FILE_SEARCH_DISPLAY_CAP } from "@zcode/shared/workspaceFileSearch";
 import { getMentionGroupLimitForQuery } from "@/mentions/mentionSearch.js";
 import type { MentionCategoryResult, MentionItem } from "@/mentions/mentionTypes.js";
-import { leafNameOf } from "@/lib/projectPresentation.js";
 
 export function isLocalWorkspaceForFileMentionIndex(workspaceIdentity?: string): boolean {
   return !workspaceIdentity?.trim();
@@ -35,34 +34,6 @@ function mapWorkspaceFileToMentionItem(entry: ProjectFileEntry): MentionItem {
       path: entry.path,
       relativePath: entry.relativePath,
       rootName: entry.rootName,
-    },
-  };
-}
-
-/**
- * 附加 root 的文件命中（P3d 文件提及跨 roots）：非 cwd root 的提及用绝对路径引用，
- * 并以 rootName（basename）标注来源。cwd 命中保持相对路径语义不变。
- * 导出供测试（spec 验收：绝对路径引用 + 来源标注）。
- */
-export function mapAdditionalRootFileToMentionItem(
-  entry: WorkspaceFileEntry,
-  rootPath: string,
-): MentionItem {
-  const rootName = leafNameOf(rootPath);
-  const absolutePath =
-    entry.type === "directory" ? `${entry.path.replace(/[\\/]+$/, "")}/` : entry.path;
-  return {
-    id: `file:${entry.path}`,
-    category: "files",
-    label: entry.name,
-    description: `${rootName}/${entry.relativePath}`,
-    value: entry.path,
-    markdown: buildFileMentionMarkdown(absolutePath, entry.name, entry.type),
-    keywords: [entry.relativePath, entry.path, rootName],
-    data: {
-      kind: entry.type,
-      path: entry.path,
-      relativePath: entry.relativePath,
     },
   };
 }
@@ -118,11 +89,6 @@ export function useFileMentionProvider(
   }, [services]);
   const limit =
     getMentionGroupLimitForQuery(query, defaultPreviewLimit) ?? WORKSPACE_FILE_SEARCH_DISPLAY_CAP;
-  // 附加 roots 按内容去身份化：调用方传新数组引用不应触发重新搜索。
-  const additionalRootsKey = useMemo(
-    () => (additionalRoots ? [...new Set(additionalRoots)].join("\u0000") : ""),
-    [additionalRoots],
-  );
   // 连接实例也属于作用域：相同路径的远程重连不能接纳旧 Host 的查询结果。
   const lifecycle = useMemo(
     () => ({}),
@@ -143,6 +109,7 @@ export function useFileMentionProvider(
     limit: number;
     entries: ProjectFileEntry[];
     loading: boolean;
+    error: Error | null;
   } | null>(null);
 
   useEffect(() => {
@@ -207,35 +174,18 @@ export function useFileMentionProvider(
       try {
         let entries = await read();
         if (!active) return;
-        // 按绝对路径去重，cwd 命中优先（spec P3d）。
-        const seenPaths = new Set(cwdEntries.map((entry) => entry.path));
-        const items: MentionItem[] = cwdEntries.map(mapWorkspaceFileToMentionItem);
-        for (const { rootPath, entries } of additionalResults) {
-          for (const entry of entries) {
-            if (seenPaths.has(entry.path)) continue;
-            seenPaths.add(entry.path);
-            items.push(mapAdditionalRootFileToMentionItem(entry, rootPath));
-          }
-        }
         const normalizedQuery = normalizeRefreshQuery(query);
-        if (cwdEntries.length === 0 && normalizedQuery && scope.lastMissQuery !== normalizedQuery) {
+        if (entries.length === 0 && normalizedQuery && scope.lastMissQuery !== normalizedQuery) {
           scope.lastMissQuery = normalizedQuery;
           // 无命中补扫必须绕过 Host TTL，否则外部新文件在缓存有效期内永远不可见。
           entries = await read(true);
           if (!active) return;
-          const refreshedItems: MentionItem[] = [];
-          for (const entry of refreshed) {
-            if (seenPaths.has(entry.path)) continue;
-            seenPaths.add(entry.path);
-            refreshedItems.push(mapWorkspaceFileToMentionItem(entry));
-          }
-          items.unshift(...refreshedItems);
         }
-        setResult({ scope, query, limit, additionalRootsKey, items, loading: false });
+        setResult({ scope, query, limit, entries, loading: false, error: null });
       } catch (error) {
         if (!active) return;
         scope.error = error instanceof Error ? error : new Error(String(error));
-        setResult({ scope, query, limit, additionalRootsKey, items: [], loading: false });
+        setResult({ scope, query, limit, entries: [], loading: false, error: scope.error });
       }
     };
     void search();
@@ -265,7 +215,7 @@ export function useFileMentionProvider(
     [current, result],
   );
   return {
-    items: current ? result.items : [],
+    items,
     loading: enabled && !scope.error && (!current || result.loading),
     error: enabled ? scope.error : null,
     emptyText,

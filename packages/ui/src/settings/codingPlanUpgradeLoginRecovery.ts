@@ -2,6 +2,7 @@ import type { OAuthProviderId } from "@zcode/shared";
 import type { PurchaseAudience } from "@/settings/model-provider-section/codingPlanEnterpriseTiers.js";
 
 export interface CodingPlanUpgradeDialogTarget {
+  funnelContext?: import("@/lib/codingPlanFunnelTelemetry.js").CodingPlanFunnelContext;
   providerId: string;
   initialAudience?: PurchaseAudience;
   initialTeamPlanKey?: string;

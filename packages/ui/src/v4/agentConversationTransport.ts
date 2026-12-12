@@ -81,6 +81,7 @@ type ConversationV4AgentService = Pick<
   | "getSessionLifecycle"
   | "onDynamicSessionLifecycle"
   | "onDynamicConversationFrame"
+  | "onDynamicLocalTtftFacts"
   | "onAgentRuntimeRestarted"
 > &
   Partial<Pick<IZCodeAgentService, "onAgentRuntimeLifecycle">>;
@@ -97,8 +98,34 @@ export function createAgentConversationTransport(
     workspacePath: target.workspacePath,
     ...(target.workspaceIdentity ? { workspaceIdentity: target.workspaceIdentity } : {}),
   };
+  let calibrationFlight: Promise<void> | undefined;
+  const calibrate = () => {
+    const observer = getLocalTtftObserver();
+    if (
+      target.workspaceIdentity?.trim() ||
+      !observer?.needsCalibration(target.workspacePath) ||
+      calibrationFlight
+    )
+      return;
+    const start = localTtftNow();
+    calibrationFlight = agentService
+      .queryConversationCommandsV4({
+        ...workspace,
+        commands: [{ sessionId: null, commandId: `ttft-clock-${crypto.randomUUID()}` }],
+        clock: true,
+      })
+      .then((result) => {
+        const clock = result.clock && calibrateLocalTtftClock(start, localTtftNow(), result.clock);
+        if (clock) observer.calibrate(target.workspacePath, clock);
+      })
+      .catch(() => {})
+      .finally(() => {
+        calibrationFlight = undefined;
+      });
+  };
   const ensureHandshake = async () => {
     const hello = await ensureAgentV4ConnectionHandshake(agentService);
+    calibrate();
     return hello;
   };
   const listeners = new Set<
@@ -119,6 +146,16 @@ export function createAgentConversationTransport(
   const decoder = createTopicWireDecoder(
     new TopicWireFrameAssembler(conversationTopicFrameSchema),
     (frame: ConversationTopicFrame, deliveryKind) => {
+      try {
+        if (!target.workspaceIdentity?.trim()) {
+          getLocalTtftObserver()?.receive(target.workspacePath, frame, deliveryKind);
+          // Bug 原因：校准只在 ensureHandshake 顺带刷新，排队/慢发送等待期间没有传输调用，
+          // 首输出时校准已超过 60 秒有效期，跨进程阶段被整体丢弃。内容帧到达即刷新过期校准。
+          calibrate();
+        }
+      } catch (error) {
+        logger.debug("[local-ttft] observation failed", { error });
+      }
       for (const listener of listeners) listener(frame, { deliveryKind });
     },
     (fault) => {
@@ -129,6 +166,7 @@ export function createAgentConversationTransport(
     decoder.accept(wire);
   });
   const topicBySubscriptionId = new Map<string, string>();
+  let ttftUpstream: { dispose(): void } | undefined;
   let upstream: { dispose(): void } | null = null;
   let runtimeRestartUpstream: { dispose(): void } | null = null;
   let runtimeLifecycleUpstream: { dispose(): void } | null = null;
@@ -609,6 +647,8 @@ export function createAgentConversationTransport(
         listeners.delete(listener);
         if (listeners.size === 0) {
           upstream?.dispose();
+          ttftUpstream?.dispose();
+          ttftUpstream = undefined;
           upstream = null;
           logger.lifecycle.info("v4 conversation frame upstream detached", {
             ...lifecycleContext,

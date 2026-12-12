@@ -28,7 +28,6 @@ import {
 } from "./constants.js";
 import { InlineEditableProviderCard } from "./InlineEditableProviderCard.js";
 import {
-  ModelProviderEmptyCard,
   ModelProviderLoadingCard,
   PresetProviderPlaceholderCard,
   CodingPlanStatusPanel,
@@ -56,11 +55,14 @@ import { resolveStartPlanEntitlementSummary } from "./StartPlanCard.js";
 import { useCodingPlanProducts } from "./useCodingPlanProducts.js";
 import { useEnterpriseCodingPlanProducts } from "./useEnterpriseCodingPlanProducts.js";
 import { useUsageEntitlement } from "@/hooks/useUsageEntitlement.js";
+import {
+  createCodingPlanFunnelContext,
+  resolveCodingPlanEntryPlanState,
+} from "@/lib/codingPlanFunnelTelemetry.js";
 import { useCodingPlanUpgradeDialog } from "@/settings/CodingPlanUpgradeDialogProvider.js";
 import { useProviderSettingsView } from "@/hooks/useProviderSettingsView.js";
 import type { ProviderSettingsView } from "@zcode/services";
 import type { SavePersonalModelDraftInput } from "@zcode/provider";
-import { ProviderBalanceCard } from "./ProviderBalanceCard.js";
 import { resolveAccountProviderInspectionAccess } from "@/lib/accountProviderAccess.js";
 import { projectProviderSettingsViewToFormProviders } from "@/lib/providerSettingsFormProjection.js";
 
@@ -225,21 +227,9 @@ export function resolvePlanSettingsProvider({
   return fallback?.providerId === providerId ? fallback : null;
 }
 
-/**
- * 余额卡重查指纹：API Key 或 baseUrl 保存成功后指纹变化，触发余额重新查询。
- * 指纹只在渲染内比较，不进入日志、快照或持久化。
- * 与 `providerBalanceTargetResolver` 一致，仅普通 `api-key` Provider 参与余额查询。
- */
-function resolveProviderBalanceRecheckKey(provider: ProviderSettingsFormProvider): string {
-  const access = provider.config.access;
-  const apiKey = access?.type === "api-key" ? (access.apiKey ?? "") : "";
-  return `${apiKey}\u0000${provider.config.api?.baseUrl ?? ""}`;
-}
-
 export function ModelProviderSectionDetail({
   selectedNavItem,
   navigationItems = selectedNavItem ? [selectedNavItem] : [],
-  providerListEmpty = false,
   connectionSettingsFailed = false,
   connectionSelections,
   activeProviderFamily,
@@ -316,8 +306,6 @@ export function ModelProviderSectionDetail({
   onCodingPlanPurchaseComplete: () => void | Promise<void>;
   onSelectNavItem?: (item: ModelProviderNavItem) => void;
   providerSettingsView?: ProviderSettingsView | null;
-  /** 导航供应商列表为空（拉平后全新安装常见）；用于区分"加载中"与"没有供应商"。 */
-  providerListEmpty?: boolean;
 }) {
   const { intl } = useZCodeIntl();
   const { openCodingPlanUpgrade } = useCodingPlanUpgradeDialog();
@@ -409,15 +397,6 @@ export function ModelProviderSectionDetail({
   }, [selectedItemKey]);
 
   if (!selectedNavItem) {
-    // 拉平后全新安装没有任何供应商：显示空态引导而不是永久 loading。
-    if (providerListEmpty) {
-      return (
-        <ModelProviderEmptyCard
-          emptyLabel={intl.formatMessage({ id: "settings.modelProvider.empty" })}
-          hintLabel={intl.formatMessage({ id: "settings.modelProvider.emptyHint" })}
-        />
-      );
-    }
     return <ModelProviderLoadingCard loadingLabel={loadingLabel} />;
   }
 
@@ -459,16 +438,6 @@ export function ModelProviderSectionDetail({
           nameEditable={false}
           headerVisible={!familySpec}
           headerActionsVisible={familySpec ? false : undefined}
-          statusSection={
-            presetProvider.config.access?.type === "api-key" ? (
-              <ProviderBalanceCard
-                providerId={presetProvider.providerId}
-                recheckKey={resolveProviderBalanceRecheckKey(presetProvider)}
-              />
-            ) : undefined
-          }
-          // 余额卡与头部共存：不能用 statusSection 的"替代头部"语义隐藏名称/开关/操作入口。
-          statusSectionSuppressesHeader={false}
         />
       </ProviderFamilyDetailShell>
     );
@@ -568,10 +537,31 @@ export function ModelProviderSectionDetail({
         );
         return;
       }
+      const nextFunnelContext = createCodingPlanFunnelContext({
+        providerId: selectedNavItem.presetId,
+        upgradeSource:
+          audience === "team" ? "setting_team_plan_banner" : "setting_personal_plan_banner",
+        eventRegion: "app.setting",
+        eventText:
+          options.eventText ??
+          intl.formatMessage({
+            id:
+              audience === "team"
+                ? "settings.modelProvider.codingPlan.purchaseBanner.teamTitle"
+                : "settings.modelProvider.codingPlan.purchaseBanner.personalTitle",
+          }),
+        entryPlanState: resolveCodingPlanEntryPlanState({
+          displayStatus: statusPanelViewState.displayStatus,
+          providerId: selectedNavItem.presetId,
+          planLevel: selectedNavItem.planLevel,
+        }),
+        purchaseAudience: audience,
+      });
       openCodingPlanUpgrade({
         providerId: selectedNavItem.presetId,
         initialAudience: audience,
         initialTeamPlanKey: options.initialTeamPlanKey,
+        funnelContext: nextFunnelContext,
       });
     };
     const codingPlanFamilyHeader = (
@@ -807,7 +797,7 @@ export function ModelProviderSectionDetail({
               openCodingPlanUpgrade({
                 providerId: selectedNavItem.presetId,
                 initialAudience: options.initialAudience,
-              });
+                });
             }}
             upgradePlansVisible={upgradePlansVisible}
             onUpgradePlansVisibleChange={handleUpgradePlansVisibleChange}
@@ -868,16 +858,6 @@ export function ModelProviderSectionDetail({
             }
           : undefined
       }
-      statusSection={
-        customProvider.config.access?.type === "api-key" ? (
-          <ProviderBalanceCard
-            providerId={customProvider.providerId}
-            recheckKey={resolveProviderBalanceRecheckKey(customProvider)}
-          />
-        ) : undefined
-      }
-      // 自定义 Provider 没有外层 family 头部，余额卡必须与卡片头部共存。
-      statusSectionSuppressesHeader={false}
     />
   );
 }

@@ -67,7 +67,7 @@ function toPluginSyncTelemetryResult(item: DataSyncImportResultItem): string {
  * 只上报白名单字段，不带原始错误或路径；上报失败不影响同步结果。
  */
 export function createPluginSyncResultReporter(
-  platform: Pick<IPlatformService, "reportTelemetryEvent">,
+  platform: IPlatformService,
   remoteKind: RemoteTarget["kind"] | undefined,
 ): (outcome: PluginSyncOutcome) => void {
   return ({ pluginId, marketplace, result, durationMs }) => {

@@ -1,4 +1,4 @@
-/* eslint-disable max-lines -- autoUpdater 需要集中维护 Electron 事件、菜单状态与 IPC 交互，过度拆分会让更新状态流更难追踪 */
+/* eslint-disable max-lines -- getAutoUpdaterInstance() 需要集中维护 Electron 事件、菜单状态与 IPC 交互，过度拆分会让更新状态流更难追踪 */
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { app, BrowserWindow, dialog, ipcMain, Menu } from "electron";
@@ -25,7 +25,7 @@ import {
 } from "@zcode/shared";
 import { verifyWindowsAuthenticodeSignature } from "../../scripts/powershell-command.mjs";
 import { logger } from "./logger.js";
-// electron-updater 的 autoUpdater 是惰性 getter：解构即当场构造平台 updater 实例
+// electron-updater 的 getAutoUpdaterInstance() 是惰性 getter：解构即当场构造平台 updater 实例
 // 并校验 app.getVersion() 的 semver。dev（未打包）下 desktop 包无 version 字段，
 // app.getVersion() 为 "0.0"——启动期 Uncaught Exception（App version "0.0" not
 // semver）直接打断主进程初始化。打包产物由 electron-builder 注入真实版本
@@ -160,7 +160,7 @@ let devAutoUpdateVersionOverride: string | null = null;
 let recheckAfterDownload: ((reason: string) => void) | null = null;
 let pendingFailedDownloadRecheck = false;
 
-type MutableAutoUpdaterForDev = typeof autoUpdater & {
+type MutableAutoUpdaterForDev = ReturnType<typeof getAutoUpdaterInstance> & {
   currentVersion?: semver.SemVer;
   forceDevUpdateConfig?: boolean;
 };
@@ -223,7 +223,7 @@ function applyDevAutoUpdateRuntimeOverrides(): void {
 
   const devVersion = resolveDevAutoUpdateVersion();
   const parsedVersion = devVersion ? semver.parse(devVersion) : null;
-  const mutableAutoUpdater = autoUpdater as MutableAutoUpdaterForDev;
+  const mutableAutoUpdater = getAutoUpdaterInstance() as MutableAutoUpdaterForDev;
   mutableAutoUpdater.forceDevUpdateConfig = true;
   if (parsedVersion) {
     devAutoUpdateVersionOverride = parsedVersion.format();
@@ -464,7 +464,7 @@ function isLinuxSystemPackageUpdate(): boolean {
 
   // AppImage 更新只替换当前用户拥有的文件，不需要系统管理员权限。
   const AppImageUpdater = pkg.AppImageUpdater;
-  return typeof AppImageUpdater !== "function" || !(autoUpdater instanceof AppImageUpdater);
+  return typeof AppImageUpdater !== "function" || !(getAutoUpdaterInstance() instanceof AppImageUpdater);
 }
 
 async function shouldWarnAboutLinuxSudoAuthorization(): Promise<boolean> {
@@ -587,7 +587,7 @@ async function quitAndInstallUpdate(rejectUnavailable = false, showLinuxAuthoriz
     try {
       // 6.8.10 命中已下载缓存时跳过下载 hook；在退出服务前复查实际待安装文件。
       // 读取既有 updater 的安装路径，避免另存一份路径导致 ready 与安装目标不同步。
-      const installerPath = (autoUpdater as unknown as { readonly installerPath: string | null })
+      const installerPath = (getAutoUpdaterInstance() as unknown as { readonly installerPath: string | null })
         .installerPath;
       if (!installerPath) throw new Error("Windows update installer is missing");
       const failure = await verifyWindowsAuthenticodeSignature(installerPath);
@@ -1460,7 +1460,7 @@ export function downloadAvailableUpdate(reason = "renderer") {
   const cancellationToken = new CancellationToken();
   downloadCancellationToken = cancellationToken;
   pendingDownloadedUpdate = null;
-  autoUpdater
+  getAutoUpdaterInstance()
     .downloadUpdate(cancellationToken)
     .then(() => {
       if (downloadCancellationToken !== cancellationToken) return;
@@ -1642,7 +1642,7 @@ export function refreshAutoUpdaterReleaseChannel(
   clearAvailableUpdateState();
   setAutoUpdaterMenuState({ kind: "checking", enabled: false });
   const checkId = beginAutoUpdateCheck();
-  autoUpdater
+  getAutoUpdaterInstance()
     .checkForUpdates()
     .catch((err) => {
       if (isUpdateTargetLocked()) return;
@@ -2083,7 +2083,7 @@ export function requestAutoUpdateCheckWithoutWindow(reason = "force-update") {
 
   const checkId = beginAutoUpdateCheck();
   setAutoUpdaterMenuState({ kind: "checking", enabled: false });
-  autoUpdater
+  getAutoUpdaterInstance()
     .checkForUpdates()
     .catch((err) => {
       if (isUpdateTargetLocked()) return;

@@ -1,3 +1,4 @@
+import { runUserAction } from "@/lib/userActionTelemetry.js";
 import { memo, useCallback, useState, useSyncExternalStore } from "react";
 import type { WorkspaceMcpAdmissionSnapshotState } from "@zcode/shared/zcode-protocol-v4";
 import { getWorkspaceKey } from "@/lib/workspaceKey.js";

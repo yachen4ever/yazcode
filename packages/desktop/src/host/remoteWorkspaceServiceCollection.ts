@@ -65,8 +65,6 @@ import {
   resolveAccountTeamPlanRuntimeApiKey,
   createSettingsSyncService,
   createBotsService,
-  createUsageStatsService,
-  createProviderBalanceTargetResolver,
   createMediaPreviewService,
   createCodingPlanSubscriptionService,
   createClientScenesService,
@@ -248,19 +246,6 @@ export function createServerRemoteWorkspaceServiceCollection(params: {
     .register(IModelSelectionService, params.connectionServices.modelSelectionService)
     .register(ISourceServerWorkspaceService, params.connectionServices.sourceServerWorkspaceService)
     .register(IUsageStatsService, params.connectionServices.usageStatsService)
-    .register(
-      IUsageStatsService,
-      createUsageStatsService({
-        apiClient: localApiClient,
-        accountRequestAuthService: localAccountRequestAuthService,
-        credentialService: localCredentialService,
-        zcodeAgentService: params.connectionServices.zcodeAgentService,
-        // 余额查询读取远端 Environment 自己的 Provider Settings，而不是 Desktop 本地配置。
-        resolveProviderBalanceTarget: createProviderBalanceTargetResolver(
-          params.connectionServices.providerSettingsService,
-        ),
-      }),
-    )
     .register(
       ICodingPlanSubscriptionService,
       params.connectionServices.codingPlanSubscriptionService,

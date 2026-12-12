@@ -143,6 +143,8 @@ export interface ICredentialStore {
   delete(key: string): Promise<void>;
 }
 
+export * from "./test-ids.js";
+export * from "./sessionCreateSource.js";
 export * from "./test-ids-workflow.js";
 export * from "./channels.js";
 export * from "./storage.js";

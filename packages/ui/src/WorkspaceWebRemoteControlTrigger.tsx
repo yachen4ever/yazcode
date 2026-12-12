@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Smartphone } from "lucide-react";
 import type { WebRemoteControlStatus } from "@zcode/shared";
 import {
-  buildWebRemoteControlEntryViewTelemetry,
   parseRemoteWorkspaceIdentity,
 } from "@zcode/shared";
 import { Button } from "@/components/ui/button.js";
@@ -153,19 +152,6 @@ function WorkspaceWebRemoteControlTriggerContent({
         <Button
           variant="ghost"
           onClick={() => {
-            if (platform) {
-              void reportAppTelemetryEvent(
-                platform,
-                buildWebRemoteControlEntryViewTelemetry({
-                  workspaceKind:
-                    workspaceIdentity?.trim() || currentRemoteSessionId ? "remote" : "local",
-                  remoteKind: workspaceIdentity
-                    ? parseRemoteWorkspaceIdentity(workspaceIdentity)?.kind
-                    : undefined,
-                }),
-                "web-remote-control-entry",
-              );
-            }
             logger.info("[WorkspaceWebRemoteControlTrigger] 打开 Web 远程控制弹层", {
               workspacePath,
               workspaceIdentity: workspaceIdentity ?? "none",

@@ -6,13 +6,17 @@ export async function reportAppTelemetryEvent(..._args: unknown[]): Promise<void
 
 export function useInterfaceModeTelemetry(..._args: unknown[]): void {}
 
-export function useSetInterfaceModeWithTelemetry(): (
-  mode: string,
-  ...args: unknown[]
-) => Promise<void> {
+export function useSetInterfaceModeWithTelemetry(
+  ..._args: unknown[]
+): (mode: string, ...rest: unknown[]) => Promise<void> {
   return async () => {};
 }
 
 export function toTelemetryUiMode(mode: string): string {
   return mode;
+}
+
+/** 预设 Provider 的遥测标签已剥离：返回 undefined，调用方按无标签处理。 */
+export function resolvePresetModelProviderTelemetryLabel(..._args: unknown[]): undefined {
+  return undefined;
 }

@@ -182,7 +182,6 @@ export function BrowserSettingsSection({
       try {
         const result = await platform.clearEmbeddedBrowserData(mode);
         if (result.success && mode === "all") clearBrowserRecentVisits();
-        trace.complete({ resultSource: "platform_result" });
         toast(
           intl.formatMessage({
             id: result.success
