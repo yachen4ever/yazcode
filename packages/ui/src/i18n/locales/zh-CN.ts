@@ -4328,8 +4328,7 @@ const zhCN: Record<string, string> = {
   "settings.mcp.failure.oauth_authorization_failed": "MCP 授权未完成或已超时，请重新授权。",
   "settings.mcp.failure.official_origin_untrusted": "MCP 服务器地址未通过安全校验，连接已阻止。",
   "settings.mcp.failure.not_authenticated": "当前未配置 API Key，请先完成配置。",
-  "settings.mcp.failure.coding_plan_required":
-    "当前没有配置 Coding Plan，请先在模型设置中配置。",
+  "settings.mcp.failure.coding_plan_required": "当前没有配置 Coding Plan，请先在模型设置中配置。",
   "settings.mcp.failure.server_not_found": "找不到该 MCP 服务器，请检查插件或服务器配置。",
   "settings.mcp.failure.server_unavailable": "MCP 服务暂时不可用，请稍后重试。",
   "settings.mcp.failure.rate_limited": "MCP 请求过于频繁，请稍后重试。",
@@ -4550,8 +4549,7 @@ const zhCN: Record<string, string> = {
   "settings.modelProvider.connectionMode.teamPlanBadge": "团队",
   "settings.modelProvider.connectionMode.loadFailed": "连接方式获取失败",
   "settings.modelProvider.connectionMode.noAvailablePlan": "无可用套餐",
-  "settings.modelProvider.accountProviderConfigMissing":
-    "Provider 配置暂不可用，请刷新后重试。",
+  "settings.modelProvider.accountProviderConfigMissing": "Provider 配置暂不可用，请刷新后重试。",
   "settings.modelProvider.startPlan.login": "配置 API",
   "settings.modelProvider.startPlan.status.loginRequired": "配置 API Key 后查看",
   "settings.modelProvider.startPlan.status.expired": "体验套餐已过期",
@@ -4578,8 +4576,7 @@ const zhCN: Record<string, string> = {
   "settings.modelProvider.balance.error": "余额查询失败，请稍后重试。",
   "settings.modelProvider.startPlan.highlight.trial.label": "体验周期",
   "settings.modelProvider.startPlan.highlight.trial.value": "5 个自然日",
-  "settings.modelProvider.startPlan.highlight.trial.description":
-    "配置 API Key 后开始计时。",
+  "settings.modelProvider.startPlan.highlight.trial.description": "配置 API Key 后开始计时。",
   "settings.modelProvider.startPlan.highlight.quota.label": "每日额度",
   "settings.modelProvider.startPlan.highlight.quota.value": "3M tokens/日",
   "settings.modelProvider.startPlan.highlight.quota.description":
@@ -4855,8 +4852,7 @@ const zhCN: Record<string, string> = {
     "来自当前供应商工具用量接口，统计联网搜索 / Web Reader / Zread 等工具调用次数。",
   "settings.usage.sourceProvider": "来源：{provider}",
   "settings.usage.billingBanner.title": "{provider} 编程套餐",
-  "settings.usage.billingBanner.description":
-    "配置 {provider} API Key 后可查询用量。",
+  "settings.usage.billingBanner.description": "配置 {provider} API Key 后可查询用量。",
   "settings.usage.billingBanner.compactDescription": "配置 {provider} API Key 后即可同步用量。",
   "settings.usage.billingBanner.buy": "配置 Coding Plan",
   "settings.usage.billingBanner.apiKeys": "API 密钥",
@@ -4995,8 +4991,7 @@ const zhCN: Record<string, string> = {
   "chat.planUsage.toolRemaining": "剩余 {remaining} / {total} · 重置 {time}",
   "chat.planUsage.toolUsed": "已用 {used} / {total} · 重置 {time}",
   "chat.planUsage.noQuotaLimits": "接口暂未返回可展示的额度项。",
-  "usage.error.chatPlan.credential":
-    "无法读取额度。请重新配置 API Key，或确认已开通 Coding Plan。",
+  "usage.error.chatPlan.credential": "无法读取额度。请重新配置 API Key，或确认已开通 Coding Plan。",
   "usage.error.chatPlan.generic": "无法读取套餐额度。请稍后重试，或检查供应商配置。",
   "settings.usage.range.all": "全部时间",
   "settings.usage.range.7d": "近 7 日",
@@ -7431,8 +7426,7 @@ const zhCN: Record<string, string> = {
     "Claude Code 未知命令 {command}。请确认命令名称，或切换到支持该命令的 Agent/技能后重试。",
   "zcode.error.CLAUDE_UNKNOWN_COMMAND_WITH_ARGS":
     "Claude Code 未知命令 {command}（参数：{args}）。请确认命令名称，或切换到支持该命令的 Agent/技能后重试。",
-  "zcode.error.providerBusiness.1005":
-    "今日免费计划额度已用完。请切换模型或等待额度恢复。",
+  "zcode.error.providerBusiness.1005": "今日免费计划额度已用完。请切换模型或等待额度恢复。",
   "zcode.error.providerBusiness.3006": "当前模型不在可用范围内，请切换到允许的模型后重试。",
   "zcode.error.providerBusiness.3002": "请求过于频繁，请稍后重试。",
   "zcode.error.providerBusiness.3001": "请求参数错误，请检查输入后重试。",

@@ -1,6 +1,6 @@
 {
   "name": "zcode",
-  "version": "4.0.0",
+  "version": "26.5.15",
   "private": true,
   "type": "module",
   "imports": {
@@ -29,17 +29,6 @@
     "prepare:desktop-runtime": "pnpm --filter @zcode/desktop prepare:runtime-assets",
     "dep:graph": "node scripts/dependency-graph.mjs",
     "dep:refs": "node scripts/dep-refs.mjs",
-<<<<<<< ours
-    "verify:pre-push": "pnpm run lint && pnpm run typecheck && pnpm run architecture:check -- --changed && pnpm run check:skill-residue && pnpm run db:schema:check && pnpm run build:cli && pnpm run typecheck:cli && pnpm run test",
-    "test": "pnpm run test:packages && pnpm run test:scripts && pnpm run test:cli",
-    "test:packages": "pnpm --filter @zcode/shared --filter @zcode/ui --filter @zcode/services --filter @zcode/desktop --filter @zcode/zcode-cua test",
-    "test:cli": "pnpm run test:build:cli && pnpm --filter @zcode/contracts --filter @zcode/core --filter @zcode/adapters --filter @zcode/bootstrap --filter zcode-cli test",
-    "test:build:cli": "pnpm --filter @zcode/shared-types --filter @zcode/contracts --filter @zcode/dynamic-workflow --filter @zcode/dynamic-workflow-runtime build",
-    "build:cli": "pnpm -r --filter \"./apps/zcode-cli/packages/*\" build",
-    "check:skill-residue": "node scripts/check-skill-residue.mjs",
-||||||| base
-    "verify:pre-push": "pnpm run lint && pnpm run architecture:check -- --changed",
-=======
     "audit:agent-remnants": "node scripts/audit-zcode-agent-remnants.mjs",
     "audit:conversation-session-coverage": "node scripts/audit-conversation-session-case-coverage.mjs --check",
     "audit:conversation-session-complete": "node scripts/audit-conversation-session-case-coverage.mjs --check --require-complete",
@@ -50,8 +39,7 @@
     "test:e2e:container:conversation": "bash scripts/test-desktop-e2e-container.sh conversation-session-verified",
     "test:e2e:container:plugins": "bash scripts/test-desktop-e2e-container.sh plugins-verified",
     "test:docker:web-app-gateway": "node scripts/test-web-app-gateway-reset.mjs",
-    "verify:pre-push": "node scripts/check-push-worktree.mjs && pnpm run check:e2e-remote-targets && pnpm run lint && pnpm run docs:stale-phrases:check && pnpm run db:schema:check && pnpm run test:architecture && pnpm run architecture:check -- --changed && pnpm run test:engineering:affected --scope push",
->>>>>>> upstream
+    "verify:pre-push": "node scripts/check-push-worktree.mjs && pnpm run check:e2e-remote-targets && pnpm run lint && pnpm run docs:stale-phrases:check && pnpm run db:schema:check && pnpm run test:architecture && pnpm run architecture:check -- --changed && pnpm run test:engineering:affected --scope push && pnpm run build:cli && pnpm run typecheck:cli && pnpm run test:cli",
     "build": "pnpm -r build",
     "build:desktop-agent:bytecode": "node scripts/build-desktop-agent-bytecode.mjs",
     "build:docs": "pnpm --filter @zcode/dev-docs build",
@@ -69,14 +57,7 @@
     "test:native-search:e2e": "node scripts/test-native-search-tools-e2e.mjs",
     "test:sea-runtime-tools:e2e": "node scripts/test-sea-runtime-tools-e2e.mjs",
     "clean": "node scripts/clean.mjs",
-<<<<<<< ours
-    "typecheck": "tsc -b packages/rpc packages/provider packages/provider-node packages/shared packages/services packages/client packages/server packages/zcode-server-cli packages/ui packages/web packages/desktop/tsconfig.host.json",
-    "typecheck:cli": "pnpm --dir apps/zcode-cli/packages/shared-types typecheck && pnpm --dir apps/zcode-cli/packages/contracts typecheck && pnpm --dir apps/zcode-cli/packages/adapters typecheck && pnpm --dir apps/zcode-cli/packages/core typecheck && pnpm --dir apps/zcode-cli/packages/bootstrap typecheck && pnpm --dir apps/zcode-cli/packages/cli typecheck && pnpm --dir apps/zcode-cli/packages/tui typecheck && pnpm --dir apps/zcode-cli/packages/i18n typecheck && pnpm --dir apps/zcode-cli/packages/dynamic-workflow typecheck && pnpm --dir apps/zcode-cli/packages/dynamic-workflow-runtime typecheck && pnpm --dir apps/zcode-cli/packages/node-repl-host typecheck && pnpm --dir apps/zcode-cli/packages/browser-use-plugin typecheck && pnpm --dir apps/zcode-cli/packages/swift-bridge typecheck",
-||||||| base
-    "typecheck": "tsc -b packages/rpc packages/provider packages/provider-node packages/shared packages/services packages/client packages/server packages/zcode-server-cli packages/ui packages/web packages/desktop/tsconfig.host.json",
-=======
     "typecheck": "pnpm --filter @zcode/session-control typecheck && tsc -b packages/shared/tsconfig.testing.json packages/rpc packages/provider packages/provider-node packages/shared packages/design-runtime packages/services packages/client packages/server packages/zcode-server-cli packages/ui packages/web apps/dev-docs packages/e2e-report packages/desktop/tsconfig.main.json packages/desktop/tsconfig.host.json packages/desktop/tsconfig.renderer-services.json packages/desktop/tsconfig.e2e.json packages/plugin-api && tsc -p packages/desktop/tsconfig.remote-main.json --noEmit && tsc -p packages/zcode-cua --noEmit",
->>>>>>> upstream
     "bundle:desktop": "pnpm --filter @zcode/desktop run bundle --",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
@@ -97,14 +78,6 @@
     "architecture:check": "node scripts/architecture/architecture-check.mjs check",
     "architecture:report": "node scripts/architecture/architecture-check.mjs report",
     "architecture:baseline:update": "node scripts/architecture/architecture-check.mjs baseline:update",
-<<<<<<< ours
-    "architecture:context": "node scripts/architecture/architecture-check.mjs context",
-    "test:scripts": "node --test 'scripts/test/*.test.mjs'",
-    "db:schema:check": "node --import tsx scripts/check-sqlite-schema.ts",
-    "db:schema:update": "node --import tsx scripts/check-sqlite-schema.ts --update"
-||||||| base
-    "architecture:context": "node scripts/architecture/architecture-check.mjs context"
-=======
     "architecture:context": "node scripts/architecture/architecture-check.mjs context",
     "test:architecture": "node --test scripts/test/architecture-governance.test.mjs scripts/test/architecture-governance-review.test.mjs scripts/test/architecture-upstream-admission.test.mjs scripts/test/source-size-policy.test.mjs scripts/test/react-hooks-lint.test.mjs scripts/test/architecture-default-branch.test.mjs scripts/test/pre-push-worktree.test.mjs scripts/test/retired-app-unit-evidence.test.mjs scripts/test/session-control-boundary.test.mjs",
     "architecture:adopt": "node scripts/architecture/architecture-check.mjs adopt",
@@ -117,8 +90,15 @@
     "test:engineering": "vitest run --project engineering",
     "test:engineering:affected": "node scripts/run-affected-engineering-tests.mjs",
     "test:engineering-tools": "node --test scripts/test/affected-engineering-test-cli.test.mjs scripts/test/pre-push-worktree.test.mjs scripts/test/retired-app-unit-evidence.test.mjs scripts/test/e2e-remote-targets-check.test.mjs",
-    "check:e2e-remote-targets": "node scripts/check-e2e-remote-targets.mjs"
->>>>>>> upstream
+    "check:e2e-remote-targets": "node scripts/check-e2e-remote-targets.mjs",
+    "test": "pnpm run test:packages && pnpm run test:scripts && pnpm run test:cli",
+    "test:packages": "pnpm --filter @zcode/shared --filter @zcode/ui --filter @zcode/services --filter @zcode/desktop --filter @zcode/zcode-cua test",
+    "test:cli": "pnpm run test:build:cli && pnpm --filter @zcode/contracts --filter @zcode/core --filter @zcode/adapters --filter @zcode/bootstrap --filter zcode-cli test",
+    "test:build:cli": "pnpm --filter @zcode/shared-types --filter @zcode/contracts --filter @zcode/dynamic-workflow --filter @zcode/dynamic-workflow-runtime build",
+    "build:cli": "pnpm -r --filter \"./apps/zcode-cli/packages/*\" build",
+    "check:skill-residue": "node scripts/check-skill-residue.mjs",
+    "test:scripts": "node --test 'scripts/test/*.test.mjs'",
+    "typecheck:cli": "pnpm --dir apps/zcode-cli/packages/shared-types typecheck && pnpm --dir apps/zcode-cli/packages/contracts typecheck && pnpm --dir apps/zcode-cli/packages/adapters typecheck && pnpm --dir apps/zcode-cli/packages/core typecheck && pnpm --dir apps/zcode-cli/packages/bootstrap typecheck && pnpm --dir apps/zcode-cli/packages/cli typecheck && pnpm --dir apps/zcode-cli/packages/tui typecheck && pnpm --dir apps/zcode-cli/packages/i18n typecheck && pnpm --dir apps/zcode-cli/packages/dynamic-workflow typecheck && pnpm --dir apps/zcode-cli/packages/dynamic-workflow-runtime typecheck && pnpm --dir apps/zcode-cli/packages/node-repl-host typecheck && pnpm --dir apps/zcode-cli/packages/browser-use-plugin typecheck && pnpm --dir apps/zcode-cli/packages/swift-bridge typecheck"
   },
   "dependencies": {
     "border-beam": "^1.0.1",
@@ -170,15 +150,9 @@
       "react-dom": "19.2.7"
     },
     "patchedDependencies": {
-<<<<<<< ours
-||||||| base
-      "@arms/rum-electron@0.0.3": "patches/@arms__rum-electron@0.0.3.patch",
-=======
       "@radix-ui/react-collapsible@1.1.12": "patches/@radix-ui__react-collapsible@1.1.12.patch",
       "vitest@4.1.7": "patches/vitest@4.1.7.patch",
       "wdio-electron-service@9.2.1": "patches/wdio-electron-service@9.2.1.patch",
-      "@arms/rum-electron@0.0.3": "patches/@arms__rum-electron@0.0.3.patch",
->>>>>>> upstream
       "@ai-sdk/openai-compatible@2.0.60": "patches/@ai-sdk__openai-compatible@2.0.60.patch",
       "@ai-sdk/anthropic@3.0.81": "patches/@ai-sdk__anthropic@3.0.81.patch",
       "@aiden0z/pptx-renderer@1.2.4": "patches/@aiden0z__pptx-renderer@1.2.4.patch",
@@ -186,5 +160,5 @@
       "@radix-ui/react-menu@2.1.16": "patches/@radix-ui__react-menu@2.1.16.patch"
     }
   },
-  "license": "Apache-2.0"
+  "license": "MIT AND Apache-2.0"
 }

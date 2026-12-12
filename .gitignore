@@ -75,15 +75,9 @@ packages/desktop/resources/macos-window-bounds/
 __pycache__/
 *.pyc
 .zcode-runtime
-
-<<<<<<< ours
 # 本地工具运行产物，均可再生：桌面端 e2e 的截图/缓存/网络抓包，以及桌面
 # 开发运行器的 Electron 下载缓存。
-packages/desktop/.e2e-artifacts/
-packages/desktop/.e2e-cache/
-packages/desktop/.e2e-network-capture/
 .zcode-runtime/
-
 # 工作区本地文件：工作区文件搜索的忽略规则，按工作区自动生成，初始内容是本仓
 # .gitignore 的拷贝，且刻意与 .gitignore 解耦（之后各自独立演化，见
 # packages/services/src/file/workspaceFileIgnore.ts 的设计说明）。提交它等于冻结
@@ -91,14 +85,5 @@ packages/desktop/.e2e-network-capture/
 # 缺它不影响功能。要团队共享一份定制范围时，再显式 force-add。
 .zcodeignore
 .tmp-*
-||||||| base
-# 本地工具运行产物，均可再生：桌面端 e2e 的截图/缓存/网络抓包，以及桌面
-# 开发运行器的 Electron 下载缓存。
-packages/desktop/.e2e-artifacts/
-packages/desktop/.e2e-cache/
-packages/desktop/.e2e-network-capture/
-.zcode-runtime/
-=======
 # CR-01：afterPack 生成的 NSIS helper define，按架构命名，不得入库
 packages/desktop/build/generated/
->>>>>>> upstream
