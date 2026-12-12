@@ -138,14 +138,8 @@ export interface AgentRuntimeConfig {
   remoteSessionId?: string;
   bashTimeoutPolicy?: BashTimeoutPolicy;
   presentationSurface?: PresentationSurface;
-<<<<<<< ours
-  /** Gen UI 输出根（ZCODE_GEN_UI_OUTPUT_ROOT）；由执行 Host 注入，缺省关闭内联可视化。 */
-  genUiOutputRoot?: string;
-||||||| base
-=======
   /** Execution Host's output root, independent of the working repository. */
   genUiOutputRoot?: string;
->>>>>>> upstream
   mode?: CollaborationMode;
   planEnabled?: boolean;
   modelStreaming?: "off" | "on";
@@ -394,7 +388,6 @@ export interface MemoryRuntimeConfig {
   workspaceIdentity?: string;
 }
 
-<<<<<<< ours
 /** 视觉桥接的 runtime 冻结配置；与 appSettings.visionFallback 字段一一对应。 */
 export interface VisionFallbackRuntimeConfig {
   enabled?: boolean;
@@ -404,11 +397,8 @@ export interface VisionFallbackRuntimeConfig {
   cacheFilePath?: string;
 }
 
-||||||| base
-=======
 export type McpStartupPolicy = "blocking" | "background";
 
->>>>>>> upstream
 export interface AgentRuntimeDeps {
   /** 只读目录入口；必须同步读取内存，不在请求收集阶段进行 I/O。 */
   getAgentDefinitions?: GetAgentDefinitions;

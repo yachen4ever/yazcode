@@ -275,19 +275,9 @@ export function findUnclosedAssistantDirectiveStart(
   content: string,
   directiveName: string,
   protectedRanges: readonly AssistantTextRange[] = [],
-<<<<<<< ours
-  options: AssistantDirectiveSyntaxOptions & {
-    // 调用方可注入自己的"仍是合法参数前缀"判定（如 Gen UI 的 JSON 参数前缀），
-    // 与 key=value 判定取或，任一命中才隐藏半截 directive。
-    isParameterPrefix?: (source: string) => boolean;
-  } = {},
-||||||| base
-  options: AssistantDirectiveSyntaxOptions = {},
-=======
   options: AssistantDirectiveSyntaxOptions & {
     isParameterPrefix?: (source: string) => boolean;
   } = {},
->>>>>>> upstream
 ): number | null {
   const startPattern = createDirectiveStartPattern(directiveName, options);
   let unclosedStart: number | null = null;

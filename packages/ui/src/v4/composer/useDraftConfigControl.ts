@@ -199,14 +199,8 @@ export function useDraftConfigControl(params: {
   /** provider registry 已通过 renderer readiness 门禁后才允许拉起 Agent。 */
   agentStartupAllowed?: boolean;
   modelSelectionService: IModelSelectionService | null;
-<<<<<<< ours
-  /** 草稿归属项目（P3d 草稿隔离）：只作用于 __draft__ scope 的键；正式 session scope 不带项目段。 */
-  draftProjectId?: string | null;
-||||||| base
-=======
   /** composer 编辑态：草稿切到该 Session 的 edit scope，原草稿留在原 scope 不动。 */
   editScopeId?: string | null;
->>>>>>> upstream
 }): DraftConfigControl {
   const { intl } = useZCodeIntl();
   const {
@@ -217,12 +211,7 @@ export function useDraftConfigControl(params: {
     sessionConfig,
     agentStartupAllowed = true,
     modelSelectionService,
-<<<<<<< ours
-    draftProjectId,
-||||||| base
-=======
     editScopeId = null,
->>>>>>> upstream
   } = params;
   const workspaceKey = workspaceIdentity?.trim() || workspacePath;
   const displayProvider = provider ?? ZCODE_AGENT_PROVIDER;
@@ -243,43 +232,10 @@ export function useDraftConfigControl(params: {
   const zcodeSessionService = useZCodeSessionService(workspacePath, null, workspaceIdentity);
   const { settings: sharedSettings } = useSettings();
   const appFollowupMode = resolveAppFollowupMode(sharedSettings);
-<<<<<<< ours
-  const scopeId = sessionId ?? V4_DRAFT_SCOPE_ROOT;
-  // 仅草稿 scope 携带项目段；正式 session 的草稿键保持 workspace + sessionId。
-  const draftScopeProjectId = scopeId === V4_DRAFT_SCOPE_ROOT ? draftProjectId : undefined;
-  const scopeKey = JSON.stringify([workspaceKey, scopeId, draftScopeProjectId ?? ""]);
-  const loadedScope = useMemo(
-    () => ({
-      scopeKey,
-      draft: readV4ComposerDraft(
-        workspacePath,
-        workspaceIdentity,
-        scopeId,
-        draftScopeProjectId,
-      ) ?? {
-        text: "",
-        updatedAt: 0,
-      },
-    }),
-    [scopeKey],
-||||||| base
-  const scopeId = sessionId ?? V4_DRAFT_SCOPE_ROOT;
-  const scopeKey = JSON.stringify([workspaceKey, scopeId]);
-  const loadedScope = useMemo(
-    () => ({
-      scopeKey,
-      draft: readV4ComposerDraft(workspacePath, workspaceIdentity, scopeId) ?? {
-        text: "",
-        updatedAt: 0,
-      },
-    }),
-    [scopeKey],
-=======
   const scopeId = sessionId === null ? V4_DRAFT_SCOPE_ROOT : (editScopeId ?? sessionId);
   const clientNamespace = useComposerClientNamespace();
   const draftProjectId = useZCodeSessionStore(
     (state) => state.workspaces[workspaceKey]?.draftProjectId,
->>>>>>> upstream
   );
   const rootScope = useMemo(
     () => resolveComposerScope(draftProjectId, workspaceIdentity, clientNamespace),
@@ -653,22 +609,10 @@ export function useDraftConfigControl(params: {
         thought: selection?.options?.reasoningLevel ?? "",
       };
       setStoredState(nextState);
-<<<<<<< ours
-      persistV4ComposerDraft(workspacePath, workspaceIdentity, scopeId, next, draftScopeProjectId);
-||||||| base
-      persistV4ComposerDraft(workspacePath, workspaceIdentity, scopeId, next);
-=======
       persistDraft(next);
->>>>>>> upstream
       lastPersistedDraftRef.current = next;
     },
-<<<<<<< ours
-    [scopeKey, workspacePath, workspaceIdentity, scopeId, draftScopeProjectId],
-||||||| base
-    [scopeKey, workspacePath, workspaceIdentity, scopeId],
-=======
     [isCurrentScope, mergeStagedContent, persistDraft, scopePersistenceTarget],
->>>>>>> upstream
   );
   const updateDraftConfig = useCallback(
     (update: (current: Partial<SessionConfigState>) => Partial<SessionConfigState>) => {
@@ -1089,13 +1033,6 @@ export function useDraftConfigControl(params: {
         targetSessionId,
         draftForPromotion,
       );
-<<<<<<< ours
-      if (!written) return;
-      clearV4ComposerDraft(workspacePath, workspaceIdentity, V4_DRAFT_SCOPE_ROOT, draftProjectId);
-||||||| base
-      if (!written) return;
-      clearV4ComposerDraft(workspacePath, workspaceIdentity, V4_DRAFT_SCOPE_ROOT);
-=======
       if (!written) return false;
       const staged = stagedContentRef.current;
       if (staged?.scopeKey === scopeKey) stagedContentRef.current = null;
@@ -1112,13 +1049,7 @@ export function useDraftConfigControl(params: {
       setStoredState(next);
       clearV4ComposerDraft(workspacePath, workspaceIdentity, V4_DRAFT_SCOPE_ROOT, rootScope);
       return true;
->>>>>>> upstream
     },
-<<<<<<< ours
-    [scopeId, scopeKey, workspaceIdentity, workspacePath, draftProjectId],
-||||||| base
-    [scopeId, scopeKey, workspaceIdentity, workspacePath],
-=======
     [
       scopeId,
       isCurrentScope,
@@ -1129,7 +1060,6 @@ export function useDraftConfigControl(params: {
       workspacePath,
       rootScope,
     ],
->>>>>>> upstream
   );
 
   // ── workspace 目录水合（见文件头说明）──

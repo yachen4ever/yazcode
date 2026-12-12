@@ -1,16 +1,8 @@
-<<<<<<< ours
-||||||| base
-import { LocalTtftRecorder } from "./local-ttft.js";
-import { localTtftNow, localTtftFactsSchema } from "@zcode/shared/zcode-protocol-v4";
-=======
 import {
   pluginUiToolResultNotificationSchema,
   type PluginUiToolResultNotification,
 } from "@zcode/shared/mcp-apps";
 import { randomUUID } from "node:crypto";
-import { LocalTtftRecorder } from "./local-ttft/contract.js";
-import { localTtftNow, localTtftFactsSchema } from "@zcode/shared/zcode-protocol-v4";
->>>>>>> upstream
 import {
   backgroundBashOutputResultSchema,
   v4BackgroundBashOutputParamsSchema,
@@ -248,14 +240,8 @@ export interface V4GatewayHost {
     sessionId: string,
     resumeThoughtLevel?: string,
     workspace?: ZCodeWorkspaceRef,
-<<<<<<< ours
-    /** 多目录项目附加目录（信任边界白名单）：host 冷恢复前重解析后随订阅下发。 */
-    additionalDirectories?: readonly string[],
-||||||| base
-=======
     additionalDirectories?: string[],
     persistedMessages?: MessageWithParts[],
->>>>>>> upstream
   ): Promise<ColdSessionResumeOutcome>;
   /**
    * 下行物理帧出口（宿主负责投递：stdio notification / MessagePort / ws）。
@@ -266,20 +252,11 @@ export interface V4GatewayHost {
   emitWireFrame(frame: RoutedTopicWireFrame): void;
   /** 当前进程 live ingest 的无正文事实；不缓存、不进入 topic replay。 */
   emitConversationTelemetryFact?(fact: ConversationTelemetryFact): void;
-<<<<<<< ours
-||||||| base
-  emitLocalTtftFacts?(facts: import("@zcode/shared").LocalTtftFacts): void;
-=======
-  /** 接纳归属在原版 started 后独立通知，不扩展旧 strict fact。 */
-  emitTurnAdmissionTelemetry?(
-    fact: import("@zcode/shared/zcode-protocol-v4").TurnAdmissionTelemetry,
-  ): void;
   /** 当前进程 live 的模型请求指标；独立通知，不进 telemetry fact union。 */
   emitModelRequestMetrics?(
     fact: import("@zcode/shared/zcode-protocol-v4").ModelRequestMetricsFact,
   ): void;
   emitLocalTtftFacts?(facts: import("@zcode/shared").LocalTtftFacts): void;
->>>>>>> upstream
   /** 当前进程 live request_access 权限事实；不缓存、不进入 topic replay。 */
   emitCuaPermissionObservation?(observation: CuaPermissionObservation): void;
   /** 成功 UI 工具结果的窗口副作用；与 conversation 订阅、历史 hydration 无关。 */
@@ -1642,13 +1619,8 @@ export class ConversationV4Gateway {
             sessionId,
             params.resumeThoughtLevel,
             params.workspace,
-<<<<<<< ours
-            params.additionalDirectories,
-||||||| base
-=======
             params.additionalDirectories,
             params.retryInitialization,
->>>>>>> upstream
           )
         : existingReady
           ? await existingReady
@@ -3393,12 +3365,7 @@ export class ConversationV4Gateway {
     sessionId: string,
     resumeThoughtLevel?: string,
     workspace?: ZCodeWorkspaceRef,
-<<<<<<< ours
-    additionalDirectories?: readonly string[],
-||||||| base
-=======
     additionalDirectories?: string[],
->>>>>>> upstream
   ): Promise<ConversationTopicPublisher> {
     const existingFlight = this.readyFlights.get(sessionId);
     if (existingFlight) return existingFlight;

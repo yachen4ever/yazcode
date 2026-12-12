@@ -188,10 +188,6 @@ export async function createWorkspaceZCodeApp(
   const readReplyLanguage = options.readReplyLanguage ?? createReplyLanguageReader(context);
   return context.deps.createZCodeApp({
     ...options,
-<<<<<<< ours
-    // 协议宿主有内联视图渲染面，visualize 插件只在 stdio 协议入口加载。
-||||||| base
-=======
     // Hook Trust 等对外字段用会话所属 workspace 的 key；受管 worktree 会话 = 项目 key。
     workspaceKey: workspace.workspaceKey,
     onOffPeakLifecycleEvent: (event) =>
@@ -199,7 +195,6 @@ export async function createWorkspaceZCodeApp(
         method: V4_NOTIFICATIONS.offPeakLifecycle,
         params: offPeakLifecycleNotificationSchema.parse(event),
       }),
->>>>>>> upstream
     includeVisualize: true,
     platform: context.deps.platform,
     providerRuntimeHeadersPort,

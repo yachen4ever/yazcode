@@ -76,17 +76,11 @@ export function useOAuth(options: { bootstrapProviders?: boolean } = {}) {
       return;
     }
     void refreshProviders();
-<<<<<<< ours
-  }, [options.bootstrapProviders, refreshProviders]);
-||||||| base
-  }, [refreshProviders]);
-=======
     // 迟到的成功、失败和 finally 均不能覆盖新服务实例或已卸载界面的状态。
     return () => {
       providerRefreshRef.current += 1;
     };
   }, [refreshProviders]);
->>>>>>> upstream
 
   const startLogin = useCallback(
     async (provider: OAuthProviderId, options: { purpose?: LoginEntryPurpose } = {}) => {

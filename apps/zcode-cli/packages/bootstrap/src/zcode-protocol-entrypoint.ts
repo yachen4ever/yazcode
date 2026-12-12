@@ -418,7 +418,12 @@ export async function runZCodeProtocolAgent(
       mcpPort,
       mcpTelemetry: mcpTelemetryTracker,
       sessionStore,
-<<<<<<< ours
+      sessionDataFiles: createNodeSessionDataFiles({
+        cliStorageRoot: protocolCliStorageRoot,
+        // 与会话运行时的记忆解析同一函数，删除的正是 CLI 读写的那个目录。
+        memoryRoot: ({ workspacePath, workspaceIdentity }) =>
+          getProjectMemoryRoot(protocolCliStorageRoot, workspacePath, workspaceIdentity),
+      }),
       syncAccountProviderConfig: activeProviderRegistryRuntime.syncAccountProviderConfig
         ? async (snapshot: AccountProviderConfigSnapshot) => {
             const changed =
@@ -428,17 +433,6 @@ export async function runZCodeProtocolAgent(
             return changed;
           }
         : undefined,
-||||||| base
-      syncAccountProviderConfig: activeProviderRegistryRuntime.syncAccountProviderConfig,
-=======
-      sessionDataFiles: createNodeSessionDataFiles({
-        cliStorageRoot: protocolCliStorageRoot,
-        // 与会话运行时的记忆解析同一函数，删除的正是 CLI 读写的那个目录。
-        memoryRoot: ({ workspacePath, workspaceIdentity }) =>
-          getProjectMemoryRoot(protocolCliStorageRoot, workspacePath, workspaceIdentity),
-      }),
-      syncAccountProviderConfig: activeProviderRegistryRuntime.syncAccountProviderConfig,
->>>>>>> upstream
       refreshProviderRegistry: async (reason) => {
         await activeProviderRegistryRuntime.runtime.registryService.refresh(reason);
         registryRefreshFreshness.markRefreshCurrent();
@@ -510,18 +504,14 @@ export async function runZCodeProtocolAgent(
   } finally {
     credentialCipherBridge?.dispose();
     options.lifecycle?.requestShutdown();
-<<<<<<< ours
     disposeRegistryConfigListener?.();
     disposeRegistryConfigListener = undefined;
-||||||| base
-=======
     await officialCommandEndpoint?.close().catch((error: unknown) => {
       logger.warn("Official command endpoint close failed", {
         error: error instanceof Error ? error.message : String(error),
         event: "zcode_protocol.official_command_endpoint.close_failed",
       });
     });
->>>>>>> upstream
     await cleanupProtocolRuntime({
       logger,
       deadlineAt: options.lifecycle?.deadlineAt,
@@ -552,28 +542,6 @@ export async function runZCodeProtocolAgent(
     });
   }
 }
-<<<<<<< ours
-||||||| base
-
-function resolveProtocolRuntimeSurface(
-  env: NodeJS.ProcessEnv,
-): "desktop_local_host" | "remote_workspace_host" {
-  // Bug 根因：入口曾无条件覆盖 Host 注入值，远程 SSH/WSL/容器 Trace 被归入本地 Desktop。
-  return env.ZCODE_TELEMETRY_RUNTIME_SURFACE?.trim() === "remote_workspace_host"
-    ? "remote_workspace_host"
-    : "desktop_local_host";
-}
-=======
-
-function resolveProtocolRuntimeSurface(
-  env: NodeJS.ProcessEnv,
-): "desktop_local_host" | "remote_workspace_host" {
-  // Bug 根因：入口曾无条件覆盖 Host 注入值，远程 SSH/WSL/容器 Trace 被归入本地 Desktop。
-  return env.ZCODE_TELEMETRY_RUNTIME_SURFACE?.trim() === "remote_workspace_host"
-    ? "remote_workspace_host"
-    : "desktop_local_host";
-}
-
 /** 内置 CLI 的凭据加解密只委托已连接 Host，禁止失败后改为本机系统库读取。 */
 function createProtocolCredentialCipher(
   resolveContext: () => OfficialMcpAuthRequestContext | undefined,
@@ -605,4 +573,3 @@ function createProtocolCredentialCipher(
   });
   return bridge;
 }
->>>>>>> upstream

@@ -17,15 +17,9 @@ import { buildConversationShareItems } from "@/v4/conversationShareItems.js";
 import { resolveSelectionSideInheritedModel } from "@/lib/selectionSideInheritedModel.js";
 import { useStartPlanRecommendation } from "@/hooks/useStartPlanRecommendation.js";
 import type { SessionCreateSource } from "@zcode/shared";
-<<<<<<< ours
-||||||| base
-import { reportSessionCreate } from "@/lib/sessionCreateTelemetry.js";
-import { getLocalTtftObserver } from "@/v4/telemetry/localTtftObserver.js";
-=======
 import { reportSessionCreate } from "@/lib/sessionCreateTelemetry.js";
 import { getLocalTtftObserver } from "@/v4/telemetry/local-ttft/contract.js";
 import { BotGroupDeliveryProvider } from "@/v4/BotGroupDeliveryAction.js";
->>>>>>> upstream
 /* oxlint-disable eslint(max-lines) -- SessionPane 是单 pane 竖切的命令编排收口（订阅/发送/停止/fork/edit/retry/queue/slash 全集），与旧 ChatView 同粒度；HEAD 已超限（693 行计数），拆散命令组会打散 dispatchCommand/snapshotRef 的闭包纪律。 */
 import { useOptionalProjectDirectoryActions } from "@/project-sidebar/index.js";
 import { useIsOfficeMode } from "@/hooks/useInterfaceMode.js";
@@ -101,11 +95,6 @@ import { WORKSPACE_FILE_DRAG_MIME } from "@/lib/workspaceFileDrag.js";
 import { buildChatSessionScrollMemoryKey } from "@/lib/chatSessionScrollMemory.js";
 import type { MessageFileLinkTarget } from "@/components/ai-elements/message.js";
 import { useServices } from "@/hooks/useServices.js";
-<<<<<<< ours
-||||||| base
-import { useOptionalPlatform } from "@/hooks/usePlatform.js";
-import type { SessionOpenTrigger } from "@/lib/sessionOpenArmsTelemetry.js";
-=======
 import { useOptionalPlatform } from "@/hooks/usePlatform.js";
 import { browserGlobalNoticeStore } from "@/global-notice/globalNoticeStore.js";
 import {
@@ -157,7 +146,6 @@ import {
   listHighspeedCardsAwaitingAutoShare,
 } from "@/highspeed/highspeedShareDiagnostics.js";
 import type { SessionOpenTrigger } from "@/lib/sessionOpenArmsTelemetry.js";
->>>>>>> upstream
 import { useDynamicWorkflowAvailability } from "@/hooks/useDynamicWorkflowAvailability.js";
 import { resolveWorkflowResumeHandler } from "@/v4/workflowResumeGate.js";
 import {
@@ -322,17 +310,6 @@ import type {
 import type { SessionLease } from "@/v4/sessionDataLayer.js";
 import { V4InteractionDialogs } from "@/v4/V4InteractionDialogs.js";
 import {
-<<<<<<< ours
-||||||| base
-  useScopedConversationTelemetryForegroundEnabled,
-  useScopedConversationTelemetrySupervisor,
-} from "@/v4/telemetry/ConversationTelemetryAttachment.js";
-import type { ConversationPromptTelemetrySeed } from "@/v4/telemetry/conversationTelemetrySupervisor.js";
-import { resolveSendAckSettlement } from "@/v4/telemetry/conversationTelemetrySupervisor.js";
-import { useSessionSubscriptionErrorTelemetry } from "@/v4/telemetry/useSessionSubscriptionErrorTelemetry.js";
-import { useSessionOpenArmsTelemetry } from "@/v4/telemetry/useSessionOpenArmsTelemetry.js";
-import {
-=======
   useScopedConversationTelemetryForegroundEnabled,
   useScopedConversationTelemetrySupervisor,
 } from "@/v4/telemetry/ConversationTelemetryAttachment.js";
@@ -346,7 +323,6 @@ import { reportAppTelemetryEvent } from "@/lib/appTelemetry.js";
 import { useSessionSubscriptionErrorTelemetry } from "@/v4/telemetry/useSessionSubscriptionErrorTelemetry.js";
 import { useSessionOpenArmsTelemetry } from "@/v4/telemetry/useSessionOpenArmsTelemetry.js";
 import {
->>>>>>> upstream
   parseV4VisibleSlashCommand,
   parseSelectionSideSlashCommand,
   type V4VisibleSlashCommand,
@@ -815,10 +791,6 @@ export function SessionPane({
   const [lease, setLease] = useSessionPaneLease(sessionId, layer);
   const state = useConversationProjection(lease);
   const snapshot = state.snapshot;
-<<<<<<< ours
-||||||| base
-  const newlyCreatedSessionIdRef = useRef<string | null>(null);
-=======
   useEffect(() => {
     if (!lease || lease.sessionId !== sessionId || readOnly || selectionSideChat || !onRefreshGit)
       return;
@@ -860,7 +832,6 @@ export function SessionPane({
       snapshot?.sessionId === sessionId &&
       (!snapshot.runtimeInitialization || snapshot.runtimeInitialization.status === "ready"));
   const newlyCreatedSessionIdRef = useRef<string | null>(null);
->>>>>>> upstream
   const shareDraft = useConversationShareSelectionStore((storeState) =>
     sessionId ? storeState.drafts[sessionId] : undefined,
   );
@@ -1860,14 +1831,6 @@ export function SessionPane({
     modelSelectionService,
   });
 
-<<<<<<< ours
-  // P3d：workspace 的项目上下文（呈现层派生，primary root 匹配）；草稿态的
-  // __draft__ scope 按项目段存取，正式 session scope 不带项目段。hook 顺序必须在
-  // useDraftConfigControl 之前无条件调用（Rules of Hooks）。
-  const draftProjectContext = useWorkspaceProjectContext(workspacePath, { workspaceIdentity });
-
-||||||| base
-=======
   // 冷恢复可能先连上远端、后恢复项目归属；此时预热会发出缺 projectId 的创建并反复失败。
   // 直接使用草稿 owner 的归属作为创建前置，选择项目后自然恢复；正式会话和本地未归类不受限。
   const draftProjectReady =
@@ -1883,7 +1846,6 @@ export function SessionPane({
       ? store.sessions[composerEditSessionKey(workspaceKey, sessionId)]?.scopeId
       : undefined,
   );
->>>>>>> upstream
   // Composer 保存下一次 Submission 的 renderer intent；prewarm session 仅承载草稿预热。
   const {
     composerDraft,
@@ -1916,14 +1878,7 @@ export function SessionPane({
     sessionConfig: runtimeReady && snapshot?.sessionId === sessionId ? snapshot.config : null,
     agentStartupAllowed: draftAgentStartupAllowed,
     modelSelectionService,
-<<<<<<< ours
-    // P3d 草稿隔离：草稿态（sessionId=null）的 __draft__ scope 按项目段存取；
-    // 正式 session scope 不带项目段（见 useDraftConfigControl）。
-    draftProjectId: sessionId === null ? (draftProjectContext.project?.projectId ?? null) : null,
-||||||| base
-=======
     editScopeId: composerEditScopeId ?? null,
->>>>>>> upstream
   });
   // 服务端规则迁移草稿模型后的气泡：文案只来自服务端，按本设备界面语言取；
   // 取不到时不弹气泡，也不记录“已提示”。文案原样显示，不做占位符格式化。
@@ -2126,46 +2081,6 @@ export function SessionPane({
     ],
   );
   const handleDraftSessionCreated = useCallback(
-<<<<<<< ours
-    (createdSessionId: string, groupedDraftTask: GroupedDraftTaskState | null | undefined) => {
-      promoteComposerDraft(createdSessionId);
-      // 只有 draft create/promote 的 accepted 边界能继承 grouped placement。
-      // fork 和普通任务导航仍复用 onSessionCreated，但不会污染已有 task 的分组排序。
-      if (groupedDraftTask) {
-        promoteGroupedDraftTask(
-          workspacePath,
-          createdSessionId,
-          groupedDraftTask,
-          workspaceIdentity,
-||||||| base
-    (
-      createdSessionId: string,
-      groupedDraftTask: GroupedDraftTaskState | null | undefined,
-      createSource?: SessionCreateSource,
-      messageId?: string,
-    ) => {
-      if (messageId) {
-        reportDraftCreated(
-          createdSessionId,
-          createSource ?? (groupedDraftTask ? "group" : "session"),
-          messageId,
-        );
-      }
-      // Bug 根因：Session 打开埋点只衡量已有 Session，但草稿首发过去会把新建/预热提升的
-      // sessionId 直接交给同一 hook。预热 lease 还保留草稿期的 startedAt 与空 snapshot timing，
-      // 因而把数小时闲置时间误记为 total/react。创建边界先标记本 pane 的首次绑定；离开后
-      // 再次显式打开同一 Session 时标记会清除，恢复正常的已有 Session 打开测量。
-      newlyCreatedSessionIdRef.current = createdSessionId;
-      promoteComposerDraft(createdSessionId);
-      // 只有 draft create/promote 的 accepted 边界能继承 grouped placement。
-      // fork 和普通任务导航仍复用 onSessionCreated，但不会污染已有 task 的分组排序。
-      if (groupedDraftTask) {
-        promoteGroupedDraftTask(
-          workspacePath,
-          createdSessionId,
-          groupedDraftTask,
-          workspaceIdentity,
-=======
     async (
       createdSessionId: string,
       createSource?: SessionCreateSource,
@@ -2227,7 +2142,6 @@ export function SessionPane({
           commit,
           draftNavigation.controller.signal,
           organize,
->>>>>>> upstream
         );
       } else {
         void organize?.();
@@ -2235,17 +2149,12 @@ export function SessionPane({
       }
     },
     [
-<<<<<<< ours
-||||||| base
-      reportDraftCreated,
-=======
       commitCreatedTask,
       baseWorkspaceServices.taskGroupService,
       refreshTaskGroups,
       intl,
       draftNavigation,
       reportDraftCreated,
->>>>>>> upstream
       onSessionCreated,
       promoteComposerDraft,
       workspaceIdentity,
@@ -2313,13 +2222,8 @@ export function SessionPane({
       targetSessionId: string | null,
       baseRevision?: number,
       baseLogEpoch?: string,
-<<<<<<< ours
-||||||| base
-      telemetrySeed?: ConversationPromptTelemetrySeed,
-=======
       telemetrySeed?: ConversationPromptTelemetrySeed,
       highspeedCard?: HighspeedCardSnapshot,
->>>>>>> upstream
       onEnvelopeCreated?: (envelope: CommandEnvelope) => void,
       creationProjectId?: string | null,
       sessionCreateSource?: SessionCreateSource,
@@ -2435,196 +2339,6 @@ export function SessionPane({
       const commandLease =
         targetSessionId && type !== "createSession" ? layer.acquire(targetSessionId) : null;
       try {
-<<<<<<< ours
-        // G1：预热 createSession 携带项目归属（host 内部消费，不进 wire envelope）。
-        const g1ProjectContext =
-          type === "createSession" && draftProjectContext.project
-            ? { projectId: draftProjectContext.project.projectId }
-            : undefined;
-        ack = await sendCommand(envelope, g1ProjectContext);
-      } catch (error) {
-        if (lease?.store) {
-          lease.store.settleCommand(envelope.commandId);
-        }
-        if (isProviderNotReadyError(error)) {
-          // provider_not_ready 在 Host getClient 前确定性拒绝，CLI 不可能已经
-          // admission。若继续保留 renderer 恢复账本，重连 query 必然得到 unknown；即使
-          // unknown 现已静默清账，也不应为确定性拒绝留下无效的恢复记录。
-          pendingCommandRegistry.settle(envelope.sessionId, envelope.commandId);
-        }
-        recordV4CommandAck({
-          type,
-          status: "transport-error",
-          reasonCode: String(error),
-          at: Date.now(),
-        });
-        throw error;
-      }
-      pendingCommandRegistry.applyAck(envelope, ack);
-      if (ack.status === "accepted") {
-        acceptSelection?.();
-        acceptRecent?.();
-      }
-      if (
-        lease?.store &&
-        type === "sendText" &&
-        (ack.status === "accepted" || ack.status === "duplicate")
-      ) {
-        // ACK 只代表 CLI admission；若自己的 conversation topic 随后静默，store watchdog
-        // 会在宽限期后复用同一 owned subscription 恢复权威 row/queue，不重放 command。
-        lease.store.expectAcceptedInputProjection(envelope.commandId);
-      }
-      // 生产构建 renderer 日志关闭，ack 摘要写入有界调试缓冲供 e2e/现场 probe。
-      recordV4CommandAck({
-        type,
-        status: ack.status,
-        ...(ack.reasonCode ? { reasonCode: ack.reasonCode } : {}),
-        revisionAtDecision: ack.revisionAtDecision,
-        at: Date.now(),
-      });
-      if (shouldResyncForStaleAuthority(ack)) {
-        // epoch/entity authority 已变化时只清 optimistic overlay 仍会继续拿旧
-        // target 发命令；统一 same-sub recovery 后才能基于同代 rowId/entityId 再裁决。
-        lease?.store?.recoverFromStaleAuthority();
-      }
-      // rejected/stale/failed 时若不 settle，optimistic overlay 会永久残留。
-      if (
-        lease?.store &&
-        type !== "createSession" &&
-        ack.status !== "accepted" &&
-        ack.status !== "duplicate"
-      ) {
-        lease.store.settleCommand(envelope.commandId);
-      }
-      return ack;
-||||||| base
-        if (telemetrySeed?.localTtft && !workspaceIdentity?.trim()) {
-          envelope.ttft = getLocalTtftObserver()?.dispatch(
-            telemetrySeed.localTtft,
-            workspacePath,
-            envelope.commandId,
-            targetSessionId,
-          );
-        }
-        ack = await sendCommand(envelope);
-        if (telemetrySeed?.localTtft && ack.reasonCode === "guard.heldQueueConfirmationStale")
-          getLocalTtftObserver()?.confirmationRetry(telemetrySeed.localTtft);
-        else if (telemetrySeed?.localTtft)
-          getLocalTtftObserver()?.ack(telemetrySeed.localTtft, ack.status, ack.ttftExcluded);
-      } catch (error) {
-        if (telemetrySeed?.localTtft)
-          getLocalTtftObserver()?.exclude(telemetrySeed.localTtft, "failed");
-        if (lease?.store) {
-          lease.store.settleCommand(envelope.commandId);
-        }
-        if (isProviderNotReadyError(error)) {
-          // provider_not_ready 在 Host getClient 前确定性拒绝，CLI 不可能已经
-          // admission。若继续保留 renderer 恢复账本，重连 query 必然得到 unknown；即使
-          // unknown 现已静默清账，也不应为确定性拒绝留下无效的恢复记录。
-          pendingCommandRegistry.settle(envelope.sessionId, envelope.commandId);
-        }
-        recordV4CommandAck({
-          type,
-          status: "transport-error",
-          reasonCode: String(error),
-          at: Date.now(),
-        });
-        // 发送漏斗落定：telemetrySeed 只有真实用户发送才携带，两步式 createSession
-        // 与后台任务无 seed，天然不会伪造 send_result。
-        if (telemetrySeed) {
-          conversationTelemetry?.settleSendResult({
-            seed: telemetrySeed,
-            sessionId: targetSessionId,
-            commandId: envelope.commandId,
-            status: "fail",
-            reasonCode: isProviderNotReadyError(error) ? "provider_not_ready" : "transport_error",
-          });
-        }
-        throw error;
-      }
-      pendingCommandRegistry.applyAck(envelope, ack);
-      if (ack.status === "accepted") {
-        acceptSelection?.();
-        acceptRecent?.();
-      }
-      if (
-        lease?.store &&
-        type === "sendText" &&
-        (ack.status === "accepted" || ack.status === "duplicate")
-      ) {
-        // ACK 只代表 CLI admission；若自己的 conversation topic 随后静默，store watchdog
-        // 会在宽限期后复用同一 owned subscription 恢复权威 row/queue，不重放 command。
-        lease.store.expectAcceptedInputProjection(envelope.commandId);
-      }
-      if (ack.status === "accepted" && telemetrySeed) {
-        const acceptedSessionId =
-          ack.result?.type === "createSelectionSideSession"
-            ? ack.result.sessionId
-            : (targetSessionId ??
-              (ack.result?.type === "createSession" ? ack.result.sessionId : null));
-        if (acceptedSessionId) {
-          conversationTelemetry?.acceptPromptSeed({
-            ...telemetrySeed,
-            sessionId: acceptedSessionId,
-            sourceCommandId: envelope.commandId,
-            memoryEnabled: ack.memoryEnabled,
-          });
-        }
-      }
-      if (telemetrySeed) {
-        // 队列二次确认的 ACK 返回 null（非终态），落定会让 first-wins 吃掉真实结果。
-        const outcome = resolveSendAckSettlement(ack);
-        if (outcome) {
-          const settledSessionId =
-            ack.result?.type === "createSelectionSideSession"
-              ? ack.result.sessionId
-              : (targetSessionId ??
-                (ack.result?.type === "createSession" ? ack.result.sessionId : null));
-          if (outcome.kind === "awaitRender") {
-            // ACK 只代表 Host 收下了命令，用户气泡此刻还没画出来；
-            // 等投影回流出 userInput row（或 30s 超时）再落定端到端耗时。
-            conversationTelemetry?.awaitSendRender({
-              seed: telemetrySeed,
-              sessionId: settledSessionId,
-              commandId: envelope.commandId,
-              ackStatus: outcome.ackStatus,
-            });
-          } else {
-            conversationTelemetry?.settleSendResult({
-              seed: telemetrySeed,
-              sessionId: settledSessionId,
-              commandId: envelope.commandId,
-              status: outcome.status,
-              ackStatus: outcome.ackStatus,
-              reasonCode: outcome.reasonCode,
-            });
-          }
-        }
-      }
-      // 生产构建 renderer 日志关闭，ack 摘要写入有界调试缓冲供 e2e/现场 probe。
-      recordV4CommandAck({
-        type,
-        status: ack.status,
-        ...(ack.reasonCode ? { reasonCode: ack.reasonCode } : {}),
-        revisionAtDecision: ack.revisionAtDecision,
-        at: Date.now(),
-      });
-      if (shouldResyncForStaleAuthority(ack)) {
-        // epoch/entity authority 已变化时只清 optimistic overlay 仍会继续拿旧
-        // target 发命令；统一 same-sub recovery 后才能基于同代 rowId/entityId 再裁决。
-        lease?.store?.recoverFromStaleAuthority();
-      }
-      // rejected/stale/failed 时若不 settle，optimistic overlay 会永久残留。
-      if (
-        lease?.store &&
-        type !== "createSession" &&
-        ack.status !== "accepted" &&
-        ack.status !== "duplicate"
-      ) {
-        lease.store.settleCommand(envelope.commandId);
-      }
-      return ack;
-=======
         if (commandLease) {
           commandLease.store.markCommandPending({
             commandId: envelope.commandId,
@@ -2779,22 +2493,13 @@ export function SessionPane({
       } finally {
         commandLease?.release();
       }
->>>>>>> upstream
     },
     [
       captureAcceptedModelSelection,
-<<<<<<< ours
-      draftProjectContext.project,
-      lease,
-||||||| base
-      conversationTelemetry,
-      lease,
-=======
       newTaskComposerScope,
       resolveRecentScope,
       conversationTelemetry,
       layer,
->>>>>>> upstream
       provider,
       sendCommand,
       remoteAvailable,
@@ -4416,108 +4121,6 @@ export function SessionPane({
           );
           return;
         }
-<<<<<<< ours
-        const prewarm = prewarmBindingRef.current;
-        if (prewarm?.beginPromotion()) {
-          try {
-            const consumed = await dispatchSlashCommand(
-              draftSlashCommand,
-              prewarm.sessionId,
-              0,
-              heldQueueDisposition,
-              expectedHeldQueueItemIds,
-              submission,
-            );
-            if (consumed === "confirmationRequired") return consumed;
-            if (consumed) {
-              onAcceptedSelection?.();
-              prewarm.promote();
-              handleDraftSessionCreated(prewarm.sessionId, groupedDraftTaskAtSend);
-              return;
-            }
-          } catch (error) {
-            if (isProviderNotReadyError(error)) throw error;
-            // 与普通首发相同：slash command 写出后的 transport error 也是 admission
-            // 结果未知，不能 discard 后换 session/command 再执行一次。
-            logger.warn(
-              `[v4-draft-prewarm] 预热会话 slash 结果未知，保留原 command 禁止自动重发: ${String(error)}`,
-            );
-            throw error;
-          }
-        }
-        const draftConfigPayload = buildDraftCreateConfigPayload(
-          { ...draftConfigRef.current, modelSelection: submission.modelSelection },
-          appFollowupMode,
-        );
-        const createAck = await dispatchSubmissionCommand(
-          "createSession",
-          { workspaceId: workspaceKey, ...draftConfigPayload },
-          null,
-        );
-        if (createAck.status !== "accepted") {
-          throw new Error(createAck.reasonCode ?? "createSession 被拒绝");
-        }
-        const createResult = createAck.result;
-        if (!createResult || createResult.type !== "createSession") {
-          throw new Error("createSession 缺少 sessionId");
-        }
-        const newSessionId = createResult.sessionId;
-        handleDraftSessionCreated(newSessionId, groupedDraftTaskAtSend);
-        await dispatchSlashCommand(
-||||||| base
-        const prewarm = prewarmBindingRef.current;
-        if (prewarm?.beginPromotion()) {
-          try {
-            const consumed = await dispatchSlashCommand(
-              draftSlashCommand,
-              prewarm.sessionId,
-              0,
-              heldQueueDisposition,
-              expectedHeldQueueItemIds,
-              submission,
-              (messageId) => reportDraftCreated(prewarm.sessionId, createSourceAtSend, messageId),
-            );
-            if (consumed === "confirmationRequired") return consumed;
-            if (consumed) {
-              onAcceptedSelection?.();
-              prewarm.promote();
-              handleDraftSessionCreated(
-                prewarm.sessionId,
-                groupedDraftTaskAtSend,
-                createSourceAtSend,
-              );
-              return;
-            }
-          } catch (error) {
-            if (isProviderNotReadyError(error)) throw error;
-            // 与普通首发相同：slash command 写出后的 transport error 也是 admission
-            // 结果未知，不能 discard 后换 session/command 再执行一次。
-            logger.warn(
-              `[v4-draft-prewarm] 预热会话 slash 结果未知，保留原 command 禁止自动重发: ${String(error)}`,
-            );
-            throw error;
-          }
-        }
-        const draftConfigPayload = buildDraftCreateConfigPayload(
-          { ...draftConfigRef.current, modelSelection: submission.modelSelection },
-          appFollowupMode,
-        );
-        const createAck = await dispatchSubmissionCommand(
-          "createSession",
-          { workspaceId: workspaceKey, ...draftConfigPayload },
-          null,
-        );
-        if (createAck.status !== "accepted") {
-          throw new Error(createAck.reasonCode ?? "createSession 被拒绝");
-        }
-        const createResult = createAck.result;
-        if (!createResult || createResult.type !== "createSession") {
-          throw new Error("createSession 缺少 sessionId");
-        }
-        const newSessionId = createResult.sessionId;
-        handleDraftSessionCreated(newSessionId, groupedDraftTaskAtSend, createSourceAtSend);
-        await dispatchSlashCommand(
-=======
       }
       // Bug 根因：首发曾把 binding=null 当成无预热，绕过 owner 再建一个会话。
       // 文本、附件/context 和 goal 都等待同一创建任务，创建失败或换代直接保留草稿。
@@ -4529,129 +4132,13 @@ export function SessionPane({
       const targetSessionId = sessionId ?? draftBinding!.sessionId;
       if (draftBinding && draftSlashCommand) {
         const consumed = await dispatchSlashCommand(
->>>>>>> upstream
           draftSlashCommand,
           targetSessionId,
           0,
           heldQueueDisposition,
           expectedHeldQueueItemIds,
           submission,
-<<<<<<< ours
-        );
-        return;
-      }
-      if (!sessionId) {
-        // 草稿附件在 composer 中已绑定预热 session 完成预传。
-        // 这里只提交 ready ref，禁止在 send click 内再启动上传。
-        const prewarm = prewarmBindingRef.current;
-        if (prewarm?.beginPromotion()) {
-          try {
-            const ack = await dispatchSubmissionCommand(
-              "sendText",
-              {
-                text: effectiveText,
-                ...submission,
-                ...(readyAttachments.length > 0 ? { attachments: readyAttachments } : {}),
-                ...(sharedContextRefs?.length ? { context_refs: sharedContextRefs } : {}),
-              },
-              prewarm.sessionId,
-              undefined,
-              undefined,
-            );
-            if (ack.status === "accepted") {
-              prewarm.promote();
-              handleDraftSessionCreated(prewarm.sessionId, groupedDraftTaskAtSend);
-              return;
-            }
-            // failed ACK 也可能发生在 runtime 已启动、但 TurnStarted projection commit
-            // 超时之后；模型工具副作用无法靠 failed ACK 回滚，不能自动换 command 重跑。
-            logger.warn(
-              `[v4-draft-prewarm] 预热会话首发未 accepted（${ack.reasonCode ?? ack.status}），禁止自动重发`,
-            );
-            throw new Error(ack.reasonCode ?? "预热会话首发未 accepted");
-          } catch (error) {
-            if (isProviderNotReadyError(error)) throw error;
-            if (readyAttachments.length > 0) throw error;
-            // Bug 原因：transport error 不能证明 Agent 没有 admission；failed ACK 也可能
-            // 晚于 runtime 启动和工具副作用。旧逻辑统一 discard 预热会话并自动
-            // createSession(firstInput)，会把同一次提交跑两遍。保留 pending 生命周期和
-            // command 对账线索，异常交给 composer 保留草稿，禁止自动换 command 重发。
-            logger.warn(
-              `[v4-draft-prewarm] 预热会话首发未确认成功，保留原 command 禁止自动重发: ${String(error)}`,
-            );
-            throw error;
-          }
-        }
-        // fallback：无预热（创建失败/已丢弃）时现场建会话。草稿已选 config 随
-        // createSession 携带（CLI 归并请求与 runtime 缺省，首发即用草稿选择）。
-        // fallback 有 prewarm 投影时必须以 Agent 当前配置为 base；只有从未拿到投影
-        // 才使用冻结的初始化元组。否则 provider fallback 后会把 localStorage 旧模型重新写回。
-        const draftConfigPayload = buildDraftCreateConfigPayload(
-          { ...draftConfigRef.current, modelSelection: submission.modelSelection },
-          appFollowupMode,
-||||||| base
-          (messageId) => reportDraftCreated(newSessionId, createSourceAtSend, messageId),
-        );
-        return;
-      }
-      if (!sessionId) {
-        // 草稿附件在 composer 中已绑定预热 session 完成预传。
-        // 这里只提交 ready ref，禁止在 send click 内再启动上传。
-        const prewarm = prewarmBindingRef.current;
-        if (prewarm?.beginPromotion()) {
-          try {
-            const ack = await dispatchSubmissionCommand(
-              "sendText",
-              {
-                text: effectiveText,
-                ...submission,
-                ...(readyAttachments.length > 0 ? { attachments: readyAttachments } : {}),
-                ...(sharedContextRefs?.length ? { context_refs: sharedContextRefs } : {}),
-              },
-              prewarm.sessionId,
-              undefined,
-              undefined,
-              options?.telemetrySeed,
-            );
-            if (ack.status === "accepted") {
-              prewarm.promote();
-              handleDraftSessionCreated(
-                prewarm.sessionId,
-                groupedDraftTaskAtSend,
-                createSourceAtSend,
-                ack.commandId,
-              );
-              return;
-            }
-            // failed ACK 也可能发生在 runtime 已启动、但 TurnStarted projection commit
-            // 超时之后；模型工具副作用无法靠 failed ACK 回滚，不能自动换 command 重跑。
-            logger.warn(
-              `[v4-draft-prewarm] 预热会话首发未 accepted（${ack.reasonCode ?? ack.status}），禁止自动重发`,
-            );
-            throw new Error(ack.reasonCode ?? "预热会话首发未 accepted");
-          } catch (error) {
-            if (isProviderNotReadyError(error)) throw error;
-            if (readyAttachments.length > 0) throw error;
-            // Bug 原因：transport error 不能证明 Agent 没有 admission；failed ACK 也可能
-            // 晚于 runtime 启动和工具副作用。旧逻辑统一 discard 预热会话并自动
-            // createSession(firstInput)，会把同一次提交跑两遍。保留 pending 生命周期和
-            // command 对账线索，异常交给 composer 保留草稿，禁止自动换 command 重发。
-            logger.warn(
-              `[v4-draft-prewarm] 预热会话首发未确认成功，保留原 command 禁止自动重发: ${String(error)}`,
-            );
-            throw error;
-          }
-        }
-        // fallback：无预热（创建失败/已丢弃）时现场建会话。草稿已选 config 随
-        // createSession 携带（CLI 归并请求与 runtime 缺省，首发即用草稿选择）。
-        // fallback 有 prewarm 投影时必须以 Agent 当前配置为 base；只有从未拿到投影
-        // 才使用冻结的初始化元组。否则 provider fallback 后会把 localStorage 旧模型重新写回。
-        const draftConfigPayload = buildDraftCreateConfigPayload(
-          { ...draftConfigRef.current, modelSelection: submission.modelSelection },
-          appFollowupMode,
-=======
           (messageId) => reportDraftCreated(targetSessionId, createSourceAtSend, messageId),
->>>>>>> upstream
         );
         if (consumed === "confirmationRequired") return consumed;
         if (consumed) {
@@ -4698,10 +4185,6 @@ export function SessionPane({
         targetSessionId,
         undefined,
         undefined,
-<<<<<<< ours
-||||||| base
-        options?.telemetrySeed,
-=======
         options?.telemetrySeed,
         highspeed.acceleratedCard,
         options?.onCommandCreated
@@ -4713,7 +4196,6 @@ export function SessionPane({
         undefined,
         // Recent 记录加速前的 Composer 原始选择，不用被覆盖的 payload Selection。
         submission,
->>>>>>> upstream
       );
       if (ack.reasonCode === "guard.heldQueueConfirmationStale") {
         return "confirmationRequired" as const;
@@ -5979,15 +5461,6 @@ export function SessionPane({
     sessionId !== null &&
     (snapshot === null || (state.status === "connecting" && !snapshot.runtimeInitialization));
   const errored = sessionId !== null && state.status === "error";
-<<<<<<< ours
-||||||| base
-  useSessionSubscriptionErrorTelemetry({
-    supervisor: conversationTelemetry,
-    sessionId,
-    lastError: state.lastError,
-    visible: errored && telemetryVisible && conversationTelemetryForegroundEnabled,
-  });
-=======
   // runtime 不在线（崩溃后重连中或重连失败）时，旧快照里的运行项已经没有执行者：胶囊计时停在
   // 断开前、停止入口隐藏；重连后的 CLI 投影给出真正的终态。
   const runtimeOffline = sessionId !== null && snapshot !== null && state.status !== "live";
@@ -6001,7 +5474,6 @@ export function SessionPane({
     lastError: state.lastError,
     visible: errored && telemetryVisible && conversationTelemetryForegroundEnabled,
   });
->>>>>>> upstream
   // retry 的产品裁决属于行级权威投影。这里仅提供命令能力，入口是否展示
   // 完全读取 row.actions.canRetry，禁止再用 pane phase 形成第二套 guard。
   const retryActionsEnabled = runtimeReady && !readOnly && !selectionSideChat && Boolean(sessionId);
@@ -6727,23 +6199,12 @@ export function SessionPane({
             });
             return;
           }
-<<<<<<< ours
-          handleDraftSessionCreated(ack.result.sessionId, replay.clientContext?.groupedDraftTask);
-||||||| base
-          handleDraftSessionCreated(
-            ack.result.sessionId,
-            replay.clientContext?.groupedDraftTask,
-            replay.clientContext?.sessionCreateSource,
-            replay.payload.firstInput ? ack.commandId : undefined,
-          );
-=======
           return handleDraftSessionCreated(
             ack.result.sessionId,
             replay.clientContext?.sessionCreateSource,
             replay.payload.firstInput ? ack.commandId : undefined,
             replay.clientContext?.taskGroupId,
           );
->>>>>>> upstream
         }
       })
       .catch((error) => {
@@ -6923,15 +6384,8 @@ export function SessionPane({
       onRuntimeRestart={onRuntimeRestart}
       onRuntimeLifecycle={onRuntimeLifecycle}
       provider={provider}
-<<<<<<< ours
-||||||| base
-      telemetryDraftConfig={telemetryDraftConfig}
       telemetryVisible={telemetryVisible && conversationTelemetryForegroundEnabled}
       readPlanIdentitySnapshot={readPlanIdentitySnapshot}
-=======
-      telemetryVisible={telemetryVisible && conversationTelemetryForegroundEnabled}
-      readPlanIdentitySnapshot={readPlanIdentitySnapshot}
->>>>>>> upstream
       onSendText={handleSendText}
       highspeedCard={activeHighspeedCard}
       highspeedActivationCardId={highspeedActivationCardId}

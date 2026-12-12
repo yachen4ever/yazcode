@@ -303,20 +303,6 @@ export class AiSdkModelExecution {
     apiKeyId?: string,
   ): LanguageModelFactory {
     const apiKey = this.resolveApiKey(providerConfig);
-<<<<<<< ours
-    const headers = providerConfig.headers;
-    const rawTransport = this.resolveProviderTransport(providerId);
-    // 自签证书网关：仅对该 Provider 的 origin 生效。优先证书钉扎（校验保持
-    // 开启），allowInsecureTls 是无证书导入时的兜底，两者互斥。
-    const providerTransport = providerConfig.tlsCaPath
-      ? createPinnedCertFetch(rawTransport, providerConfig.baseURL, providerConfig.tlsCaPath)
-      : providerConfig.allowInsecureTls
-        ? createInsecureTlsFetch(rawTransport, providerConfig.baseURL)
-        : rawTransport;
-||||||| base
-    const headers = providerConfig.headers;
-    const providerTransport = this.resolveProviderTransport(providerId);
-=======
     // SDK 会合并 factory 默认 header；必须在这里去掉静态来源，才能保证缺失时真正省略。
     const headers = withoutContextOwnedModelHeaders(providerConfig.headers);
     const networkTransport = observeProviderFetch(
@@ -337,7 +323,6 @@ export class AiSdkModelExecution {
       providerConfig,
       transport: providerTransport,
     });
->>>>>>> upstream
     const fetch = createProviderBusinessErrorFetch({
       fetch: requestTransport,
       providerId,

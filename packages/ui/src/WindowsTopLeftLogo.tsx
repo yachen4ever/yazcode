@@ -1,11 +1,5 @@
 import { cn } from "@/components/lib/utils.js";
-<<<<<<< ours
 import zaiLogoUrl from "@/assets/provider-icons/logo-open-audit.svg";
-||||||| base
-import zaiLogoUrl from "@/assets/provider-icons/logo-zai.svg";
-=======
-import { ZCodeStartupLogoBadge } from "@/root/RootStartupLoading.js";
->>>>>>> upstream
 
 export function WindowsTopLeftLogo({
   className,

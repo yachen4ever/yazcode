@@ -214,77 +214,6 @@ export async function loadInto(
       current.configScope !== params.configScope
     )
       return;
-<<<<<<< ours
-    }
-    set(partial);
-  };
-  try {
-    // React StrictMode、settings service 引用刷新或快速切换设置页时，
-    // 同一 workspace 会并发触发 initialize。每次触发都发成独立 plugins/list 的话，
-    // agent 已经 stale 时这些请求会排队产生多个 30s timeout。按 workspaceKey 复用 in-flight
-    // 请求，并在仍处于同一 workspace 时才回写结果，避免过期响应覆盖当前设置页。
-    const [listResult, overviewResult] = await Promise.all([
-      params.pluginService.listPlugins({
-        workspacePath: params.workspacePath,
-        ...(params.workspaceIdentity ? { workspaceIdentity: params.workspaceIdentity } : {}),
-        ...(params.configScope ? { configScope: params.configScope } : {}),
-      }),
-      params.pluginService.getPluginsOverview({
-        workspacePath: params.workspacePath,
-        ...(params.workspaceIdentity ? { workspaceIdentity: params.workspaceIdentity } : {}),
-        ...(params.configScope ? { configScope: params.configScope } : {}),
-      }),
-    ]);
-    const diagnostics = [...listResult.diagnostics, ...overviewResult.diagnostics];
-    setIfCurrent({
-      plugins: listResult.plugins,
-      marketplaces: overviewResult.marketplaces,
-      marketplaceAvailabilityKnown: true,
-      // Host 注入的展示态；旧 agent/旧 Host 缺省视为可用。
-      officialMarketplaceEnabled: overviewResult.officialMarketplaceEnabled !== false,
-      availablePlugins: overviewResult.availablePlugins,
-      installedPlugins: overviewResult.installedPlugins,
-      restorableBuiltins: overviewResult.restorableBuiltins,
-      diagnostics,
-      loading: false,
-    });
-  } catch (error) {
-    logger.error("[plugins] overview/list failed", {
-||||||| base
-    }
-    set(partial);
-  };
-  try {
-    // React StrictMode、settings service 引用刷新或快速切换设置页时，
-    // 同一 workspace 会并发触发 initialize。每次触发都发成独立 plugins/list 的话，
-    // agent 已经 stale 时这些请求会排队产生多个 30s timeout。按 workspaceKey 复用 in-flight
-    // 请求，并在仍处于同一 workspace 时才回写结果，避免过期响应覆盖当前设置页。
-    const [listResult, overviewResult] = await Promise.all([
-      params.pluginService.listPlugins({
-        workspacePath: params.workspacePath,
-        ...(params.workspaceIdentity ? { workspaceIdentity: params.workspaceIdentity } : {}),
-        ...(params.configScope ? { configScope: params.configScope } : {}),
-      }),
-      params.pluginService.getPluginsOverview({
-        workspacePath: params.workspacePath,
-        ...(params.workspaceIdentity ? { workspaceIdentity: params.workspaceIdentity } : {}),
-        ...(params.configScope ? { configScope: params.configScope } : {}),
-      }),
-    ]);
-    const diagnostics = [...listResult.diagnostics, ...overviewResult.diagnostics];
-    setIfCurrent({
-      plugins: listResult.plugins,
-      marketplaces: overviewResult.marketplaces,
-      marketplaceAvailabilityKnown: true,
-      availablePlugins: overviewResult.availablePlugins,
-      installedPlugins: overviewResult.installedPlugins,
-      restorableBuiltins: overviewResult.restorableBuiltins,
-      diagnostics,
-      loading: false,
-    });
-  } catch (error) {
-    logger.error("[plugins] overview/list failed", {
-=======
     // 其它视图的成功操作只刷新数据，不能抹掉本视图尚未处理的操作错误。
     set(
       params.background && current.error
@@ -302,7 +231,6 @@ async function runLoadInto(
   // 列表的单插件协议错误曾丢弃成功目录；分别收口，失败接口不在这里重复请求。
   const [listResult, overviewResult] = await Promise.allSettled([
     params.pluginService.listPlugins({
->>>>>>> upstream
       workspacePath: params.workspacePath,
       ...(params.workspaceIdentity ? { workspaceIdentity: params.workspaceIdentity } : {}),
       ...(params.configScope ? { configScope: params.configScope } : {}),

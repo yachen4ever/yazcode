@@ -26,14 +26,8 @@ export interface ColdSessionResumeHost {
     sessionId: string,
     resumeThoughtLevel?: string,
     workspace?: ZCodeWorkspaceRef,
-<<<<<<< ours
-    /** 多目录项目附加目录（docs/specs/multi-root-projects.md 信任边界白名单）。 */
-    additionalDirectories?: readonly string[],
-||||||| base
-=======
     additionalDirectories?: string[],
     persistedMessages?: MessageWithParts[],
->>>>>>> upstream
   ): Promise<ColdSessionResumeOutcome>;
   onDebug?(message: string): void;
   onError?(scope: string, error: unknown, context?: Record<string, unknown>): void;
@@ -69,50 +63,10 @@ export class ColdSessionResumeCoordinator {
     sessionId: string,
     resumeThoughtLevel?: string,
     workspace?: ZCodeWorkspaceRef,
-<<<<<<< ours
-    additionalDirectories?: readonly string[],
-||||||| base
-=======
     additionalDirectories?: string[],
     persistedMessages?: MessageWithParts[],
     onActivated?: (outcome: Extract<ColdSessionResumeOutcome, { status: "resumed" }>) => void,
->>>>>>> upstream
   ): Promise<MessageWithParts[] | undefined> {
-<<<<<<< ours
-    const inFlight = this.flights.get(sessionId);
-    if (inFlight) {
-      this.host.onDebug?.(`cold resume joined existing flight session=${sessionId}`);
-      return inFlight;
-    }
-    this.host.onDebug?.(`cold resume flight created session=${sessionId}`);
-    const flight = this.resume(sessionId, resumeThoughtLevel, workspace, additionalDirectories).finally(() => {
-      this.flights.delete(sessionId);
-      this.host.onDebug?.(`cold resume flight cleared session=${sessionId}`);
-    });
-    this.flights.set(sessionId, flight);
-    return flight;
-  }
-
-  clear(): void {
-    this.flights.clear();
-||||||| base
-    const inFlight = this.flights.get(sessionId);
-    if (inFlight) {
-      this.host.onDebug?.(`cold resume joined existing flight session=${sessionId}`);
-      return inFlight;
-    }
-    this.host.onDebug?.(`cold resume flight created session=${sessionId}`);
-    const flight = this.resume(sessionId, resumeThoughtLevel, workspace).finally(() => {
-      this.flights.delete(sessionId);
-      this.host.onDebug?.(`cold resume flight cleared session=${sessionId}`);
-    });
-    this.flights.set(sessionId, flight);
-    return flight;
-  }
-
-  clear(): void {
-    this.flights.clear();
-=======
     return this.resume(
       sessionId,
       resumeThoughtLevel,
@@ -121,21 +75,15 @@ export class ColdSessionResumeCoordinator {
       persistedMessages,
       onActivated,
     );
->>>>>>> upstream
   }
 
   private async resume(
     sessionId: string,
     resumeThoughtLevel?: string,
     workspace?: ZCodeWorkspaceRef,
-<<<<<<< ours
-    additionalDirectories?: readonly string[],
-||||||| base
-=======
     additionalDirectories?: string[],
     persistedMessages?: MessageWithParts[],
     onActivated?: (outcome: Extract<ColdSessionResumeOutcome, { status: "resumed" }>) => void,
->>>>>>> upstream
   ): Promise<MessageWithParts[] | undefined> {
     const resume = this.host.resumePersistedSession;
     if (!resume) {
@@ -147,13 +95,6 @@ export class ColdSessionResumeCoordinator {
     }
     let outcome: ColdSessionResumeOutcome;
     try {
-<<<<<<< ours
-      outcome = await resume.call(this.host, sessionId, resumeThoughtLevel, workspace, additionalDirectories);
-||||||| base
-      outcome = workspace
-        ? await resume.call(this.host, sessionId, resumeThoughtLevel, workspace)
-        : await resume.call(this.host, sessionId, resumeThoughtLevel);
-=======
       outcome = await resume.call(
         this.host,
         sessionId,
@@ -162,7 +103,6 @@ export class ColdSessionResumeCoordinator {
         additionalDirectories,
         persistedMessages,
       );
->>>>>>> upstream
     } catch (error) {
       this.host.onError?.("v4.subscribe.resume", error, {
         phase: "resumePersistedSession",

@@ -1,15 +1,7 @@
 {
   "name": "computer-use",
-<<<<<<< ours
   "version": "0.6.3",
   "description": "Computer Use: drive desktop applications with mouse, keyboard, and UI element control.",
-||||||| base
-  "version": "0.6.4",
-  "description": "Computer Use: automate desktop apps with mouse, keyboard, and UI element control.",
-=======
-  "version": "0.6.6",
-  "description": "Computer Use: automate desktop apps with mouse, keyboard, and UI element control.",
->>>>>>> upstream
   "author": {
     "name": "Z.ai"
   },

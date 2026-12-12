@@ -602,17 +602,11 @@ export class ConversationProjectionStore {
       topic: this.topic,
     });
     this.connectInFlight += 1;
-<<<<<<< ours
-    this.setState({ status: "connecting" });
-||||||| base
-    this.setState({ status: "connecting", rendererTiming: this.sessionOpenRendererTiming });
-=======
     this.setState({
       status: "connecting",
       projectionReady: false,
       rendererTiming: this.sessionOpenRendererTiming,
     });
->>>>>>> upstream
     try {
       const sessionId = parseConversationTopic(this.topic);
       if (sessionId && this.transport.getSessionLifecycle) {

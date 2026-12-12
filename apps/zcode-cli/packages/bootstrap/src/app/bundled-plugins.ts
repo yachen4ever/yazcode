@@ -600,99 +600,7 @@ async function resolveFilesystemPluginRoot(
   return undefined;
 }
 
-<<<<<<< ours
-function collectFilesystemPluginFiles(
-  rootPath: string,
-  definition: OfficialPluginDefinition,
-): OfficialPluginSeedFile[] {
-  const files: OfficialPluginSeedFile[] = [];
-  const allowedTopLevelPaths = new Set([
-    ...includedTopLevelPaths,
-    ...(definition.runtimeTopLevelPaths ?? []),
-  ]);
-  for (const sourcePath of walkFiles(
-    rootPath,
-    allowedTopLevelPaths,
-    new Set(definition.runtimeSubtrees ?? []),
-  )) {
-    const relativePath = toPosixPath(sourcePath.slice(rootPath.length + 1));
-    if (!shouldIncludePluginFile(relativePath, allowedTopLevelPaths)) continue;
-    const bytes = readFileSync(sourcePath);
-    files.push({
-      mode: modeForSeedFile(relativePath, statSync(sourcePath).mode),
-      path: relativePath,
-      sha256: hashBytes(bytes),
-      sourcePath,
-    });
-  }
-  return files.sort((left, right) => left.path.localeCompare(right.path));
-}
-
-function* walkFiles(
-  directory: string,
-  allowedTopLevelPaths: ReadonlySet<string>,
-  allowedSubtrees: ReadonlySet<string>,
-  relativeDirectory = "",
-): Generator<string> {
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    const relativePath = relativeDirectory ? `${relativeDirectory}/${entry.name}` : entry.name;
-    if (shouldSkipDirectory(entry.name, relativePath, allowedTopLevelPaths, allowedSubtrees)) {
-      continue;
-    }
-    const fullPath = join(directory, entry.name);
-    if (entry.isDirectory()) {
-      yield* walkFiles(fullPath, allowedTopLevelPaths, allowedSubtrees, relativePath);
-      continue;
-    }
-    if (entry.isFile()) yield fullPath;
-  }
-}
-
-function readSeedFileBytes(
-||||||| base
-function collectFilesystemPluginFiles(
-  rootPath: string,
-  definition: OfficialPluginDefinition,
-): OfficialPluginSeedFile[] {
-  const files: OfficialPluginSeedFile[] = [];
-  const allowedTopLevelPaths = new Set([
-    ...includedTopLevelPaths,
-    ...(definition.runtimeTopLevelPaths ?? []),
-  ]);
-  for (const sourcePath of walkFiles(rootPath, allowedTopLevelPaths)) {
-    const relativePath = toPosixPath(sourcePath.slice(rootPath.length + 1));
-    if (!shouldIncludePluginFile(relativePath, allowedTopLevelPaths)) continue;
-    const bytes = readFileSync(sourcePath);
-    files.push({
-      mode: modeForSeedFile(relativePath, statSync(sourcePath).mode),
-      path: relativePath,
-      sha256: hashBytes(bytes),
-      sourcePath,
-    });
-  }
-  return files.sort((left, right) => left.path.localeCompare(right.path));
-}
-
-function* walkFiles(
-  directory: string,
-  allowedTopLevelPaths: ReadonlySet<string>,
-  depth = 0,
-): Generator<string> {
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    if (shouldSkipDirectory(entry.name, depth, allowedTopLevelPaths)) continue;
-    const fullPath = join(directory, entry.name);
-    if (entry.isDirectory()) {
-      yield* walkFiles(fullPath, allowedTopLevelPaths, depth + 1);
-      continue;
-    }
-    if (entry.isFile()) yield fullPath;
-  }
-}
-
-function readSeedFileBytes(
-=======
 async function readSeedFileBytes(
->>>>>>> upstream
   source: OfficialPluginSeedSource,
   plugin: OfficialPluginSeedPluginSource,
   file: OfficialPluginSeedFile,
@@ -763,18 +671,10 @@ async function readSeedPluginDescription(
   }
 }
 
-<<<<<<< ours
-function isSeedCurrent(targetRoot: string, plugin: OfficialPluginSeedPluginSource): boolean {
-  // 修复：标记只证明曾发布过这个版本，磁盘清理或损坏丢失必需库时仍需重新 seed。
-  if (!isSeedUsable(targetRoot, plugin.definition)) return false;
-||||||| base
-function isSeedCurrent(targetRoot: string, plugin: OfficialPluginSeedPluginSource): boolean {
-=======
 async function isSeedCurrent(
   targetRoot: string,
   plugin: OfficialPluginSeedPluginSource,
 ): Promise<boolean> {
->>>>>>> upstream
   const markerPath = join(targetRoot, SEED_MARKER_FILE);
   if (!(await pathExists(markerPath))) return false;
   try {
@@ -991,100 +891,6 @@ function officialPluginCacheRoot(
   );
 }
 
-<<<<<<< ours
-/** 内置技能包（bundled-skills.ts）沿同一组候选目录定位，保证两类内置资产在每种运行布局下同进同出。 */
-export function candidateBaseDirs(): string[] {
-  // 修复原因：Electron app-server 运行在 resources/glm/zcode.cjs，官方插件资源也随桌面包
-  // stage 到同级 packages/*-plugin。候选目录必须优先看入口文件目录，避免生产态退回到
-  // monorepo-only 的 __dirname 查找假设。
-  return [entrypointDir(), runtimeDir(), process.cwd()].filter(
-    (dir): dir is string => typeof dir === "string",
-  );
-}
-
-function runtimeDir(): string | undefined {
-  return typeof __dirname === "string" ? __dirname : undefined;
-}
-
-function entrypointDir(): string | undefined {
-  return process.argv[1] ? dirname(process.argv[1]) : undefined;
-}
-
-function shouldSkipDirectory(
-  name: string,
-  relativePath: string,
-  allowedTopLevelPaths: ReadonlySet<string>,
-  allowedSubtrees: ReadonlySet<string>,
-): boolean {
-  if (name === ".turbo" || name === "coverage" || name === ".venv" || name === "__pycache__") {
-    return true;
-  }
-  // 默认裁掉一切 node_modules；只有显式声明的 runtimeSubtrees（如 node-repl-host 的
-  // dist/mcp/node_modules —— 随包分发的 @trycua/cua-driver 原生运行时）与顶层 node_modules
-  //（历史行为）放行，否则首启 seed 会把已打包的 CUA 原生库裁掉。
-  return (
-    name === "node_modules" &&
-    !allowedSubtrees.has(relativePath) &&
-    !(relativePath === name && allowedTopLevelPaths.has(name))
-  );
-}
-
-function shouldIncludePluginFile(
-  relativePath: string,
-  allowedTopLevelPaths: ReadonlySet<string>,
-): boolean {
-  const segments = relativePath.split("/");
-  if (segments.includes(".DS_Store") || segments.some((segment) => segment.endsWith(".pyc"))) {
-    return false;
-  }
-  const [topLevel] = relativePath.split("/");
-  return topLevel !== undefined && allowedTopLevelPaths.has(topLevel);
-}
-
-||||||| base
-/** 内置技能包（bundled-skills.ts）沿同一组候选目录定位，保证两类内置资产在每种运行布局下同进同出。 */
-export function candidateBaseDirs(): string[] {
-  // 修复原因：Electron app-server 运行在 resources/glm/zcode.cjs，官方插件资源也随桌面包
-  // stage 到同级 packages/*-plugin。候选目录必须优先看入口文件目录，避免生产态退回到
-  // monorepo-only 的 __dirname 查找假设。
-  return [entrypointDir(), runtimeDir(), process.cwd()].filter(
-    (dir): dir is string => typeof dir === "string",
-  );
-}
-
-function runtimeDir(): string | undefined {
-  return typeof __dirname === "string" ? __dirname : undefined;
-}
-
-function entrypointDir(): string | undefined {
-  return process.argv[1] ? dirname(process.argv[1]) : undefined;
-}
-
-function shouldSkipDirectory(
-  name: string,
-  depth: number,
-  allowedTopLevelPaths: ReadonlySet<string>,
-): boolean {
-  if (name === ".turbo" || name === "coverage" || name === ".venv" || name === "__pycache__") {
-    return true;
-  }
-  return name === "node_modules" && !(depth === 0 && allowedTopLevelPaths.has(name));
-}
-
-function shouldIncludePluginFile(
-  relativePath: string,
-  allowedTopLevelPaths: ReadonlySet<string>,
-): boolean {
-  const segments = relativePath.split("/");
-  if (segments.includes(".DS_Store") || segments.some((segment) => segment.endsWith(".pyc"))) {
-    return false;
-  }
-  const [topLevel] = relativePath.split("/");
-  return topLevel !== undefined && allowedTopLevelPaths.has(topLevel);
-}
-
-=======
->>>>>>> upstream
 function modeForSeedFile(filePath: string, sourceMode?: number): number {
   if (sourceMode !== undefined && (sourceMode & 0o111) !== 0) return 0o755;
 

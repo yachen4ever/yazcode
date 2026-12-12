@@ -136,24 +136,6 @@ export const WorkspaceHookPendingIndicator = memo(function WorkspaceHookPendingI
 
   const handleDismiss = useCallback(() => {
     if (admission) {
-<<<<<<< ours
-      (() => {
-        workspaceHookPendingDismissStore.dismiss(sessionId, admission.bundleDigest);
-        // Bug 原因：模块级 Set 的写入不属于 React 状态，memo 组件不会重渲染。
-        setDismissRevision((revision) => revision + 1);
-      })();
-||||||| base
-      runUserAction({
-        input: { featureId: "conversation.blocking.hook", action: "dismiss", trigger: "button" },
-        operation: () => {
-          workspaceHookPendingDismissStore.dismiss(sessionId, admission.bundleDigest);
-          // Bug 原因：模块级 Set 的写入不属于 React 状态，memo 组件不会重渲染。
-          setDismissRevision((revision) => revision + 1);
-        },
-        completed: { resultSource: "local_commit" },
-        failureStage: "hook_dismiss",
-      });
-=======
       runUserAction({
         input: { featureId: "conversation.blocking.hook", action: "dismiss", trigger: "button" },
         operation: () => {
@@ -163,7 +145,6 @@ export const WorkspaceHookPendingIndicator = memo(function WorkspaceHookPendingI
         completed: { resultSource: "local_commit" },
         failureStage: "hook_dismiss",
       });
->>>>>>> upstream
     }
   }, [admission, reminderKey]);
 

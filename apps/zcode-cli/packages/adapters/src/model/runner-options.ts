@@ -11,13 +11,7 @@ import type {
   ResolvedAiSdkModel,
 } from "./runner-runtime.js";
 import { createModelRequestAttributionHeaders, type ModelStatusContext } from "./runner-status.js";
-<<<<<<< ours
-import { resolveProviderRequestHeaders } from "./provider-request-headers.js";
-import { findMisplacedSystemPositions } from "./system-message-compat.js";
-||||||| base
-=======
 import { withoutContextOwnedModelHeaders } from "./model-request-headers.js";
->>>>>>> upstream
 
 type ExperimentalIncludeWithResponseBody = {
   requestBody?: boolean;
@@ -59,22 +53,10 @@ function mergeRequestHeaders(
   statusContext: ModelStatusContext,
   logger?: Logger,
 ): Record<string, string> {
-<<<<<<< ours
-  const resolved = resolveProviderRequestHeaders(providerHeaders, statusContext);
-  warnDroppedProtectedProviderHeadersOnce(logger, resolved.droppedProtectedHeaders);
-||||||| base
-=======
   // 通用大小写去重会改变旧归因头的 SDK 合并结果；只剔除调用上下文独占的 query-source 与
   // session-features 静态值。
->>>>>>> upstream
   return {
-<<<<<<< ours
-    ...resolved.headers,
-||||||| base
-    ...providerHeaders,
-=======
     ...withoutContextOwnedModelHeaders(providerHeaders),
->>>>>>> upstream
     ...attributionHeaders,
   };
 }
@@ -117,16 +99,6 @@ export function createGenerateTextOptions(input: {
   }
   return removeUndefined({
     model: input.resolved.model,
-<<<<<<< ours
-    messages: generateMessages,
-||||||| base
-    messages: toAiSdkMessages(input.request.messages, {
-      apiFormat: resolveProviderApiFormat(providerOptions),
-      providerOptions,
-      providerKind: input.resolved.providerKind,
-      inputFormat: input.resolved.properties?.inputFormat,
-    }),
-=======
     messages: toAiSdkMessages(input.request.messages, {
       toolSearchEnabled: input.request.toolSearchEnabled,
       apiFormat: resolveProviderApiFormat(providerOptions),
@@ -134,16 +106,9 @@ export function createGenerateTextOptions(input: {
       providerKind: input.resolved.providerKind,
       inputFormat: input.resolved.properties?.inputFormat,
     }),
->>>>>>> upstream
     tools: toAiSdkTools(input.request.tools, {
-<<<<<<< ours
-      providerKind: input.resolved.providerKind ?? "(missing)",
-||||||| base
-      providerKind: input.resolved.providerKind,
-=======
       toolSearchEnabled: input.request.toolSearchEnabled,
       providerKind: input.resolved.providerKind,
->>>>>>> upstream
       modelId: input.resolved.modelId,
       requiresMfjsToolSchema: input.resolved.properties.requiresMfjsToolSchema,
       supportsNativeWebSearch: input.resolved.properties.supportsNativeWebSearch,
@@ -212,16 +177,6 @@ export function createStreamTextOptions(input: {
   }
   return removeUndefined({
     model: input.resolved.model,
-<<<<<<< ours
-    messages: streamMessages,
-||||||| base
-    messages: toAiSdkMessages(input.request.messages, {
-      apiFormat: resolveProviderApiFormat(providerOptions),
-      providerOptions,
-      providerKind: input.resolved.providerKind,
-      inputFormat: input.resolved.properties?.inputFormat,
-    }),
-=======
     messages: toAiSdkMessages(input.request.messages, {
       toolSearchEnabled: input.request.toolSearchEnabled,
       apiFormat: resolveProviderApiFormat(providerOptions),
@@ -229,16 +184,9 @@ export function createStreamTextOptions(input: {
       providerKind: input.resolved.providerKind,
       inputFormat: input.resolved.properties?.inputFormat,
     }),
->>>>>>> upstream
     tools: toAiSdkTools(input.request.tools, {
-<<<<<<< ours
-      providerKind: input.resolved.providerKind ?? "(missing)",
-||||||| base
-      providerKind: input.resolved.providerKind,
-=======
       toolSearchEnabled: input.request.toolSearchEnabled,
       providerKind: input.resolved.providerKind,
->>>>>>> upstream
       modelId: input.resolved.modelId,
       requiresMfjsToolSchema: input.resolved.properties.requiresMfjsToolSchema,
       supportsNativeWebSearch: input.resolved.properties.supportsNativeWebSearch,

@@ -264,18 +264,6 @@ export function createQuickPickCommands({
     });
   }
 
-<<<<<<< ours
-||||||| base
-  commands.push({
-    id: "product-docs",
-    sectionId: "app",
-    titleId: "quickPick.command.productDocs",
-    icon: "book",
-    keywords: ["docs", "documentation", "product docs", "文档", "产品文档"],
-    run: handlers.openProductDocs,
-  });
-
-=======
   if (handlers.reloadExtensions) {
     commands.push({
       id: "reload-extensions",
@@ -307,7 +295,6 @@ export function createQuickPickCommands({
     run: handlers.openProductDocs,
   });
 
->>>>>>> upstream
   if (isLoggedIn && handlers.logout) {
     commands.push({
       id: "logout",

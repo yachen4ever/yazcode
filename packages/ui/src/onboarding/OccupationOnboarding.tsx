@@ -72,14 +72,8 @@ export function OccupationOnboarding({
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
   const [error, setError] = useState(false);
-<<<<<<< ours
-  const [, setDismissed] = useState(false);
-||||||| base
-  const [dismissed, setDismissed] = useState(false);
-=======
   const [dismissed, setDismissed] = useState(false);
   const loadDeviceMid = useCallback(() => platform.getDeviceId(), [platform]);
->>>>>>> upstream
   const [needsOnboarding, markOnboarded] = useOnboardingTrigger({
     onboardingRecord,
     userId,
@@ -93,18 +87,12 @@ export function OccupationOnboarding({
     setStep(0);
     setDismissed(true);
     setRequested(false);
-<<<<<<< ours
-  }, [intl, setRequested]);
-||||||| base
-  }, [captureEnd, intl, setRequested]);
-=======
     if (onboardingRecord) {
       void onboardingRecord.dismissOnboarding(platform.getDeviceId()).catch((cause: unknown) => {
         logger.warn("[occupation-onboarding] 写入关闭决策失败", { error: String(cause) });
       });
     }
   }, [captureEnd, intl, onboardingRecord, platform, setRequested]);
->>>>>>> upstream
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (

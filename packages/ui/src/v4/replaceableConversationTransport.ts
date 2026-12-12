@@ -156,23 +156,10 @@ export class ReplaceableConversationTransport implements ConversationTransport {
   }
 
   sendCommand(
-<<<<<<< ours
-    envelope: Parameters<ConversationTransport["sendCommand"]>[0],
-    projectContext?: Parameters<ConversationTransport["sendCommand"]>[1],
-||||||| base
-    envelope: Parameters<ConversationTransport["sendCommand"]>[0],
-=======
     ...params: Parameters<ConversationTransport["sendCommand"]>
->>>>>>> upstream
   ): ReturnType<ConversationTransport["sendCommand"]> {
-<<<<<<< ours
-    return this.current.sendCommand(envelope, projectContext);
-||||||| base
-    return this.current.sendCommand(envelope);
-=======
     // Bug 原因：旧代理只转发 envelope，丢失 projectId，远端任务因而被预留成空归属。
     return this.current.sendCommand(...params);
->>>>>>> upstream
   }
 
   queryCommands(

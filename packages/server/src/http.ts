@@ -196,14 +196,8 @@ function createServerInfo(options: HttpServerOptions): ServerRemoteInfo {
     capabilities: {
       desktopContinuous: true,
       websocketRpc: true,
-<<<<<<< ours
-||||||| base
-      processResourceTelemetry: true,
-=======
       ...(options.virtualProjects ? { virtualProjects: true } : {}),
       processResourceTelemetry: true,
-      remoteConversationTelemetry: true,
->>>>>>> upstream
     },
   });
 }

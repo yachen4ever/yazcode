@@ -193,21 +193,11 @@ type ZCodeSessionRecordParams = (
 ) & { taskType?: SessionTaskType };
 
 interface SessionStartupPreferences {
-<<<<<<< ours
-  /**
-   * 记忆提供方三态。`memoryEnabled` 是 session 级派生值（内置层是否启用），
-   * 只在 local 档位为 true；openviking 档位内置层完全不跑。
-   */
-  memoryProvider: "disable" | "local" | "openviking";
-||||||| base
-  memoryEnabled: boolean;
-=======
   /** 只接受当前 Host 的能力响应；旧 Host 和独立 app-server 缺省关闭。 */
   appControlEnabled?: boolean;
   additionalDirectories?: readonly string[];
   subagentRuntimeConfigEnabled?: boolean;
   memoryEnabled: boolean;
->>>>>>> upstream
   modelContextBudgetStrategy: ZCodeModelContextBudgetStrategy;
   nativeSearchEnhancementsEnabled: boolean;
   toolSearchMode: AppToolSearchMode;
@@ -3738,15 +3728,9 @@ async function resolveSessionStartupPreferences(
   if (source.kind === "inherit") {
     const inheritedShellSelection = source.parent.app.runtime.getSessionShellSelection();
     return {
-<<<<<<< ours
-      memoryProvider: source.parent.memoryEnabled ? "local" : "disable",
-||||||| base
-      memoryEnabled: source.parent.memoryEnabled,
-=======
       appControlEnabled: source.parent.appControlEnabled === true,
       memoryEnabled: source.parent.memoryEnabled,
       subagentRuntimeConfigEnabled: source.parent.subagentRuntimeConfigEnabled,
->>>>>>> upstream
       modelContextBudgetStrategy: DEFAULT_ZCODE_MODEL_CONTEXT_BUDGET_STRATEGY,
       nativeSearchEnhancementsEnabled: source.parent.nativeSearchEnhancementsEnabled,
       toolSearchMode: source.parent.toolSearchMode,
@@ -3769,16 +3753,10 @@ async function resolveSessionStartupPreferences(
     runtimePreferences.askUserQuestionAutoResolutionEnabled,
   );
   return {
-<<<<<<< ours
-    memoryProvider: runtimePreferences.memoryProvider ?? "disable",
-||||||| base
-    memoryEnabled: runtimePreferences.memoryEnabled,
-=======
     appControlEnabled: runtimePreferences.appControlEnabled === true,
     additionalDirectories: runtimePreferences.additionalDirectories,
     subagentRuntimeConfigEnabled: runtimePreferences.subagentRuntimeConfigEnabled,
     memoryEnabled: runtimePreferences.memoryEnabled,
->>>>>>> upstream
     modelContextBudgetStrategy: DEFAULT_ZCODE_MODEL_CONTEXT_BUDGET_STRATEGY,
     nativeSearchEnhancementsEnabled: runtimePreferences.nativeSearchEnhancementsEnabled,
     toolSearchMode: runtimePreferences.toolSearchMode,
@@ -4040,14 +4018,8 @@ async function createRecord(
     appControlEnabled: startupPreferences.appControlEnabled === true,
     createdAt: now,
     eventStore,
-<<<<<<< ours
-    memoryEnabled: startupPreferences.memoryProvider === "local",
-||||||| base
-    memoryEnabled: startupPreferences.memoryEnabled,
-=======
     memoryEnabled: startupPreferences.memoryEnabled,
     subagentRuntimeConfigEnabled: startupPreferences.subagentRuntimeConfigEnabled,
->>>>>>> upstream
     modelContextBudgetStrategy: startupPreferences.modelContextBudgetStrategy,
     nativeSearchEnhancementsEnabled: startupPreferences.nativeSearchEnhancementsEnabled,
     toolSearchMode: startupPreferences.toolSearchMode,

@@ -262,24 +262,10 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       cliStorageRoot,
       resolveZCodeRuntimeEnv(options.env ?? process.env) === "development",
     );
-<<<<<<< ours
-    const zcodeSubagentProfileOutcome = await loadZCodeAgentProfiles({
-      logger,
-      storageRoot,
-      workingDirectory,
-      // 多目录项目附加目录（信任边界白名单）：仅 subagents 发现消费。
-      additionalDirectories: options.runtimeConfig?.additionalDirectories,
-||||||| base
-    const zcodeSubagentProfileOutcome = await loadZCodeAgentProfiles({
-      logger,
-      storageRoot,
-      workingDirectory,
-=======
     // 初始化与父轮必须使用同一 Host 来源，避免 CLI storage.dir 的另一份定义在首轮消失。
     const hostSubagentSnapshot = await options.readSubagentRuntimeConfig?.({
       signal: new AbortController().signal,
       traceContext,
->>>>>>> upstream
     });
     const zcodeSubagentProfileOutcome = hostSubagentSnapshot
       ? subagentProfilesFromSnapshot(hostSubagentSnapshot)
@@ -1018,10 +1004,6 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       currentSelection: () => getRuntime().getSessionModelSelection(),
     });
     runtime = new AgentRuntime(sessionId, runtimeConfig, {
-<<<<<<< ours
-||||||| base
-      agentTelemetry: modelTelemetry.agentExecution,
-=======
       mcpConfigurationSource,
       ...(options.readSubagentRuntimeConfig
         ? {
@@ -1059,7 +1041,6 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
           }
         : {}),
       agentTelemetry: modelTelemetry.agentExecution,
->>>>>>> upstream
       // 主代理的模型请求过治理器的 observer：立即放行，但让治理器看见它的 429 / 成功。
       modelRequestAdmission: workflowConcurrencyGovernor.observer(),
       // 主代理的 subagent 不是 observer：和 workflow run 一样排队、看冷却，同一父会话共用一条队列。
@@ -1079,57 +1060,11 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       pdfDocumentPort,
       artifactStore,
       contextSourcePort:
-<<<<<<< ours
-        options.contextSourcePort ??
-        createNodeContextSourceAdapter({
-          env: options.env,
-          // 多目录项目附加目录（信任边界白名单）：仅 env-info 展示。
-          additionalDirectories: options.runtimeConfig?.additionalDirectories,
-        }),
-||||||| base
-        options.contextSourcePort ?? createNodeContextSourceAdapter({ env: options.env }),
-=======
         options.contextSourcePort ?? createNodeContextSourceAdapter({ env: options.env }),
       // 会话的 skill 端口读进程级实时目录：插件启停、新建删除 skill 在下一次普通请求生效。
->>>>>>> upstream
       skillPort:
         configResult.config.features.skill && configResult.config.skills.enabled
-<<<<<<< ours
-          ? (options.skillPort ??
-            createNodeSkillAdapter({
-              extraRoots: configResult.config.skills.roots,
-              // 多目录项目附加目录（信任边界白名单）：仅 skills 发现消费。
-              additionalDirectories: options.runtimeConfig?.additionalDirectories,
-              extraResolvedRoots: [
-                ...filterVisualizeSkillRoots(pluginOutcome.skillRoots, options.includeVisualize),
-                ...bundledSkillRoots,
-              ],
-              disabledPaths: [
-                ...collectDisabledPaths(configResult.config.skillOverrides),
-                // 动态工作流关闭时不提供 dynamic-workflows 技能：
-                // 十个工具都不在场，再让模型读到「怎么写工作流脚本」只会诱导它去调不存在的工具。
-                ...(runtimeConfig.dynamicWorkflowEnabled === false
-                  ? collectDynamicWorkflowDisabledSkillPaths(bundledSkillRoots)
-                  : []),
-              ],
-            }))
-||||||| base
-          ? (options.skillPort ??
-            createNodeSkillAdapter({
-              extraRoots: configResult.config.skills.roots,
-              extraResolvedRoots: [...pluginOutcome.skillRoots, ...bundledSkillRoots],
-              disabledPaths: [
-                ...collectDisabledPaths(configResult.config.skillOverrides),
-                // 动态工作流关闭时不提供 dynamic-workflows 技能：
-                // 十个工具都不在场，再让模型读到「怎么写工作流脚本」只会诱导它去调不存在的工具。
-                ...(runtimeConfig.dynamicWorkflowEnabled === false
-                  ? collectDynamicWorkflowDisabledSkillPaths(bundledSkillRoots)
-                  : []),
-              ],
-            }))
-=======
           ? (options.skillPort ?? catalogSkillPort)
->>>>>>> upstream
           : undefined,
       mcpPort,
       mcpToolCatalogPort: options.mcpToolCatalogPort,
@@ -1554,15 +1489,6 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
             await closeSession?.();
           }
         } finally {
-<<<<<<< ours
-          providerModelRuntime?.dispose();
-||||||| base
-          try {
-            providerModelRuntime?.dispose();
-          } finally {
-            await modelTelemetry.shutdown();
-          }
-=======
           try {
             providerModelRuntime?.dispose();
           } finally {
@@ -1576,7 +1502,6 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
               });
             }
           }
->>>>>>> upstream
         }
       },
       ...workflowFacade,

@@ -9,14 +9,11 @@ license: Apache-2.0. See LICENSE.txt
 
 # PDF - Document Production Workbench
 
-<<<<<<< ours
 <!-- Modified by ZCode: routing cross-reference for the ops/companion skill split (26.1.0). -->
 
 > **Scope note (added by this fork):** this skill covers *creating and producing* documents. For operations on **existing** files — form filling, merging/splitting, extraction, tracked revisions, data cleanup — use the companion skill instead (`pdf-ops` / `docx-redline` / `xlsx-ops` respectively).
 
 
-||||||| base
-=======
 ## LibreOffice preflight
 
 Before the first Python command, if neither `zcode-python` nor a system Python is available, follow [Python setup](env_setup/setup.md#python-interpreter-selection). On desktop, report that preinstalled Python is not ready or is disabled and let the user choose waiting, enabling it, or system installation. The same setup guide covers a selected preinstalled interpreter or package installation failure.
@@ -26,7 +23,6 @@ The [launcher contract](../../scripts/README.md) defines managed/system lookup, 
 
 Poppler (`pdftoppm`, `pdftotext`, `pdfimages`, `pdfinfo`) and `qpdf` keep their usual names; on desktop the preinstalled versions come first on PATH. If `ZCODE_PREINSTALLED_TOOLS_AVAILABLE` is set and one of them is not found (including pdf2image reporting that Poppler is not installed), stop before installing anything. Explain: “预装版本未就绪或已关闭，请在 帮助 → 预装工具 中查看” (the preinstalled version is not ready or is disabled; check **Help → Preinstalled tools**). Let the user choose waiting for it (or enabling it there), or continuing the original way: install it per the existing instructions, or use another method this skill already describes for the same step (for example pypdf or pdfplumber). Without that variable, keep the existing guidance.
 
->>>>>>> upstream
 ## Quick Setup
 
 ```bash

@@ -16,32 +16,8 @@ export function createHelpMenuActionHandlers({
 }): HelpMenuActionHandlers {
   return {
     openIssueReport: async () => {
-<<<<<<< ours
       // 审计版：问题反馈直接指向本仓库 Issues，不再打开官方反馈弹窗。
       platform.openExternal(YAZCODE_ISSUES_URL);
-||||||| base
-      openSubmit({
-        type: "bug",
-        module: "其它",
-        severity: "P2-中",
-        includeLogs: false,
-        screenshots: [],
-      });
-    },
-    openProductDocs: () => {
-      platform.openExternal(ZCODE_PRODUCT_DOCS_URL);
-=======
-      openSubmit({
-        type: "bug",
-        module: "其它",
-        severity: "P2-中",
-        includeLogs: true,
-        screenshots: [],
-      });
-    },
-    openProductDocs: () => {
-      platform.openExternal(ZCODE_PRODUCT_DOCS_URL);
->>>>>>> upstream
     },
     exportLogs: () => {
       void runExportLogsAction(platform, intl);

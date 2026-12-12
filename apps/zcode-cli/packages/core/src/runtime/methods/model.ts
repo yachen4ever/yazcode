@@ -1,8 +1,8 @@
 import { beginLocalTurnPreparation } from "@zcode/contracts";
 import { runWithModelInvocationContext, traceContextToLogContext } from "../deps.js";
-<<<<<<< ours
 import type {
   ModelReasoningContentBlock,
+  ModelTextContentBlock,
   ModelToolCall,
   ModelUsage,
   ToolCallId,
@@ -16,17 +16,6 @@ import {
   loadNoVisionModelCache,
   messagesContainImageBlocks,
 } from "../helpers/vision-fallback.js";
-||||||| base
-import type { ModelReasoningContentBlock, ModelToolCall, ModelUsage, ToolCallId } from "../deps.js";
-=======
-import type {
-  ModelReasoningContentBlock,
-  ModelTextContentBlock,
-  ModelToolCall,
-  ModelUsage,
-  ToolCallId,
-} from "../deps.js";
->>>>>>> upstream
 import {
   buildSuspiciousEmptyDiagnostics,
   createContentFilteredModelResultError,

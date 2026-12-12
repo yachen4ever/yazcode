@@ -1765,13 +1765,8 @@ export function createConversationV4Gateway(
       sessionId,
       resumeThoughtLevel,
       workspace?: ZCodeWorkspaceRef,
-<<<<<<< ours
-      additionalDirectories?: readonly string[],
-||||||| base
-=======
       additionalDirectories?: string[],
       persistedMessages?: MessageWithParts[],
->>>>>>> upstream
     ) => {
       const existingRecord = context.sessions.get(sessionId);
       let activated: Awaited<ReturnType<typeof activateSessionRuntime>> | undefined;
@@ -1810,37 +1805,8 @@ export function createConversationV4Gateway(
         });
         return { status: "notFound" };
       }
-<<<<<<< ours
-      const activated = await activateSessionForResume(
-        context,
-        {
-          sessionId,
-          // session.path 可能是规范化后的执行 cwd，不能覆盖当前 attachment
-          // 已知的 workspace 身份。旧 session 没有 attachment 上下文时仍走原有持久化回退。
-          ...(workspace ? { workspace } : {}),
-          ...(resumeThoughtLevel ? { thoughtLevel: resumeThoughtLevel } : {}),
-          // 多目录项目附加目录（docs/specs/multi-root-projects.md 信任边界白名单）：
-          // host 已按任务行固化值重解析，随冷恢复进入 record/runtime 装配。
-          ...(additionalDirectories?.length ? { additionalDirectories: [...additionalDirectories] } : {}),
-        },
-        { reusePersistedMessages: true },
-      );
-||||||| base
-      const activated = await activateSessionForResume(
-        context,
-        {
-          sessionId,
-          // session.path 可能是规范化后的执行 cwd，不能覆盖当前 attachment
-          // 已知的 workspace 身份。旧 session 没有 attachment 上下文时仍走原有持久化回退。
-          ...(workspace ? { workspace } : {}),
-          ...(resumeThoughtLevel ? { thoughtLevel: resumeThoughtLevel } : {}),
-        },
-        { reusePersistedMessages: true },
-      );
-=======
       const record = activated?.record ?? context.sessions.get(sessionId);
       if (!record) throw new Error("Session runtime unavailable after initialization");
->>>>>>> upstream
       return {
         status: "resumed",
         persistedMessages: activated?.persistedMessages,

@@ -1,12 +1,3 @@
-<<<<<<< ours
-||||||| base
-import { CodingPlanEntryButton } from "@/settings/CodingPlanEntryButton.js";
-=======
-import { resolveRequestSecurityErrorMessageId } from "@/request-security-edition/errors.js";
-import { getRemoteConnectionFailureCode } from "@/lib/remoteWorkspaceServiceError.js";
-import { formatRemoteConnectionError } from "@/lib/remoteConnectionPresentation.js";
-import { CodingPlanEntryButton } from "@/settings/CodingPlanEntryButton.js";
->>>>>>> upstream
 /**
  * ChatErrorBanner — 错误提示组件
  *
@@ -22,16 +13,8 @@ import {
   TID_CHAT_ERROR_DETAILS_BUTTON,
   TID_CHAT_ERROR_BANNER,
   TID_CHAT_ERROR_HOOK_ICON,
-<<<<<<< ours
 } from "@zcode/shared";
 import { AnchorIcon, CopyIcon, InfoIcon, SettingsIcon, X } from "lucide-react";
-||||||| base
-} from "@zcode/shared";
-import { AnchorIcon, CopyIcon, InfoIcon, RocketIcon, SettingsIcon, X } from "lucide-react";
-=======
-} from "@zcode/shared/test-ids";
-import { AnchorIcon, InfoIcon, RocketIcon, SettingsIcon, X } from "lucide-react";
->>>>>>> upstream
 import { useZCodeIntl } from "./i18n/IntlProvider.js";
 import type { IntlInstance } from "./i18n/IntlProvider.js";
 import { Button } from "./components/ui/button.js";
@@ -331,41 +314,6 @@ export function ChatErrorBanner({
 
         {modelConfigMissing ? (
           <>
-<<<<<<< ours
-||||||| base
-            <CodingPlanEntryButton
-              type="button"
-              variant="default"
-              size="sm"
-              onClick={onOpenUpgrade}
-              className={cn(
-                actionButtonClassName,
-                "button-gradient gap-1.5 text-white hover:bg-transparent hover:opacity-90 dark:bg-[#484A58] dark:hover:bg-[#484A58]",
-              )}
-              aria-label={intl.formatMessage({
-                id: "chat.quota.action.upgrade",
-              })}
-            >
-              <RocketIcon className="size-3.5" />
-              {intl.formatMessage({ id: "chat.quota.action.upgrade" })}
-            </CodingPlanEntryButton>
-=======
-            {onOpenUpgrade ? (
-              <CodingPlanEntryButton
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={onOpenUpgrade}
-                className={cn(actionButtonClassName, "gap-1.5")}
-                aria-label={intl.formatMessage({
-                  id: "chat.quota.action.upgrade",
-                })}
-              >
-                <RocketIcon className="size-3.5" />
-                {intl.formatMessage({ id: "chat.quota.action.upgrade" })}
-              </CodingPlanEntryButton>
-            ) : null}
->>>>>>> upstream
             <Button
               type="button"
               variant="secondary"

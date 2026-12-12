@@ -100,11 +100,6 @@ export {
 } from "./lib/uiFontSize.js";
 export { generateMobileDeviceFingerprint, setStreamClientId } from "./lib/streamClientId.js";
 export { GlobalDatabaseStartupLoading } from "./root/GlobalDatabaseStartupLoading.js";
-<<<<<<< ours
-||||||| base
-
-export { LocalTtftObserver, setLocalTtftObserver } from "@/v4/telemetry/localTtftObserver.js";
-=======
 
 export { LocalTtftObserver, setLocalTtftObserver } from "@/v4/telemetry/local-ttft/contract.js";
 export {
@@ -112,4 +107,3 @@ export {
   readPendingTaskDraft,
   readComposerWorkspaceScope,
 } from "@/v4/composer/composerDraftStore.js";
->>>>>>> upstream

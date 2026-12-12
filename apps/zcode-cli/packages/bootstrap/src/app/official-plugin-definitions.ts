@@ -93,39 +93,6 @@ function cuaNativePackage(platform: string, arch: string): string {
   return `@trycua/cua-driver-${platform}-${arch}${suffix}`;
 }
 
-<<<<<<< ours
-function cuaRuntimeRequiredPaths(platform: string, arch: string): string[] {
-  const native = cuaNativePackage(platform, arch);
-  const library =
-    platform === "win32"
-      ? "cua_driver_sdk.dll"
-      : platform === "darwin"
-        ? "libcua_driver_sdk.dylib"
-        : "libcua_driver_sdk.so";
-  return [
-    ...[
-      "@trycua/cua-driver/package.json",
-      "@trycua/cua-driver/dist/index.js",
-      "@trycua/cua-driver/dist/native/node-runtime.js",
-      "@ubjs/core/package.json",
-      "@ubjs/core/dist/esm/index.js",
-      "@ubjs/node/package.json",
-      "@ubjs/node/typescript/dist/resolve-lib.js",
-      `${native}/package.json`,
-      `${native}/${library}`,
-      `${native}/cua_driver_node_runtime.node`,
-      `${native}/node-runtime-NOTICE.md`,
-    ].map((path) => `${CUA_RUNTIME_MODULES_PATH}/${path}`),
-  ];
-}
-
-export const OFFICIAL_NODE_REPL_HOST_REQUIRED_SEED_PATHS = [
-  "dist/mcp/server.js",
-  ...cuaRuntimeRequiredPaths(process.platform, process.arch),
-] as const;
-||||||| base
-export const OFFICIAL_NODE_REPL_HOST_REQUIRED_SEED_PATHS = ["dist/mcp/server.js"] as const;
-=======
 export const OFFICIAL_NODE_REPL_HOST_REQUIRED_SEED_PATHS = ["dist/mcp/server.js"] as const;
 const NODE_REPL_HOST_BUILD_IDENTITY_PATH = "dist/build-identity.json";
 
@@ -145,7 +112,6 @@ export const OFFICIAL_OFFICE_VIEWER_RUNTIME_PATHS = [
   "dist/ui/assets.json",
   "dist/ui/panel.html",
 ] as const;
->>>>>>> upstream
 
 export const OFFICIAL_BROWSER_USE_REQUIRED_SEED_PATHS = [
   "docs/api.json",
@@ -210,17 +176,8 @@ export const OFFICIAL_DESIGN_REQUIRED_SEED_PATHS = [
 
 export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = [
   {
-<<<<<<< ours
-    // Gen UI P1：会话内联可视化的产出指导技能（vendored 自上游 visualize-plugin 0.1.0，
-    // Apache-2.0，含 d3/lucide/floating-ui vendored 资产与 LICENSE）。普通终端入口由
-    // visualize-skill-gate 过滤（无内联视图宿主），仅 stdio 协议入口加载。
-    defaultEnabled: true,
-||||||| base
-    defaultEnabled: true,
-=======
     // 交互视图默认关闭，避免默认注入固定上下文；旧开关由配置迁移关闭一次。
     defaultEnabled: false,
->>>>>>> upstream
     listing: {
       author: ZAI_AUTHOR,
       category: "productivity",
@@ -522,25 +479,6 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
     version: "0.2.0",
   },
   {
-<<<<<<< ours
-    // 产品决策（YazCode 私有构建，2026-10-06 起默认开启）：@zcode/zcode-cua 已随包携带
-    // 真实现（axiom-desu 移植的 @trycua/cua-driver，v1.0.4 起），不再是 fail-closed 占位，
-    // 上游「默认关闭防占位技能露出」的理由不再成立。上游若也接入真运行时，可同样回到默认开启，
-    // 届时需同步 plugin-marketplaces.ts 的 DEFAULT_ENABLED 名单（与 definitions 的
-    // defaultEnabled 机械对照）与输入框入口 hidden 默认值的联动语义。
-    // 判定式是 enabledPlugins[id] ?? defaultEnabled：曾在设置页手动关过的用户已落盘
-    // 显式 false，不受本次默认值变更影响。
-    defaultEnabled: true,
-||||||| base
-    // 产品决策：电脑控制回退为默认关闭，需用户在设置页显式开启。
-    // 因此这里不声明 defaultEnabled——computer-use 携带 MCP server 与系统 Helper 依赖，
-    // 默认开启意味着每个新用户首启即注入整套工具集并拉起 Helper。
-    // 「defaultEnabled 仅限内容型插件」的旧约定随之恢复完整。
-    // 判定式是 enabledPlugins[id] ?? defaultEnabled：曾在设置页手动开过的用户已落盘
-    // 显式 true，不受本次默认值变更影响。改回默认开启时，需同步
-    // packages/shared/src/plugin-marketplaces.ts 的名单（bootstrap 单测机械对照两者）、
-    // isZCodeCuaInternalFeatureEnabled（打包层默认 true）与输入框入口 hidden 默认值的联动语义。
-=======
     // 设计工作流（HTML 设计稿、交互原型、HTML 演示稿）。纯内容型，默认关闭；用户可启用、可停用、不可卸载。
     // 版本与 package.json / 两份 plugin.json / sea-official-plugin-assets.mjs 同步 bump。
     listing: {
@@ -576,7 +514,6 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
     // 显式 true，不受本次默认值变更影响。改回默认开启时，需同步
     // packages/shared/src/plugin-marketplaces.ts 的名单（bootstrap 单测机械对照两者）、
     // isZCodeCuaInternalFeatureEnabled（打包层默认 true）与输入框入口 hidden 默认值的联动语义。
->>>>>>> upstream
     name: "computer-use",
     hostMcpServerNames: ["node_repl"],
     // 用户露出名统一为「Computer Use / 电脑控制」。包名与 producer workspace 包仍保持 zcode-cua，

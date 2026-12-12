@@ -20,24 +20,10 @@ import { recordModelUsageFact } from "./usage-observability.js";
 import { createRuntimeModel } from "./runtime-model.js";
 import { normalizeStreamError } from "../helpers/index.js";
 import { auxiliaryModelOptions } from "../../model/auxiliary-model-options.js";
-<<<<<<< ours
-import { ModelRetryBudget } from "@zcode/contracts";
-||||||| base
-=======
 import { INPUT_PREDICTION_QUERY_SOURCE } from "./input-prediction-sidecar.js";
->>>>>>> upstream
 
 const WORKSPACE_GENERATE_TEXT_TIMEOUT_MS = 60_000;
-<<<<<<< ours
-const CONNECTIVITY_PROBE_MAX_OUTPUT_TOKENS = 1;
-// 探测专属上限：黑洞/挂起 URL 在该窗口被截断，与 UI 侧 probeProviderConnectivity
-// 的 10s 兜底对齐；正常端点毫秒级完成，不受影响（issue #12 实测正常档 31ms）。
-const CONNECTIVITY_PROBE_TIMEOUT_MS = 10_000;
-||||||| base
-const CONNECTIVITY_PROBE_MAX_OUTPUT_TOKENS = 1;
-=======
 const CONNECTIVITY_PROBE_MAX_OUTPUT_TOKENS = 512;
->>>>>>> upstream
 // 探测请求使用固定最小 prompt，避免多余推理开销；不可改写角色、文本或混入会话历史。
 const CONNECTIVITY_PROBE_SYSTEM = "You are ZCode connectivity probe.";
 const CONNECTIVITY_PROBE_USER = "hi";
@@ -108,14 +94,7 @@ export async function testModelConnectivity(
     {
       metadata: traceContextToLogContext(traceContext),
       modelCall: { operation: "workspace_generate_text" },
-<<<<<<< ours
-      modelRetryBudget: ModelRetryBudget.Single,
-      statusSink: this.createModelStatusSink(traceContext, []),
-||||||| base
-      statusSink: this.createModelStatusSink(traceContext, []),
-=======
       statusSink,
->>>>>>> upstream
       traceContext,
       refreshRuntimeHeadersBeforeAttempt: createRefreshRuntimeHeadersBeforeModelAttempt(this, {
         abortSignal,

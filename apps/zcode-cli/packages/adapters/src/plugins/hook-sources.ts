@@ -10,21 +10,7 @@ import {
 } from "./helpers.js";
 import type { LoadedPlugin } from "./types.js";
 
-<<<<<<< ours
-const STANDARD_HOOKS_PATH = join("hooks", "hooks.json");
-/**
- * Codex 插件规范把 hooks 放在插件根 `hooks.json`；ZCodium 原实现只探测
- * `hooks/hooks.json`，Codex 布局的 hooks 会被静默丢弃。
- * 仅在标准位置缺席时读取根文件：多生态插件可能同时维护两份、内容按生态定制
- * （例如钩子命令里的变量前缀不同），ZCodium 的运行时语义对齐 Claude 语境，
- * 以 `hooks/hooks.json` 为准，避免两份 hook 同时触发。
- */
-const CODEX_HOOKS_PATH = "hooks.json";
-||||||| base
-const STANDARD_HOOKS_PATH = join("hooks", "hooks.json");
-=======
 export const STANDARD_HOOKS_PATH = join("hooks", "hooks.json");
->>>>>>> upstream
 
 const SUPPORTED_HOOK_EVENTS = new Set<string>(Object.values(HookEventNameValue));
 
@@ -47,40 +33,18 @@ export async function listPluginHookSources(input: {
   const standardHooksPath = join(input.loaded.rootPath, STANDARD_HOOKS_PATH);
   const codexHooksPath = join(input.loaded.rootPath, CODEX_HOOKS_PATH);
 
-<<<<<<< ours
-  // 优先 ZCode/Claude 约定的 hooks/hooks.json；缺席时回退到 Codex 的根 hooks.json。
-  let primaryHooksPath: string | undefined;
-  if (fileExists(standardHooksPath)) {
-    primaryHooksPath = standardHooksPath;
-  } else if (fileExists(codexHooksPath)) {
-    primaryHooksPath = codexHooksPath;
-  }
-
-  if (primaryHooksPath) {
-    const source = loadPluginHookSource({
-||||||| base
-  if (fileExists(standardHooksPath)) {
-    const source = loadPluginHookSource({
-=======
   if (
     await (input.loaded.materials?.fileExists(standardHooksPath) ??
       fileExistsAsync(standardHooksPath))
   ) {
     const source = await loadPluginHookSource({
->>>>>>> upstream
       diagnostics: input.diagnostics,
       loaded: input.loaded,
       path: primaryHooksPath,
     });
     if (source) {
       sources.push(source);
-<<<<<<< ours
-      loadedHookPaths.add(realpathOrSelf(primaryHooksPath));
-||||||| base
-      loadedHookPaths.add(realpathOrSelf(standardHooksPath));
-=======
       loadedHookPaths.add(await realpathOrSelf(standardHooksPath));
->>>>>>> upstream
     }
   }
 

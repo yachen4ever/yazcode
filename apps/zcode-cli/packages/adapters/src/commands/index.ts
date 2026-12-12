@@ -214,15 +214,7 @@ export class NodeCustomCommandAdapter implements CustomCommandPort {
       disableNonInteractive: parseBoolean(parsed.values["disable-noninteractive"]),
       frontmatterKeys: parsed.keys,
       model: parseScalar(parsed.values.model),
-<<<<<<< ours
-      name,
-      // 多目录项目附加目录来源标注（namespace = basename(附加目录)）。
-      ...(root.namespace ? { namespace: root.namespace } : {}),
-||||||| base
-      name,
-=======
       name: root.namespace ? `${root.namespace.toLowerCase()}/${name}` : name,
->>>>>>> upstream
       path,
       plugin: root.plugin,
       rootPath: root.path,

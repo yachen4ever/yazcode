@@ -14,13 +14,8 @@ import {
   type PermissionService,
 } from "@zcode/core";
 import {
-<<<<<<< ours
-||||||| base
-  type AgentExecutionTelemetryPort,
-=======
   type AgentExecutionTelemetryPort,
   type BrowserControlPort,
->>>>>>> upstream
   type ContextSourcePort,
   type FileSystemPort,
   type HttpClientPort,
@@ -272,31 +267,7 @@ function createRuntimeDeps(
     ...deps.runtime.createChildClientPorts(clientPortsContext),
     permissionService: deps.permissionService,
     sessionStore: deps.sessionStore,
-<<<<<<< ours
-    skillPort:
-      deps.configResult.config.features.skill && deps.configResult.config.skills.enabled
-        ? (deps.appOptions.skillPort ??
-          createNodeSkillAdapter({
-            extraRoots: deps.configResult.config.skills.roots,
-            // 脚本 workflow child runtime 不能绕过用户禁用的 SKILL.md 路径。
-            disabledPaths: collectDisabledPaths(deps.configResult.config.skillOverrides),
-            // 派生运行时继承父 runtimeConfig 的附加目录（信任边界白名单内的发现点）。
-            additionalDirectories: deps.runtimeConfig.additionalDirectories,
-          }))
-        : undefined,
-||||||| base
-    skillPort:
-      deps.configResult.config.features.skill && deps.configResult.config.skills.enabled
-        ? (deps.appOptions.skillPort ??
-          createNodeSkillAdapter({
-            extraRoots: deps.configResult.config.skills.roots,
-            // 脚本 workflow child runtime 不能绕过用户禁用的 SKILL.md 路径。
-            disabledPaths: collectDisabledPaths(deps.configResult.config.skillOverrides),
-          }))
-        : undefined,
-=======
     skillPort: createWorkflowChildSkillPort(deps),
->>>>>>> upstream
     traceContext,
   };
 }

@@ -145,46 +145,6 @@ function throwForErrorDiagnostic(diagnostics: ZCodePluginDiagnostic[]): void {
   }
 }
 
-<<<<<<< ours
-export const usePluginManagementStore = create<PluginManagementState>((set, get) => ({
-  workspacePath: null,
-  workspaceIdentity: null,
-  configScope: null,
-  plugins: [],
-  marketplaces: [],
-  marketplaceAvailabilityKnown: false,
-  officialMarketplaceEnabled: true,
-  availablePlugins: [],
-  installedPlugins: [],
-  restorableBuiltins: [],
-  diagnostics: [],
-  loading: false,
-  error: null,
-  lastFailedPluginId: null,
-  togglingPluginId: null,
-  operationId: null,
-  operationVersion: 0,
-  describeCache: {},
-||||||| base
-export const usePluginManagementStore = create<PluginManagementState>((set, get) => ({
-  workspacePath: null,
-  workspaceIdentity: null,
-  configScope: null,
-  plugins: [],
-  marketplaces: [],
-  marketplaceAvailabilityKnown: false,
-  availablePlugins: [],
-  installedPlugins: [],
-  restorableBuiltins: [],
-  diagnostics: [],
-  loading: false,
-  error: null,
-  lastFailedPluginId: null,
-  togglingPluginId: null,
-  operationId: null,
-  operationVersion: 0,
-  describeCache: {},
-=======
 export const createPluginManagementStore = (initialService?: IPluginManagementService) => {
   let lastService = initialService;
   return create<PluginManagementState>((set, get) => ({
@@ -206,7 +166,6 @@ export const createPluginManagementStore = (initialService?: IPluginManagementSe
     activeOperations: [],
     operationVersion: 0,
     describeCache: {},
->>>>>>> upstream
 
     async initialize({
       workspacePath,

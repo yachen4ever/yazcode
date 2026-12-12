@@ -45,29 +45,11 @@ import {
 import { resolveWorkbenchNewTaskTarget } from "@/conversation-workspace-target/workbenchTarget.js";
 import type { WorkbenchNewTaskTarget } from "@/conversation-workspace-target/workbenchTarget.js";
 import { useWorkbenchGroupStore } from "@/v4/workbenchGroupStore.js";
-<<<<<<< ours
-import { persistV4ComposerDraft, V4_DRAFT_SCOPE_ROOT } from "@/v4/composer/composerDraftStore.js";
-import { resolveProjectForWorkspacePath } from "@/lib/projectPresentation.js";
-import { useProjectStore } from "@/store/projectStore.js";
-
-interface OpenRemoteConnectionPreference {
-  preferredKind?: RemoteTarget["kind"];
-  preferredWslDistro?: string;
-}
-||||||| base
-import { persistV4ComposerDraft, V4_DRAFT_SCOPE_ROOT } from "@/v4/composer/composerDraftStore.js";
-
-interface OpenRemoteConnectionPreference {
-  preferredKind?: RemoteTarget["kind"];
-  preferredWslDistro?: string;
-}
-=======
 import {
   persistV4ComposerDraft,
   readV4ComposerDraft,
   V4_DRAFT_SCOPE_ROOT,
 } from "@/v4/composer/composerDraftStore.js";
->>>>>>> upstream
 
 /** 新任务落点：identity 缺省一律归一化为 null，供只读校验、focus/addTab 统一消费。 */
 export interface NewTaskTargetResolution {
@@ -244,29 +226,11 @@ export function useRootWorkspaceActions({
             .draftFocusVersion,
           options.initialComposerDraft,
         );
-<<<<<<< ours
-      if (initialPrompt) {
-        // insert request 被首个 composer 消费后会清空；如果随后因 pane/config
-        // 切换 remount，新 composer 会从空的 __draft__ 恢复并覆盖预填。先写草稿事实源，
-        // 再发即时插入请求：当前 composer 立即可见，后续 remount 也恢复同一文本。
-        // P3d 草稿隔离：workspace 命中项目时预填写入项目段键（与 composer 读取同一
-        // 派生口径）；项目读模型未就绪时不带项目段，最坏情况是预填不被项目键恢复
-        // （正文仍经 composerTextInsert 即时插入，降级可接受）。
-        const projects = useProjectStore.getState().projects;
-        const draftProjectId =
-          resolveProjectForWorkspacePath(projects, newTaskTarget.workspacePath)?.projectId ?? null;
-||||||| base
-      if (initialPrompt) {
-        // insert request 被首个 composer 消费后会清空；如果随后因 pane/config
-        // 切换 remount，新 composer 会从空的 __draft__ 恢复并覆盖预填。先写草稿事实源，
-        // 再发即时插入请求：当前 composer 立即可见，后续 remount 也恢复同一文本。
-=======
       }
       // 项目草稿只由接收目录的 Root 初始化；mention 的尾空格属于编辑内容。
       const initialPrompt = options?.initialPrompt;
       if (initialPrompt?.trim()) {
         const mention = options?.initialPromptMention;
->>>>>>> upstream
         persistV4ComposerDraft(
           workspacePath,
           workspaceIdentity,
@@ -277,12 +241,7 @@ export function useRootWorkspaceActions({
             taskGroupId,
             ...(mention ? { mention } : {}),
           },
-<<<<<<< ours
-          draftProjectId,
-||||||| base
-=======
           scope,
->>>>>>> upstream
         );
         useZCodeSessionStore
           .getState()

@@ -50,24 +50,10 @@ export function toAiSdkMessages(
   // 拒绝中段 system（"System message must be at the beginning"），归一前移不改变信息。
   // anthropic 协议的 system 由 SDK 抽为顶层参数，且中段 system 承载 cache boundary 语义，不归一。
   const normalizedMessages =
-<<<<<<< ours
-    options.providerKind === "anthropic"
-      ? messages
-      : normalizeOpenAiCompatibleSystemMessages(messages);
-  const shouldStripOpenAiResponsesStoredReasoning =
-    shouldStripStoredReasoningForOpenAiResponsesStatelessReplay(options);
-||||||| base
-    options.providerKind === "openai-compatible"
-      ? normalizeOpenAiCompatibleSystemMessages(messages)
-      : messages;
-  const shouldStripOpenAiResponsesStoredReasoning =
-    shouldStripStoredReasoningForOpenAiResponsesStatelessReplay(options);
-=======
     options.providerKind === "openai-compatible"
       ? normalizeOpenAiCompatibleSystemMessages(messages)
       : messages;
   const isOpenAiResponsesStatelessReplay = isOpenAiResponsesStatelessReplayBoundary(options);
->>>>>>> upstream
 
   const transformedMessages: AiSdkModelMessage[] = [];
   let pendingToolMediaParts: Extract<AiSdkUserContent, unknown[]> = [];

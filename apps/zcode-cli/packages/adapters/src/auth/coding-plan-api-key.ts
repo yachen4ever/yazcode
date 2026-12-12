@@ -1,13 +1,3 @@
-<<<<<<< ours
-import { assertOfficialServiceAvailable } from "@zcode/shared";
-import type { HttpClientPort, HttpClientRunOptions, TraceContext } from "@zcode/contracts";
-import { resolveBigModelApiOrigin } from "@zcode/shared";
-
-||||||| base
-import type { HttpClientPort, HttpClientRunOptions, TraceContext } from "@zcode/contracts";
-import { resolveBigModelApiOrigin } from "@zcode/shared";
-
-=======
 import { AsyncLocalStorage } from "node:async_hooks";
 import {
   isHttpClientPortError,
@@ -16,6 +6,7 @@ import {
   type TraceContext,
 } from "@zcode/contracts";
 import {
+  assertOfficialServiceAvailable,
   ProjectAccessTokenClient,
   ProjectAccessTokenError,
   ProjectAccessTokenHttpStatusError,
@@ -29,7 +20,6 @@ import { ZaiBusinessTokenCache, type ZaiBusinessToken } from "./zai-business-tok
 const BUSINESS_AUTH_MAX_ATTEMPTS = 2;
 const SINGLE_ATTEMPT = 1;
 const PROJECT_TOKEN_REQUEST_TIMEOUT_MS = 15_000;
->>>>>>> upstream
 const ZAI_API_HOST = "https://api.z.ai";
 export type CodingPlanFamily = "bigmodel" | "zai";
 export interface CodingPlanApiKeyResolverOptions {
@@ -68,60 +58,6 @@ export class CodingPlanApiKeyError extends Error {
 export function createCodingPlanApiKeyResolver(
   options: CodingPlanApiKeyResolverOptions,
 ): CodingPlanApiKeyResolver {
-<<<<<<< ours
-  return {
-    async resolve(
-      input: ResolveCodingPlanApiKeyInput,
-      runOptions?: HttpClientRunOptions,
-    ): Promise<string> {
-    // 审计版不连接官方服务：必须在凭证读取与网络请求前短路。
-    assertOfficialServiceAvailable("codingPlan");
-
-      const accessToken = input.accessToken.trim();
-      if (!accessToken) {
-        throw new CodingPlanApiKeyError("OAuth access token is required.");
-      }
-
-      if (input.family === "bigmodel") {
-        return resolveBizApiKey(
-          {
-            authorization: accessToken,
-            host: resolveBigModelApiOrigin(process.env),
-            httpClient: options.httpClient,
-            trace: options.trace,
-          },
-          runOptions,
-        );
-      }
-
-      const bizToken = await resolveZaiBizToken(options, accessToken, runOptions);
-      return resolveBizApiKey(
-||||||| base
-  return {
-    async resolve(
-      input: ResolveCodingPlanApiKeyInput,
-      runOptions?: HttpClientRunOptions,
-    ): Promise<string> {
-      const accessToken = input.accessToken.trim();
-      if (!accessToken) {
-        throw new CodingPlanApiKeyError("OAuth access token is required.");
-      }
-
-      if (input.family === "bigmodel") {
-        return resolveBizApiKey(
-          {
-            authorization: accessToken,
-            host: resolveBigModelApiOrigin(process.env),
-            httpClient: options.httpClient,
-            trace: options.trace,
-          },
-          runOptions,
-        );
-      }
-
-      const bizToken = await resolveZaiBizToken(options, accessToken, runOptions);
-      return resolveBizApiKey(
-=======
   const execution = new AsyncLocalStorage<{
     context?: HttpClientRunOptions["context"];
     trace?: TraceContext;
@@ -137,7 +73,6 @@ export function createCodingPlanApiKeyResolver(
   const request = async (url: string, init: RequestInit) => {
     const response = await options.httpClient
       .request(
->>>>>>> upstream
         {
           url,
           method: init.method === "POST" ? "POST" : "GET",
@@ -256,8 +191,10 @@ export function createCodingPlanApiKeyResolver(
   const resolveForCaller = (
     input: ResolveCodingPlanApiKeyInput,
     runOptions?: HttpClientRunOptions,
-  ) =>
-    waitForProjectToken(
+  ) => {
+    // 审计版不连接官方服务：必须在凭证读取与网络请求前短路。
+    assertOfficialServiceAvailable("codingPlan");
+    return waitForProjectToken(
       () =>
         execution.run(
           {
@@ -271,6 +208,7 @@ export function createCodingPlanApiKeyResolver(
         ),
       runOptions?.signal,
     );
+  };
   return {
     resolveMaterial: resolveForCaller,
     async resolve(input, runOptions) {

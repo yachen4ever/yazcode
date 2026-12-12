@@ -4,15 +4,8 @@ import { createNodeSkillAdapter } from "@zcode/adapters/skills";
 import type { Logger, SkillContent, SkillDiagnostic, SkillLoadOutcome } from "@zcode/contracts";
 import { resolveBundledSkillRoots } from "./app/bundled-skills.js";
 import { getCliStorageRoot } from "./app/paths.js";
-<<<<<<< ours
-import { filterVisualizeSkillRoots } from "./app/visualize-skill-gate.js";
-import { resolveZCodePlugins } from "./plugins.js";
-||||||| base
-import { resolveZCodePlugins } from "./plugins.js";
-=======
 import { filterVisualizeSkillRoots } from "./app/visualize-skill-gate.js";
 import { resolveZCodePlugins, type ResolveZCodePluginsOptions } from "./plugins.js";
->>>>>>> upstream
 import { collectDisabledPaths } from "./skill-command-overrides.js";
 
 export interface ListZCodeSkillsOptions {

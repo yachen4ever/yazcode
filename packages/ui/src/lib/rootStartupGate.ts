@@ -47,22 +47,12 @@ export function shouldShowRootStartupLoading(
   return Boolean(state.isDesktop) && !state.welcomeScreenOpen && shouldBlockRootRender(state);
 }
 
-<<<<<<< ours
-export function shouldEnableProviderAvailabilityLoginEntryGuard(): boolean {
-  // 智谱账号体系移除后，"未登录且无可用模型则强制欢迎屏"的启动门禁失去前提；
-  // 无 Provider 时应用直接可用，用户从模型设置自行添加。
-  return false;
-||||||| base
-export function shouldEnableProviderAvailabilityLoginEntryGuard(): boolean {
-  return true;
-=======
 export function shouldEnableProviderAvailabilityLoginEntryGuard(
   state: ProviderAvailabilityLoginEntryGuardState,
 ): boolean {
   // 修复原因：手机 Web 远控只 attachment 到桌面已有 host，不能用本地空 provider
   // 快照触发登录页，否则断连/home-only 首页会被 WelcomeScreen 覆盖。
   return !state.isWebRemoteControlRoot;
->>>>>>> upstream
 }
 
 export function shouldResolveProviderStartupState(

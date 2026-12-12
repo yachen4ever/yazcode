@@ -1141,47 +1141,6 @@ export function ModelProviderSection({
       presetLoading={presetLoading}
       customLoading={customLoading}
       onRefresh={() => {
-<<<<<<< ours
-        // 手动刷新失败须可见（26.5.4 增补批 ③a，spec docs/specs/model-provider-section-a11y.md §2）：
-        // 成功静默（列表变化即反馈），失败 toast；后台流维持 logger 不打扰。
-        void refreshModelProviderSection({
-          refresh,
-          // 手动刷新设置页时也要同时刷新 Z.ai / BigModel Team Plan 快照；
-          // 原来只刷新 BigModel，Z.ai Team Plan 购买或订阅变化后会继续显示旧项目。
-          refreshTeamPlanProducts: refreshAuthenticatedEnterpriseProducts,
-        }).then((ok) => {
-          if (!ok) {
-            toast(intl.formatMessage({ id: "settings.modelProvider.refreshFailed" }));
-          }
-        });
-        // 连通性复核（26.5.5 发现 1，spec §3）：refresh 只重读本地设置视图、
-        // 从不产生网络失败——「刷新=重测端点连接」的用户预期由探测承接。
-        // 失败集驱动绿点「最近连接失败」标注 + 失败 toast；全部成功静默。
-        void probeProviderConnectivity({
-          providers: modelProvidersRef.current,
-          probe: testModelConnectivity,
-        })
-          .then((failedProviderIds) => {
-            setConnectivityFailedProviderIds(failedProviderIds);
-            if (failedProviderIds.size > 0) {
-              toast(intl.formatMessage({ id: "settings.modelProvider.connectivityCheckFailed" }));
-            }
-          })
-          .catch((error) => {
-            logger.error("[ModelProviderSection] 连通性复核编排失败", {
-              error: error instanceof Error ? error.message : String(error),
-            });
-          });
-        refreshCodingPlanEntitlements();
-||||||| base
-        void refreshModelProviderSection({
-          refresh,
-          // 手动刷新设置页时也要同时刷新 Z.ai / BigModel Team Plan 快照；
-          // 原来只刷新 BigModel，Z.ai Team Plan 购买或订阅变化后会继续显示旧项目。
-          refreshTeamPlanProducts: refreshAuthenticatedEnterpriseProducts,
-        });
-        refreshCodingPlanEntitlements();
-=======
         void (async () => {
           try {
             await oauthService.refreshAccountProfile();
@@ -1201,7 +1160,6 @@ export function ModelProviderSection({
             name: error instanceof Error ? error.name : "unknown",
           }),
         );
->>>>>>> upstream
       }}
       unreachableProviderIds={connectivityFailedProviderIds}
       addProviderLabel={intl.formatMessage({ id: "settings.modelProvider.addProviderAction" })}

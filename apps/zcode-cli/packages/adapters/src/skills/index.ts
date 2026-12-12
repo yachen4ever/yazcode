@@ -204,12 +204,7 @@ export class NodeSkillAdapter implements SkillPort {
       description,
       whenToUse: parseScalar(parsed.values.when_to_use),
       ...pluginAlias,
-<<<<<<< ours
-      ...namespaceAlias,
-||||||| base
-=======
       ...(root.namespace ? { qualifiedName: `${root.namespace}/${name}` } : {}),
->>>>>>> upstream
       path,
       directory: dirname(path),
       rootPath: root.path,

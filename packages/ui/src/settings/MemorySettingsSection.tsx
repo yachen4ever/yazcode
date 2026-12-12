@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-<<<<<<< ours
 import {
   type IMemoryService,
   type OpenVikingVerifyResult,
@@ -20,37 +19,6 @@ import {
   SelectValue,
 } from "@/components/ui/select.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
-||||||| base
-import { type IMemoryService, type ProjectMemoryWorkspaceSummary } from "@zcode/services";
-import { TID_SETTINGS_MEMORY_SWITCH } from "@zcode/shared/test-ids";
-import { runUserAction, runUserActionAsync } from "@/lib/userActionTelemetry.js";
-import { Switch } from "@/components/ui/switch.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
-=======
-import type {
-  IMemoryService,
-  IServiceAccessor,
-  ProjectMemoryWorkspaceSummary,
-} from "@zcode/services";
-import { Alert, AlertDescription } from "@/components/ui/alert.js";
-import { Button } from "@/components/ui/button.js";
-import { ServiceProvider } from "@/hooks/useServices.js";
-import { useBaseWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
-import { useSettings, updateSettingsAndRefreshSnapshot } from "@/hooks/useSettingService.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
-import { runUserAction, runUserActionAsync } from "@/lib/userActionTelemetry.js";
-import { logger } from "@/logger.js";
-import {
-  SettingsScopeBlockedNotice,
-  resolveSettingsScopeBlock,
-  useSettingsScope,
-  type SettingsScopeDevice,
-} from "@/settings-scope/index.js";
-import { PluginScopeMenu } from "@/settings/PluginScopeMenu.js";
-
-import { TID_SETTINGS_MEMORY_SWITCH } from "@zcode/shared/test-ids";
-import { Switch } from "@/components/ui/switch.js";
->>>>>>> upstream
 import {
   resolveDisplayedMemoryProvider,
   shouldDeferMemoryProviderPersistence,
@@ -259,17 +227,10 @@ export function MemorySettingsSection({
   memoryProvider,
   openvikingConnection,
   memoryService,
-<<<<<<< ours
   onMemoryProviderChange,
   onVerifyConnection,
   onActivate,
   onUninstall,
-||||||| base
-  onMemoryEnabledChange,
-=======
-  onMemoryEnabledChange,
-  disabled = false,
->>>>>>> upstream
   projectMemoryViewerAvailable,
   remoteDevice = false,
   workspaceDisplayNames = [],
@@ -277,17 +238,10 @@ export function MemorySettingsSection({
   memoryProvider: MemoryProvider;
   openvikingConnection?: OpenVikingConnection;
   memoryService: MemoryCatalogService;
-<<<<<<< ours
   onMemoryProviderChange: (provider: MemoryProvider) => Promise<void>;
   onVerifyConnection: (params: { url: string; userKey: string }) => Promise<OpenVikingVerifyResult>;
   onActivate: (params: { url: string; userKey: string }) => Promise<void>;
   onUninstall: () => Promise<void>;
-||||||| base
-  onMemoryEnabledChange: (enabled: boolean) => Promise<void>;
-=======
-  onMemoryEnabledChange: (enabled: boolean) => Promise<void>;
-  disabled?: boolean;
->>>>>>> upstream
   projectMemoryViewerAvailable: boolean;
   remoteDevice?: boolean;
   workspaceDisplayNames?: readonly string[];
@@ -503,31 +457,10 @@ export function MemorySettingsSection({
             id: "settings.memory.providerDescription",
           })}
           control={
-<<<<<<< ours
             <Select
               value={displayedProvider}
               onValueChange={(value) => {
                 handleProviderChange(value as MemoryProvider);
-||||||| base
-            <Switch
-              aria-label={intl.formatMessage({
-                id: "settings.memory.workspaceMemory",
-              })}
-              checked={memoryEnabled}
-              data-testid={TID_SETTINGS_MEMORY_SWITCH}
-              onCheckedChange={(checked) => {
-                void onMemoryEnabledChange(checked);
-=======
-            <Switch
-              aria-label={intl.formatMessage({
-                id: "settings.memory.workspaceMemory",
-              })}
-              checked={memoryEnabled}
-              disabled={disabled}
-              data-testid={TID_SETTINGS_MEMORY_SWITCH}
-              onCheckedChange={(checked) => {
-                void onMemoryEnabledChange(checked);
->>>>>>> upstream
               }}
             >
               <SelectTrigger

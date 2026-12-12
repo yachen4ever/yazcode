@@ -204,12 +204,7 @@ export function MentionPlugin({
     intl.formatMessage({ id: "chat.mention.files.empty" }),
     intl.formatMessage({ id: "chat.mention.files.title" }),
     fileDefaultPreviewLimit,
-<<<<<<< ours
-    additionalFileRoots,
-||||||| base
-=======
     { sessionId, projectId: draftProjectId },
->>>>>>> upstream
   );
   const whiteboardResult = useWhiteboardMentionProvider(
     workspacePath,

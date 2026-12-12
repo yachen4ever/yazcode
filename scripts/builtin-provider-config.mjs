@@ -61,7 +61,6 @@ export async function resolveBuiltinProviderBuildEnvironment({
   return normalized;
 }
 
-<<<<<<< ours
 /** @param {{root?: string, env?: Record<string, string | undefined>, ciContext?: boolean}} options */
 export async function loadBuiltinProviderConfig({
   root = repositoryRoot,
@@ -80,14 +79,6 @@ export async function loadBuiltinProviderConfig({
     allowPublishInjection: isPublishInjectionTrusted(ciContext),
   });
   env = await loadEndpointEnv({ root, env });
-||||||| base
-/** @param {{root?: string, env?: Record<string, string | undefined>}} options */
-export async function loadBuiltinProviderConfig({ root = repositoryRoot, env = process.env } = {}) {
-  env = await loadEndpointEnv({ root, env });
-=======
-/** @param {{root?: string, env?: Record<string, string | undefined>}} options */
-export async function loadBuiltinProviderConfig({ root = repositoryRoot, env = process.env } = {}) {
->>>>>>> upstream
   const environment = await resolveBuiltinProviderBuildEnvironment({ root, env });
   const filename = environment === "production" ? "zcode-builtin.json" : "zcode-builtin.test.json";
   const sourcePath = resolve(root, "config/provider", filename);

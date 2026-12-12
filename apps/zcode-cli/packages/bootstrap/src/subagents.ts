@@ -22,17 +22,7 @@ interface LoadZCodeAgentProfilesInput {
   logger?: Logger;
   storageRoot: string;
   workingDirectory: string;
-<<<<<<< ours
-  /**
-   * 多目录项目附加目录（docs/specs/multi-root-projects.md 信任边界白名单）：
-   * 仅 subagents 发现消费——每目录追加 `.zcode/agents` project 根，
-   * 来自附加目录的 profile 名做 `<basename>:<name>` 前缀（与插件 agent 同机制）。
-   */
   additionalDirectories?: readonly string[];
-||||||| base
-=======
-  additionalDirectories?: readonly string[];
->>>>>>> upstream
 }
 
 interface LoadZCodeAgentProfilesResult {
@@ -63,33 +53,9 @@ export async function loadZCodeAgentProfiles(
 ): Promise<LoadZCodeAgentProfilesResult> {
   const migration = await migrateUserSubagentMarkdown(join(input.storageRoot, "agents"));
   await migrateSubagentStateFile(join(input.storageRoot, "v2", "agents-state.json"));
-<<<<<<< ours
-  const workingDirectory = input.workingDirectory;
-  // 多目录项目附加目录（信任边界白名单）：project 作用域根，namespace = basename(目录)，
-  // profile 名做前缀限定来源；permissionMode 剥离与 cwd 项目根同款生效（sanitizeProjectAgentProfile）。
-  const additionalRoots = (input.additionalDirectories ?? [])
-    .map((directory) => directory.trim())
-    .filter((directory) => directory.length > 0)
-    .map((directory) => ({
-      path: join(directory, ".zcode", "agents"),
-      source: "project" as const,
-      namespace: additionalDirectoryNamespace(directory),
-    }))
-    // cwd 自身已在下方 project root 覆盖，不重复注册。
-    .filter((root) => root.path !== join(workingDirectory, ".zcode", "agents"));
-  const roots: Array<{ path: string; source: "user" | "project"; namespace?: string }> = [
-    { path: join(input.storageRoot, "agents"), source: "user" },
-    { path: join(workingDirectory, ".zcode", "agents"), source: "project" },
-    ...additionalRoots,
-||||||| base
-  const roots = [
-    { path: join(input.storageRoot, "agents"), source: "user" as const },
-    { path: join(input.workingDirectory, ".zcode", "agents"), source: "project" as const },
-=======
   const roots: Array<{ path: string; source: "user" | "project"; namespace?: string }> = [
     { path: join(input.storageRoot, "agents"), source: "user" as const },
     { path: join(input.workingDirectory, ".zcode", "agents"), source: "project" as const },
->>>>>>> upstream
   ];
   for (const directory of new Set(
     (input.additionalDirectories ?? []).map((path) => resolve(path)),
@@ -114,82 +80,6 @@ export async function loadZCodeAgentProfiles(
       error: String(failure.error),
     });
   }
-<<<<<<< ours
-  const agentState = readAgentState(input.storageRoot);
-  const profiles: AgentProfile[] = [];
-
-  for (const root of roots) {
-    for (const filePath of listMarkdownFiles(root.path)) {
-      const content = readFileSync(filePath, "utf8");
-      const result = parseAgentProfileFromMarkdown({
-        content,
-        path: filePath,
-        source: root.source,
-      });
-      if (result.diagnostic) {
-        diagnostics.push(result.diagnostic);
-        input.logger?.warn("Agent profile diagnostic", {
-          code: result.diagnostic.code,
-          message: result.diagnostic.message,
-          module: "bootstrap.subagents",
-          path: filePath,
-        });
-      }
-      if (result.profile) {
-        const baseProfile = sanitizeProjectAgentProfile(result.profile);
-        // 附加目录来源的 profile 以 `<namespace>:<name>` 限定（与插件 agent 同机制）；
-        // cwd/用户 profile 保持原名，同名冲突时原名（cwd）可辨地优先。
-        const profile = root.namespace
-          ? { ...baseProfile, name: `${root.namespace}:${baseProfile.name}` }
-          : baseProfile;
-        if (isDisabledUserProfile(profile, agentState.disabledAgentIds)) {
-          continue;
-        }
-        profiles.push(profile);
-      }
-    }
-  }
-
-  input.logger?.debug("Agent profiles loaded", {
-    diagnosticCount: diagnostics.length,
-    module: "bootstrap.subagents",
-    profileCount: profiles.length,
-||||||| base
-  const agentState = readAgentState(input.storageRoot);
-  const profiles: AgentProfile[] = [];
-
-  for (const root of roots) {
-    for (const filePath of listMarkdownFiles(root.path)) {
-      const content = readFileSync(filePath, "utf8");
-      const result = parseAgentProfileFromMarkdown({
-        content,
-        path: filePath,
-        source: root.source,
-      });
-      if (result.diagnostic) {
-        diagnostics.push(result.diagnostic);
-        input.logger?.warn("Agent profile diagnostic", {
-          code: result.diagnostic.code,
-          message: result.diagnostic.message,
-          module: "bootstrap.subagents",
-          path: filePath,
-        });
-      }
-      if (result.profile) {
-        const profile = sanitizeProjectAgentProfile(result.profile);
-        if (isDisabledUserProfile(profile, agentState.disabledAgentIds)) {
-          continue;
-        }
-        profiles.push(profile);
-      }
-    }
-  }
-
-  input.logger?.debug("Agent profiles loaded", {
-    diagnosticCount: diagnostics.length,
-    module: "bootstrap.subagents",
-    profileCount: profiles.length,
-=======
   const agentState = await readAgentState(input.storageRoot);
   const documents = (
     await Promise.all(
@@ -208,7 +98,6 @@ export async function loadZCodeAgentProfiles(
   const parsed = parseRuntimeSubagentConfig({
     documents,
     state: { ...agentState, disabledAgentIds: [...agentState.disabledAgentIds] },
->>>>>>> upstream
   });
   for (const diagnostic of parsed.diagnostics)
     input.logger?.warn("Agent profile diagnostic", {

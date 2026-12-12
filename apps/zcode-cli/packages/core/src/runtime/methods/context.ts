@@ -34,15 +34,11 @@ import {
 import type { ReadFileStateEntry } from "../../tool/types.js";
 import type { ResolvedUserInstructions } from "../../context/types.js";
 import { resolveEnabledProjectMemoryRoot } from "../helpers/project-memory.js";
-<<<<<<< ours
 import {
   ensureGenUiOutputDirectory,
   resolveGenUiOutputDirectory,
 } from "../helpers/gen-ui-output.js";
-||||||| base
-=======
 import { shouldUseMidConversationSystem } from "../helpers/runtime-provider-request-messages.js";
->>>>>>> upstream
 import { buildContextHistoryEntries } from "./context-history-entries.js";
 import { resolveRuntimeEmbeddedSearchEnabled } from "./embedded-search-branch.js";
 import { getContextSourceShellDisplayName } from "./session-shell-environment.js";
@@ -92,13 +88,9 @@ export async function ensureContextInitialized(
   // Bash cd 之后 workingDirectory 会变化，但 workspaceRoot 仍表示会话初始工作区边界。
   this.workspaceRoot = snapshot.workingDirectory;
   this.contextSourceSnapshot = snapshot;
-<<<<<<< ours
   // Gen UI 输出目录在注入上下文前确保存在；desktop surface 且 env 缺失时静默跳过。
   await ensureGenUiOutputDirectory(this);
-||||||| base
-=======
   this.sessionStartGitPrefetch = true;
->>>>>>> upstream
   this.startMcpStartup(traceContext);
   this.skillLoadOutcome = await this.discoverSkillsForContext(traceContext);
   this.memoryRoot = await this.loadProjectMemoryRoot(traceContext);

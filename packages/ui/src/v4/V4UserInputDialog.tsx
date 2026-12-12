@@ -22,16 +22,6 @@ export function V4UserInputDialog({ model, onSubmit }: V4UserInputDialogProps) {
 
   const handleOption = useCallback(
     (optionId: string) => {
-<<<<<<< ours
-      onSubmit({ optionId });
-||||||| base
-      runUserAction({
-        input: { featureId: "conversation.blocking.user_input", action: "select_option", trigger: "button" },
-        operation: () => onSubmit({ optionId }),
-        completed: { resultSource: "optimistic_projection" },
-        failureStage: "user_input_submit",
-      });
-=======
       runUserAction({
         input: {
           featureId: "conversation.blocking.user_input",
@@ -42,7 +32,6 @@ export function V4UserInputDialog({ model, onSubmit }: V4UserInputDialogProps) {
         completed: { resultSource: "optimistic_projection" },
         failureStage: "user_input_submit",
       });
->>>>>>> upstream
     },
     [onSubmit],
   );

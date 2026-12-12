@@ -85,13 +85,8 @@ export function ConversationDraftSuggestedPromptsContainer({
   workspaceIdentity,
   remoteSessionId,
   onOpenAutomations,
-<<<<<<< ours
-||||||| base
-  isDesktop = false,
-=======
   isDesktop = false,
   isWebRemoteControl = false,
->>>>>>> upstream
 }: Props) {
   const { intl, locale } = useZCodeIntl();
   const platform = usePlatform();

@@ -5,15 +5,7 @@
 // 旧键清理仍归 chatComposerDraftStorage 的 janitor。
 // 语义：scope = sessionId（draft 态 = "__draft__"）；保存 text + editorStateJson，外部预填在
 // Lexical 尚未挂载时额外保存 mention（保证重挂载不降级为纯文本）。
-<<<<<<< ours
-// P3d：__draft__ scope 的存储键在草稿归属项目时追加 projectId 段（同 cwd 双项目不串）；
-// 正式 session 的后续草稿仍按 workspace + sessionId 存取，不改为按项目存储。
-// mode/modelSelection 与正文同 scope 保存；发送只清内容，显式清理才删除整个 scope。
-||||||| base
-// mode/modelSelection 与正文同 scope 保存；发送只清内容，显式清理才删除整个 scope。
-=======
 // 仅有非空白正文才持久化；mode/modelSelection 随正文保存，删空后删除整个 scope。
->>>>>>> upstream
 // 附件不入草稿（objectUrl/File 不可序列化，localPath 附件重启后归属难校验——
 // 与「v4 composer 不做附件草稿持久化」的裁决一致）。
 import { logger } from "@/logger.js";
@@ -356,27 +348,14 @@ export function readV4ComposerDraft(
   workspacePath: string,
   workspaceIdentity: string | undefined,
   scopeId: string,
-<<<<<<< ours
-  draftProjectId?: string | null,
-||||||| base
-=======
   scope?: ComposerScope,
->>>>>>> upstream
 ): V4ComposerDraft | null {
-<<<<<<< ours
-  const key = getV4ComposerDraftStorageKey(workspacePath, workspaceIdentity, draftProjectId);
-  const draft = readDraftFile(key).scopes[scopeId];
-||||||| base
-  const key = getV4ComposerDraftStorageKey(workspacePath, workspaceIdentity);
-  const draft = readDraftFile(key).scopes[scopeId];
-=======
   const key = draftStorageKey(workspacePath, workspaceIdentity, scopeId, scope);
   if (isComposerEditScopeId(scopeId)) {
     return editScopeDrafts.get(editScopeDraftKey(key, scopeId)) ?? null;
   }
   const file = readDraftFile(key);
   const draft = file.scopes[scopeId];
->>>>>>> upstream
   if (!draft || typeof draft.text !== "string") {
     // 旧记录只有显式项目归属才能认领；未归类历史不能靠最近目录猜测。
     if (!file.legacyClaimed && scopeId === V4_DRAFT_SCOPE_ROOT && scope?.projectId) {
@@ -394,25 +373,14 @@ export function persistV4ComposerDraft(
   workspaceIdentity: string | undefined,
   scopeId: string,
   draft: Omit<V4ComposerDraft, "updatedAt">,
-<<<<<<< ours
-  draftProjectId?: string | null,
-||||||| base
-=======
   scope?: ComposerScope,
->>>>>>> upstream
 ) {
-<<<<<<< ours
-  const key = getV4ComposerDraftStorageKey(workspacePath, workspaceIdentity, draftProjectId);
-||||||| base
-  const key = getV4ComposerDraftStorageKey(workspacePath, workspaceIdentity);
-=======
   const key = draftStorageKey(workspacePath, workspaceIdentity, scopeId, scope);
   if (isComposerEditScopeId(scopeId)) {
     const { projectId: _projectId, taskGroupId: _taskGroupId, ...content } = draft;
     editScopeDrafts.set(editScopeDraftKey(key, scopeId), { ...content, updatedAt: Date.now() });
     return true;
   }
->>>>>>> upstream
   const file = readDraftFile(key);
   const hadDraft = Boolean(file.scopes[scopeId]);
   // 正文/模型各自更新草稿时不能抹掉项目意图；显式新建传 null 才清除项目归属。
@@ -472,26 +440,11 @@ export function clearV4ComposerDraft(
   workspacePath: string,
   workspaceIdentity: string | undefined,
   scopeId: string,
-<<<<<<< ours
-  draftProjectId?: string | null,
-||||||| base
-=======
   scope?: ComposerScope,
->>>>>>> upstream
 ) {
-<<<<<<< ours
-  const key = getV4ComposerDraftStorageKey(workspacePath, workspaceIdentity, draftProjectId);
-  const file = readDraftFile(key);
-  if (!(scopeId in file.scopes)) {
-||||||| base
-  const key = getV4ComposerDraftStorageKey(workspacePath, workspaceIdentity);
-  const file = readDraftFile(key);
-  if (!(scopeId in file.scopes)) {
-=======
   const key = draftStorageKey(workspacePath, workspaceIdentity, scopeId, scope);
   if (isComposerEditScopeId(scopeId)) {
     editScopeDrafts.delete(editScopeDraftKey(key, scopeId));
->>>>>>> upstream
     return true;
   }
   const file = readDraftFile(key);

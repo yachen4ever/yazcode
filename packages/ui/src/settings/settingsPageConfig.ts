@@ -23,13 +23,7 @@ import {
   HardDrive,
   Keyboard,
   FileSearch,
-<<<<<<< ours
   ShieldCheck,
-||||||| base
-=======
-  RefreshCw,
-  User,
->>>>>>> upstream
 } from "lucide-react";
 import { isSettingsSectionEnabled, type SettingsSectionId } from "@/lib/settingsNavigation.js";
 import type { Theme } from "@/useTheme.js";
@@ -85,7 +79,7 @@ const BASE_SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     titleId: "settings.modelProviderTitle",
     groupId: "basics",
   },
-  // 个性化（用户自定义指令）是 Agent 能力组的第一项：编辑 ~/.yazcode/AGENTS.md，
+  // 个性化（用户自定义指令）是 Agent 能力组的第一项：编辑 ~/.zcode/AGENTS.md，
   // 对所有会话生效（spec：docs/ui/settings-personalization.md）。
   {
     id: "personalization",
@@ -198,42 +192,12 @@ const BASE_SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     titleId: "settings.usageTitle",
     groupId: "dataAndStats",
   },
-<<<<<<< ours
   {
     id: "officialServices",
     icon: ShieldCheck,
     titleId: "settings.officialServicesTitle",
     groupId: "dataAndStats",
   },
-||||||| base
-=======
-  // 项目管理排在归档管理之前（docs/superpowers/specs/2026-10-24-project-management.md）。
-  {
-    id: "projects",
-    icon: Folders,
-    titleId: "projectManagement.nav",
-    groupId: "dataAndStats",
-  },
-  {
-    id: "archives",
-    icon: Archive,
-    titleId: "archives.nav",
-    groupId: "dataAndStats",
-  },
-  // 分享管理排在归档管理之后，仅桌面端（docs/conversation-share-v1.md「设置页分享管理」）。
-  {
-    id: "shares",
-    icon: Share2,
-    titleId: "conversationShare.manage.nav",
-    groupId: "dataAndStats",
-  },
-  // 暂时隐藏设置页里的 Migration 入口，只保留页面实现，后续可以直接恢复这一项。
-  // {
-  //   id: "migration",
-  //   icon: ArrowLeftRight,
-  //   titleId: "settings.migration.title",
-  // },
->>>>>>> upstream
 ];
 
 // 兼容既有只读消费者：默认配置代表不带桌面平台能力的 Web 视图；

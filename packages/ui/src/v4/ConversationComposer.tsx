@@ -8,18 +8,12 @@ import { StoreContext } from "@/store/StoreProvider.js";
 import { toTelemetryUiMode } from "@/lib/appTelemetry.js";
 import { ComposerSubmissionPendingContext } from "@/project-sidebar/index.js";
 /* oxlint-disable eslint(max-lines) -- composer 集中收口输入区 wiring（附件/草稿/历史/mention），拆分会打散收口粒度。 */
-<<<<<<< ours
-
-||||||| base
-import { getLocalTtftObserver } from "@/v4/telemetry/localTtftObserver.js";
-=======
 import { useRemoteProjectReconnect } from "@/hooks/RemoteProjectPresentationContext.js";
 import { useOptionalRemoteWorkspaceController } from "@/remote/useRemoteWorkspaceController.js";
 import { useOptionalTabStore } from "@/store/TabStoreProvider.js";
 import { useRemoteConversationAvailable } from "@/v4/RemoteConversationAvailability.js";
 import { getLocalTtftObserver } from "@/v4/telemetry/local-ttft/contract.js";
 import { formatConversationWorkDuration } from "@/v4/conversationWorkDuration.js";
->>>>>>> upstream
 /**
  * v4 会话 composer（composer parity）。
  *
@@ -86,22 +80,12 @@ import {
   XIcon,
 } from "lucide-react";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
-<<<<<<< ours
-import { ChatErrorBanner, shouldSuppressChatErrorBanner } from "@/ChatErrorBanner.js";
-||||||| base
-import {
-  ChatErrorBanner,
-  resolveChatErrorBannerDisplayMessage,
-  shouldSuppressChatErrorBanner,
-} from "@/ChatErrorBanner.js";
-=======
 import {
   ChatErrorBanner,
   resolveChatErrorBannerDisplayMessage,
   shouldSuppressChatErrorBanner,
   type ChatErrorBannerModelConfigTarget,
 } from "@/ChatErrorBanner.js";
->>>>>>> upstream
 import {
   Attachment,
   Attachments,
@@ -248,17 +232,12 @@ import { ElementMentionSyncPlugin } from "@/v4/composer/ElementMentionSyncPlugin
 import { ConversationSelectionReferenceChip } from "@/v4/composer/ConversationSelectionReferenceChip.js";
 import type { AttachmentPutFn } from "@/v4/composer/attachmentUpload.js";
 import type { ComposerSubmissionConfig } from "@/v4/composer/composerSubmissionConfig.js";
-<<<<<<< ours
-||||||| base
-import { buildV4ConversationPromptTelemetryExtraDetail } from "@/v4/telemetry/conversationPromptTelemetry.js";
-=======
 import { buildV4ConversationPromptTelemetryExtraDetail } from "@/v4/telemetry/conversationPromptTelemetry.js";
 import { pendingCommandRegistry } from "@/v4/pendingCommandRegistry.js";
 import {
   subscribeComposerSubmissionSettled,
   trackUnsettledComposerSubmission,
 } from "@/v4/composer/composerSubmissionSettlement.js";
->>>>>>> upstream
 import { resolveAttachableShareContext } from "@/lib/conversationShareContext.js";
 import { useWorkspaceProjectContext } from "@/hooks/useProjects.js";
 import { useTaskQueryCacheStore } from "@/store/taskQueryCacheStore.js";
@@ -278,15 +257,9 @@ export interface ConversationComposerSendOptions {
   attachments?: AttachmentRef[];
   /** Prompt 文本内携带的上下文附件数量；用于阻止 /goal 等本地命令误消费。 */
   contextAttachmentCount?: number;
-<<<<<<< ours
-||||||| base
-  /** renderer-only：ACK accepted 后由 SessionPane 绑定真实 commandId/sessionId。 */
-  telemetrySeed?: ConversationPromptTelemetrySeed;
-=======
   conversationQuotes?: import("@zcode/shared").ConversationSelectionText[];
   /** renderer-only：ACK accepted 后由 SessionPane 绑定真实 commandId/sessionId。 */
   telemetrySeed?: ConversationPromptTelemetrySeed;
->>>>>>> upstream
   /** 本次 busy input 的一次性投递覆盖，不改 session 偏好。 */
   requestedDelivery?: "startNow" | "queue" | "guide";
   /** 提交命令创建后由 Composer 订阅权威 projection，覆盖 ACK 丢失后的收口。 */
@@ -806,10 +779,6 @@ function ConversationComposerImpl({
   const activeShareContext = resolveAttachableShareContext(snapshot?.sharedContextImport);
   const pendingShareContext = activeShareContext?.status === "pending" ? activeShareContext : null;
   const inputApiRef = useRef<LexicalChatInputHandle | null>(null);
-<<<<<<< ours
-||||||| base
-  const reportedErrorKeysRef = useRef(new Set<string>());
-=======
   // 语音输入只在桌面本机可用（docs/chat/composer-voice-input.md）；手机远控不显示。
   // 输入框不可用（禁用，或被审批/问答卡片隐藏）时语音输入一起不可用：按钮禁用、快捷键不注册、
   // 进行中的录音取消。按钮、快捷键与 hook 共用这一个值。
@@ -838,7 +807,6 @@ function ConversationComposerImpl({
   const commandResolutionCleanupsRef = useRef(new Set<() => void>());
   const reportedErrorKeysRef = useRef(new Set<string>());
   const isMobileTextInputViewport = useIsMobileTextInputViewport();
->>>>>>> upstream
   const primaryModifierPressed = usePrimaryFollowupModifier();
   const appleKeyboardPlatform = isAppleKeyboardPlatform();
   // Bugfix：M3 删除旧 ChatView 后，M5 只恢复了桌面端的 false 硬编码，已登记的手机远控
@@ -1179,12 +1147,6 @@ function ConversationComposerImpl({
     if (resolveComposerAutoFocus(focusOptsRef.current) !== "focus-now") return;
     if (!inputApiRef.current) return;
     pendingFocusRef.current = false;
-<<<<<<< ours
-||||||| base
-    // 程序性聚焦与用户点击输入框会触发同一个 DOM focus 事件；置位后由 handleEditorFocus
-    // 消费，避免把「切会话 / 挂载回焦 / 上下文块移除后回焦」误报成 send_input_focus。
-    programmaticFocusRef.current = true;
-=======
     // 程序性聚焦与用户点击输入框会触发同一个 DOM focus 事件；置位后由 handleEditorFocus
     // 消费，避免把「切会话 / 挂载回焦 / 上下文块移除后回焦」误报成 send_input_focus。
     const focusInput = () => {
@@ -1193,7 +1155,6 @@ function ConversationComposerImpl({
       programmaticFocusRef.current = true;
       inputApiRef.current?.focus();
     };
->>>>>>> upstream
     // Lexical root 可能晚一帧就绪，聚焦排到下一帧（与草稿回填同款时序）。
     if (typeof requestAnimationFrame === "function") {
       requestAnimationFrame(focusInput);
@@ -1657,51 +1618,6 @@ function ConversationComposerImpl({
       }
       pendingRef.current = true;
       setPending(true);
-<<<<<<< ours
-||||||| base
-      // Bug 根因：草稿 intent 只保存用户显式改动，正常继承模型位于冻结初始化 config。
-      // prewarm snapshot 尚未到达时若只读 draftConfig，send_btn 会错误落成空模型/glm。
-      const telemetryConfig = telemetryDraftConfig ?? snapshotRef.current?.config ?? draftConfig;
-      let telemetrySeed: ConversationPromptTelemetrySeed;
-      if (existingTelemetrySeed) {
-        // 队列二次确认复用首次点击的 seed：不重报 send_click，也不重置发送触发来源，
-        // 保证 send_click 与 send_result 严格 1:1。
-        telemetrySeed = existingTelemetrySeed;
-        if (telemetrySeed.localTtft)
-          getLocalTtftObserver()?.confirmation(telemetrySeed.localTtft, false);
-      } else {
-        const freshSeed: ConversationPromptTelemetrySeed = {
-          sendTime: Date.now(),
-          localTtft: !workspaceIdentity?.trim()
-            ? getLocalTtftObserver()?.start(
-                workspacePath,
-                (snapshotRef.current !== null &&
-                  snapshotRef.current.inputRouting.mode !== "startNow") ||
-                  false,
-                trimmed.startsWith("/"),
-              )
-            : undefined,
-          extraDetail: buildV4ConversationPromptTelemetryExtraDetail({
-            askMode: telemetryConfig?.mode,
-            modelName: telemetryConfig?.model,
-            configProvider: telemetryConfig?.provider,
-            agentProvider: provider,
-            providerBaseURL: resolveProviderBaseURL(telemetryConfig?.provider, modelSelectionView),
-            planIdentitySnapshot: readPlanIdentitySnapshot?.(),
-          }),
-        };
-        const sendTrigger = sendTriggerRef.current;
-        sendTriggerRef.current = "shortcut";
-        // recordSendClick 回填 sendClickId，必须用它的返回值作为后续 seed，
-        // 否则落定时拿不到关联键，send_result 会被当成后台任务跳过。
-        telemetrySeed =
-          conversationTelemetry?.recordSendClick({
-            sessionId: sessionId ?? null,
-            seed: freshSeed,
-            trigger: sendTrigger,
-          }) ?? freshSeed;
-      }
-=======
       // Bug 根因：草稿 intent 只保存用户显式改动，正常继承模型位于冻结初始化 config。
       // prewarm snapshot 尚未到达时若只读 draftConfig，send_btn 会错误落成空模型/glm。
       const telemetryConfig = telemetryDraftConfig ?? snapshotRef.current?.config ?? draftConfig;
@@ -1747,7 +1663,6 @@ function ConversationComposerImpl({
             trigger: sendTrigger,
           }) ?? freshSeed;
       }
->>>>>>> upstream
       let promptHistoryBeforeSend: readonly string[] | null = null;
       let promptHistoryAfterAppend: readonly string[] | null = null;
       let promptHistoryWasPersisted = false;
@@ -1929,10 +1844,6 @@ function ConversationComposerImpl({
         const sendResult = await onSendText(promptText, {
           submittedDraftText: submittedDraft.text,
           submission,
-<<<<<<< ours
-||||||| base
-          telemetrySeed,
-=======
           ...(currentConversationSelections.length
             ? {
                 conversationQuotes: currentConversationSelections.map(
@@ -1951,7 +1862,6 @@ function ConversationComposerImpl({
             : {}),
           telemetrySeed,
           onCommandCreated: subscribeToCommandResolution,
->>>>>>> upstream
           ...(requestedDelivery ? { requestedDelivery } : {}),
           ...(heldQueueDisposition ? { heldQueueDisposition } : {}),
           ...(expectedHeldQueueItemIds ? { expectedHeldQueueItemIds } : {}),
@@ -2082,13 +1992,7 @@ function ConversationComposerImpl({
       updateText(value);
       scheduleDraftPersist();
     },
-<<<<<<< ours
-    [scheduleDraftPersist, updateComposerContent, updateText],
-||||||| base
-    [conversationTelemetry, scheduleDraftPersist, updateComposerContent, updateText],
-=======
     [scheduleDraftPersist, updateText],
->>>>>>> upstream
   );
 
   // 编辑器提交（Enter / 发送键 form submit 同路径）。返回 false：编辑器不自行 reset，
@@ -2664,22 +2568,6 @@ function ConversationComposerImpl({
   const composerUsage = snapshot?.usage ?? null;
   const composerPhase = snapshot?.control.phase ?? null;
   const handleSelectModelTrace = useCallback(
-<<<<<<< ours
-    (nextProvider: string, nextModel: string, sourceModel: ModelSelectionSource | null) =>
-      onSelectModel(nextProvider, nextModel, sourceModel),
-||||||| base
-    (nextProvider: string, nextModel: string, sourceModel: ModelSelectionSource | null) =>
-      runUserAction({
-        input: {
-          featureId: "conversation.composer.config",
-          action: "change_model",
-          trigger: "select",
-        },
-        operation: () => onSelectModel(nextProvider, nextModel, sourceModel),
-        completed: { resultSource: "optimistic_projection" },
-        failureStage: "model_change",
-      }),
-=======
     (
       nextProvider: string,
       nextModel: string,
@@ -2699,7 +2587,6 @@ function ConversationComposerImpl({
         completed: { resultSource: "optimistic_projection" },
         failureStage: "model_change",
       }),
->>>>>>> upstream
     [onSelectModel],
   );
   const submitControlNode = useMemo(
@@ -3127,15 +3014,10 @@ function ConversationComposerImpl({
               : undefined
           }
           onChange={handleEditorChange}
-<<<<<<< ours
-||||||| base
-          onFocus={handleEditorFocus}
-=======
           onUserInputClear={handleUserInputClear}
           onUserInputPresenceChange={handleUserInputPresenceChange}
           onUserInputStart={handleUserInputStart}
           onFocus={handleEditorFocus}
->>>>>>> upstream
           onSubmit={handleEditorSubmit}
           onWhiteboardMentionSelected={attachmentsApi.handleWhiteboardMentionSelected}
           onPaste={attachmentsApi.handlePaste}

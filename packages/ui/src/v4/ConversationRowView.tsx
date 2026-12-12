@@ -70,22 +70,7 @@ import {
   type ChatMediaAttachmentPreviewTarget,
 } from "@/ChatMediaAttachmentPreviewDialog.js";
 import type { PdfViewerRangeSource } from "@/components/ui/pdf-viewer.js";
-<<<<<<< ours
-import {
-  MessageAction,
-  MessageActions,
-  MessageResponse,
-} from "@/components/ai-elements/message.js";
-import { GenUiMessageResponse } from "@/components/gen-ui/GenUiMessageResponse.js";
-||||||| base
-import {
-  MessageAction,
-  MessageActions,
-  MessageResponse,
-} from "@/components/ai-elements/message.js";
-=======
 import { MessageAction, MessageActions } from "@/components/ai-elements/message.js";
->>>>>>> upstream
 import {
   Reasoning,
   ReasoningContent,
@@ -1270,20 +1255,6 @@ const SingleUserInputRowView = memo(function SingleUserInputRowView({
           {status}
         </div>
       ) : null}
-<<<<<<< ours
-      {/* 动作行常驻（复制 / 编辑 / 时间）：hover 降噪方案在远控、触屏和大屏场景
-          都出现过入口不可发现的问题；时间来自 row.createdAt 的只读派生。 */}
-      <MessageActions className="mt-1">
-||||||| base
-      {/* 手机远控没有 hover，v4 迁移时漏掉了旧 UserMessage 的常显分支，
-          导致复制和编辑入口不可发现；远控直接显示，桌面端继续通过 hover/focus 降噪。 */}
-      <MessageActions
-        className={cn(
-          "mt-1",
-          "opacity-0 transition-opacity group-hover/user-row:opacity-100 focus-within:opacity-100",
-        )}
-      >
-=======
       {/* Bugfix：手机远控没有 hover，v4 迁移时漏掉了旧 UserMessage 的常显分支，
           导致复制和编辑入口不可发现；远控直接显示，桌面端继续通过 hover/focus 降噪。 */}
       <MessageActions
@@ -1294,7 +1265,6 @@ const SingleUserInputRowView = memo(function SingleUserInputRowView({
             : "opacity-0 transition-opacity group-hover/user-row:opacity-100 focus-within:opacity-100",
         )}
       >
->>>>>>> upstream
         <CopyRowAction
           text={row.text}
           rowId={row.rowId}
@@ -1362,14 +1332,8 @@ export const ConversationAssistantTextActions = memo(function ConversationAssist
   hookInvocations,
   sessionId,
   turnId,
-<<<<<<< ours
-  workspacePath,
-  workspaceIdentity,
-||||||| base
-=======
   sourceCommandIds = EMPTY_SOURCE_COMMAND_IDS,
   sourceMessageId,
->>>>>>> upstream
   onFork,
   onFeedbackChange,
   className,
@@ -1383,11 +1347,6 @@ export const ConversationAssistantTextActions = memo(function ConversationAssist
   hookInvocations?: readonly HookInvocationRow[];
   sessionId?: string | null;
   turnId?: string;
-<<<<<<< ours
-  workspacePath?: string;
-  workspaceIdentity?: string;
-||||||| base
-=======
   sourceCommandIds?: readonly string[];
   /**
    * 本轮发起命令（turnHeader.sourceCommandId），反馈埋点靠它关联到那一轮的 send_btn /
@@ -1395,7 +1354,6 @@ export const ConversationAssistantTextActions = memo(function ConversationAssist
    * 见 docs/monitoring/business-monitoring.md。拿不到（旧快照、轮头未投影）时上报空串。
    */
   sourceMessageId?: string;
->>>>>>> upstream
   onFork?: (target: ConversationRowTarget) => void;
   onRetry?: (target: ConversationRowTarget) => void;
   onFeedbackChange?: AssistantFeedbackHandler;
@@ -1459,23 +1417,6 @@ export const ConversationAssistantTextActions = memo(function ConversationAssist
           },
         );
       }
-<<<<<<< ours
-||||||| base
-      if (platform && entityId) {
-        void reportAppTelemetryEvent(
-          platform,
-          {
-            elementName: "assistant_message_feedback",
-            eventRegion: "chat",
-            eventType: "ck",
-            eventExtraDetail: { reaction: resolvedFeedback ?? "none" },
-            ...(sessionId ? { talkId: sessionId } : {}),
-            messageId: entityId,
-          },
-          "ConversationRowView",
-        );
-      }
-=======
       if (platform && entityId) {
         void reportAppTelemetryEvent(
           platform,
@@ -1495,7 +1436,6 @@ export const ConversationAssistantTextActions = memo(function ConversationAssist
           "ConversationRowView",
         );
       }
->>>>>>> upstream
     },
     [entityId, localFeedback, onFeedbackChange, platform, rowId, sessionId, sourceMessageId],
   );
@@ -1588,23 +1528,9 @@ export const ConversationAssistantTextActions = memo(function ConversationAssist
       {timeLabel ? (
         <span className="select-none text-ui-sm text-foreground-subtlest">{timeLabel}</span>
       ) : null}
-<<<<<<< ours
-      {prefillLabel ? (
-        <span className="select-none text-ui-sm text-foreground-subtlest">
-          ↑{prefillLabel} tok/s
-        </span>
-      ) : null}
-      {decodeLabel ? (
-        <span className="select-none text-ui-sm text-foreground-subtlest">
-          ↓{decodeLabel} tok/s
-        </span>
-      ) : null}
-||||||| base
-=======
       {turnId ? (
         <ConnectedBotGroupDeliveryAction turnId={turnId} sourceCommandIds={sourceCommandIds} />
       ) : null}
->>>>>>> upstream
     </MessageActions>
   );
 });
@@ -1770,21 +1696,12 @@ const AssistantTextRowView = memo(function AssistantTextRowView({
           onFork={onFork}
           onRetry={onRetry}
           onFeedbackChange={onFeedbackChange}
-<<<<<<< ours
-          className="mt-1"
-||||||| base
-          className={cn(
-            "mt-1",
-            "opacity-0 transition-opacity group-hover/assistant-row:opacity-100 focus-within:opacity-100",
-          )}
-=======
           className={cn(
             "mt-1",
             context.compactForRemoteControl
               ? "opacity-100"
               : "opacity-0 transition-opacity group-hover/assistant-row:opacity-100 focus-within:opacity-100",
           )}
->>>>>>> upstream
         />
       ) : null}
     </RowShell>

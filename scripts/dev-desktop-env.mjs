@@ -1,18 +1,10 @@
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-<<<<<<< ours
-import { dirname, resolve, join } from "node:path";
-import { homedir } from "node:os";
-
-||||||| base
-import { dirname, resolve } from "node:path";
-
-=======
 import { dirname, join, resolve } from "node:path";
+import { homedir } from "node:os";
 import { isRealComputerUseProducerInstalled } from "../packages/desktop/scripts/computer-use-producer.mjs";
 import { resolveDevDesktopWindowsCuaEnv } from "./dev-desktop-cua-env.mjs";
->>>>>>> upstream
 import { withPinnedNodePath } from "./mise-toolchain-env.mjs";
 import { quoteArgsForWindowsShell } from "./spawn-command.mjs";
 import { stripHostInjectedEnvInPlace } from "./host-env-boundary.mjs";
@@ -28,7 +20,7 @@ if (requestedEnv !== "test" && requestedEnv !== "production") {
 // pnpm dev:desktop:test 时若没有 ZCODE_DATA_BASE_DIR，实例会读写开发者真实的
 // ~/.zcode（曾因此重写真实 credentials.json）。test 模式在此兜底注入与 mise
 // 任务一致的默认隔离目录；production 保持 dogfood 语义不注入。
-const DEFAULT_ISOLATED_DATA_BASE_DIR = join(homedir(), ".zcode-dev-home");
+const DEFAULT_ISOLATED_DATA_BASE_DIR = join(homedir(), ".yazcode-dev-home");
 const legacyDataBaseDirSet =
   process.env.YAZCODE_DATA_BASE_DIR?.trim() || process.env.ZCODE_DATA_BASE_DIR?.trim();
 if (requestedEnv === "test" && !legacyDataBaseDirSet) {
@@ -49,14 +41,9 @@ console.log(
 );
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-<<<<<<< ours
 // mise 的 Windows shim 是 pnpm.exe（fnm/corepack 时代是 pnpm.cmd）；
 // shell:true 下按 PATHEXT 解析，统一用 "pnpm" 两种 shim 都能命中。
 const pnpmCommand = "pnpm";
-||||||| base
-const pnpmCommand = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
-=======
-const pnpmCommand = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
 // Computer Use Helper 只由真实 producer 提供；开源占位包下不构建 Helper、不注入 Helper 环境。
 // 见 docs/desktop/computer-use-producer-detection.md。
 const hasComputerUseProducer = isRealComputerUseProducerInstalled({
@@ -99,7 +86,6 @@ async function resolveComputerUseDevEnv() {
     }),
   };
 }
->>>>>>> upstream
 
 function run(command, args) {
   return new Promise((resolveRun, rejectRun) => {

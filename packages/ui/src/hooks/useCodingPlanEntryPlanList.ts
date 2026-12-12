@@ -60,16 +60,8 @@ export function useCodingPlanEntryPlanList(): CodingPlanEntryInventory {
               return { identity: null, products: null };
             return { identity, products: result.productList };
           } catch (error) {
-<<<<<<< ours
             logger.warn("[codingPlanInventory] 读取团队套餐失败", { family, error });
             return { token, products: null };
-||||||| base
-            logger.warn("[purchaseTelemetry] 读取团队套餐失败", { family, error });
-            return { token, products: null };
-=======
-            logger.warn("[purchaseTelemetry] 读取团队套餐失败", { family, error });
-            return { identity, products: null };
->>>>>>> upstream
           }
         }),
       ),

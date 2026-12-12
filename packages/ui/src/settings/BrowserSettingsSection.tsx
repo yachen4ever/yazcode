@@ -181,13 +181,8 @@ export function BrowserSettingsSection({
       setPendingOperation(mode === "cache" ? "clear-cache" : "clear-all");
       try {
         const result = await platform.clearEmbeddedBrowserData(mode);
-<<<<<<< ours
-||||||| base
-        trace.complete({ resultSource: "platform_result" });
-=======
         if (result.success && mode === "all") clearBrowserRecentVisits();
         trace.complete({ resultSource: "platform_result" });
->>>>>>> upstream
         toast(
           intl.formatMessage({
             id: result.success

@@ -20,26 +20,8 @@ import {
   TID_MODEL_PROVIDER_NAME_EDIT_BUTTON,
   TID_MODEL_PROVIDER_NAME_INPUT,
   testId,
-<<<<<<< ours
-} from "@zcode/shared";
-import {
-  ChevronDownIcon,
-  ChevronUpIcon,
-  ShieldCheckIcon,
-  InfoIcon,
-  LockKeyholeIcon,
-  Plus,
-  Pencil,
-  Trash2,
-  MoreHorizontal,
-} from "lucide-react";
-||||||| base
-} from "@zcode/shared";
-import { InfoIcon, LockKeyholeIcon, Plus, Pencil, Trash2, MoreHorizontal } from "lucide-react";
-=======
 } from "@zcode/shared/test-ids";
 import { InfoIcon, LockKeyholeIcon, Plus, Pencil, Trash2, MoreHorizontal } from "lucide-react";
->>>>>>> upstream
 import { Button } from "@/components/ui/button.js";
 import { Input } from "@/components/ui/input.js";
 import { Checkbox } from "@/components/ui/checkbox.js";

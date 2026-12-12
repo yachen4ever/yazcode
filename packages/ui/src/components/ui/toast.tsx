@@ -8,12 +8,7 @@ import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
 import { CircleCheck, Info, LoaderCircle, TriangleAlert, X } from "lucide-react";
 import { cn } from "@/components/lib/utils.js";
-<<<<<<< ours
-import { createToastDelivery } from "@/components/ui/toastDelivery.js";
-||||||| base
-=======
 import { Progress } from "@/components/ui/progress.js";
->>>>>>> upstream
 
 export type ToastPosition = "top-center" | "top-right" | "bottom-left" | "bottom-center";
 type ToastVariant = "default" | "update" | "source-server-update" | "info" | "warning" | "success";
@@ -335,25 +330,6 @@ export function ToastMessageView({
     <div
       className={cn(
         "rounded-2xl border bg-toast/60 text-ui-base shadow-lg backdrop-blur-xl transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transform-none motion-reduce:transition-opacity",
-<<<<<<< ours
-        // 进入动画用 CSS keyframes（挂载即见，帧恢复时自然播放），不再经 rAF 翻转可见态。
-        !leaving &&
-          !isUpdate &&
-          "motion-safe:animate-[zcode-toast-in_200ms_cubic-bezier(0.77,0,0.175,1)_both]",
-        isUpdate
-          ? "origin-bottom-left w-[min(300px,calc(100vw-1rem))] max-w-[min(300px,calc(100vw-1rem))] border-popover-border text-foreground shadow-lg"
-          : isNotice
-            ? "w-[min(536px,calc(100vw-2rem))] border-border text-foreground"
-            : "border-border px-4 py-3 text-foreground whitespace-pre-line",
-        // 右上角 Toast 曾复用顶部居中的纵向缩放动画，无法表达其从右侧进入的空间关系。
-||||||| base
-        isUpdate
-          ? "origin-bottom-left w-[min(300px,calc(100vw-1rem))] max-w-[min(300px,calc(100vw-1rem))] border-popover-border text-foreground shadow-lg"
-          : isNotice
-            ? "w-[min(536px,calc(100vw-2rem))] border-border text-foreground"
-            : "border-border px-4 py-3 text-foreground whitespace-pre-line",
-        // 右上角 Toast 曾复用顶部居中的纵向缩放动画，无法表达其从右侧进入的空间关系。
-=======
         isSourceServerUpdate
           ? "w-[min(480px,calc(100vw-2rem))] border-popover-border text-foreground"
           : isUpdate
@@ -362,17 +338,10 @@ export function ToastMessageView({
               ? "w-[min(536px,calc(100vw-2rem))] border-border text-foreground"
               : "border-border px-4 py-3 text-foreground whitespace-pre-line",
         // Bug 原因：右上角 Toast 曾复用顶部居中的纵向缩放动画，无法表达其从右侧进入的空间关系。
->>>>>>> upstream
         isTopRight
-<<<<<<< ours
-          ? leaving
-            ? "translate-x-[calc(100%+1rem)] opacity-0 rtl:translate-x-[calc(-100%-1rem)]"
-            : "translate-x-0 opacity-100"
-=======
           ? visible
             ? "translate-x-0 opacity-100"
             : "translate-x-[calc(100%+1rem)] opacity-0"
->>>>>>> before
           : isBottom
             ? leaving
               ? "translate-y-1 scale-[0.98] opacity-0"
@@ -530,31 +499,6 @@ export function toast(message: string, options?: ToastOptions): number {
   const dismissLabel = options?.dismissLabel;
   const anchorId = options?.anchorId;
   const dedupeKey = options?.dedupeKey;
-<<<<<<< ours
-||||||| base
-  const tryAdd = () => {
-    if (addToast) {
-      const item: ToastItem = {
-        id,
-        message,
-        durationMs,
-        position,
-        variant,
-        actionLabel,
-        onAction,
-        dismissible,
-        dismissLabel,
-        anchorId,
-        dedupeKey,
-      };
-      const pendingUpdate = pendingToastUpdates.get(id);
-      pendingToastUpdates.delete(id);
-      addToast(pendingUpdate ? { ...item, ...pendingUpdate } : item);
-    } else {
-      requestAnimationFrame(tryAdd);
-    }
-  };
-=======
   const progress = options?.progress;
   const tryAdd = () => {
     if (addToast) {
@@ -579,7 +523,6 @@ export function toast(message: string, options?: ToastOptions): number {
       requestAnimationFrame(tryAdd);
     }
   };
->>>>>>> upstream
 
   toastDelivery.deliver({
     id,

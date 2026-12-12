@@ -1,11 +1,4 @@
-<<<<<<< ours
-import { readFileSync } from "node:fs";
-import { readExternalEnvVar } from "@zcode/shared";
-||||||| base
-import { readFileSync } from "node:fs";
-=======
 import { readFile } from "node:fs/promises";
->>>>>>> upstream
 import { join } from "node:path";
 import { findOfficialMcpReservedHeaders } from "@zcode/shared";
 import type {

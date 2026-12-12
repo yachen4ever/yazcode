@@ -35,46 +35,13 @@ export function ProviderTemplatePicker({
   const { intl, locale } = useZCodeIntl();
   const { dismissFeedback, showFeedback } = useProviderDetailFeedback();
   const customLabel = intl.formatMessage({ id: "settings.modelProvider.newProviderName" });
-<<<<<<< ours
   // 去智谱化：不再设"智谱"专属分组，Z.ai / BigModel 与其他预设并列展示。
-||||||| base
-  const zhipuIds = ["bigmodel-api", "zai-api", "bigmodel-standard-api", "zai-standard-api"];
-=======
->>>>>>> upstream
   const groups = [
     {
-<<<<<<< ours
       id: "other" as const,
       templates,
-||||||| base
-      id: "zhipu",
-      templates: zhipuIds.flatMap((id) =>
-        templates.filter((template) => template.templateId === id),
-      ),
-=======
-      id: "zhipu",
-      templates: OFFICIAL_PROVIDER_TEMPLATE_IDS.flatMap((id) =>
-        templates.filter((template) => template.templateId === id),
-      ),
->>>>>>> upstream
     },
-<<<<<<< ours
   ];
-||||||| base
-    {
-      id: "other",
-      templates: templates.filter((template) => !zhipuIds.includes(template.templateId)),
-    },
-  ] as const;
-=======
-    {
-      id: "other",
-      templates: templates.filter(
-        (template) => !OFFICIAL_PROVIDER_TEMPLATE_IDS.includes(template.templateId),
-      ),
-    },
-  ] as const;
->>>>>>> upstream
   const createWithFeedback = async (create: () => Promise<void>) => {
     const feedbackKey = "provider-template-create";
     dismissFeedback(feedbackKey);

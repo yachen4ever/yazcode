@@ -71,26 +71,8 @@ export function PluginStoreListView({
     () => items.filter((item) => resolvePluginStoreSegment(item) === segment),
     [items, segment],
   );
-<<<<<<< ours
   const officialMarketplaceDisabled = officialMarketplaceEnabled === false;
-||||||| base
-=======
-  const { recommendations } = useUiPluginRecommendations(true);
-  const uiItems = useMemo(() => {
-    // 市场目录顺序与新标签页推荐顺序不同；复用推荐配置，未推荐项稳定排到末尾。
-    const ranks = new Map<string, number>();
-    for (const { pluginId } of recommendations) {
-      if (!ranks.has(pluginId)) ranks.set(pluginId, ranks.size);
-    }
-    return segmentItems
-      .filter(isUiPluginItem)
-      .sort(
-        (left, right) => (ranks.get(left.id) ?? ranks.size) - (ranks.get(right.id) ?? ranks.size),
-      );
-  }, [segmentItems, recommendations]);
->>>>>>> upstream
   const publicItems = useMemo(
-<<<<<<< ours
     // 关闭官方市场开关时“公开”分段整体为空：缓存的市场/插件不再展示，
     // 已安装列表（installedItems）不受影响，仍是用户可管理的本地资产。
     () =>
@@ -102,17 +84,6 @@ export function PluginStoreListView({
   const personalItems = useMemo(
     () => items.filter((item) => !isPublicStoreMarketplaceId(item.marketplace)),
     [items],
-||||||| base
-    () => items.filter((item) => isPublicStoreMarketplaceId(item.marketplace)),
-    [items],
-  );
-  const personalItems = useMemo(
-    () => items.filter((item) => !isPublicStoreMarketplaceId(item.marketplace)),
-    [items],
-=======
-    () => segmentItems.filter((item) => !isUiPluginItem(item)),
-    [segmentItems],
->>>>>>> upstream
   );
   const personalItems = publicItems;
   const resolveCategoryLabel = useMemo(() => {
@@ -251,7 +222,6 @@ export function PluginStoreListView({
             <CardGrid items={searchResults} actions={actions} locale={locale} />
           )}
         </StoreSection>
-<<<<<<< ours
       ) : segment === "public" ? (
         <PublicSegment
           actions={actions}
@@ -264,46 +234,6 @@ export function PluginStoreListView({
           resolveCategoryLabel={resolveCategoryLabel}
           onToggleGroup={toggleGroup}
         />
-||||||| base
-      ) : segment === "public" ? (
-        <PublicSegment
-          actions={actions}
-          categoryGroups={categoryGroups}
-          expandedGroups={expandedGroups}
-          featuredItems={featuredItems}
-          loading={loading}
-          locale={locale}
-          resolveCategoryLabel={resolveCategoryLabel}
-          onToggleGroup={toggleGroup}
-        />
-=======
-      ) : segment !== "personal" ? (
-        <>
-          {segment === "community" && segmentItems.length === 0 && !loading ? (
-            <p
-              data-testid="plugin-store-community-empty"
-              className="py-8 text-center text-ui-base text-foreground-subtle"
-            >
-              {intl.formatMessage({ id: "settings.plugins.store.communityEmpty" })}
-            </p>
-          ) : null}
-          {loading ||
-          categoryGroups.length > 0 ||
-          featuredItems.length > 0 ||
-          (segment === "public" && uiItems.length === 0) ? (
-            <PublicSegment
-              actions={actions}
-              categoryGroups={categoryGroups}
-              expandedGroups={expandedGroups}
-              featuredItems={featuredItems}
-              loading={loading}
-              locale={locale}
-              resolveCategoryLabel={resolveCategoryLabel}
-              onToggleGroup={toggleGroup}
-            />
-          ) : null}
-        </>
->>>>>>> upstream
       ) : (
         <PersonalSegment
           actions={actions}

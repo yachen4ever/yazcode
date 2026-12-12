@@ -7,15 +7,9 @@ import type { ResolvedAiSdkModelRetryOptions } from "./retry-policy.js";
  * 「无上限」**只**放宽瞬态失败的放弃条件：runner 的 attempt 循环、失败后「还能不能再试」两处闸门；
  * 退避曲线（2s→60s、jitter、Retry-After 优先）、`isRetryableFailure` 的分类、
  * `emittedRetryBoundaryEvent` 之后不重试、空补全重试与 compact 路径一律不动。
-<<<<<<< ours
- * 「单次」（single）则**收紧**全部闸门：总尝试数 1，任何失败都立即返回（探测类调用，
- * 调用方自带失败处理——见 workspace-generate-text 的 testModelConnectivity）。
-||||||| base
-=======
  *
  * 「单次尝试」只把本次请求的 `maxAttempts` 收敛为 1：runner 两处闸门与 empty completion 重试都读
  * 同一个 `retry.maxAttempts`，因此瞬态失败首次即上抛；鉴权刷新/签名修复的额外尝试不占预算，语义不变。
->>>>>>> upstream
  */
 
 /** 状态事件里 `maxAttempts` 表示「无上限」的哨兵（Infinity 不可序列化，0 不占用合法计数）。 */
@@ -31,18 +25,6 @@ export function isUnboundedRetryBudget(budget: ModelRetryBudget | undefined): bo
   return budget === ModelRetryBudget.Unbounded;
 }
 
-<<<<<<< ours
-function isSingleAttemptBudget(budget: ModelRetryBudget | undefined): boolean {
-  // undefined 防御（26.5.8 ①，同上）：陈旧 dist 下 `ModelRetryBudget.Single` 解析为
-  // undefined 时，`undefined === undefined` 会把**缺省预算**误判成 single——所有未指定
-  // 预算的调用静默变成单次尝试。缺省预算 fail-open 到 default 侧（26.5.7 验收实测踩过
-  // 该路径：本地陈旧 dist 使例句语境翻转）。
-  if (budget === undefined) return false;
-  return budget === ModelRetryBudget.Single;
-}
-
-||||||| base
-=======
 export function isSingleAttemptRetryBudget(budget: ModelRetryBudget | undefined): boolean {
   return budget === ModelRetryBudget.SingleAttempt;
 }
@@ -60,7 +42,6 @@ export function resolveRetryOptionsForBudget(
     : retry;
 }
 
->>>>>>> upstream
 /** 失败之后还允许再试一次吗（等价于既有的 `retryBudgetAttempt < maxAttempts`，unbounded 恒真）。 */
 export function retryBudgetAllows(
   budget: ModelRetryBudget | undefined,

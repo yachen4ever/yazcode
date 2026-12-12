@@ -16,15 +16,10 @@ const ENVIRONMENT_UPDATE_HEADING = "# Environment update";
 const CMD_SHELL_RULE =
   "Bash tool commands are parsed by cmd.exe. Do not use Unix commands such as ls, cat, head, tail, grep, or wc; prefer the dedicated file tools for listing directories and reading files, and use dir, type, or findstr when you need a shell command.";
 const WORKING_DIRECTORY_LABEL = "Primary working directory";
-<<<<<<< ours
-const ADDITIONAL_DIRECTORIES_LABEL = "Additional working directories";
-||||||| base
-=======
 const ADDITIONAL_DIRECTORIES_LABEL = "Additional working directories";
 const ADDITIONAL_DIRECTORIES_ADDED_LABEL = "Additional working directories added";
 const ADDITIONAL_DIRECTORIES_REMOVED_LABEL = "Additional working directories removed";
 const VISUALIZATION_DIRECTORY_LABEL = "Visualization directory for this session";
->>>>>>> upstream
 const IS_GIT_REPOSITORY_LABEL = "Is a git repository";
 const PLATFORM_LABEL = "Platform";
 const SHELL_LABEL = "Shell";
@@ -247,34 +242,6 @@ function buildEnvInfoContent(info: EnvironmentSnapshot, previousShell?: string):
   const directories = info.additionalWorkingDirectories;
   const lines: string[] = [
     ENVIRONMENT_HEADING,
-<<<<<<< ours
-    "You have been invoked in the following environment:",
-    `- ${WORKING_DIRECTORY_LABEL}: ${info.cwd}`,
-    // 多目录项目附加目录（信任边界白名单）：仅展示事实，帮助模型了解可提及的
-    // 其他项目根；不代表配置装配边界（AGENTS/MCP/hooks 等仍只沿 cwd 链）。
-    ...(info.additionalDirectories?.length
-      ? [
-          `- ${ADDITIONAL_DIRECTORIES_LABEL}: ${info.additionalDirectories.join(", ")}`,
-        ]
-      : []),
-    `- ${IS_GIT_REPOSITORY_LABEL}: ${hasGitRepository ? YES_LABEL : NO_LABEL}`,
-    `- ${PLATFORM_LABEL}: ${info.platform}`,
-    `- ${SHELL_LABEL}: ${info.shell}`,
-    `- ${OS_VERSION_LABEL}: ${info.osVersion}`,
-    // 旧环境快照可能携带历史模型字段；渲染只读取本步骤实际执行的 Model。
-    ...(model
-      ? [`- You are powered by the model named ${model.providerId}/${model.modelId}.`]
-||||||| base
-    "You have been invoked in the following environment:",
-    `- ${WORKING_DIRECTORY_LABEL}: ${info.cwd}`,
-    `- ${IS_GIT_REPOSITORY_LABEL}: ${hasGitRepository ? YES_LABEL : NO_LABEL}`,
-    `- ${PLATFORM_LABEL}: ${info.platform}`,
-    `- ${SHELL_LABEL}: ${info.shell}`,
-    `- ${OS_VERSION_LABEL}: ${info.osVersion}`,
-    // 旧环境快照可能携带历史模型字段；渲染只读取本步骤实际执行的 Model。
-    ...(model
-      ? [`- You are powered by the model named ${model.providerId}/${model.modelId}.`]
-=======
     "You have been invoked in the following environment: ",
     ` - ${WORKING_DIRECTORY_LABEL}: ${info.cwd}`,
     ` - ${IS_GIT_REPOSITORY_LABEL}: ${info.isGitRepository}`,
@@ -284,7 +251,6 @@ function buildEnvInfoContent(info: EnvironmentSnapshot, previousShell?: string):
       : []),
     ...(info.visualizationDirectory
       ? [` - ${VISUALIZATION_DIRECTORY_LABEL}: ${info.visualizationDirectory}`]
->>>>>>> upstream
       : []),
     ` - ${PLATFORM_LABEL}: ${info.platform}`,
     shellLine(info.shell, previousShell),

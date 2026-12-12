@@ -366,15 +366,11 @@ export class AgentRuntime {
     this.readReplyLanguage = deps.readReplyLanguage;
     this.browserControlPort = deps.browserControlPort;
     this.modelRequestAdmission = deps.modelRequestAdmission;
-<<<<<<< ours
     this.visionBridgePort = deps.visionBridgePort;
-||||||| base
-=======
     configureOffPeakRuntime(
       this as unknown as import("./internal.js").AgentRuntimeInternal,
       deps.onOffPeakLifecycleEvent,
     );
->>>>>>> upstream
     // 旧会话的选择缺失不能阻断历史恢复；不在这里制造默认模型。
     this.sessionModelSelection =
       config.modelSelection && cloneModelSelection(config.modelSelection);

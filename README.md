@@ -85,19 +85,13 @@ chmod +x yazcode-*-linux-x86_64.AppImage   # arm64 构建对应 -arm64 包
 
 ### CLI 发行包（.tar.gz）
 
-<<<<<<< ours
 自包含 bundle（TUI + Web + Agent），需要 Node.js 24；安装脚本与运行时代码都可以在本仓库审阅：
-||||||| base
-### CLI 源码开发
 
-直接开发 TUI 或 Agent 时，运行源码入口：
-=======
 ### CLI 源码开发
 
 CLI 的模型配置、非交互调用、工具与扩展、批量评测和轨迹记录见 [CLI 使用指南](apps/zcode-cli/docs/usage/README.md)。
 
 直接开发 TUI 或 Agent 时，运行源码入口：
->>>>>>> upstream
 
 ```bash
 tar -xzf yazcode-*.tar.gz && cd yazcode
@@ -105,24 +99,8 @@ tar -xzf yazcode-*.tar.gz && cd yazcode
 yazcode --help
 ```
 
-<<<<<<< ours
 ## 从源码构建
-||||||| base
-这个入口直接运行 Agent CLI，不经过发行包的 `--web` 分流。开发 Web 用 `pnpm dev:web`；验证统一的 `zcode` 命令，用下方解压后的 `bin/zcode.mjs`。
 
-## 配置
-
-根目录 [.env.example](.env.example) 提供服务地址与构建配置示例，可按需复制到 `.env`，本地覆盖放入 `.env.local`。Desktop 的开发环境通过 `dev:desktop:test` / `dev:desktop:prod` 选择。
-
-| 配置                                 | 用途                                             |
-| ------------------------------------ | ------------------------------------------------ |
-| `ZCODE_DATA_BASE_DIR`                | 应用数据基目录，数据写入其下的 `.zcode/`         |
-| `ZCODE_SERVER_WORKSPACE`             | Web 后端的工作区路径                             |
-| `ZCODE_BUILTIN_PROVIDER_CONFIG_FILE` | 本地 Provider 配置文件路径；未设置时使用内置配置 |
-| `ZCODE_DIST_BASE_URL`                | 命令行安装脚本使用的下载根地址                   |
-
-运行时变量可在启动命令的环境中显式设置。随客户端发布的默认配置见 [config/README.md](config/README.md)。
-=======
 这个入口直接运行 Agent CLI，不经过发行包的 `--web` 分流。开发 Web 用 `pnpm dev:web`；验证统一的 `zcode` 命令，用下方解压后的 `bin/zcode.mjs`。
 
 ### UI Plugin 开发
@@ -143,7 +121,6 @@ yazcode --help
 | `ZCODE_DIST_BASE_URL`                | 命令行安装脚本使用的下载根地址                   |
 
 运行时变量可在启动命令的环境中显式设置。随客户端发布的默认配置见 [config/README.md](config/README.md)。
->>>>>>> upstream
 
 依赖：Git、Node.js **24.14.0**、pnpm **10.33.2**——[mise.toml](mise.toml) 是工具版本唯一事实源（`mise install` 一键装好）。
 

@@ -2,13 +2,8 @@ import { PreinstalledToolsDialog } from "@/preinstalled-tools/index.js";
 import { useState } from "react";
 import { DesktopCommandIds } from "@zcode/shared";
 import {
-<<<<<<< ours
   DesktopCommandIds,
   YAZCODE_ISSUES_URL,
-||||||| base
-  DesktopCommandIds,
-=======
->>>>>>> upstream
   TID_WORKSPACE_HELP_MENU_RESOURCE_MANAGER,
   TID_WORKSPACE_HELP_MENU_TRIGGER,
 } from "@zcode/shared/test-ids";
@@ -95,7 +90,6 @@ export function WorkspaceHelpMenuButton({
   };
 
   return (
-<<<<<<< ours
     <DropdownMenu>
       <ControlHintTooltip title={helpMenuLabel} side="bottom">
         <DropdownMenuTrigger asChild>
@@ -137,92 +131,6 @@ export function WorkspaceHelpMenuButton({
         {isDesktop ? (
           <>
             <DropdownMenuSeparator />
-||||||| base
-    <DropdownMenu>
-      <ControlHintTooltip title={helpMenuLabel} side="bottom">
-        <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-md"
-            // Settings 页会把帮助按钮绝对定位在 Electron 顶部拖拽区上方。
-            // 只依赖外层容器 no-drag 时，真实 trigger 仍可能被标题栏 drag 区吞掉点击。
-            className={cn(
-              "text-foreground hover:bg-hover hover:text-foreground [app-region:no-drag]",
-              className,
-            )}
-            aria-label={helpMenuLabel}
-            data-testid={TID_WORKSPACE_HELP_MENU_TRIGGER}
-          >
-            <CircleHelpIcon className="size-4" />
-          </Button>
-        </DropdownMenuTrigger>
-      </ControlHintTooltip>
-      <DropdownMenuContent
-        align="end"
-        className="min-w-0 w-max [&_[data-slot=dropdown-menu-item]]:pr-6"
-      >
-        <DropdownMenuItem onSelect={helpMenuActions.openProductDocs}>
-          <BookOpenIcon className="size-4" />
-          {intl.formatMessage({ id: "workspaceHeader.help.docs" })}
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={handleOpenCommunity}>
-          <UsersIcon className="size-4" />
-          {intl.formatMessage({ id: "workspaceHeader.help.community" })}
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={helpMenuActions.openIssueReport}>
-          <MessageSquareIcon className="size-4" />
-          {intl.formatMessage({ id: "workspaceHeader.help.issueReport" })}
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={openFeatureRequest}>
-          <LightbulbIcon className="size-4" />
-          {intl.formatMessage({ id: "workspaceHeader.help.productRequest" })}
-        </DropdownMenuItem>
-        {/* Windows/Linux 没有原生菜单栏，自绘标题栏箭头菜单也已下线，
-            资源管理器只能从这里进；Web 端没有该窗口，不渲染。 */}
-        {isDesktop ? (
-          <>
-            <DropdownMenuSeparator />
-=======
-    <>
-      <DropdownMenu open={open} onOpenChange={setOpen}>
-        <ControlHintTooltip title={helpMenuLabel} side="bottom">
-          <DropdownMenuTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-md"
-              // Settings 页会把帮助按钮绝对定位在 Electron 顶部拖拽区上方。
-              // 只依赖外层容器 no-drag 时，真实 trigger 仍可能被标题栏 drag 区吞掉点击。
-              className={cn(
-                "text-foreground hover:bg-hover hover:text-foreground [app-region:no-drag]",
-                className,
-              )}
-              aria-label={helpMenuLabel}
-              data-testid={TID_WORKSPACE_HELP_MENU_TRIGGER}
-            >
-              <CircleHelpIcon className="size-4" />
-            </Button>
-          </DropdownMenuTrigger>
-        </ControlHintTooltip>
-        <DropdownMenuContent
-          align="end"
-          className="min-w-0 w-max [&_[data-slot=dropdown-menu-item]]:pr-6"
-        >
-          <DropdownMenuItem onSelect={helpMenuActions.openProductDocs}>
-            <BookOpenIcon className="size-4" />
-            {intl.formatMessage({ id: "workspaceHeader.help.docs" })}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={handleOpenCommunity}>
-            <UsersIcon className="size-4" />
-            {intl.formatMessage({ id: "workspaceHeader.help.community" })}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={helpMenuActions.openIssueReport}>
-            <MessageSquareIcon className="size-4" />
-            {intl.formatMessage({ id: "workspaceHeader.help.issueReport" })}
-          </DropdownMenuItem>
-          {vulnerabilityReportLoading || vulnerabilityReportUrl ? (
->>>>>>> upstream
             <DropdownMenuItem
               disabled={vulnerabilityReportLoading}
               aria-busy={vulnerabilityReportLoading}

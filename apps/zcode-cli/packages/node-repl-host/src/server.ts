@@ -15,28 +15,8 @@ import {
   type NodeReplRequestMeta,
   type NodeReplRunResult,
 } from "@zcode/core/repl";
-<<<<<<< ours
 import { type ComputerUseRuntime } from "@zcode/zcode-cua";
 import { assembleComputerUseRuntimeAsync, probeGnomeEnvironment } from "@zcode/zcode-cua/platform";
-||||||| base
-import { createComputerUseRuntime, type ComputerUseRuntime } from "@zcode/zcode-cua";
-=======
-import { createComputerUseRuntime, type ComputerUseRuntime } from "@zcode/zcode-cua";
-import {
-  startInProcessComputerUseBroker,
-  type InProcessComputerUseBroker,
-} from "@zcode/zcode-cua/broker/in-process";
-import {
-  BROKER_SOCKET_ENV,
-  IN_PROCESS_BROKER_SOCKET,
-  mintBrokerSocketPath,
-} from "@zcode/zcode-cua/broker/socketPath";
-// 只加载 broker 协议常量；shared 总入口会初始化无关领域的 schema。
-import {
-  NODE_REPL_BROWSER_BROKER_SOCKET_ENV,
-  NODE_REPL_BROWSER_BROKER_TOKEN_ENV,
-} from "@zcode/shared/node-repl-browser-broker";
->>>>>>> upstream
 import { z } from "zod";
 import {
   createBrowserBridgeGlobals,
@@ -205,17 +185,7 @@ export function createNodeReplMcpRuntime(
   } = {},
 ): NodeReplMcpRuntime {
   const executeJs = input.executeJs ?? executeJsInWorker;
-<<<<<<< ours
   const cuaRuntime = input.cuaRuntime;
-||||||| base
-  const cuaRuntime =
-    input.cuaRuntime ?? captureComputerUseRuntimeFromEnvironment();
-=======
-  const cuaRuntime =
-    input.cuaRuntime ?? captureComputerUseRuntimeFromEnvironment();
-  // 本次调用的可信事实只由主线程的两个 broker 记进账本（20-node-repl-call-ledger.md）。
-  const ledger = createNodeReplCallLedger();
->>>>>>> upstream
   const cuaBroker = cuaRuntime
     ? createNodeReplCuaBroker({ runtime: cuaRuntime, ledger, platform: process.platform })
     : undefined;
@@ -469,7 +439,6 @@ if (!isMainThread && isWorkerCallData(workerData)) {
  */
 export async function captureComputerUseRuntimeFromEnvironment(
   env: NodeJS.ProcessEnv = process.env,
-<<<<<<< ours
 ): Promise<ComputerUseRuntime | undefined> {
   // 只认 cua-driver 的 socket；旧闭源 Helper 的 broker socket 不是 driver endpoint，
   // 连同名 fallback 一并移除（见 computer-use-runtime.md P2）。
@@ -480,24 +449,6 @@ export async function captureComputerUseRuntimeFromEnvironment(
     env,
     socketPath,
     probes: process.platform === "linux" ? probeGnomeEnvironment() : {},
-||||||| base
-): ComputerUseRuntime | undefined {
-  const socketPath = env.ZCODE_CUA_PERMISSION_BROKER_SOCKET?.trim();
-  if (!socketPath) return undefined;
-  return createComputerUseRuntime({
-    brokerSocketPath: socketPath,
-    refreshMarkerPath: env.ZCODE_CUA_PERMISSION_BROKER_REFRESH_MARKER?.trim(),
-=======
-): ComputerUseRuntime | undefined {
-  const socketPath = env[BROKER_SOCKET_ENV]?.trim();
-  if (!socketPath) return undefined;
-  if (socketPath === IN_PROCESS_BROKER_SOCKET) {
-    return createInProcessComputerUseRuntime(env);
-  }
-  return createComputerUseRuntime({
-    brokerSocketPath: socketPath,
-    refreshMarkerPath: env.ZCODE_CUA_PERMISSION_BROKER_REFRESH_MARKER?.trim(),
->>>>>>> upstream
   });
   return runtime;
 }

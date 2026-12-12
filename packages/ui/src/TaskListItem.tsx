@@ -58,14 +58,9 @@ import { useOptionalTabStore } from "@/store/TabStoreProvider.js";
 import { isWorkspaceReadOnly } from "@/store/tabStore.js";
 import { TaskTitleOverflowText } from "@/components/TaskTitleOverflowText.js";
 import { createTaskWorkbenchDragPreview } from "@/lib/taskWorkbenchDragPreview.js";
-<<<<<<< ours
-||||||| base
-import { runUserAction } from "@/lib/userActionTelemetry.js";
-=======
 import { resolveTaskSourceLabel } from "@/lib/taskSourceAttribution.js";
 import { logger } from "@/logger.js";
 import { runUserAction, runUserActionAsync } from "@/lib/userActionTelemetry.js";
->>>>>>> upstream
 import { TaskRowActionButton } from "@/workspace-grouped-tasks/task-row-action-button.js";
 import { TaskWorkflowRunLines } from "@/components/workflow-run-line/TaskWorkflowRunLines.js";
 
@@ -371,45 +366,12 @@ export const MemoTaskItem = memo(function TaskListItem({
   const handleContextMenu = useCallback(() => {
     onOpenTaskContextMenu?.(task.taskId);
   }, [onOpenTaskContextMenu, task.taskId]);
-<<<<<<< ours
-  const handleOpenFileTree = useCallback(
-    (event: React.MouseEvent) => {
-      event.preventDefault();
-      event.stopPropagation();
-      if (workspaceActionsDisabled) {
-        return;
-      }
-      onOpenFileTree?.(task);
-    },
-    [onOpenFileTree, task, workspaceActionsDisabled],
-  );
-
-||||||| base
-  const handleOpenFileTree = useCallback(
-    (event: React.MouseEvent) => {
-      event.preventDefault();
-      event.stopPropagation();
-      if (workspaceActionsDisabled) {
-        return;
-      }
-      runUserAction({
-        input: { featureId: "workbench.file", action: "open_tree", trigger: "button" },
-        operation: () => onOpenFileTree?.(task),
-        completed: { resultSource: "local_commit" },
-        failureStage: "file_tree_open",
-      });
-    },
-    [onOpenFileTree, task, workspaceActionsDisabled],
-  );
-
-=======
   // 归档只写 task index，不会停止 agent turn：运行中归档后，后续 browser 命令仍以同一 sessionId
   // 建新 tab，而任务已离开列表，没有 scope 能显示或关闭它。运行中禁止归档，让用户先停止任务。
   const archiveDisabledReason =
     !isArchived && isTaskListRowRunning(task)
       ? intl.formatMessage({ id: "taskList.archiveBlockedWhileRunning" })
       : undefined;
->>>>>>> upstream
   const handleArchive = useCallback(
     (event: React.MouseEvent) => {
       if (workspaceActionsDisabled || archiveDisabledReason) {

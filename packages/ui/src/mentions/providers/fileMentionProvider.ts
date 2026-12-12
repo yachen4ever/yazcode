@@ -103,12 +103,7 @@ export function useFileMentionProvider(
   emptyText: string,
   title: string,
   defaultPreviewLimit?: number,
-<<<<<<< ours
-  additionalRoots?: readonly string[],
-||||||| base
-=======
   context?: { sessionId?: string | null; projectId?: string | null },
->>>>>>> upstream
 ): MentionCategoryResult {
   const { services } = useWorkspaceServicesResolution(workspacePath, undefined, workspaceIdentity);
   const { fileService, projectService } = services;
@@ -146,14 +141,7 @@ export function useFileMentionProvider(
     scope: typeof scope;
     query: string;
     limit: number;
-<<<<<<< ours
-    additionalRootsKey: string;
-    items: MentionItem[];
-||||||| base
-    entries: WorkspaceFileEntry[];
-=======
     entries: ProjectFileEntry[];
->>>>>>> upstream
     loading: boolean;
   } | null>(null);
 
@@ -161,14 +149,6 @@ export function useFileMentionProvider(
     // 错误态等待面板/工作区/连接生命周期重置，避免 query 变化触发失败重试循环。
     if (!enabled || scope.error) return;
     let active = true;
-<<<<<<< ours
-    setResult({ scope, query, limit, additionalRootsKey, items: [], loading: true });
-    const params = { rootPath: workspacePath, workspaceIdentity, query, limit };
-    const additionalRootPaths = additionalRootsKey ? additionalRootsKey.split("\u0000") : [];
-||||||| base
-    setResult({ scope, query, limit, entries: [], loading: true, error: null });
-    const params = { rootPath: workspacePath, workspaceIdentity, query, limit };
-=======
     // Bug 根因（ZCT-2122356778527907840）：state:projects 会因后台任务状态变化频繁到达，
     // 之前每次都先把结果清空成加载占位，列表高度塌缩，用户滚到中段的位置随之丢失。
     // 修法：同一生命周期、同一查询的刷新保留上一份结果，新结果回来后整体替换。
@@ -223,33 +203,9 @@ export function useFileMentionProvider(
         if (!unique.has(entry.path)) unique.set(entry.path, entry);
       return [...unique.values()].slice(0, limit);
     };
->>>>>>> upstream
     const search = async () => {
       try {
-<<<<<<< ours
-        // cwd 与附加 roots 并发搜索；附加 root 失败（目录缺失/权限）降级为该 root
-        // 静默缺席，不阻塞 cwd（spec P3d）。附加 root 不携带 workspaceIdentity
-        // （非注册 workspace），也不做补扫重试。
-        const [cwdEntries, additionalResults] = await Promise.all([
-          fileService.searchWorkspaceFiles(params),
-          Promise.all(
-            additionalRootPaths.map(async (rootPath) => {
-              try {
-                return {
-                  rootPath,
-                  entries: await fileService.searchWorkspaceFiles({ rootPath, query, limit }),
-                };
-              } catch {
-                return { rootPath, entries: [] as WorkspaceFileEntry[] };
-              }
-            }),
-          ),
-        ]);
-||||||| base
-        let entries = await fileService.searchWorkspaceFiles(params);
-=======
         let entries = await read();
->>>>>>> upstream
         if (!active) return;
         // 按绝对路径去重，cwd 命中优先（spec P3d）。
         const seenPaths = new Set(cwdEntries.map((entry) => entry.path));
@@ -265,14 +221,7 @@ export function useFileMentionProvider(
         if (cwdEntries.length === 0 && normalizedQuery && scope.lastMissQuery !== normalizedQuery) {
           scope.lastMissQuery = normalizedQuery;
           // 无命中补扫必须绕过 Host TTL，否则外部新文件在缓存有效期内永远不可见。
-<<<<<<< ours
-          // 补扫只针对 cwd root；附加 root 保持静默缺席语义。
-          const refreshed = await fileService.searchWorkspaceFiles({ ...params, refresh: true });
-||||||| base
-          entries = await fileService.searchWorkspaceFiles({ ...params, refresh: true });
-=======
           entries = await read(true);
->>>>>>> upstream
           if (!active) return;
           const refreshedItems: MentionItem[] = [];
           for (const entry of refreshed) {
@@ -308,19 +257,6 @@ export function useFileMentionProvider(
   ]);
 
   const current =
-<<<<<<< ours
-    enabled &&
-    result?.scope === scope &&
-    result.query === query &&
-    result.limit === limit &&
-    result.additionalRootsKey === additionalRootsKey;
-||||||| base
-    enabled && result?.scope === scope && result.query === query && result.limit === limit;
-  const items = useMemo(
-    () => (current ? result.entries.map(mapWorkspaceFileToMentionItem) : []),
-    [current, result],
-  );
-=======
     enabled &&
     ((result?.scope === scope && result.query === query && result.limit === limit) ||
       isRevalidation(result, scope, query, limit));
@@ -328,7 +264,6 @@ export function useFileMentionProvider(
     () => (current ? result.entries.map(mapWorkspaceFileToMentionItem) : []),
     [current, result],
   );
->>>>>>> upstream
   return {
     items: current ? result.items : [],
     loading: enabled && !scope.error && (!current || result.loading),

@@ -1,17 +1,6 @@
 import type { ReactNode } from "react";
-<<<<<<< ours
-import { TID_MODEL_PROVIDER_ADD_PROVIDER_BUTTON } from "@zcode/shared";
-import type {
-  ModelProviderNavGroup,
-  ModelProviderNavItem,
-} from "@/settings/model-provider-section/constants.js";
-||||||| base
-import { TID_MODEL_PROVIDER_ADD_PROVIDER_BUTTON } from "@zcode/shared";
-import type { ModelProviderNavGroup } from "@/settings/model-provider-section/constants.js";
-=======
 import { TID_MODEL_PROVIDER_ADD_PROVIDER_BUTTON } from "@zcode/shared/test-ids";
 import type { ModelProviderNavGroup } from "@/settings/model-provider-section/constants.js";
->>>>>>> upstream
 import { ModelProviderSectionNavigation } from "@/settings/model-provider-section/Navigation.js";
 import { ProviderConnectivityStatusContext } from "@/settings/model-provider-section/ProviderStatusIndicator.js";
 import { ProviderDetailFeedbackBoundary } from "@/settings/model-provider-section/ProviderDetailFeedback.js";

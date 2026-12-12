@@ -1086,22 +1086,6 @@ body {
   }
 }
 
-<<<<<<< ours
-/* 全局 toast 进入动画：挂载即处于可见态，帧产出时播放此过渡（不依赖 rAF 翻转可见性）。 */
-@keyframes zcode-toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px) scale(0.98);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-||||||| base
-=======
 /* 工具摘要行细进度条的 indeterminate 扫光（ToolCallProgressIndicator，第三批 R7）。 */
 .tool-call-progress-indeterminate {
   animation: tool-call-progress-indeterminate 1.2s ease-in-out infinite;
@@ -1143,7 +1127,6 @@ body {
   }
 }
 
->>>>>>> upstream
 @keyframes zcode-stream-text-in {
   0% {
     opacity: 0;

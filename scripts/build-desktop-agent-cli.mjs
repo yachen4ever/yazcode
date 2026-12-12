@@ -24,7 +24,6 @@ const pnpmRunEnv = {
   // 自动 install 无法解析根 workspace 包，导致 dev:desktop:test 和 E2E onPrepare 失败。
   PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: "false",
 };
-<<<<<<< ours
 // 剔除宿主 CLI 泄漏的 builtin 配置路径（新旧前缀），staging 事实源锁回仓库 config。
 for (const key of Object.keys(pnpmRunEnv)) {
   if (key.startsWith("ZCODE_BUILTIN_PROVIDER") || key.startsWith("YAZCODE_BUILTIN_PROVIDER")) {
@@ -34,11 +33,6 @@ for (const key of Object.keys(pnpmRunEnv)) {
 // 桌面 Agent 构建有普通 pnpm 和 bootstrap:with-remote 直跑 tsc 两条路径。
 // 过去两条路径分别维护依赖顺序，新增 workspace 依赖时只更新了 bootstrap 依赖，
 // 干净 CI 中该依赖的 dist 尚不存在，bootstrap 会因无法解析类型入口而失败。
-||||||| base
-// 桌面 Agent 构建有普通 pnpm 和 bootstrap:with-remote 直跑 tsc 两条路径。
-// 过去两条路径分别维护依赖顺序，新增 workspace 依赖时只更新了 bootstrap 依赖，
-// 干净 CI 中该依赖的 dist 尚不存在，bootstrap 会因无法解析类型入口而失败。
-=======
 // Bug 根因：filesystem plugin seed 若缺少 Sharp closure，会一直到 screenshot/zoom 才报错。
 // 此脚本同时服务本地 Dev、prebuild、server CLI 和 packaged desktop agent；三条构建分支
 // 都必须补齐同一份可复制 runtime。ZCODE_CUA_DEV_MODE 只传给 staging helper，不进入最终
@@ -50,7 +44,6 @@ const cuaPluginRuntimeStagingEnv = {
 // 修复原因：桌面 Agent 构建有普通 pnpm 和 bootstrap:with-remote 直跑 tsc 两条路径。
 // 过去两条路径分别维护依赖顺序，新增 @zcode/telemetry 后只更新了 bootstrap 依赖，
 // 干净 CI 中 telemetry/dist 尚不存在，bootstrap 会因无法解析类型入口而失败。
->>>>>>> upstream
 // 两条路径统一从这一份有序清单派生，避免后续新增 workspace 依赖时再次漂移。
 const cliWorkspaceBuilds = [
   { packageName: "@zcode/shared-types", packageDir: "shared-types" },

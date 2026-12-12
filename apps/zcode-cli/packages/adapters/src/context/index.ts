@@ -51,21 +51,11 @@ export class NodeContextSourceAdapter implements ContextSourcePort {
 
     const envInfo =
       request.envInfo ??
-<<<<<<< ours
-      (await this.detectEnvInfo(
-        workingDirectory,
-        request.effectiveShellDisplayName,
-        request.additionalDirectories ?? this.additionalDirectories,
-      ));
-||||||| base
-      (await this.detectEnvInfo(workingDirectory, request.effectiveShellDisplayName));
-=======
       (await this.detectEnvInfo(
         workingDirectory,
         request.effectiveShellDisplayName,
         await resolveIsGitRepository(workingDirectory, projectRoot),
       ));
->>>>>>> upstream
     const userInstructions = request.userInstructions
       ? await resolveUserInstructions(
           {
@@ -90,19 +80,8 @@ export class NodeContextSourceAdapter implements ContextSourcePort {
     };
   }
 
-<<<<<<< ours
-  private async detectEnvInfo(
-    workingDirectory: string,
-    effectiveShellDisplayName?: string,
-    additionalDirectories?: readonly string[],
-||||||| base
-  private async detectEnvInfo(
-    workingDirectory: string,
-    effectiveShellDisplayName?: string,
-=======
   async resolveEnvironment(
     request: Pick<ContextSourceRequest, "workingDirectory" | "effectiveShellDisplayName">,
->>>>>>> upstream
   ): Promise<EnvInfo> {
     const workingDirectory = resolve(request.workingDirectory);
     return {
@@ -127,14 +106,6 @@ export class NodeContextSourceAdapter implements ContextSourcePort {
       shell,
       osVersion: `${process.platform} ${release()} ${arch()}`,
       nodeVersion: process.version,
-<<<<<<< ours
-      // 多目录项目附加目录：仅 env-info 展示（信任边界白名单），不参与任何配置装配。
-      ...(additionalDirectories?.length ? { additionalDirectories: [...additionalDirectories] } : {}),
-      ...gitSnapshot,
-||||||| base
-      ...gitSnapshot,
-=======
->>>>>>> upstream
     };
   }
 
@@ -302,16 +273,8 @@ async function findDefaultUserInstructionFile(
     return undefined;
   }
 
-<<<<<<< ours
   const filePath = join(resolveUserHomeDir(env), ".yazcode", "AGENTS.md");
-  if (await isFile(filePath)) {
-||||||| base
-  const filePath = join(resolveUserHomeDir(env), ".zcode", "AGENTS.md");
-  if (await isFile(filePath)) {
-=======
-  const filePath = join(resolveUserHomeDir(env), ".zcode", "AGENTS.md");
   if (await isInstructionFileCandidate(filePath)) {
->>>>>>> upstream
     return { filePath, fileName: "AGENTS.md" };
   }
 
