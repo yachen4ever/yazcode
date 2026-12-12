@@ -6,13 +6,8 @@ import type { MessagePortMain, UtilityProcess as ElectronUtilityProcess } from "
 import {
   buildRemoteWorkspaceIdentity,
   buildRemoteEnvironmentKey,
-<<<<<<< ours
-||||||| base
-  buildSshRemoteHostKey,
-=======
   buildSshRemoteHostKey,
   buildServerRemoteWorkspaceIdentity,
->>>>>>> upstream
   HostMessageTypes,
   HostResponseTypes,
   hostResponseMessageSchema,
@@ -170,33 +165,7 @@ export function createRemoteWorkspaceSessionManager(options: {
     port2: MessagePortMain;
   };
   rendererAttachmentReadyTimeoutMs?: number;
-<<<<<<< ours
-||||||| base
-  reportRemoteConnectionStateChanged?: (params: {
-    rendererId: number;
-    remoteKind: RemoteTarget["kind"];
-    transition: Exclude<RemoteGaugeTransition, "none">;
-  }) => void;
-  reportRemoteDisconnect?: (params: {
-    rendererId: number;
-    remoteKind: RemoteTarget["kind"];
-    disconnectReason: RemoteDisconnectReason;
-    durationMs: number;
-  }) => void;
-=======
   workspaceBindReadyTimeoutMs?: number;
-  reportRemoteConnectionStateChanged?: (params: {
-    rendererId: number;
-    remoteKind: RemoteTarget["kind"];
-    transition: Exclude<RemoteGaugeTransition, "none">;
-  }) => void;
-  reportRemoteDisconnect?: (params: {
-    rendererId: number;
-    remoteKind: RemoteTarget["kind"];
-    disconnectReason: RemoteDisconnectReason;
-    durationMs: number;
-  }) => void;
->>>>>>> upstream
   monotonicNowMs?: () => number;
   webRemoteControlManagerRef: {
     current: {
@@ -549,9 +518,6 @@ export function createRemoteWorkspaceSessionManager(options: {
       // Bug 原因：显式 conversation bind 与 Source 自动恢复可能 join 到同一个 Host
       // logical session。过去这里覆盖 routesBySessionId，旧 candidate 的 ready ACK 会被
       // 判 stale，遗留 timer 最终又回收健康 attachment。重复 connect 只等待唯一 route ready。
-      const promoteTelemetryEligibility =
-      if (promoteTelemetryEligibility && existingRoute.connectFinalized) {
-      }
       void waitForJoinedRouteReady(existingRoute, descriptor).then(
         () => {
           pending.onConnected?.(descriptor);
@@ -1496,7 +1462,6 @@ export function createRemoteWorkspaceSessionManager(options: {
     confirmRendererAttachmentReady,
     reattachRemoteWorkspaceSessionsForWindow,
     hasRemoteWorkspaceSessionForTarget,
-    getRemoteConnectionStats,
     disposeRemoteWorkspaceSession,
     disposeRemoteWorkspaceSessionsForWindow,
     /** 数据同步页：按设备读取 Provisioning lane 的最近结果；只在本机 Main → Host 间流转。 */

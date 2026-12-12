@@ -3737,3 +3737,79 @@ function buildAgentClientLanguageEnv(locale: string | undefined): Record<string,
   const value = locale?.trim();
   return value && /^[\x20-\x7e]+$/.test(value) ? { [ZCODE_CLIENT_LANGUAGE_ENV]: value } : {};
 }
+
+
+/**
+ * 远控登录态读取：只读 OAuth 凭据，不修改登录状态。
+ * 原 telemetry userId loader 随出站遥测剥离；Web 远程控制配对仍需要同一份账号身份与 ZCode JWT。
+ */
+export function createAccountUserIdLoader(
+  credentialService: Pick<ICredentialService, "load">,
+): () => Promise<string> {
+  const log = createServiceLogger("account-user-id");
+  return async () => {
+    try {
+      const activeProvider = (await credentialService.load("oauth:active_provider"))?.trim() ?? "";
+      if (!activeProvider) {
+        return "";
+      }
+
+      const rawUserInfo = await credentialService.load(`oauth:${activeProvider}:user_info`);
+      return readAccountOAuthUserId(rawUserInfo);
+    } catch (error) {
+      if (!isCredentialDecryptError(error)) {
+        throw error;
+      }
+
+      // Bugfix: 这里只是只读身份入口，不能抢在 host OAuthService 前对损坏凭据做半套清理；
+      // 否则会漏掉派生模型 provider key 的 logout 收口。
+      log.warn(undefined, "skip account user id: OAuth credential decrypt failed", error);
+      return "";
+    }
+  };
+}
+
+/** 仅给同一事件账号返回当前 ZCode JWT；不缓存、不修改登录凭据。 */
+export function createAccountAuthorizationLoader(
+  credentialService: Pick<ICredentialService, "load">,
+): (userId: string) => Promise<string | null> {
+  return async (userId) => {
+    if (!userId) return null;
+    try {
+      const provider = (await credentialService.load("oauth:active_provider"))?.trim();
+      // 中国区同样持有 ZCode 主 JWT；不能用旧的两渠道白名单阻断远控和上报。
+      if (!provider || !isBuiltinOAuthProvider(provider)) return null;
+      const readUserId = async () =>
+        readAccountOAuthUserId(await credentialService.load(`oauth:${provider}:user_info`));
+      if ((await readUserId()) !== userId) return null;
+      const jwt = await credentialService.load("zcodejwttoken");
+      // 退出/切账号可能发生在异步读取期间；禁止将旧身份的 token 附到其他账号事件上。
+      if (
+        (await credentialService.load("oauth:active_provider"))?.trim() !== provider ||
+        (await readUserId()) !== userId
+      )
+        return null;
+      return toBearerAuthorization(jwt);
+    } catch {
+      return null;
+    }
+  };
+}
+
+function readAccountOAuthUserId(rawUserInfo: string | null): string {
+  if (!rawUserInfo) {
+    return "";
+  }
+
+  try {
+    const parsed = JSON.parse(rawUserInfo) as {
+      id?: unknown;
+      user_id?: unknown;
+    };
+    const id = typeof parsed.id === "string" ? parsed.id : "";
+    const userId = typeof parsed.user_id === "string" ? parsed.user_id : "";
+    return id.trim() || userId.trim();
+  } catch {
+    return "";
+  }
+}

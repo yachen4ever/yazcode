@@ -102,14 +102,8 @@
     "zod": "4.6.5"
   },
   "devDependencies": {
-<<<<<<< ours
     "@types/node": "^24.0.0",
-    "tsx": "^4.20.0"
-||||||| base
-    "@types/node": "^24.0.0"
-=======
-    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
     "vitest": "^4.1.5"
->>>>>>> upstream
   }
 }

@@ -3,16 +3,8 @@
   "name": "@zcode/browser-use-plugin",
   "version": "0.5.2",
   "private": true,
-<<<<<<< ours
   "description": "作为官方 yazcode 内置插件发布的 Browser Use skill 与 client runtime；node_repl MCP server 由 @zcode/node-repl-host 提供。",
   "license": "MIT",
-||||||| base
-  "description": "作为官方 ZCode 内置插件发布的 Browser Use skill 与 client runtime；node_repl MCP server 由 @zcode/node-repl-host 提供。",
-  "license": "Apache-2.0",
-=======
-  "description": "作为官方 ZCode 内置插件发布的 Browser Use skill 与 client runtime；node_repl MCP server 由 @zcode/node-repl-host 提供。",
-  "license": "MIT",
->>>>>>> upstream
   "type": "module",
   "main": "./dist/mcp/server.js",
   "scripts": {

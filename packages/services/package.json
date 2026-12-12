@@ -13,10 +13,7 @@
     "./node": "./src/node.ts"
   },
   "scripts": {
-<<<<<<< current
     "test": "node --import tsx --test \"test/**/*.test.ts\" \"test/**/*.test.mjs\"",
-=======
->>>>>>> before
     "lint": "oxlint",
     "lint:fix": "oxlint --fix"
   },
