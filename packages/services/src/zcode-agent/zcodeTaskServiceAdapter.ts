@@ -1431,7 +1431,6 @@ export function createZCodeTaskServiceAdapter(
     };
   }
 
-<<<<<<< ours
   /**
    * P2 冷恢复/恢复路径的附加目录解析（spec：docs/specs/multi-root-projects.md）：
    * 任务 meta 带 projectId 时经 resolveSessionDirectories 重解析——任务行固化值
@@ -1474,14 +1473,6 @@ export function createZCodeTaskServiceAdapter(
     }
   }
 
-  async function syncTaskIndexMeta(meta: ZCodeTaskMeta): Promise<ZCodeTaskMeta> {
-    const indexedMeta = await taskIndexRepo.syncTaskMeta({ meta });
-    return rememberIndexedTaskMeta(indexedMeta);
-||||||| base
-  async function syncTaskIndexMeta(meta: ZCodeTaskMeta): Promise<ZCodeTaskMeta> {
-    const indexedMeta = await taskIndexRepo.syncTaskMeta({ meta });
-    return rememberIndexedTaskMeta(indexedMeta);
-=======
   async function updateIndexedPresentation(meta: ZCodeTaskMeta): Promise<ZCodeTaskMeta> {
     const {
       mode,
@@ -1507,7 +1498,6 @@ export function createZCodeTaskServiceAdapter(
     );
     const indexedMeta = await taskIndexRepo.updateTaskPresentation({ ...meta, presentation });
     return rememberIndexedTaskMeta(indexedMeta ?? meta);
->>>>>>> upstream
   }
 
   async function syncTaskIndexSnapshot(
@@ -1885,89 +1875,12 @@ export function createZCodeTaskServiceAdapter(
                 ...(mcpServers ? { mcpServers } : {}),
               },
             }),
-<<<<<<< ours
-            `workspace=${target.workspacePath}`,
-          );
-          const sessionId = ack.result?.type === "createSession" ? ack.result.sessionId : undefined;
-          if (!sessionId) {
-            throw new Error("v4 createSession accepted without sessionId result");
-          }
-          snapshot = await options.zcodeAgentService.readSession({
-            ...target,
-            sessionId,
-          });
-        } else {
-          snapshot = await options.zcodeAgentService.createSession({
-            ...target,
-            sessionTraceId: createSessionTraceId(),
-            mode: toZCodeMode(params.mode),
-            model: requestedSelection,
-            thoughtLevel: requestedSelection?.options?.reasoningLevel,
-            ...(params.automationId || params.deferPersistenceUntilFirstPrompt
-              ? {
-                  // 修复原因：automation / 闲时任务新建空 session 后会立即 sendText。session_input 有
-                  // session 外键，必须让 V4 admission 在首发前统一持久化 session 主记录；
-                  // 否则 create 返回成功后第一条 prompt 会稳定触发 FOREIGN KEY constraint failed。
-                  persistence: "deferred" as const,
-                }
-              : {}),
-            ...(params.automationId
-              ? {
-                  titleGenerationEnabled: false,
-                }
-              : {}),
-            // Bugfix: replayable task facade 创建 session 时同样会启动 runtime；
-            // 之前这里丢掉 mcpServers，导致手机远控路径和 desktop-continuous 的 MCP 行为不一致。
-            mcpServers,
-            // P2 协议下发（spec：docs/specs/multi-root-projects.md）：附加目录与 cwd 覆写
-            // 同一来源（prepareSession 产物）；CLI 侧仅白名单消费，不进 mcpServers/配置装配。
-            ...(projectDirectories?.additionalDirectories.length
-              ? { additionalDirectories: [...projectDirectories.additionalDirectories] }
-              : {}),
-          });
-||||||| base
-            `workspace=${target.workspacePath}`,
-          );
-          const sessionId = ack.result?.type === "createSession" ? ack.result.sessionId : undefined;
-          if (!sessionId) {
-            throw new Error("v4 createSession accepted without sessionId result");
-          }
-          snapshot = await options.zcodeAgentService.readSession({
-            ...target,
-            sessionId,
-          });
-        } else {
-          snapshot = await options.zcodeAgentService.createSession({
-            ...target,
-            sessionTraceId: createSessionTraceId(),
-            mode: toZCodeMode(params.mode),
-            model: requestedSelection,
-            thoughtLevel: requestedSelection?.options?.reasoningLevel,
-            ...(params.automationId || params.deferPersistenceUntilFirstPrompt
-              ? {
-                  // 修复原因：automation / 闲时任务新建空 session 后会立即 sendText。session_input 有
-                  // session 外键，必须让 V4 admission 在首发前统一持久化 session 主记录；
-                  // 否则 create 返回成功后第一条 prompt 会稳定触发 FOREIGN KEY constraint failed。
-                  persistence: "deferred" as const,
-                }
-              : {}),
-            ...(params.automationId
-              ? {
-                  titleGenerationEnabled: false,
-                }
-              : {}),
-            // Bugfix: replayable task facade 创建 session 时同样会启动 runtime；
-            // 之前这里丢掉 mcpServers，导致手机远控路径和 desktop-continuous 的 MCP 行为不一致。
-            mcpServers,
-          });
-=======
           }),
           `workspace=${target.workspacePath}`,
         );
         const sessionId = ack.result?.type === "createSession" ? ack.result.sessionId : undefined;
         if (!sessionId) {
           throw new Error("v4 createSession accepted without sessionId result");
->>>>>>> upstream
         }
         snapshot = await options.zcodeAgentService.readSession({
           ...target,
@@ -1977,7 +1890,9 @@ export function createZCodeTaskServiceAdapter(
         snapshot = await options.zcodeAgentService.createSession({
           ...target,
           projectId: params.projectId ?? null,
-          additionalDirectories: params.additionalDirectories,
+          additionalDirectories: projectDirectories?.additionalDirectories.length
+            ? [...projectDirectories.additionalDirectories]
+            : params.additionalDirectories,
           sessionTraceId: createSessionTraceId(),
           mode: toZCodeMode(params.mode),
           model: requestedSelection,
@@ -2640,14 +2555,9 @@ export function createZCodeTaskServiceAdapter(
         model,
         thoughtLevel,
         mcpServers: params.mcpServers,
-<<<<<<< ours
         ...(indexHints.additionalDirectories?.length
           ? { additionalDirectories: indexHints.additionalDirectories }
           : {}),
-||||||| base
-=======
-        additionalDirectories: params.additionalDirectories,
->>>>>>> upstream
       });
       if (restored.kind === "legacy") {
         const meta = await updateIndexedPresentation({

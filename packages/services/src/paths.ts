@@ -6,22 +6,14 @@ import { cp } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { basename, join, win32 } from "node:path";
 import { homedir } from "node:os";
-<<<<<<< ours
+import { readAssignedCredentialsFile } from "@zcode/shared/credential-security";
 import {
   DATA_BASE_DIR_FORBIDDEN_WINDOWS_INSTALL_DIR_ERROR_CODE,
   LEGACY_DATA_ROOT_DIRS,
   LEGACY_MIGRATION_MARKER_FILE,
+  ZCODE_AGENT_RUNTIME,
   ZCODE_DATA_ROOT_DIR_NAME,
 } from "@zcode/shared";
-||||||| base
-import { DATA_BASE_DIR_FORBIDDEN_WINDOWS_INSTALL_DIR_ERROR_CODE } from "@zcode/shared";
-=======
-import { readAssignedCredentialsFile } from "@zcode/shared/credential-security";
-import {
-  DATA_BASE_DIR_FORBIDDEN_WINDOWS_INSTALL_DIR_ERROR_CODE,
-  ZCODE_AGENT_RUNTIME,
-} from "@zcode/shared";
->>>>>>> upstream
 
 let _dataBaseDir: string | null = null;
 export const ZCODE_WINDOWS_APP_INSTALL_DIR_ENV = "ZCODE_WINDOWS_APP_INSTALL_DIR";
@@ -94,7 +86,6 @@ export function getAppConfigDir(): string {
   return join(getZCodeDataRootDir(), "v2");
 }
 
-<<<<<<< ours
 /**
  * 把旧数据根 {base}/.zcode 一次性复制到 {base}/.yazcode。
  *
@@ -145,8 +136,6 @@ export function migrateLegacyZCodeDataRoot(): void {
   }
 }
 
-||||||| base
-=======
 /**
  * 本进程读写的凭据文件，所有凭据读写方的唯一解析入口。
  * 进程装配的 ZCODE_CREDENTIALS_FILE 优先（只有使用自有凭据库的 Source Server Core 设置，
@@ -168,12 +157,11 @@ export function resolveAgentUserInstructionsHomeDir(env: NodeJS.ProcessEnv = pro
   return envHome && envHome.length > 0 ? envHome : homedir();
 }
 
-/** `{home}/.zcode/AGENTS.md`：用户自定义指令（个性化）的唯一事实源文件。 */
+/** `{home}/.yazcode/AGENTS.md`：用户自定义指令（个性化）的唯一事实源文件。 */
 export function getAgentUserInstructionsFilePath(env: NodeJS.ProcessEnv = process.env): string {
-  return join(resolveAgentUserInstructionsHomeDir(env), ".zcode", "AGENTS.md");
+  return join(resolveAgentUserInstructionsHomeDir(env), ".yazcode", "AGENTS.md");
 }
 
->>>>>>> upstream
 function readEnvValue(env: Record<string, string | undefined>, key: string): string | undefined {
   const direct = env[key]?.trim();
   if (direct) {

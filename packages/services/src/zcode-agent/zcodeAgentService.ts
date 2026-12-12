@@ -227,16 +227,11 @@ import {
   mergeOffPeakMutationToolDenylist,
 } from "#src/zcode-agent/automationToolPolicy.js";
 import { ZCODE_AGENT_RUNTIME_UNAVAILABLE_CODE } from "./zcodeAgent.js";
-<<<<<<< ours
-import type { SessionProjectContextRegistry } from "./sessionProjectContext.js";
-||||||| base
-=======
 import { createContextCompositionClient } from "#src/zcode-agent/contextCompositionClient.js";
 import {
   createPluginHostQueriesClient,
   type PluginUserOptionsReader,
 } from "#src/zcode-agent/pluginHostQueriesClient.js";
->>>>>>> upstream
 import type {
   ZCodeProtocolRequestId,
   ModelSelection,
@@ -503,30 +498,16 @@ type SessionCreateCompatField =
   | "toolAllowlist"
   | "toolDenylist"
   | "offPeakToolEnabled"
-<<<<<<< ours
-  | "dynamicWorkflowEnabled"
-  | "additionalDirectories";
-||||||| base
-  | "dynamicWorkflowEnabled";
-=======
   | "dynamicWorkflowEnabled"
   | "dynamicWorkflowMode";
->>>>>>> upstream
 type SessionResumeCompatField =
   | "thoughtLevel"
   | "mcpServers"
   | "toolAllowlist"
   | "toolDenylist"
   | "offPeakToolEnabled"
-<<<<<<< ours
-  | "dynamicWorkflowEnabled"
-  | "additionalDirectories";
-||||||| base
-  | "dynamicWorkflowEnabled";
-=======
   | "dynamicWorkflowEnabled"
   | "dynamicWorkflowMode";
->>>>>>> upstream
 type SessionSendCompatField =
   | "browserAmbientContext"
   | "automationId"
@@ -548,15 +529,8 @@ const SESSION_CREATE_OPTIONAL_COMPAT_FIELDS = new Set<SessionCreateCompatField>(
   // 动态工作流灰度 flag 同理：旧 CLI 不认时
   // 省略重试，工作流工具簇随之不注册，绝不让整个 create 硬失败。
   "dynamicWorkflowEnabled",
-<<<<<<< ours
-  // 多目录项目附加目录同款降级：旧 app-server strict schema 不认时省略重试，
-  // 会话仍按单目录创建，绝不让项目任务首发硬失败。
-  "additionalDirectories",
-||||||| base
-=======
   // 灰度 mode（launch.md「On demand: activation」）：只认布尔的 CLI 省略它后按 alwaysOn 行事。
   "dynamicWorkflowMode",
->>>>>>> upstream
 ]);
 const SESSION_RESUME_OPTIONAL_COMPAT_FIELDS = new Set<SessionResumeCompatField>([
   "thoughtLevel",
@@ -566,13 +540,7 @@ const SESSION_RESUME_OPTIONAL_COMPAT_FIELDS = new Set<SessionResumeCompatField>(
   "toolDenylist",
   "offPeakToolEnabled",
   "dynamicWorkflowEnabled",
-<<<<<<< ours
-  // 多目录项目附加目录同款降级（与 create 同因）。
-  "additionalDirectories",
-||||||| base
-=======
   "dynamicWorkflowMode",
->>>>>>> upstream
 ]);
 const SESSION_SEND_OPTIONAL_COMPAT_FIELDS = new Set<SessionSendCompatField>([
   "browserAmbientContext",
@@ -864,15 +832,7 @@ function buildSessionCreateParams(
     ...(params.dynamicWorkflowEnabled === true && !omittedFields.has("dynamicWorkflowEnabled")
       ? { dynamicWorkflowEnabled: true }
       : {}),
-<<<<<<< ours
-    // 多目录项目附加目录：仅在非空时下发（缺席 = 单目录会话），旧 CLI 不认时经 compat 省略。
-    ...(params.additionalDirectories?.length && !omittedFields.has("additionalDirectories")
-      ? { additionalDirectories: params.additionalDirectories }
-      : {}),
-||||||| base
-=======
     ...buildDynamicWorkflowModeField(params, omittedFields),
->>>>>>> upstream
   };
 }
 
@@ -934,15 +894,7 @@ function buildSessionResumeParams(
     ...(params.dynamicWorkflowEnabled === true && !omittedFields.has("dynamicWorkflowEnabled")
       ? { dynamicWorkflowEnabled: true }
       : {}),
-<<<<<<< ours
-    // 多目录项目附加目录：冷恢复重建 runtime 时与 create 同边界下发；仅非空时写字段。
-    ...(params.additionalDirectories?.length && !omittedFields.has("additionalDirectories")
-      ? { additionalDirectories: params.additionalDirectories }
-      : {}),
-||||||| base
-=======
     ...buildDynamicWorkflowModeField(params, omittedFields),
->>>>>>> upstream
   };
 }
 
@@ -1203,13 +1155,6 @@ interface CreateZCodeAgentServiceBaseOptions extends Omit<
   accountProviderConfigSource?: ProviderSource<AccountProviderConfigSnapshot>;
   /** Desktop Host 请求 Main 登记 Agent 已授权的精确本地视频路径。 */
   authorizeLocalMediaPreviewPath?: (path: string) => Promise<string>;
-  /** G1：项目归属解析（node.ts 用 projectService.prepareSession 适配）。 */
-  resolveProjectSession?: (projectId: string) => Promise<{
-    rootPath: string;
-    directories: string[];
-  }>;
-  /** G1：桌面 v4 草稿首发的项目归属登记表（syncer 首次快照落库时消费盖章）。 */
-  sessionProjectContextRegistry?: SessionProjectContextRegistry;
   modelSelectionReadinessSource?: ModelSelectionReadinessSource;
   prepareRuntimeWorkspace?: (workspace: ZCodeAgentWorkspaceTarget) => Promise<void>;
   readSubagentRuntimeConfig?: (workspace: {
@@ -1277,16 +1222,6 @@ interface CreateZCodeAgentServiceBaseOptions extends Omit<
   resolveOffPeakTaskService?: () =>
     | Pick<IOffPeakTaskService, "createTask" | "list" | "getCodingPlanSupport">
     | undefined;
-  /**
-   * 多目录项目（docs/specs/multi-root-projects.md）：V4 冷恢复订阅时按任务行固化值
-   * 重解析附加目录（resolveSessionDirectories）。注入窄面而非整个 ProjectService，
-   * 避免 agent service 反向依赖项目 CRUD 面。缺席 = 冷恢复不下发附加目录。
-   */
-  resolveProjectSessionDirectories?: (input: {
-    projectId: string;
-    taskWorkspacePath?: string;
-    taskExecutionDirectories?: string | readonly string[] | null;
-  }) => Promise<{ additionalDirectories: string[]; fromTaskRecord: boolean }>;
   /**
    * browser-use 执行桥：把 agent 的 interaction/browserExecute 反向请求转发到 main
    * （WebContentsView+CDP）。desktop host 装配时注入；缺省（纯 CLI/远控无 main）则
@@ -2077,24 +2012,10 @@ export function createZCodeAgentService(
   async function syncAccountProviderConfigToClient(params: {
     client: ZCodeProtocolClient;
     reason: string;
-<<<<<<< ours
-  }): Promise<{ pushed: boolean }> {
-    // pushed = 本次调用实际执行了 account config 推送 RPC（26.5.8 前缀段去重，spec
-    // probe-registry-refresh-dedup.md）：CLI 接收 handler 在推送路径上总是刷新
-    // registry，探测链路据此跳过自身的第二次刷新；revision 未变（跳过推送）时
-    // 返回 false，探测链路照旧自行刷新（保住 personal config watcher 漏事件防线）。
-    if (!accountProviderConfigSource) return { pushed: false };
-    const previous = accountConfigSyncByClient.get(params.client) ?? Promise.resolve(false);
-||||||| base
-  }): Promise<void> {
-    if (!accountProviderConfigSource) return;
-    const previous = accountConfigSyncByClient.get(params.client) ?? Promise.resolve();
-=======
     refreshRegistry?: boolean;
   }): Promise<void> {
     if (!accountProviderConfigSource) return;
     const previous = accountConfigSyncByClient.get(params.client) ?? Promise.resolve();
->>>>>>> upstream
     const current = previous
       .catch(() => {
         // 前一次失败不能阻断后续较新的 Account Config；当前调用会重新尝试。
@@ -2103,48 +2024,6 @@ export function createZCodeAgentService(
         // 排队前异步读取可能晚返回，把旧结果排在新结果之后。读取与交付
         // 共用现有 Client 串行队列；不新增发送屏障，也不按内容 revision 猜测时间先后。
         const snapshot = await accountProviderConfigSource.read();
-<<<<<<< ours
-        if (accountConfigReceivedRevisionByClient.get(params.client) === snapshot.revision)
-          return false;
-        const result = await params.client.request(
-          zcodeProtocolMethods.providerUpdateAccountConfig,
-          {
-            revision: snapshot.revision,
-            basedOnZCodeBuiltinRevision: snapshot.basedOnZCodeBuiltinRevision,
-            // Account 是运行时事实信封，不是磁盘 Provider 规则集合；保持原有协议字典。
-            providers: Object.fromEntries(
-              [...snapshot.providers.entries()].map(([providerId, config]) => [
-                providerId,
-                config.toJSON(),
-              ]),
-            ),
-            states: snapshot.states ?? {},
-          },
-          zcodeProviderUpdateAccountConfigResultSchema,
-        );
-        if (result.receivedRevision !== snapshot.revision) {
-          throw new Error("Account Config 接收回执版本与交付版本不一致");
-||||||| base
-        if (accountConfigReceivedRevisionByClient.get(params.client) === snapshot.revision) return;
-        const result = await params.client.request(
-          zcodeProtocolMethods.providerUpdateAccountConfig,
-          {
-            revision: snapshot.revision,
-            basedOnZCodeBuiltinRevision: snapshot.basedOnZCodeBuiltinRevision,
-            // Account 是运行时事实信封，不是磁盘 Provider 规则集合；保持原有协议字典。
-            providers: Object.fromEntries(
-              [...snapshot.providers.entries()].map(([providerId, config]) => [
-                providerId,
-                config.toJSON(),
-              ]),
-            ),
-            states: snapshot.states ?? {},
-          },
-          zcodeProviderUpdateAccountConfigResultSchema,
-        );
-        if (result.receivedRevision !== snapshot.revision) {
-          throw new Error("Account Config 接收回执版本与交付版本不一致");
-=======
         if (accountConfigReceivedRevisionByClient.get(params.client) !== snapshot.revision) {
           const result = await params.client.request(
             zcodeProtocolMethods.providerUpdateAccountConfig,
@@ -2179,27 +2058,7 @@ export function createZCodeAgentService(
             { reason: params.reason },
             zcodeProviderRefreshRegistryResultSchema,
           );
->>>>>>> upstream
         }
-<<<<<<< ours
-        accountConfigReceivedRevisionByClient.set(params.client, result.receivedRevision);
-        logger.info(undefined, "account provider config 已交付到 ZCode agent", {
-          providerCount: result.providerCount,
-          reason: params.reason,
-          receivedRevision: result.receivedRevision,
-          status: result.status,
-        });
-        return true;
-||||||| base
-        accountConfigReceivedRevisionByClient.set(params.client, result.receivedRevision);
-        logger.info(undefined, "account provider config 已交付到 ZCode agent", {
-          providerCount: result.providerCount,
-          reason: params.reason,
-          receivedRevision: result.receivedRevision,
-          status: result.status,
-        });
-=======
->>>>>>> upstream
       });
     accountConfigSyncByClient.set(params.client, current);
     try {
@@ -2215,17 +2074,9 @@ export function createZCodeAgentService(
     client: ZCodeProtocolClient;
     reason: string;
     workspace: ZCodeAgentWorkspaceTarget;
-<<<<<<< ours
-  }): Promise<{ pushed: boolean }> {
-    return syncAccountProviderConfigToClient({
-||||||| base
-  }): Promise<void> {
-    await syncAccountProviderConfigToClient({
-=======
     refreshRegistry?: boolean;
   }): Promise<void> {
     await syncAccountProviderConfigToClient({
->>>>>>> upstream
       client: params.client,
       reason: params.reason,
       refreshRegistry: params.refreshRegistry,
@@ -2443,46 +2294,6 @@ export function createZCodeAgentService(
         clientMode: "desktop-continuous" as const,
       }
     );
-  }
-
-  /**
-   * P2 冷恢复附加目录解析（spec：docs/specs/multi-root-projects.md「冷恢复语义」）：
-   * 任务 meta 带 projectId 时经注入的 resolveSessionDirectories 重解析——任务行固化值
-   * 优先，缺失按项目当前 roots 补。空数组 = 固化了「显式空」，必须原样传递不能折叠。
-   * 解析失败降级为 undefined（会话仍可恢复），不阻塞冷恢复链路。
-   */
-  async function resolveColdRecoveryAdditionalDirectories(
-    taskMeta: ZCodeTaskMeta | null,
-    params: ZCodeAgentConversationSubscribeParams,
-  ): Promise<string[] | undefined> {
-    const projectId = taskMeta?.projectId?.trim();
-    if (!projectId) return undefined;
-    if (!options?.resolveProjectSessionDirectories) {
-      logger.warn(undefined, "宿主未装配项目目录解析，V4 冷恢复跳过附加目录下发", {
-        event: "v4.conversation.subscribe.additional_directories_unavailable",
-        sessionId: params.sessionId,
-        projectId,
-        workspacePath: params.workspacePath,
-      });
-      return undefined;
-    }
-    try {
-      const resolved = await options.resolveProjectSessionDirectories({
-        projectId,
-        taskWorkspacePath: taskMeta?.rootPath,
-        taskExecutionDirectories: taskMeta?.executionDirectories ?? null,
-      });
-      return [...resolved.additionalDirectories];
-    } catch (error) {
-      logger.warn(undefined, "解析项目附加目录失败，V4 冷恢复继续不带附加目录", {
-        error: error instanceof Error ? error.message : String(error),
-        event: "v4.conversation.subscribe.additional_directories_resolve_failed",
-        sessionId: params.sessionId,
-        projectId,
-        workspacePath: params.workspacePath,
-      });
-      return undefined;
-    }
   }
 
   function v4SubscriptionRouteKey(route: V4SubscriptionRoute): string {
@@ -2997,8 +2808,6 @@ export function createZCodeAgentService(
           return;
         }
 
-<<<<<<< ours
-||||||| base
         if (message.method === V4_NOTIFICATIONS.localTtftFacts) {
           const parsed = localTtftFactsSchema.safeParse(message.params);
           if (parsed.success && !workspace.remoteSessionId && !workspace.workspaceIdentity?.trim())
@@ -3006,28 +2815,9 @@ export function createZCodeAgentService(
               workspaceKey: resolveWorkspaceKey(workspace),
               facts: parsed.data,
             });
-          return;
-        }
-=======
-        if (message.method === V4_NOTIFICATIONS.localTtftFacts) {
-          const parsed = localTtftFactsSchema.safeParse(message.params);
-          if (parsed.success && !workspace.remoteSessionId && !workspace.workspaceIdentity?.trim())
-            localTtftFactsEmitter.fire({
-              workspaceKey: resolveWorkspaceKey(workspace),
-              facts: parsed.data,
-            });
-          return;
-        }
-        if (message.method === V4_NOTIFICATIONS.turnAdmissionTelemetry) {
-          const parsed = turnAdmissionTelemetrySchema.safeParse(message.params);
-          if (parsed.success) {
-            if (!collectRemoteConversationFact(workspace, parsed.data))
-              getConversationTelemetryFactEmitter(workspace).fire(parsed.data);
-          } else logger.debug(undefined, "丢弃无效会话接纳遥测通知");
           return;
         }
         if (contextComposition.handleNotification(workspace, message)) return;
->>>>>>> upstream
         if (message.method === V4_NOTIFICATIONS.conversationTelemetryFact) {
           const parsed = conversationTelemetryFactSchema.safeParse(message.params);
           if (parsed.success && parsed.data.kind === "plugin.discovery") {
@@ -4618,18 +4408,10 @@ export function createZCodeAgentService(
       emitter.dispose();
     }
     conversationTelemetryFactEmitters.clear();
-<<<<<<< ours
-||||||| base
-    localTtftFactsEmitter.dispose();
-=======
     contextComposition.dispose();
-    for (const collector of remoteConversationTelemetry.values()) collector.dispose();
-    remoteConversationTelemetry.clear();
-    remoteConversationTelemetryEmitter.dispose();
     for (const emitter of offPeakLifecycleEmitters.values()) emitter.dispose();
     offPeakLifecycleEmitters.clear();
     localTtftFactsEmitter.dispose();
->>>>>>> upstream
     cuaPermissionObservationEmitter.dispose();
     pluginUiToolResultEmitter.dispose();
     for (const emitter of workspaceConfigFrameEmitters.values()) {
@@ -7236,16 +7018,7 @@ export function createZCodeAgentService(
           });
           return null;
         });
-<<<<<<< ours
-      const resumeThoughtLevel = taskMeta?.thoughtLevel?.trim() || undefined;
-      const resumeAdditionalDirectories = await resolveColdRecoveryAdditionalDirectories(
-        taskMeta,
-        params,
-      );
-||||||| base
-=======
       const additionalDirectories = await readSessionDirectories(client, params);
->>>>>>> upstream
       const taskMetaReadMs = Math.max(0, Math.round(performance.now() - taskMetaStartedAt));
       const cliRequestStartedAt = performance.now();
       const result = await client.request(
@@ -7273,16 +7046,7 @@ export function createZCodeAgentService(
           // workspace 身份；该路径已可能被 path.resolve 改写。当前 attachment 才是权威来源。
           workspace: buildWorkspaceRef(params),
           ...(resumeThoughtLevel ? { resumeThoughtLevel } : {}),
-<<<<<<< ours
-          // P2 冷恢复通道（spec：docs/specs/multi-root-projects.md）：附加目录由 Host
-          // 按任务行固化值重解析后下发；仅非空时写，缺席 = 单目录会话。
-          ...(resumeAdditionalDirectories?.length
-            ? { additionalDirectories: resumeAdditionalDirectories }
-            : {}),
-||||||| base
-=======
           ...(additionalDirectories !== undefined ? { additionalDirectories } : {}),
->>>>>>> upstream
           ...(params.base ? { base: params.base } : {}),
           ...(params.visibility ? { visibility: params.visibility } : {}),
         },
@@ -7507,44 +7271,6 @@ export function createZCodeAgentService(
       // timeout/watchdog。放宽到审核领域 deadline 只会掩盖串行协议队列死锁。
       // duplicate 只证明 commandId 曾处理过，不证明其目标仍是当前 session 配置。
       // 旧 B 命令在用户已切 C 后重放时，不能借 duplicate 把派生缓存再改回 B。
-      // G1（docs/specs/multi-root-projects.md）：桌面 v4 草稿首发的项目归属——ACK
-      // accepted 后经 prepareSession 解析三件套，按 **sessionId** 登记给 syncer
-      // 首次快照落库时盖章（复核 major-1：按 workspaceKey 键控会被同 workspace 的
-      // 无关回源抢先误消费，且 merge-preserve 下错值不可自愈；sessionId 现成可用
-      // ——ack.result 的 createSession 变体自带，旧 CLI 缺 result 时跳过登记＝
-      // 维持 G1 前现状的失败降级路径）。
-      if (
-        params.envelope.type === "createSession" &&
-        ack.status === "accepted" &&
-        params.projectContext?.projectId?.trim() &&
-        options?.sessionProjectContextRegistry &&
-        options.resolveProjectSession
-      ) {
-        const projectId = params.projectContext.projectId.trim();
-        const ackSessionId =
-          ack.result?.type === "createSession" ? ack.result.sessionId : undefined;
-        if (!ackSessionId) {
-          logger.debug(
-            undefined,
-            `[projects] ACK 无 createSession result（旧 CLI），projectContext 跳过登记`,
-          );
-        } else {
-          try {
-            const resolved = await options.resolveProjectSession(projectId);
-            options.sessionProjectContextRegistry.register(ackSessionId, {
-              projectId,
-              rootPath: resolved.rootPath,
-              executionDirectories: resolved.directories,
-            });
-          } catch (error) {
-            logger.warn(
-              undefined,
-              `[projects] projectContext 解析失败，任务行不盖章 workspace=${resolveWorkspaceKey(params)} projectId=${projectId}`,
-              error,
-            );
-          }
-        }
-      }
       return ack;
     },
 

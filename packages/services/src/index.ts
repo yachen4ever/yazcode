@@ -237,7 +237,6 @@ export {
 } from "./memory/memory.js";
 export type { ProjectMemoryFileSummary, ProjectMemoryWorkspaceSummary } from "./memory/memory.js";
 
-<<<<<<< ours
 // OpenViking integration — IOpenVikingService is both a type (interface) and value (descriptor).
 export { IOpenVikingService } from "./openviking/openviking.js";
 export { IProjectService } from "./project/project.js";
@@ -264,12 +263,8 @@ export type {
   OpenVikingVerifyFailureReason,
   OpenVikingVerifyResult,
 } from "./openviking/openviking.js";
-
-||||||| base
-=======
 // OutputStyle service — IOutputStyleService is both a type (interface) and value (descriptor).
 export { IOutputStyleService } from "./output-style/outputStyle.js";
->>>>>>> upstream
 export type { SessionRealtimePort } from "./session/sessionRealtimePort.js";
 
 // FileWatcher service — IFileWatcherService is both a type (interface) and value (descriptor)

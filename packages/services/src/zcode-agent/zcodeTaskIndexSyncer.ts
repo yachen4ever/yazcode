@@ -1,13 +1,6 @@
 import { isAuxiliarySessionKind } from "@zcode/shared";
 /* eslint-disable max-lines -- task index 的 v4 帧摄入、snapshot upsert 和 workspace 广播必须共享同一份闭包状态。 */
-<<<<<<< ours
-import { repairSubagentTaskIndex } from "#src/zcode-agent/repairSubagentTaskIndex.js";
-import type { SessionProjectContextRegistry } from "./sessionProjectContext.js";
-||||||| base
-import { repairSubagentTaskIndex } from "#src/zcode-agent/repairSubagentTaskIndex.js";
-=======
 import { repairSubagentTaskIndex } from "#src/task-facts/repairSubagentTaskIndex.js";
->>>>>>> upstream
 import {
   generateTraceId,
   getZCodeUserVisibleMessages,
@@ -182,13 +175,7 @@ export interface ZCodeTaskIndexSyncer {
 interface CreateZCodeTaskIndexSyncerOptions {
   agentService: IZCodeAgentService;
   taskIndexRepo: TaskIndexRepo;
-<<<<<<< ours
-  /** G1：桌面 v4 草稿首发的项目归属登记表（宿主在 createSession ACK 后登记，首写消费）。 */
-  sessionProjectContextRegistry?: SessionProjectContextRegistry;
-||||||| base
-=======
   reportActiveSessionCount?: (count: number) => void;
->>>>>>> upstream
 }
 
 /** phase 终态集合（sessions-index 的 conflated 最新态里判定迁移用）。 */
@@ -1747,29 +1734,6 @@ export function createZCodeTaskIndexSyncer(
       broadcastReason: ZCodeWorkspaceTaskListChanged["reason"] | null;
     },
   ): Promise<ZCodeTaskMeta> {
-<<<<<<< ours
-    const meta = buildMetaFromSnapshot(snapshot, options);
-    // 旧 child 标签页的显式 resume 仍会同步快照；只读详情不能重新写成主任务。
-    if (snapshot.session.sessionKind === "subagent_child") return meta;
-    // G1（docs/specs/multi-root-projects.md）：桌面 v4 草稿首发的项目归属盖章——
-    // 登记表按 sessionId 取即清（复核 major-1 修正：workspaceKey 键控会被同
-    // workspace 的无关回源抢先误消费且错值不可自愈）；仅主任务消费，
-    // 避免 child 快照抢走主任务的登记。
-    const sessionProjectContext = sessionProjectContextRegistry?.consume(
-      snapshot.session.sessionId,
-    );
-    if (sessionProjectContext) {
-      meta.projectId = sessionProjectContext.projectId;
-      meta.rootPath = sessionProjectContext.rootPath;
-      meta.executionDirectories = [...sessionProjectContext.executionDirectories];
-    }
-    // 同时把 snapshot.messages 里可见的聊天正文索引下去，
-||||||| base
-    const meta = buildMetaFromSnapshot(snapshot, options);
-    // 旧 child 标签页的显式 resume 仍会同步快照；只读详情不能重新写成主任务。
-    if (snapshot.session.sessionKind === "subagent_child") return meta;
-    // 同时把 snapshot.messages 里可见的聊天正文索引下去，
-=======
     if (isAuxiliarySessionKind(snapshot.session.sessionKind))
       return {
         ...snapshot.session.workspace,
@@ -1789,7 +1753,6 @@ export function createZCodeTaskIndexSyncer(
     }
     const presentation = buildPresentationFromSnapshot(snapshot, options);
     // Bugfix: 同时把 snapshot.messages 里可见的聊天正文索引下去，
->>>>>>> upstream
     // 让 TaskSearchDialog 正文搜索能命中；旧 sqlite 行下次到这里时自然回填。
     const searchableText = buildSearchableTextFromSnapshot(snapshot);
     const persisted = await taskIndexRepo.updateTaskPresentation({

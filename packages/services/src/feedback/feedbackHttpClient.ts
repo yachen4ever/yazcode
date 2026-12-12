@@ -331,7 +331,6 @@ export class FeedbackHttpClient {
     init: ApiRequestInit | undefined,
     authHeaders: Record<string, string>,
   ): Promise<T> {
-<<<<<<< ours
     // 审计版不连接官方服务：必须在凭证读取与网络请求前短路。
     assertOfficialServiceAvailable("feedback");
 
@@ -339,14 +338,6 @@ export class FeedbackHttpClient {
       authHeaders ?? (await this.options.getAuthHeaders()),
       init?.headers,
     );
-||||||| base
-    const headers = mergeFeedbackRequestHeaders(
-      authHeaders ?? (await this.options.getAuthHeaders()),
-      init?.headers,
-    );
-=======
-    const headers = mergeFeedbackRequestHeaders(authHeaders, init?.headers);
->>>>>>> upstream
     const url = `${this.apiBaseUrl}${path}`;
     const method = init?.method ?? "GET";
     const requestId = getHeaderValue(headers, "x-request-id");

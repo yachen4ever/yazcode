@@ -11,6 +11,10 @@ import {
 } from "#src/project-storage/legacy-tasks.js";
 import { migrateProjects } from "#src/project-storage/migrate-projects.js";
 import {
+  importLegacyYazcodeProjects,
+  renameLegacyYazcodeProjectTables,
+} from "#src/project-storage/legacy-yazcode-projects.js";
+import {
   INITIAL_WORKSPACE_ORDER_SQL,
   migrateInitialWorkspaceOrder,
 } from "#src/project-storage/migration-order/migration.js";
@@ -42,6 +46,9 @@ export function createProjectDataRepository(
 }
 export const projectStorage: ProjectStorageContract = {
   migrate: async (db, context) => {
+    // 本仓 26.5.x 的旧项目表与上游 projects 同表名但列集不同；先改名，避免
+    // 0005_projects 在旧形状上执行失败，再由 0011 把用户事实并回虚拟项目栈。
+    renameLegacyYazcodeProjectTables(db);
     let firstProjectMigration = false;
     const result = await sqliteMigrations.migrate(
       db,
@@ -98,6 +105,13 @@ export const projectStorage: ProjectStorageContract = {
           appVersion: "3.18.0",
           touchedTables: ["tasks"],
           sql: TASK_WORKTREE_ROOT_SQL,
+        },
+        {
+          id: "0011_legacy_yazcode_project_import",
+          appVersion: "26.6.0",
+          touchedTables: ["hosts", "projects", "project_roots", "tasks"],
+          sql: "legacy yazcode projects/project_roots -> v4 virtual projects; remap tasks.project_id",
+          apply: (database) => importLegacyYazcodeProjects(database),
         },
       ],
       {

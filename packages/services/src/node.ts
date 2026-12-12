@@ -345,12 +345,8 @@ export { createSubagentsService } from "./subagents/subagentsService.js";
 export { createCommandsService } from "./commands/commandsService.js";
 export { createHooksService } from "./hooks/hooksService.js";
 export { createMemoryService } from "./memory/memoryService.js";
-<<<<<<< ours
 export { createOpenVikingService } from "./openviking/openvikingService.js";
-||||||| base
-=======
 export { createOutputStyleService } from "./output-style/outputStyleService.js";
->>>>>>> upstream
 export { createSettingsSyncService } from "./settings-sync/settingsSyncService.js";
 export { createFeedbackDiagnosticArchive } from "./feedback/feedbackLogArchive.js";
 export { createFeedbackService } from "./feedback/feedbackService.js";
@@ -468,15 +464,8 @@ import { ISubagentsService } from "./subagents/subagents.js";
 import { ICommandsService } from "./commands/commands.js";
 import { IHooksService } from "./hooks/hooks.js";
 import { IMemoryService } from "./memory/memory.js";
-<<<<<<< ours
 import { IOpenVikingService } from "./openviking/openviking.js";
-import { IProjectService } from "./project/project.js";
-import { createProjectService } from "./project/projectService.js";
-import { ProjectRepository } from "./session/projectRepository.js";
-||||||| base
-=======
 import { IOutputStyleService } from "./output-style/outputStyle.js";
->>>>>>> upstream
 import { ISettingsSyncService } from "./settings-sync/settingsSync.js";
 import { IFeedbackService } from "./feedback/feedback.js";
 import { IPromptAttachmentTransferService } from "./prompt-attachment-transfer/promptAttachmentTransfer.js";
@@ -594,12 +583,8 @@ import { createSubagentsService } from "./subagents/subagentsService.js";
 import { createCommandsService } from "./commands/commandsService.js";
 import { createHooksService } from "./hooks/hooksService.js";
 import { createMemoryService } from "./memory/memoryService.js";
-<<<<<<< ours
 import { createOpenVikingService } from "./openviking/openvikingService.js";
-||||||| base
-=======
 import { createOutputStyleService } from "./output-style/outputStyleService.js";
->>>>>>> upstream
 import { createSettingsSyncService } from "./settings-sync/settingsSyncService.js";
 import {
   createFeedbackService,
@@ -1674,28 +1659,6 @@ export function createLocalServices(options: {
   // config/provider/zcode-builtin.json（从上游同步时人工维护）。
   const providerConfigRuntime = createProviderConfigRuntime({
     zcodeBuiltinFilePath: options.zcodeBuiltinProviderConfigFilePath,
-<<<<<<< ours
-||||||| base
-    zcodeBuiltinEnvironment: {
-      environmentConfigRoot: resolveAppConfigDir(),
-      platform: clientConfigPlatform,
-      appVersion: ZCODE_VERSION,
-      resolveEndpointOrigin: resolveCurrentZCodeEndpointOrigin,
-      onRefreshResult: (event) => {
-        if (event.result === "updated")
-          providerConfigLog.info(undefined, "ZCode Built-in CDN 配置已更新", event);
-        else providerConfigLog.debug(undefined, "ZCode Built-in 刷新检查", event);
-      },
-      fetchRelease: (endpointOrigin, signal) =>
-        fetchZCodeBuiltinRemoteRelease({
-          apiClient,
-          endpointOrigin,
-          signal,
-          appVersion: ZCODE_VERSION,
-          platform: clientConfigPlatform,
-        }),
-    },
-=======
     zcodeBuiltinEnvironment: {
       environmentConfigRoot: resolveAppConfigDir(),
       platform: clientConfigPlatform,
@@ -1717,7 +1680,6 @@ export function createLocalServices(options: {
           reuseUrl,
         }),
     },
->>>>>>> upstream
     onZCodeBuiltinRefreshError: (error) => {
       providerConfigLog.warn(undefined, "ZCode Built-in Config 远端刷新失败", { error });
     },
@@ -2035,41 +1997,6 @@ export function createLocalServices(options: {
     const { execFile } = await import("node:child_process");
     const { promisify } = await import("node:util");
     const socketPath = resolveBrokerSocketPath();
-<<<<<<< ours
-    // standaloneHelperCandidatePaths 未在上游 exports 白名单——此处按同一规则枚举安装候选
-    //（dev-desktop → dev/ 前缀；app 名一律取 helperConstants，不写字面量）。
-    const home = process.env.ZCODE_HOME?.trim() || join(homedir(), ".yazcode");
-    const baseRoot = join(home, "computer-use");
-    // 安装布局见上游 helperLauncher.resolveCuaHelperInstallRoot：dev 是独立子根 `dev/` 且 app
-    // 名换成 DEV_HELPER_APP_NAME；preview 是独立子根 `preview/` 但**沿用**稳定 app 名
-    //（分根的理由是 build id 不同、共享根会互相覆盖安装，不是改名）。
-    // 只枚举 HELPER_APP_NAME 导致 dev 下永远找不到候选，设置页拉起静默失败、
-    // 权限显示未知。dev 的两种名字都留着：一键 dev bundle 也可能装成稳定名。
-    const candidates = [
-      join(baseRoot, "dev", DEV_HELPER_APP_NAME),
-      join(baseRoot, "dev", HELPER_APP_NAME),
-      join(baseRoot, HELPER_APP_NAME),
-      join(baseRoot, "preview", HELPER_APP_NAME),
-    ];
-    const appPath = candidates.find((candidate) => existsSync(candidate));
-||||||| base
-    // standaloneHelperCandidatePaths 未在上游 exports 白名单——此处按同一规则枚举安装候选
-    //（dev-desktop → dev/ 前缀；app 名一律取 helperConstants，不写字面量）。
-    const home = process.env.ZCODE_HOME?.trim() || join(homedir(), ".zcode");
-    const baseRoot = join(home, "computer-use");
-    // 安装布局见上游 helperLauncher.resolveCuaHelperInstallRoot：dev 是独立子根 `dev/` 且 app
-    // 名换成 DEV_HELPER_APP_NAME；preview 是独立子根 `preview/` 但**沿用**稳定 app 名
-    //（分根的理由是 build id 不同、共享根会互相覆盖安装，不是改名）。
-    // 只枚举 HELPER_APP_NAME 导致 dev 下永远找不到候选，设置页拉起静默失败、
-    // 权限显示未知。dev 的两种名字都留着：一键 dev bundle 也可能装成稳定名。
-    const candidates = [
-      join(baseRoot, "dev", DEV_HELPER_APP_NAME),
-      join(baseRoot, "dev", HELPER_APP_NAME),
-      join(baseRoot, HELPER_APP_NAME),
-      join(baseRoot, "preview", HELPER_APP_NAME),
-    ];
-    const appPath = candidates.find((candidate) => existsSync(candidate));
-=======
     let appPath: string | null;
     try {
       appPath = await resolveStandaloneStatusLaunchAppPath({
@@ -2089,7 +2016,6 @@ export function createLocalServices(options: {
       });
       return null;
     }
->>>>>>> upstream
     if (!appPath) return null;
     // Helper 启动参数统一由 buildHelperOpenArgs 构造，避免多处手写导致漏传或漂移。
     // 设置页只读权限探测不承载 PiP，不传 --launcher-pid 和 --pip-mode；
@@ -2382,16 +2308,6 @@ export function createLocalServices(options: {
           resolveOffPeakClientConfig: () => codingPlanSubscriptionService.getOffPeakClientConfig(),
           resolveOffPeakTaskService: () => offPeakTaskServiceForAgent,
         };
-<<<<<<< ours
-  // 项目服务实例提前到 agent service 装配之前：agent service 的 V4 冷恢复通道（P2）经
-  // resolveSessionDirectories 按任务行固化值重解析附加目录；同一实例继续供 task adapter
-  // （prepareSession）与服务集合（RPC 面）共用。
-  const projectService = createProjectService(new ProjectRepository());
-  // G1（docs/specs/multi-root-projects.md）：桌面 v4 草稿首发的项目归属登记表——
-  // 服务端在 createSession ACK 后登记，syncer 首次快照落库时消费盖章（纯内存即用即清）。
-  const sessionProjectContextRegistry = createSessionProjectContextRegistry();
-||||||| base
-=======
   const setWorkspaceProjection =
     options?.setWorkspaceProjection ?? localSettings?.setWorkspaceProjection;
   setWorkspaceProjection?.(async (settings) => {
@@ -2493,20 +2409,7 @@ export function createLocalServices(options: {
   // primaryWindowCoordinator 创建并复用已有窗口，renderer 刷新复用原 Host。以后支持多个主窗口时，
   // 删除需要改由 main 跨 Host 协调（docs/git/worktree.md §8.3）。
   const worktreeRemovalGate = createWorktreeRemovalGate();
->>>>>>> upstream
   const zcodeAgentService = createZCodeAgentService({
-<<<<<<< ours
-    // G1：项目归属解析复用同一 projectService（prepareSession，主目录缺失即拒绝）。
-    resolveProjectSession: async (projectId) => {
-      const prepared = await projectService.prepareSession({ projectId });
-      return {
-        rootPath: prepared.workspacePath,
-        directories: [...prepared.additionalDirectories],
-      };
-    },
-    sessionProjectContextRegistry,
-||||||| base
-=======
     credentialCipherProvider,
     reportPluginTelemetryEvent: options?.reportPluginTelemetryEvent,
     runSessionOperation: (target, operation) =>
@@ -2548,7 +2451,6 @@ export function createLocalServices(options: {
     resolveSessionDirectories: async (target) =>
       (await projectService.resolveSessionDirectories({ ...target, taskId: target.sessionId }))
         .additionalDirectories,
->>>>>>> upstream
     ...(agentAccountProviderConfigSource
       ? { accountProviderConfigSource: agentAccountProviderConfigSource }
       : {}),
@@ -2755,19 +2657,10 @@ export function createLocalServices(options: {
               askUserQuestionAutoResolutionEnabled:
                 settings.askUserQuestionAutoResolutionEnabled !== false,
               nativeSearchEnhancementsEnabled: settings.nativeSearchEnhancementsEnabled !== false,
-<<<<<<< ours
-              memoryProvider: settings.memoryProvider ?? "disable",
-              ...(settings.openvikingConnection
-                ? { openvikingConnection: settings.openvikingConnection }
-                : {}),
-||||||| base
-              memoryEnabled: settings.memoryEnabled === true,
-=======
               toolSearchMode: settings.toolSearchMode ?? DEFAULT_APP_TOOL_SEARCH_MODE,
               totalTokensReminderEnabled: settings.totalTokensReminderEnabled === true,
               agentAlwaysBackgroundEnabled: settings.agentAlwaysBackgroundEnabled !== false,
-              memoryEnabled: settings.memoryEnabled === true,
->>>>>>> upstream
+              memoryEnabled: settings.memoryProvider === "local",
               modelContextBudgetStrategy,
               // user-execution 只消费 Shell；共享默认策略是统一 result schema 的兼容占位，
               // 不会覆盖 runtime-materialization 阶段已经固定的 strategy。
@@ -2789,10 +2682,6 @@ export function createLocalServices(options: {
   const zcodeTaskIndexSyncer = createZCodeTaskIndexSyncer({
     agentService: zcodeAgentService,
     taskIndexRepo,
-<<<<<<< ours
-    sessionProjectContextRegistry,
-||||||| base
-=======
     // v4 命令只返回准入回执，退出保护必须消费权威会话状态而不是 RPC 在途数。
     reportActiveSessionCount: options?.taskRuntimeReporter?.onActiveSessionCountChanged
       ? (runningTaskCount) =>
@@ -2820,7 +2709,6 @@ export function createLocalServices(options: {
       }
       await publishProjectChange();
     },
->>>>>>> upstream
   });
   // The plugin can be toggled at runtime. Do not let a previously created resolver continue
   // health-checking/restarting Helper after disable, and create it lazily after enable.
@@ -3087,8 +2975,6 @@ export function createLocalServices(options: {
   // 注册链上的懒工厂（如 OffPeak）会各自创建 tasks-index sqlite repo；先收集到本数组，
   // services 集合建好后在 return 前统一登记进 sharedSqliteRepos 侧表
   const sqliteReposToClose: Array<{ close(): void }> = [];
-<<<<<<< ours
-<<<<<<< current
   // OV 集成实例：服务注册与启动对账共用同一实例（对账幂等、失败不影响启动）。
   // 连接配置对账（26.5.10，issue #38）：settings 表单事实源与 ovcli.conf 运行时事实源
   // 脱钩时（外部 OV 安装器更新绕过 install()）由启动对账以 ovcli 值同步回表单；
@@ -3105,14 +2991,9 @@ export function createLocalServices(options: {
       },
     },
   });
-=======
->>>>>>> before
-||||||| base
-=======
   const marketingAssets = createMarketingAssetRegistry({
     allowLoopback: ZCODE_ENV === "test" || process.env.NODE_ENV === "development",
   });
->>>>>>> upstream
   const services = new ServiceCollection()
     .register(
       IMarketingTouchService,
@@ -3449,13 +3330,9 @@ export function createLocalServices(options: {
       }),
     )
     .register(IMemoryService, createMemoryService())
-<<<<<<< ours
     .register(IOpenVikingService, openVikingService)
     .register(IProjectService, projectService)
-||||||| base
-=======
     .register(IOutputStyleService, createOutputStyleService())
->>>>>>> upstream
     .register(ISettingsSyncService, createSettingsSyncService({ settingService }))
     .register(
       IFeedbackService,

@@ -44,17 +44,12 @@ interface UsageStatsServiceDependencies {
   resolveApiAuthorization?: (
     request: UsageApiAuthorizationRequest,
   ) => Promise<UsageApiAuthorization | null>;
-<<<<<<< ours
   /**
    * 外部 API Key Provider 的余额查询目标解析器。
    * 缺省时 `getProviderBalanceSnapshot` 一律返回 `unsupported`。
    */
   resolveProviderBalanceTarget?: (providerId: string) => Promise<ProviderBalanceTarget | null>;
   credentialService?: Pick<ICredentialService, "load">;
-||||||| base
-  credentialService?: Pick<ICredentialService, "load">;
-=======
->>>>>>> upstream
   env?: NodeJS.ProcessEnv;
   /** App Usage 经 ZCode Protocol 读取 agent 数据库真实统计。 */
   zcodeAgentService: Pick<IZCodeAgentService, "getAppUsageStats">;

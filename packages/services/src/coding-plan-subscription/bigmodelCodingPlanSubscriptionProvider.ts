@@ -1,7 +1,4 @@
-<<<<<<< ours
 import { assertOfficialServiceAvailable } from "@zcode/shared";
-||||||| base
-=======
 import {
   isSameOAuthAccountMaterial,
   type OAuthAccountMaterial,
@@ -14,7 +11,6 @@ import {
   isRequestVerificationMessage,
   type RequestVerificationClientConfig,
 } from "@zcode/shared";
->>>>>>> upstream
 /* eslint-disable max-lines -- Coding Plan provider 需要集中维护 BigModel 支付宝与 Z.ai Stripe/PayPal 接口映射，拆分会让共享鉴权和响应解包更难追踪。 */
 import type {
   ApiClient,

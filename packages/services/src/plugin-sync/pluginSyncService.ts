@@ -116,28 +116,12 @@ export function resolveUserHomeDir(): string {
   return process.env.HOME?.trim() || process.env.USERPROFILE?.trim() || homedir();
 }
 
-<<<<<<< ours
-function getUserZcodeConfigPath(): string {
-  return join(resolveUserHomeDir(), ".yazcode", "cli", "config.json");
-||||||| base
-function getUserZcodeConfigPath(): string {
-  return join(resolveUserHomeDir(), ".zcode", "cli", "config.json");
-=======
 export function getUserZcodeConfigPath(): string {
-  return join(resolveUserHomeDir(), ".zcode", "cli", "config.json");
->>>>>>> upstream
+  return join(resolveUserHomeDir(), ".yazcode", "cli", "config.json");
 }
 
-<<<<<<< ours
-function getUserZcodePluginRoot(): string {
-  return join(resolveUserHomeDir(), ".yazcode", "plugins");
-||||||| base
-function getUserZcodePluginRoot(): string {
-  return join(resolveUserHomeDir(), ".zcode", "plugins");
-=======
 export function getUserZcodePluginRoot(): string {
-  return join(resolveUserHomeDir(), ".zcode", "plugins");
->>>>>>> upstream
+  return join(resolveUserHomeDir(), ".yazcode", "plugins");
 }
 
 async function exportMarketplaceSourceArchiveInternal(

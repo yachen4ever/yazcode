@@ -33,16 +33,8 @@ export function resolveUserHomeDir(): string {
   return process.env.HOME?.trim() || process.env.USERPROFILE?.trim() || homedir();
 }
 
-<<<<<<< ours
-function getUserZcodeSkillRoot(): string {
-  return join(resolveUserHomeDir(), ".yazcode", "skills");
-||||||| base
-function getUserZcodeSkillRoot(): string {
-  return join(resolveUserHomeDir(), ".zcode", "skills");
-=======
 export function getUserZcodeSkillRoot(): string {
-  return join(resolveUserHomeDir(), ".zcode", "skills");
->>>>>>> upstream
+  return join(resolveUserHomeDir(), ".yazcode", "skills");
 }
 
 function getUserAgentsSkillRoot(): string {

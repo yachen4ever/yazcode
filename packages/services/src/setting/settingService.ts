@@ -11,32 +11,22 @@ import {
   appSettingsSchema,
   formatLogPrefix,
   formatZodError,
-<<<<<<< ours
-  setOfficialServiceSwitches,
-||||||| base
-=======
   hasLegacyIncompatiblePersistedLocale,
+  setOfficialServiceSwitches,
   toPersistedSettingsLocaleFields,
   USER_INSTRUCTIONS_MAX_BYTES,
   USER_INSTRUCTIONS_TOO_LARGE_ERROR_CODE,
->>>>>>> upstream
 } from "@zcode/shared";
 import { atomicWritePrivateTextFile } from "@zcode/shared/node";
 import type { ISettingService, WorkspaceSettingsProjection } from "./setting.js";
 import { normalizeSettingsPatch } from "#src/setting/normalizeSettingsPatch.js";
-<<<<<<< ours
 import { redactedSettingsJsonForLog } from "#src/setting/redactSettingsForLog.js";
-import { copyDataDirectory, getDataBaseDir, validateDataBaseDirTarget } from "../paths.js";
-||||||| base
-import { copyDataDirectory, getDataBaseDir, validateDataBaseDirTarget } from "../paths.js";
-=======
 import {
   copyDataDirectory,
   getAgentUserInstructionsFilePath,
   getDataBaseDir,
   validateDataBaseDirTarget,
 } from "../paths.js";
->>>>>>> upstream
 import { isEffectiveDevelopmentNodeEnv } from "../runtime-tools/nodeEnv.js";
 import { maybeThrowInjectedFsFault } from "../fs/fsFaultInjection.js";
 import { atomicWriteText, withAtomicFileLock } from "../fs/atomicFileUtils.js";
@@ -73,26 +63,6 @@ function resolveUserHomeDir() {
   return envHome && envHome.length > 0 ? envHome : homedir();
 }
 
-<<<<<<< ours
-function getSettingsDir() {
-  return join(resolveUserHomeDir(), ".yazcode", "v2");
-}
-
-function getSettingsFile() {
-  return join(getSettingsDir(), "setting.json");
-}
-
-||||||| base
-function getSettingsDir() {
-  return join(resolveUserHomeDir(), ".zcode", "v2");
-}
-
-function getSettingsFile() {
-  return join(getSettingsDir(), "setting.json");
-}
-
-=======
->>>>>>> upstream
 function defaultSettings(): AppSettings {
   return appSettingsSchema.parse({});
 }
@@ -193,12 +163,7 @@ async function readSettingsWithMetaAt(settingsFile: string): Promise<ReadSetting
         needsMigrationPersist: false,
       };
     }
-<<<<<<< ours
     debugLog("read result:", redactedSettingsJsonForLog(result.data));
-||||||| base
-    debugLog("read result:", JSON.stringify(result.data));
-=======
->>>>>>> upstream
     return {
       settings: result.data,
       needsMigrationPersist: shouldPersistSettingsMigrations(rawValue),
@@ -233,22 +198,8 @@ async function writeSettingsAt(
   enterCommitPhase: () => void = () => undefined,
   commitAccountSelection = false,
 ): Promise<void> {
-<<<<<<< ours
-  const settingsDir = getSettingsDir();
-  const settingsFile = getSettingsFile();
-  // Windows 下测试只改了 HOME，模块顶层常量如果在导入时就把 homedir() 固化，
-  // 后续读写仍会串到真实用户目录。这里改成每次按当前环境解析配置路径，保证本地和测试都稳定。
-  log("writing settings to:", settingsFile, redactedSettingsJsonForLog(settings));
-||||||| base
-  const settingsDir = getSettingsDir();
-  const settingsFile = getSettingsFile();
-  // Windows 下测试只改了 HOME，模块顶层常量如果在导入时就把 homedir() 固化，
-  // 后续读写仍会串到真实用户目录。这里改成每次按当前环境解析配置路径，保证本地和测试都稳定。
-  log("writing settings to:", settingsFile, JSON.stringify(settings));
-=======
   const settingsDir = dirname(settingsFile);
-  log("writing settings to:", settingsFile, JSON.stringify(settings));
->>>>>>> upstream
+  log("writing settings to:", settingsFile, redactedSettingsJsonForLog(settings));
   maybeThrowInjectedFsFault({ operation: "mkdir", path: settingsDir });
   await mkdir(settingsDir, { recursive: true });
   if (!shouldCommit()) return;
@@ -304,7 +255,7 @@ export function createSettingServiceWithMigrations(dependencies: SettingServiceD
 } {
   // 原因：每次 IO 动态读 HOME 会让旧异步投影写进后来实例的目录。
   // 在实例创建时取值，既支持测试/Host 注入，也让读取、文件锁与替换始终同源。
-  const settingsFile = join(resolveUserHomeDir(), ".zcode", "v2", "setting.json");
+  const settingsFile = join(resolveUserHomeDir(), ".yazcode", "v2", "setting.json");
   // 个性化指令文件与 settingsFile 同理：实例创建时取值，读取与写入始终同源。
   const userInstructionsFile = getAgentUserInstructionsFilePath();
   // 修复原因（评审 CR-01）：atomicWriteText 只保证单次替换完整，不保证多次保存的提交顺序；
@@ -372,24 +323,16 @@ export function createSettingServiceWithMigrations(dependencies: SettingServiceD
       // runtime 会固定旧开关值。先等待现有写队列，保证启动偏好读取到已提交的选择。
       await updateQueue;
       const result = await readSettingsWithMeta();
-<<<<<<< ours
-      if (!result.needsMigrationPersist) {
-        // 官方服务开关是进程级策略，磁盘设置是唯一事实源：
-        // Host/Server/main 没有各自的初始化路径，任何进程首次读取设置后都在这里恢复用户选择。
-        // 读取失败或字段缺失时 normalize 为全关，保持审计版 fail-closed。
-        setOfficialServiceSwitches(result.settings.officialServices);
-        return result.settings;
-||||||| base
-      if (!result.needsMigrationPersist) {
-        return result.settings;
-=======
       const projected = await projectSettings(result.settings);
+      // 官方服务开关是进程级策略，磁盘设置是唯一事实源：
+      // Host/Server/main 没有各自的初始化路径，任何进程首次读取设置后都在这里恢复用户选择。
+      // 读取失败或字段缺失时 normalize 为全关，保持审计版 fail-closed。
+      setOfficialServiceSwitches(projected.officialServices);
       if (
         !result.needsMigrationPersist &&
         JSON.stringify(projected) === JSON.stringify(result.settings)
       ) {
         return projected;
->>>>>>> upstream
       }
 
       await enqueueSettingsWrite(async (shouldCommit, enterCommitPhase) => {

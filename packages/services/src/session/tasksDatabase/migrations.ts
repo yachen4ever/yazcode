@@ -11,16 +11,11 @@ import {
 } from "#src/session/tasksDatabase/schema-v1.js";
 import { importLegacyAutomationSelections } from "#src/session/tasksDatabase/provider-selection-v2.js";
 import { OFFICIAL_GLM_SELECTION_MIGRATION_SQL } from "#src/session/tasksDatabase/official-glm-selection-v3.js";
-<<<<<<< ours
-import { PROJECTS_MIGRATION_SQL } from "#src/session/tasksDatabase/projects-v4.js";
-||||||| base
-=======
 import { CONTROLLER_REMOTE_SCHEMA_SQL } from "#src/session/tasksDatabase/controller-remote-schema-v4.js";
 import {
   adoptSourceServerWorkspaceSchema,
   SOURCE_SERVER_SCHEMA_CHECKSUM_INPUT,
 } from "#src/session/tasksDatabase/source-server-schema-v5.js";
->>>>>>> upstream
 
 // 冻结历史列声明，不能以实时 Repo/schema 代替，否则新版构建会改变已应用 checksum。
 const columns = [
@@ -100,13 +95,6 @@ const definitions = [
     apply: (db: DatabaseSync) => db.exec(OFFICIAL_GLM_SELECTION_MIGRATION_SQL),
     checksumInput: [OFFICIAL_GLM_SELECTION_MIGRATION_SQL],
   },
-<<<<<<< ours
-  {
-    id: "0004_projects",
-    checksumInput: [PROJECTS_MIGRATION_SQL],
-  },
-||||||| base
-=======
   {
     id: "0004_project_execution_scopes",
     touchedTables: ["automations", "off_peak_tasks"],
@@ -149,7 +137,6 @@ const definitions = [
       BEGIN SELECT RAISE(ABORT, 'task.permanently-deleted'); END;
     `),
   },
->>>>>>> upstream
 ] as const;
 
 export type TasksDatabaseMigrationScope = "base" | "controller-remote" | "source-server";
@@ -232,95 +219,6 @@ export async function runTasksDatabaseMigrations(
   const dataRoot = basename(directory) === "v2" ? dirname(directory) : directory;
   let currentMigrationId: string | undefined;
   try {
-<<<<<<< ours
-    if (!options.migration) migrationFacts.kind = inspectTasksMigrationKind(db);
-    db.exec(`CREATE TABLE IF NOT EXISTS tasks_schema_migration (
-      id TEXT PRIMARY KEY, checksum TEXT NOT NULL, time_applied INTEGER NOT NULL
-    )`);
-    // 锁内、版本 SQL 之前采集；空账本是 none，异常编号不作为遥测原文发送。
-    const baseline = db
-      .prepare("SELECT id FROM tasks_schema_migration ORDER BY id DESC LIMIT 1")
-      .get();
-    migrationFacts.lastAppliedMigrationId = baseline
-      ? databaseMigrationIdSchema.safeParse(baseline.id).data
-      : null;
-    for (const migration of definitions) {
-      currentMigrationId = migration.id;
-      const checksum = createHash("sha256")
-        .update(JSON.stringify(migration.checksumInput))
-        .digest("hex");
-      const applied = db
-        .prepare("SELECT checksum FROM tasks_schema_migration WHERE id=?")
-        .get(migration.id);
-      if (applied) {
-        if (applied.checksum !== checksum)
-          throw Object.assign(
-            new Error(`Task database migration checksum mismatch: ${migration.id}`),
-            { kind: "checksum_mismatch" },
-          );
-        continue;
-      }
-      if (migrationFacts.kind === "none") migrationFacts.kind = "upgrade";
-      options.onProgress?.("migrating", { ...migrationFacts });
-      if (migration.id === "0001_adopt_task_schema") adoptSchema(db);
-      else if (migration.id === "0002_provider_selection") importLegacyAutomationSelections(db);
-      else if (migration.id === "0003_official_glm_selection")
-        db.exec(OFFICIAL_GLM_SELECTION_MIGRATION_SQL);
-      else db.exec(PROJECTS_MIGRATION_SQL);
-      migrationFacts.executedCount++;
-      db.prepare("INSERT INTO tasks_schema_migration VALUES(?,?,?)").run(
-        migration.id,
-        checksum,
-        Date.now(),
-      );
-    }
-    options.onProgress?.("committing", { ...migrationFacts });
-    db.exec("COMMIT");
-    migrationFacts.committedCount = migrationFacts.executedCount;
-||||||| base
-    if (!options.migration) migrationFacts.kind = inspectTasksMigrationKind(db);
-    db.exec(`CREATE TABLE IF NOT EXISTS tasks_schema_migration (
-      id TEXT PRIMARY KEY, checksum TEXT NOT NULL, time_applied INTEGER NOT NULL
-    )`);
-    // 锁内、版本 SQL 之前采集；空账本是 none，异常编号不作为遥测原文发送。
-    const baseline = db
-      .prepare("SELECT id FROM tasks_schema_migration ORDER BY id DESC LIMIT 1")
-      .get();
-    migrationFacts.lastAppliedMigrationId = baseline
-      ? databaseMigrationIdSchema.safeParse(baseline.id).data
-      : null;
-    for (const migration of definitions) {
-      currentMigrationId = migration.id;
-      const checksum = createHash("sha256")
-        .update(JSON.stringify(migration.checksumInput))
-        .digest("hex");
-      const applied = db
-        .prepare("SELECT checksum FROM tasks_schema_migration WHERE id=?")
-        .get(migration.id);
-      if (applied) {
-        if (applied.checksum !== checksum)
-          throw Object.assign(
-            new Error(`Task database migration checksum mismatch: ${migration.id}`),
-            { kind: "checksum_mismatch" },
-          );
-        continue;
-      }
-      if (migrationFacts.kind === "none") migrationFacts.kind = "upgrade";
-      options.onProgress?.("migrating", { ...migrationFacts });
-      if (migration.id === "0001_adopt_task_schema") adoptSchema(db);
-      else if (migration.id === "0002_provider_selection") importLegacyAutomationSelections(db);
-      else db.exec(OFFICIAL_GLM_SELECTION_MIGRATION_SQL);
-      migrationFacts.executedCount++;
-      db.prepare("INSERT INTO tasks_schema_migration VALUES(?,?,?)").run(
-        migration.id,
-        checksum,
-        Date.now(),
-      );
-    }
-    options.onProgress?.("committing", { ...migrationFacts });
-    db.exec("COMMIT");
-    migrationFacts.committedCount = migrationFacts.executedCount;
-=======
     const result = await sqliteMigrations.migrate(db, migrations, {
       database: "tasks_schema",
       journalTable: "tasks_schema_migration",
@@ -356,7 +254,6 @@ export async function runTasksDatabaseMigrations(
     });
     facts.committedCount = facts.executedCount;
     return result;
->>>>>>> upstream
   } catch (error) {
     if (error && typeof error === "object" && currentMigrationId)
       Object.assign(error, { migrationId: currentMigrationId });

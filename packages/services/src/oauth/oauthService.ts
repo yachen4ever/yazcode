@@ -285,12 +285,9 @@ export class OAuthService implements IOAuthService {
   }
 
   async restoreCachedSessionState(): Promise<OAuthCachedSessionRestoreResult> {
-<<<<<<< ours
     // 审计版不连接官方服务：必须在凭证读取与网络请求前短路。
     if (!isOfficialServiceEnabled("account")) return { status: "signed-out" };
 
-||||||| base
-=======
     return this.withCurrentCredentialStore(() => this.restoreCachedSessionStateInternal());
   }
 
@@ -300,7 +297,6 @@ export class OAuthService implements IOAuthService {
   }
 
   private async restoreCachedSessionStateInternal(): Promise<OAuthCachedSessionRestoreResult> {
->>>>>>> upstream
     const restoreGeneration = this.oauthSessionGeneration;
     const snapshot = await this.repo.loadSessionSnapshot();
     const activeProvider = snapshot["oauth:active_provider"];
@@ -640,21 +636,15 @@ export class OAuthService implements IOAuthService {
   }
 
   async restoreSession(): Promise<UserInfo | null> {
-<<<<<<< ours
     // 审计版不连接官方服务：必须在凭证读取与网络请求前短路。
     if (!isOfficialServiceEnabled("account")) return null;
 
-    const activeProvider = await this.repo.getActiveProvider();
-||||||| base
-    const activeProvider = await this.repo.getActiveProvider();
-=======
     return this.withCurrentCredentialStore(() => this.restoreSessionInternal());
   }
 
   private async restoreSessionInternal(): Promise<UserInfo | null> {
     const snapshot = await this.repo.loadSessionSnapshot();
     const activeProvider = snapshot["oauth:active_provider"];
->>>>>>> upstream
     if (!activeProvider) {
       log("restoreSession skipped: no active provider");
       return null;
@@ -832,24 +822,12 @@ export class OAuthService implements IOAuthService {
       // BigModel CLI callback 的失败页会截断原有 Desktop deep link 回调体验。
       // flow 仍由 Host 轮询，但浏览器回调恢复到官网中转页，再透传到 yayazcode://oauth/callback。
       authorizeUrl.searchParams.set("redirect", buildDesktopOAuthRedirectUriFromEnv(this.env));
-<<<<<<< ours
-    } else if (provider === ZAI_PROVIDER_ID) {
-      // Z.AI 后端 init 仍可能返回 provider-specific callback，导致回跳行为与 BigModel 不一致。
-      // Desktop 统一改写为官网中转页，再由官网透传到 yayazcode://oauth/callback。
-      authorizeUrl.searchParams.set("redirect_uri", buildDesktopOAuthRedirectUriFromEnv(this.env));
-||||||| base
-    } else if (provider === ZAI_PROVIDER_ID) {
-      // Z.AI 后端 init 仍可能返回 provider-specific callback，导致回跳行为与 BigModel 不一致。
-      // Desktop 统一改写为官网中转页，再由官网透传到 yazcode://oauth/callback。
-      authorizeUrl.searchParams.set("redirect_uri", buildDesktopOAuthRedirectUriFromEnv(this.env));
-=======
     } else if (isZaiOAuthProvider(provider)) {
       // 国内渠道曾漏过中转改写；显式传渠道，避免官网把国内授权码送往海外回调。
       // 只改回调地址，授权站、client_id 和 state 仍由服务端决定。
       const redirectUri = new URL(buildDesktopOAuthRedirectUriFromEnv(this.env));
       if (provider === ZAI_CN_PROVIDER_ID) redirectUri.searchParams.set("provider", provider);
       authorizeUrl.searchParams.set("redirect_uri", redirectUri.toString());
->>>>>>> upstream
     }
     const state = authorizeUrl.searchParams.get("state")?.trim();
     // Bug 原因：expires_at 是服务端时钟的绝对时间，旧逻辑直接减本机 Date.now()。服务端 flow 寿命
@@ -1233,17 +1211,13 @@ export class OAuthService implements IOAuthService {
   }
 
   async refreshToken(provider?: OAuthProviderId): Promise<void> {
-<<<<<<< ours
     // 审计版不连接官方服务：必须在凭证读取与网络请求前短路。
     assertOfficialServiceAvailable("account");
 
-||||||| base
-=======
     return this.withCurrentCredentialStore(() => this.refreshTokenInternal(provider));
   }
 
   private async refreshTokenInternal(provider?: OAuthProviderId): Promise<void> {
->>>>>>> upstream
     const generation = this.oauthSessionGeneration;
     const targetProvider = await this.resolveProvider(provider);
     if (!targetProvider) {

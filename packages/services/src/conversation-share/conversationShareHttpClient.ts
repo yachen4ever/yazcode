@@ -36,14 +36,8 @@ import {
   type ConversationSharePreview,
   type ConversationShareRecord,
 } from "@zcode/shared";
-<<<<<<< ours
 import { assertConversationShareRemoved } from "@zcode/shared";
-import type { z } from "zod";
-||||||| base
-import type { z } from "zod";
-=======
 import { z } from "zod";
->>>>>>> upstream
 import { createServiceLogger } from "../logger/serviceLogger.js";
 import { REQUEST_ID_HEADER_NAME, withRequestIdHeader } from "../providers/api/requestIdHeaders.js";
 import { verifyConversationShareIntegrity } from "./conversationShareIntegrity.js";

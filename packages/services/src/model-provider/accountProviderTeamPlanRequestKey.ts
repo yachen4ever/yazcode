@@ -32,19 +32,15 @@ interface TeamPlanRequestKeyDependencies {
 export async function resolveAccountTeamPlanRuntimeApiKey(
   params: TeamPlanRequestKeyDependencies,
 ): Promise<string | null> {
-<<<<<<< ours
   // 审计版不连接官方服务：必须在凭证读取与网络请求前短路。
   assertOfficialServiceAvailable("codingPlan");
 
-||||||| base
-=======
   return (await resolveAccountTeamPlanRuntimeMaterial(params))?.token ?? null;
 }
 
 export async function resolveAccountTeamPlanRuntimeMaterial(
   params: TeamPlanRequestKeyDependencies,
 ): Promise<ProjectAccessTokenMaterial | null> {
->>>>>>> upstream
   const { family, organizationId, projectId } = params.access;
   const account = await params.loadOAuthAccountMaterial(family);
   if (!account || account.accountIdentity !== params.accountIdentity) return null;

@@ -207,7 +207,6 @@ export function createPluginManagementService(
     resolveSuggestedPluginReference: (params) => agent.resolveSuggestedPluginReference(params),
     onDynamicPluginOperationProgress: (operationId) =>
       agent.onDynamicPluginOperationProgress(operationId),
-<<<<<<< ours
     async getPluginsOverview(params) {
       const result = await agent.getPluginsOverview(params);
       // 官方市场开关关闭时，公开市场投影必须为空并显式标记：UI 的“公开”分段据此不展示
@@ -231,27 +230,6 @@ export function createPluginManagementService(
     removePluginMarketplace: (params) => agent.removePluginMarketplace(params),
     updatePluginMarketplace: (params) => agent.updatePluginMarketplace(params),
     installPlugin: (params) => agent.installPlugin(params),
-||||||| base
-    getPluginsOverview: (params) => agent.getPluginsOverview(params),
-    addPluginMarketplace: (params) => agent.addPluginMarketplace(params),
-    removePluginMarketplace: (params) => agent.removePluginMarketplace(params),
-    updatePluginMarketplace: (params) => agent.updatePluginMarketplace(params),
-    installPlugin: (params) => agent.installPlugin(params),
-=======
-    getPluginsOverview: (params) => agent.getPluginsOverview(params),
-    addPluginMarketplace: (params) =>
-      observe("source_add", params, (clean) => agent.addPluginMarketplace(clean as typeof params)),
-    removePluginMarketplace: (params) =>
-      observe("source_remove", params, (clean) =>
-        agent.removePluginMarketplace(clean as typeof params),
-      ),
-    updatePluginMarketplace: (params) =>
-      observe("source_refresh", params, (clean) =>
-        agent.updatePluginMarketplace(clean as typeof params),
-      ),
-    installPlugin: (params) =>
-      observe("install", params, (clean) => agent.installPlugin(clean as typeof params)),
->>>>>>> upstream
     cancelPluginOperation: (params) => agent.cancelPluginOperation(params),
     uninstallPlugin: (params) =>
       observe("uninstall", params, (clean) => agent.uninstallPlugin(clean as typeof params)),
