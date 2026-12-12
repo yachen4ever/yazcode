@@ -34,6 +34,19 @@
 4. **状态一致性**：`openviking_*` MCP 工具与集成 hooks 同属 `openviking` 档位，二者必须同进同出，不允许「hooks 装载但工具缺失」这类半开状态。
 5. **连接校验前置**。用户在设置里选定 `openviking` 并提交 url/user key 时，必须先完成连通性与鉴权校验，未通过则当场阻止保存并给出可诊断原因，不允许把失败推迟到开会话时才暴露。
 
+### 首次启用流程（26.5.16，issue #70）
+
+档位是持久事实；用户从 `disable`/`local` 选择 `openviking` 时，UI 先进入**展示态**，不直接落档位：
+
+1. 下拉保持显示 OpenViking，url/user key 表单立即出现；不再用空连接触发校验，也不会弹回原档位。
+2. `memoryProvider` **不落盘**，仍保持原值；`openvikingConnection` 也不写入。
+3. 用户完成「测试连接」并通过后点「保存并启用」；`install()` 成功且
+   `updateSharedSettings({ memoryProvider: "openviking", openvikingConnection })` 成功后，
+   档位才落到 `openviking`（既有 `handleOpenVikingActivate` 路径）。
+4. 选择 `disable` / `local` 仍即时落盘；展示态随持久档位被外部改变（激活成功、设置同步、
+   其他入口）而复位。
+5. 首次启用失败（校验或安装）不影响持久档位，错误在表单内显示；用户可修正后重试或切回。
+
 ### 连接校验的错误分类
 
 | 情形                                         | 判定（reason）   | 提示要点                               |
@@ -97,6 +110,25 @@
    版本锚点一致），`source` 恒为 `packaged`。
 5. **状态所有者不变**：`packages/services` 仍是安装/卸载/校验/对账的唯一 owner；CLI 配置
    是落盘事实，UI 只经服务读状态。
+
+### 生效时机（26.5.16，issue #64）
+
+**hooks 在 agent 进程创建时一次性快照，进程生命周期内不热加载**：
+`apps/zcode-cli/packages/bootstrap/src/app/runtime-config.ts` 把 `configResult.config.hooks`
+并入 runtime config，没有 watch/reload 路径；宿主其他设置（如 `setDataBaseDir`）同样按
+「下次 spawn 生效」。`install()` 只写 `~/.openviking/ovcli.conf`、合并
+`~/.yazcode/cli/config.json` 的 hooks/MCP 段并做 MCP 握手自检，**不重启、也不通知已运行
+的 agent 进程**。因此：
+
+1. 首次「保存并启用」后，当前运行实例内**新建的会话不会应用新 hooks**：没有 hook-state，
+   当轮不产生 OV 召回与 Stop 捕获；重启应用（重新拉起 agent 进程）后正常。
+2. 修改连接（url/userKey）或重新 install 后，生效时机同样是**重启应用后**；已打开的会话
+   不会中途获得新 hooks。
+3. **UI 义务**：install 成功后的即时反馈必须明确写「需重启应用后生效」，不得把按钮结果
+   表述为当前实例已生效；不主动重启 agent 进程（会打断在途 turn）。设置页的静态说明
+   不能替代这条即时反馈。
+4. 本单不改变 hooks 快照机制，也不引入热加载；若未来要做热加载，需单独 spec 并与
+   `CommandInbox` / turn 状态机对齐。
 
 ### rollout 路径与工具轨迹捕获（26.5.15，issue #61）
 
@@ -185,3 +217,11 @@ rollout，顺带补采中止回合的 user 轮（无 assistant/tool 块）；否
 11. 外部安装器更新 `ovcli.conf` 后启动：表单 `openvikingConnection` 与 ovcli 不一致且
     ovcli key 数据面校验有效 → 自动同步为 ovcli 值（设置页校验不再 401 假报）；ovcli key
     也无效 → 保持原值（如实报错）；两源一致或未启用档位 → no-op。
+12. 首次「保存并启用」：即时反馈显示「需重启应用后生效」；当前实例内新建会话不出现
+    hook-state / OV 召回，重启应用后同一配置正常。
+13. 全新环境（`memoryProvider=disable`、setting 无 `openvikingConnection`）：把档位切到
+    OpenViking → 下拉保持 OpenViking、url/user key 表单立即出现、setting 仍是 `disable`；
+    测试连接通过 → 保存并启用 → setting 落到 `openviking` 并显示重启提示；重启后档位保持
+    `openviking`。
+14. 展示态下切回 `disable` / `local`：立即落盘，表单消失；再次切到 OpenViking 仍可重新
+    进入展示态，不残留已落档的半配置。

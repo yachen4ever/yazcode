@@ -3887,6 +3887,7 @@ const zhCN: Record<string, string> = {
   "settings.memory.ov.actions": "OpenViking 集成",
   "settings.memory.ov.verified":
     "连接正常（服务端版本 {version}）。内置记忆层保持关闭，记忆全部由 OpenViking 承担。",
+  "settings.memory.ov.restartHint": "OpenViking 集成已保存；需重启应用后生效。",
   "settings.memory.ov.notVerified":
     "尚未通过连接校验。OpenViking 不可用时本档位不会回落到本地记忆，而是直接报错。",
   "settings.memoryDescription":

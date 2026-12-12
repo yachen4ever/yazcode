@@ -52,6 +52,13 @@
 - 发版推送顺序：内网 main 合入全部批次 → `git push github main --follow-tags` →
   `gh workflow run release.yml -f version=<x> -f keep_draft=true`（双盲测试期产物
   不公开）→ 双盲+实机验收全 PASS 后转 official。
+- **tag 回推内网（2026-12-12 补，转 official 之后最后一步）**：
+  `git push origin refs/tags/v<版本>`。原因：release.yml 由 GitHub 侧 tag 触发，
+  `--follow-tags` 只把 tag 送到 GitHub，内网真相源不会自动收到。2026-12-12 审计实测
+  内网缺 v26.5.3/5/7/8/10/12/13/14/15 共 9 个 tag，而 GitHub 有 41 个、内网只有 32 个
+  （缺的 9 个 tag 指向的提交全部在 `origin/main` 祖先链上，属干净回推，不带入新对象）。
+  **判据**：发版收尾后 `git ls-remote --tags origin` 与 `git ls-remote --tags github`
+  的差集为空、两侧 tag 总数相等。
 - `upstream-audit.yml` 定时审计与 release 下载仍留在 GitHub，审计信号随发版 push
   刷新（频次语义变化已接受：审计按轮次人工调研为主，30 分钟 issue 为辅助）。
 
@@ -63,3 +70,6 @@
 4. 未公开发布的版本 → CHANGELOG 有显式说明与内容归属版本。
 5. 双盲发现缺陷 → 修复合 main 后重新构建 draft 进入下一轮双盲，原 draft 产物不公开、
    不部署实机（26.5.2 实例：S1/F1-F7 两轮）。
+6. 版本转 official 后 → 内网 origin 收到同名 tag，`ls-remote` 两侧 tag 差集为空。
+   内网缺 tag 但 GitHub 有 → 记为「version 标记不同步」，不影响该版本可用，
+   但下一次发版前必须补齐（2026-12-12 首次补齐实例：9 个历史 tag）。

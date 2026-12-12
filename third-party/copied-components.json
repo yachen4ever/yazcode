@@ -196,7 +196,7 @@
     "importRevision": null
   },
   {
-    "id": "agent-browser skills (including dogfood)",
+    "id": "agent-browser skills (including dogfood and electron)",
     "referenceRevision": "99c732c18810494593ead9dd96ab6f5f0c78b729",
     "source": "https://raw.githubusercontent.com/vercel-labs/agent-browser/99c732c18810494593ead9dd96ab6f5f0c78b729/LICENSE",
     "file": "third-party/upstream/014bb31e83d5c2e76aea1cc6e82217346ab41362f32cb355ad0f5c10aa0aeaff.txt",
@@ -205,9 +205,10 @@
     "provenance": "Original import revision is not recorded. This pinned upstream license/source reference is not asserted to be the original import version.",
     "roots": [
       ".agents/skills/agent-browser",
-      ".agents/skills/dogfood"
+      ".agents/skills/dogfood",
+      ".agents/skills/electron"
     ],
-    "scope": "Upstream-derived instructions, reference documents and shell templates; locally adapted for the ZCode workspace. Reference release v0.20.0 contains both skills.",
+    "scope": "Upstream-derived instructions, reference documents and shell templates; locally adapted for the ZCode workspace. Reference release v0.20.0 contains all three skills.",
     "license": "Apache-2.0",
     "modifiedFiles": [
       ".agents/skills/agent-browser/SKILL.md",
@@ -217,7 +218,8 @@
       ".agents/skills/agent-browser/references/snapshot-refs.md",
       ".agents/skills/dogfood/SKILL.md",
       ".agents/skills/dogfood/references/issue-taxonomy.md",
-      ".agents/skills/dogfood/templates/dogfood-report-template.md"
+      ".agents/skills/dogfood/templates/dogfood-report-template.md",
+      ".agents/skills/electron/SKILL.md"
     ]
   },
   {
@@ -262,6 +264,220 @@
     "license": "MIT",
     "scope": "Vendored React/Next.js guidance and local adaptations; local README preserves Shu Ding / Vercel attribution.",
     "reviewRequired": "Pinned upstream README and skill declare MIT, but a complete original copyright/license notice has not been obtained."
+  },
+  {
+    "id": "minimax-code docx skill",
+    "referenceRevision": "564e9166d81f87b0b767b005e4779d4697b512be",
+    "source": "https://raw.githubusercontent.com/MiniMaxAI/minimax-code/564e9166d81f87b0b767b005e4779d4697b512be/LICENSE",
+    "file": "third-party/upstream/28bb5c2948742f9f8d27ed84882844d09dff07cb5df64f20729875e8582a18ea.txt",
+    "sha256": "28bb5c2948742f9f8d27ed84882844d09dff07cb5df64f20729875e8582a18ea",
+    "importRevision": "564e9166d81f87b0b767b005e4779d4697b512be",
+    "provenance": "Copied byte-for-byte from packages/local-runtime/assets/skills/docx in the upstream repository; the import revision is verified against a local clone whose working tree is clean at that commit. In 2026-10 the vendored copy was de-branded: the bundled docx CLI namespace/assembly and paths were renamed to YazOffice, host-proprietary agent-runtime wording in env/setup scripts and docs was neutralized, and sample revision-author strings were changed to yazcode. modifiedFiles lists every file whose contents changed relative to the byte-for-byte import; pure path renames with unchanged contents are not listed.",
+    "roots": [
+      ".agents/skills/docx-redline"
+    ],
+    "scope": "DOCX create/template-apply/edit/read/repair/compare instructions, reference documents and the bundled .NET CLI sources. The skill declares GB/T 9704-2012 (Layout Standard for Official Documents) among its formatting references.",
+    "license": "MIT",
+    "modifiedFiles": [
+      ".agents/skills/docx-redline/SKILL.md",
+      ".agents/skills/docx-redline/docs/backends.md",
+      ".agents/skills/docx-redline/docs/index.md",
+      ".agents/skills/docx-redline/docs/task-apply-template.md",
+      ".agents/skills/docx-redline/docs/task-create.md",
+      ".agents/skills/docx-redline/docs/task-read-structure.md",
+      ".agents/skills/docx-redline/references/scenario_b_edit_content.md",
+      ".agents/skills/docx-redline/references/track_changes_guide.md",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Cli/Program.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Cli/YazOffice.Cli.csproj",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Commands/AnalyzeCommand.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Commands/ApplyTemplateCommand.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Commands/CreateCommand.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Commands/DiffCommand.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Commands/EditContentCommand.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Commands/FixOrderCommand.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Commands/MergeRunsCommand.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Commands/ValidateCommand.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/OpenXml/CommentSynchronizer.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/OpenXml/ElementOrder.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/OpenXml/NamespaceConstants.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/OpenXml/RunMerger.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/OpenXml/StyleAnalyzer.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/OpenXml/TrackChangesHelper.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/OpenXml/UnitConverter.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Samples/AestheticRecipeSamples.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Samples/AestheticRecipeSamples_Batch1.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Samples/AestheticRecipeSamples_Batch2.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Samples/AestheticRecipeSamples_Batch3.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Samples/AestheticRecipeSamples_Batch4.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Samples/CharacterFormattingSamples.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Samples/DocumentCreationSamples.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Samples/FieldAndTocSamples.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Samples/FootnoteAndCommentSamples.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Samples/HeaderFooterSamples.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Samples/ImageSamples.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Samples/ListAndNumberingSamples.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Samples/ParagraphFormattingSamples.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Samples/StyleSystemSamples.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Samples/TableSamples.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Samples/TrackChangesSamples.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Typography/CjkHelper.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Typography/FontDefaults.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Typography/PageSizes.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Validation/BusinessRuleValidator.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Validation/GateCheckValidator.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Validation/ValidationResult.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.Core/Validation/XsdValidator.cs",
+      ".agents/skills/docx-redline/scripts/dotnet/YazOffice.slnx",
+      ".agents/skills/docx-redline/scripts/env_check.ps1",
+      ".agents/skills/docx-redline/scripts/env_check.sh",
+      ".agents/skills/docx-redline/scripts/setup.ps1",
+      ".agents/skills/docx-redline/scripts/setup.sh"
+    ]
+  },
+  {
+    "id": "minimax-code xlsx skill",
+    "referenceRevision": "564e9166d81f87b0b767b005e4779d4697b512be",
+    "source": "https://raw.githubusercontent.com/MiniMaxAI/minimax-code/564e9166d81f87b0b767b005e4779d4697b512be/LICENSE",
+    "file": "third-party/upstream/28bb5c2948742f9f8d27ed84882844d09dff07cb5df64f20729875e8582a18ea.txt",
+    "sha256": "28bb5c2948742f9f8d27ed84882844d09dff07cb5df64f20729875e8582a18ea",
+    "importRevision": "564e9166d81f87b0b767b005e4779d4697b512be",
+    "provenance": "Copied byte-for-byte from packages/local-runtime/assets/skills/xlsx in the upstream repository; the import revision is verified against a local clone whose working tree is clean at that commit. In 2026-10 the vendored copy was de-branded: tracked-changes revision author defaults were changed to yazcode, and upstream host references in docs, script headers and skill instructions were neutralized. modifiedFiles lists every file whose contents changed relative to the byte-for-byte import.",
+    "roots": [
+      ".agents/skills/xlsx-ops"
+    ],
+    "scope": "Spreadsheet read/edit/create/convert instructions, conventions and recalculation guide, plus the bundled Python and LibreOffice helper scripts.",
+    "license": "MIT",
+    "modifiedFiles": [
+      ".agents/skills/xlsx-ops/SKILL.md",
+      ".agents/skills/xlsx-ops/docs/conventions-guide.md",
+      ".agents/skills/xlsx-ops/docs/recalc-guide.md",
+      ".agents/skills/xlsx-ops/scripts/office/helpers/simplify_redlines.py",
+      ".agents/skills/xlsx-ops/scripts/office/pack.py",
+      ".agents/skills/xlsx-ops/scripts/office/soffice.py",
+      ".agents/skills/xlsx-ops/scripts/office/validate.py",
+      ".agents/skills/xlsx-ops/scripts/office/validators/redlining.py",
+      ".agents/skills/xlsx-ops/scripts/recalc.py"
+    ]
+  },
+  {
+    "id": "minimax-code pptx skill",
+    "referenceRevision": "564e9166d81f87b0b767b005e4779d4697b512be",
+    "source": "https://raw.githubusercontent.com/MiniMaxAI/minimax-code/564e9166d81f87b0b767b005e4779d4697b512be/LICENSE",
+    "file": "third-party/upstream/28bb5c2948742f9f8d27ed84882844d09dff07cb5df64f20729875e8582a18ea.txt",
+    "sha256": "28bb5c2948742f9f8d27ed84882844d09dff07cb5df64f20729875e8582a18ea",
+    "importRevision": "564e9166d81f87b0b767b005e4779d4697b512be",
+    "provenance": "Copied byte-for-byte from packages/local-runtime/assets/skills/pptx in the upstream repository; the import revision is verified against a local clone whose working tree is clean at that commit. In 2026-10 the vendored copy was de-branded: the optional upstream sidecar element-map protocol (host-proprietary preview-edit tooling, inert without its host runtime) was removed together with its helper script and reference documents. modifiedFiles lists every file whose contents changed relative to the byte-for-byte import.",
+    "roots": [
+      ".agents/skills/pptx"
+    ],
+    "scope": "PowerPoint read/create/edit instructions and the bundled helper scripts. The optional upstream sidecar element-map protocol (host-proprietary preview-edit tooling) was removed in the 2026-10 de-branding.",
+    "license": "MIT",
+    "modifiedFiles": [
+      ".agents/skills/pptx/SKILL.md"
+    ]
+  },
+  {
+    "id": "minimax-code pdf skill",
+    "referenceRevision": "564e9166d81f87b0b767b005e4779d4697b512be",
+    "source": "https://raw.githubusercontent.com/MiniMaxAI/minimax-code/564e9166d81f87b0b767b005e4779d4697b512be/LICENSE",
+    "file": "third-party/upstream/28bb5c2948742f9f8d27ed84882844d09dff07cb5df64f20729875e8582a18ea.txt",
+    "sha256": "28bb5c2948742f9f8d27ed84882844d09dff07cb5df64f20729875e8582a18ea",
+    "importRevision": "564e9166d81f87b0b767b005e4779d4697b512be",
+    "provenance": "Copied byte-for-byte from packages/local-runtime/assets/skills/pdf in the upstream repository; the import revision is verified against a local clone whose working tree is clean at that commit. In 2026-10 the vendored copy was de-branded: the host-proprietary vision-read helper (which POSTed rendered pages to a local agent-runtime endpoint) was deleted together with its guide and an archived upstream README; scanned-page reading now relies on poppler rendering plus the agent's native image reading; remaining host references in docs, templates and script headers were neutralized. modifiedFiles lists every file whose contents changed relative to the byte-for-byte import.",
+    "roots": [
+      ".agents/skills/pdf-ops"
+    ],
+    "scope": "PDF generate/reformat/fill/read instructions, route guides, LaTeX and brand-guide templates, and the bundled Python helper scripts.",
+    "license": "MIT",
+    "modifiedFiles": [
+      ".agents/skills/pdf-ops/SKILL.md",
+      ".agents/skills/pdf-ops/docs/advanced-reference.md",
+      ".agents/skills/pdf-ops/docs/annual-report-financial-digest-latex-case.md",
+      ".agents/skills/pdf-ops/docs/create-guide.md",
+      ".agents/skills/pdf-ops/docs/docx-contract-roundtrip-professional-case.md",
+      ".agents/skills/pdf-ops/docs/pitfalls-index.md",
+      ".agents/skills/pdf-ops/docs/read-guide.md",
+      ".agents/skills/pdf-ops/scripts/lib/acroform_io.py",
+      ".agents/skills/pdf-ops/scripts/lib/cli_utils.py",
+      ".agents/skills/pdf-ops/scripts/lib/geometry.py",
+      ".agents/skills/pdf-ops/scripts/make.sh",
+      ".agents/skills/pdf-ops/templates/INDEX.md",
+      ".agents/skills/pdf-ops/templates/brand-guide-2page/README.md",
+      ".agents/skills/pdf-ops/templates/latex-technical-book/source.tex"
+    ]
+  },
+  {
+    "id": "openviking-client-integration",
+    "referenceRevision": "f3c0d54902086a38d07e45b0aec04404026c65e4",
+    "source": "https://raw.githubusercontent.com/volcengine/OpenViking/f3c0d54902086a38d07e45b0aec04404026c65e4/examples/LICENSE",
+    "file": "third-party/upstream/081a54b68d890cdbcfdfb97b79f32504b4ed320f52d5f8abdae806e5cbee2ad6.txt",
+    "sha256": "081a54b68d890cdbcfdfb97b79f32504b4ed320f52d5f8abdae806e5cbee2ad6",
+    "importRevision": "f3c0d54902086a38d07e45b0aec04404026c65e4",
+    "license": "Apache-2.0",
+    "provenance": "Vendored from OpenViking examples/ at revision f3c0d54902086a38d07e45b0aec04404026c65e4 (release tag v0.5.8, 2026-12-07; integration version 1.0.1): agent-hook-plugin plus memory-plugin-shared/lib/install. OpenViking is dual-licensed: the server is AGPLv3, while examples/ is Apache-2.0 (stated in the upstream README component licence table), so this client integration is redistributable under Apache-2.0. 1.0.1 is an upstream architecture refactor: each harness is a hosts/<client>/ directory loaded dynamically and the shared runtime moved into the plugin's own lib/ (flow/ pipeline); zcode/scripts and zcode/servers now reference ../lib inside the same plugin root. Files are copied verbatim except the intentional trims documented in vendor/openviking/README.md (non-zcode host directories, skills/, *.d.mts, scripts/statusline.mjs, lib/setup-wizard.mjs, upstream README/DESIGN/tests and installer assets) and the modifiedFiles entry (hosts/zcode/host.mjs locate(): yazcode data root ~/.yazcode plus OPENVIKING_TRANSCRIPT_ROOT injection, legacy ~/.zcode fallback; issue #61, inline Modified by ZCode notice); integration.json ships the upstream 1.0.1 template and is rewritten by the install service at deploy time.",
+    "roots": [
+      "vendor/openviking/zcode",
+      "vendor/openviking/memory-plugin-shared"
+    ],
+    "modifiedFiles": [
+      "vendor/openviking/zcode/hosts/zcode/host.mjs"
+    ],
+    "scope": "Client-side agent integration runtime shipped inside the desktop bundle; only activated when the user selects the OpenViking memory provider."
+  },
+  {
+    "id": "zai-pdf-plugin",
+    "referenceRevision": "aac4755666d09fdcd70272fcf063c077a639015f",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/pdf-plugin/skills/pdf/LICENSE.txt",
+    "file": "third-party/upstream/a14e8d7dc01e3612bdc22e86bb19059488831df981295313a71eedfc7247ba3e.txt",
+    "sha256": "a14e8d7dc01e3612bdc22e86bb19059488831df981295313a71eedfc7247ba3e",
+    "importRevision": "aac4755666d09fdcd70272fcf063c077a639015f",
+    "license": "Apache-2.0",
+    "provenance": "Vendored from zai-org/ZCode v3.15.1 (aac4755666d09fdcd70272fcf063c077a639015f) official plugin: @zcode/pdf-plugin — Z.ai office skills republished under Apache-2.0 (plugin.json, skill LICENSE.txt and repo root LICENSE all Apache-2.0). Files copied verbatim except: SKILL.md frontmatter license line corrected from stale \"Proprietary\" text to Apache-2.0, and one routing cross-reference note added after the H1 (both marked \"Modified by ZCode\"). Introduced in 26.1.0, see docs/specs/office-plugins-introduction.md.",
+    "roots": [
+      "apps/zcode-cli/packages/pdf-plugin"
+    ],
+    "scope": "Official office plugin (skills + visual-judge agent) shipped inside the desktop bundle; provides document creation workflows complementing the MiniMax-derived ops skills."
+  },
+  {
+    "id": "zai-documents-plugin",
+    "referenceRevision": "aac4755666d09fdcd70272fcf063c077a639015f",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/documents-plugin/skills/docx/LICENSE.txt",
+    "file": "third-party/upstream/a14e8d7dc01e3612bdc22e86bb19059488831df981295313a71eedfc7247ba3e.txt",
+    "sha256": "a14e8d7dc01e3612bdc22e86bb19059488831df981295313a71eedfc7247ba3e",
+    "importRevision": "aac4755666d09fdcd70272fcf063c077a639015f",
+    "license": "Apache-2.0",
+    "provenance": "Vendored from zai-org/ZCode v3.15.1 (aac4755666d09fdcd70272fcf063c077a639015f) official plugin: @zcode/documents-plugin — Z.ai office skills republished under Apache-2.0 (plugin.json, skill LICENSE.txt and repo root LICENSE all Apache-2.0). Files copied verbatim except: SKILL.md frontmatter license line corrected from stale \"Proprietary\" text to Apache-2.0, and one routing cross-reference note added after the H1 (both marked \"Modified by ZCode\"). Introduced in 26.1.0, see docs/specs/office-plugins-introduction.md.",
+    "roots": [
+      "apps/zcode-cli/packages/documents-plugin"
+    ],
+    "scope": "Official office plugin (skills + visual-judge agent) shipped inside the desktop bundle; provides document creation workflows complementing the MiniMax-derived ops skills."
+  },
+  {
+    "id": "zai-spreadsheets-plugin",
+    "referenceRevision": "aac4755666d09fdcd70272fcf063c077a639015f",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/spreadsheets-plugin/skills/xlsx/LICENSE.txt",
+    "file": "third-party/upstream/a14e8d7dc01e3612bdc22e86bb19059488831df981295313a71eedfc7247ba3e.txt",
+    "sha256": "a14e8d7dc01e3612bdc22e86bb19059488831df981295313a71eedfc7247ba3e",
+    "importRevision": "aac4755666d09fdcd70272fcf063c077a639015f",
+    "license": "Apache-2.0",
+    "provenance": "Vendored from zai-org/ZCode v3.15.1 (aac4755666d09fdcd70272fcf063c077a639015f) official plugin: @zcode/spreadsheets-plugin — Z.ai office skills republished under Apache-2.0 (plugin.json, skill LICENSE.txt and repo root LICENSE all Apache-2.0). Files copied verbatim except: SKILL.md frontmatter license line corrected from stale \"Proprietary\" text to Apache-2.0, and one routing cross-reference note added after the H1 (both marked \"Modified by ZCode\"). Introduced in 26.1.0, see docs/specs/office-plugins-introduction.md.",
+    "roots": [
+      "apps/zcode-cli/packages/spreadsheets-plugin"
+    ],
+    "scope": "Official office plugin (skills + visual-judge agent) shipped inside the desktop bundle; provides document creation workflows complementing the MiniMax-derived ops skills."
+  },
+  {
+    "file": "third-party/upstream/606c36baf38b973227273df12a74930e4b4137280eea835c5cd623aa4553c13b.txt",
+    "id": "axiom-zcodium-ssh-hostkey-tofu",
+    "importRevision": null,
+    "license": "Apache-2.0",
+    "provenance": "Ported in yazcode 26.5.7 (issue yaclab/yazcode#16); pinned to the exact upstream commit the port was taken from.",
+    "referenceRevision": "1575a7696eaacccb2e05a86d071212b94013dedc",
+    "roots": [
+      "packages/server/src/remote/sshKnownHosts.ts"
+    ],
+    "scope": "Upstream-derived portions only (original path packages/server/src/remote/sshKnownHosts.ts, same as local): the TOFU store/verifier, ported with adapted comments and spec/spec-reference notes. The node:test port lives at packages/desktop/test/sshKnownHosts.test.ts (test file, not distributed). sshAuth.ts / ssh-backend.ts hostVerifier wiring is locally-owned adaptation referencing the upstream patch, not a file copy.",
+    "sha256": "606c36baf38b973227273df12a74930e4b4137280eea835c5cd623aa4553c13b"
   },
   {
     "id": "Knip documentation mirror",

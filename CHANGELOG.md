@@ -81,9 +81,9 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
   OpenViking 客户端集成从 0.5.36 跨到 **1.0.1**（上游 release tag `v0.5.8`，
   commit `f3c0d54902086a38d07e45b0aec04404026c65e4`；main HEAD 已是未发布的 1.0.2，
   按任务书不取）。1.0.1 是结构性重构而非小改：
-  - 各 harness 收敛为 `hosts/<client>/` 目录（`host.mjs` + `decode.mjs` + `hooks.json`
-    + `fixtures/`），`hosts/index.mjs` 改为按 client id **动态 import**，旧静态 dispatch
-    表（cursor/trae/kimicode/qoder/antigravity `*.mjs`）全部消失；
+  - 各 harness 收敛为 `hosts/<client>/` 目录（`host.mjs` + `decode.mjs` +
+    `hooks.json` + `fixtures/`），`hosts/index.mjs` 改为按 client id **动态 import**，
+    旧静态 dispatch 表（cursor/trae/kimicode/qoder/antigravity `*.mjs`）全部消失；
   - 共享运行时从 `examples/memory-plugin-shared/lib` 迁入插件自身 `lib/`，采集/提交/
     召回/离线队列/会话开场收敛到 `lib/flow/`；`scripts/` 与 `servers/` 改走同一插件根内
     的 `../lib/*`，不再跨目录依赖 `memory-plugin-shared`（上游该目录只剩 `install/`）；
@@ -141,7 +141,6 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 - 门禁：typecheck 0 · lint 0 errors/95 warnings（=基线）· services 136/136 · test:scripts 48/48 ·
   check-vendor 0 漂移（对 v0.5.8）· 入口闭包 41 个 `.mjs` 0 断链 · licenses 幂等。
 
-
 ## 26.5.13 (2026-11-29)
 
 - **OV hook 命令按平台分支——修 Linux/macOS 端 hooks 静默失效（issue #53）**：
@@ -185,7 +184,6 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 - 保留基线：setting.json `BB479614…`、hide-ai-copilot `0A538A70…`（mtime 10/28 未变）、locale zh-CN；
   OV 服务 0.5.6 health/fs_ls 200；日志脱敏保持（`eWFj...JhOA` len 11 / `http://***` / 无明文）。
 - 门禁：typecheck 0 · lint 0 errors/95 warnings（=基线）· verify:pre-push 0 · services 13/13。
-
 
 ## 26.5.12 (2026-11-26)
 
@@ -246,12 +244,10 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 - 门禁：typecheck 0 · lint 0 errors/95 warnings（=基线）· verify:pre-push 0 · services 134/134 ·
   check-vendor 0 漂移（含入口闭包 42 个 .mjs 0 断链）· licenses 幂等。
 
-
 ## 26.5.11（号段空缺，未发布）
 
 > draft 构建（44 资产）并经 minttest 针对性验证轮（#45）后，用户决定跳过 26.5.11 发布（draft 撤销），
 > 全部内容随 26.5.12 交付。以下为当版内容记录：
-
 
 - **构建修复：Windows 解压改用 .NET ZipFile（`scripts/prebuilt-binary-extract.mjs`）**：GitHub
   Actions windows-latest 镜像升级 PowerShell 7.5/.NET 10 后，`Expand-Archive`（内部三参数
@@ -281,8 +277,7 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
   三个官方插件的 `visual-judge` 子代理 frontmatter 均硬编码
   `model: account:bigmodel-individual-coding-plan/GLM-5.3-Flash`——`account:` 前缀指向
   官方 bigmodel 账号 provider，fork 环境（内网 newapi、未连接官方账号）下该账号不存在，
-  子代理启动报 `Cannot start subagent: Account connection unavailable
-  [reason=account-connection-unavailable]`（workwin 实测）。修正为 `model: inherit`
+  子代理启动报 `Cannot start subagent: Account connection unavailable [reason=account-connection-unavailable]`（workwin 实测）。修正为 `model: inherit`
   （继承主会话模型，`INHERIT_NAMES` 既有语义，解析代码零改动）；新增资产守卫
   `scripts/test/agent-model-inherit.test.mjs`（扫描 `apps/zcode-cli/packages/*/agents/*.md`
   的 frontmatter model 拒绝 `account:` 前缀 + visual-judge × 3 断言 `inherit`），防上游
@@ -387,7 +382,6 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
   `api.headers` 占位符，正式生效保留）。
 - **门禁**：typecheck 0 · lint 0 errors/95 warnings（=基线）· verify:pre-push 0 · services 128/128 ·
   adapters 45/45（leader 本地抽查 #37 新测试 12/12）· architecture 0 violations · check-vendor 0 漂移。
-
 
 ## 26.5.9 (2026-11-10)
 

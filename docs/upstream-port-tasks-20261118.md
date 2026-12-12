@@ -1,8 +1,8 @@
 # 上游例行调研：zai-org/ZCode v3.18.2 + ZCodium v1.18.0 + MBearo/ZCode-rs 0.1.88（2026-11-18）
 
 调研方式：只读 ref 比对（`git fetch --no-tags --filter=blob:none` 到
-`refs/remotes/{zcode,zcodium,axiom,zcoders}-readonly/*` + `git log/show/diff-tree`）
-+ GitHub API 取证（compare / contents / issues，经 192.168.5.5:1080 代理）。未
+`refs/remotes/{zcode,zcodium,axiom,zcoders}-readonly/*` + `git log/show/diff-tree`），
+外加 GitHub API 取证（compare / contents / issues，经 192.168.5.5:1080 代理）。未
 merge/pull/checkout，未动本仓工作区（本文档除外）。本仓基线：main `bafb4f130`
 （26.5.10 bump；撰写时 main HEAD `ceb257fc9`），
 **26.5.10 批已含**：visual-judge `model: inherit`（#34）、`{{sessionId}}` headers
@@ -10,12 +10,12 @@ merge/pull/checkout，未动本仓工作区（本文档除外）。本仓基线�
 
 ## 四线总表
 
-| 线 | 上轮基线（11-08） | 本轮 tip | 变化 | 基调 |
-| --- | --- | --- | --- | --- |
-| A. zai-org/ZCode | `a9fe401e`（v3.17.2） | `fec97590`（11-13，v3.18.2） | **3 个 sync commits，5140 文件 +434,847/-45,066** | 登记观察 + catalog 差距扩大 |
-| B. ZCodium | `91b9486c` | `cf24e347`（11-10，v1.18.0） | 3 commits | 登记；我方六条上游帖零回应 |
-| C. axiom-desu | `e5346dec` | 同 tip | 无新提交 | 一句话记录 |
-| D. MBearo/ZCode-rs | 0.1.86（`cfc27e0e`） | `a7a980de`（11-13，0.1.88） | +2 commits（catalog rev44 同步 + release） | 仍观察名单 |
+| 线                 | 上轮基线（11-08）     | 本轮 tip                     | 变化                                              | 基调                        |
+| ------------------ | --------------------- | ---------------------------- | ------------------------------------------------- | --------------------------- |
+| A. zai-org/ZCode   | `a9fe401e`（v3.17.2） | `fec97590`（11-13，v3.18.2） | **3 个 sync commits，5140 文件 +434,847/-45,066** | 登记观察 + catalog 差距扩大 |
+| B. ZCodium         | `91b9486c`            | `cf24e347`（11-10，v1.18.0） | 3 commits                                         | 登记；我方六条上游帖零回应  |
+| C. axiom-desu      | `e5346dec`            | 同 tip                       | 无新提交                                          | 一句话记录                  |
+| D. MBearo/ZCode-rs | 0.1.86（`cfc27e0e`）  | `a7a980de`（11-13，0.1.88）  | +2 commits（catalog rev44 同步 + release）        | 仍观察名单                  |
 
 ## A. zai-org/ZCode：v3.17.2 → v3.18.2
 
@@ -49,14 +49,14 @@ merge/pull/checkout，未动本仓工作区（本文档除外）。本仓基线�
 
 ### 我方六条上游帖状态（如实记录）
 
-| # | 类型 | 状态 | 回应 |
-| --- | --- | --- | --- |
-| #119 toast rAF 缺陷报告 | issue | **open** | **0 评论** |
-| #120 toast 零 rAF 修复 | PR | **open** | 0 评论，未合并 |
-| #121 gitattributes catch-all | issue | **open** | 0 评论 |
-| #122 gitattributes 修复 | PR | **open** | 0 评论，未合并 |
-| #123 SSH TOFU | issue | **open** | 0 评论（本轮追加行号复核评论，见下） |
-| #124 宿主注入面 | issue | **open** | 0 评论 |
+| #                            | 类型  | 状态     | 回应                                 |
+| ---------------------------- | ----- | -------- | ------------------------------------ |
+| #119 toast rAF 缺陷报告      | issue | **open** | **0 评论**                           |
+| #120 toast 零 rAF 修复       | PR    | **open** | 0 评论，未合并                       |
+| #121 gitattributes catch-all | issue | **open** | 0 评论                               |
+| #122 gitattributes 修复      | PR    | **open** | 0 评论，未合并                       |
+| #123 SSH TOFU                | issue | **open** | 0 评论（本轮追加行号复核评论，见下） |
+| #124 宿主注入面              | issue | **open** | 0 评论                               |
 
 四天零回应、零合并——maintainer 处理节奏放缓（上轮 B1/B2/B3 为 1-3 天级回应）。
 **处置：保持 open 等回应，不催促**；若两周后仍无回应，由用户决定是否改形重投或撤回。
@@ -87,12 +87,12 @@ merge/pull/checkout，未动本仓工作区（本文档除外）。本仓基线�
 
 ## 可引入清单与优先级建议
 
-| # | 主题 | 建议 | 优先级 |
-| --- | --- | --- | --- |
-| 1 | A 线 v3.18.x 官方 builtin 工具兼容面抽审（compat/mcp-format 3-5 commits 同构核对） | 下批例行抽审（随 26.5.11 或 #41 续轮） | 低-中 |
-| 2 | catalog rev44 差距（本仓 rev31） | **维持不引入**；随官方 3.18.x 吸收决策整体评估（rev43 结论外推 rev44） | — |
-| 3 | 我方六条上游帖 | 保持 open 等回应；两周无回应由用户裁决改形/撤回 | — |
-| 4 | #123 SSH TOFU | 等 maintainer 表态（行号已更新） | — |
+| #   | 主题                                                                               | 建议                                                                   | 优先级 |
+| --- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------ |
+| 1   | A 线 v3.18.x 官方 builtin 工具兼容面抽审（compat/mcp-format 3-5 commits 同构核对） | 下批例行抽审（随 26.5.11 或 #41 续轮）                                 | 低-中  |
+| 2   | catalog rev44 差距（本仓 rev31）                                                   | **维持不引入**；随官方 3.18.x 吸收决策整体评估（rev43 结论外推 rev44） | —      |
+| 3   | 我方六条上游帖                                                                     | 保持 open 等回应；两周无回应由用户裁决改形/撤回                        | —      |
+| 4   | #123 SSH TOFU                                                                      | 等 maintainer 表态（行号已更新）                                       | —      |
 
 ## 只读红线执行情况
 
