@@ -24,7 +24,7 @@ export interface ServerLayout {
   readonly updateLockFile: string;
   /** Supervisor 写出第一份状态前失败时的诊断摘要；不参与任何状态判断（R2 §7.1）。 */
   readonly supervisorStartupFailureFile: string;
-  /** 与同机 Desktop 共用的凭据文件 `<dataBaseDir>/.zcode/v2/credentials.json`。 */
+  /** 与同机 Desktop 共用的凭据文件 `<dataBaseDir>/.yazcode/v2/credentials.json`。 */
   readonly sharedCredentialsFile: string;
   /** Server 自有凭据文件；所在目录存在即表示已改用自有库（ZCT-2120452663971209216）。 */
   readonly serverCredentialsFile: string;

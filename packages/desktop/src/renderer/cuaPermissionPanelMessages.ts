@@ -32,18 +32,6 @@ const MESSAGES: Record<
     accessibility: "Accessibility",
     screen_recording: "Screen Recording",
   },
-<<<<<<< current
-  "fa-IR": {
-    documentTitle: "مجوزهای Computer Use در yazcode",
-    dragTitle: "مرا به فهرست مجوزهای بالا بکشید",
-    hintPrefix: "نماد سمت چپ را به ",
-    hintSuffix: " فهرست بالا بکشید",
-    completion: "برای اعطای دسترسی رها کنید — نیازی به زدن کلید نیست",
-    accessibility: "دسترس‌پذیری",
-    screen_recording: "ضبط صفحه",
-  },
-=======
->>>>>>> before
 };
 
 export function resolveCuaPermissionPanelMessages(

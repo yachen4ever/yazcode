@@ -2885,7 +2885,7 @@ const koKR: Record<string, string> = {
   "remote.connectingConfirmTitle": "현재 연결을 중지하시겠습니까?",
   "remote.sourceServerInstallTitle": "ZCode Server 설치 필요",
   "remote.sourceServerInstallDescription":
-    "ZCode가 일치하는 릴리스를 업로드하여 ~/.zcode/server에 설치하고 원격 서비스를 시작합니다. 기존 레거시 원격 파일은 보존됩니다.",
+    "ZCode가 일치하는 릴리스를 업로드하여 ~/.yazcode/server에 설치하고 원격 서비스를 시작합니다. 기존 레거시 원격 파일은 보존됩니다.",
   "remote.sourceServerInstallConfirm": "설치 후 계속",
   "remote.installTarget": "대상 계정",
   "remote.installVersion": "설치 버전",
@@ -3682,7 +3682,7 @@ const koKR: Record<string, string> = {
   "settings.taskAutoArchiveDays.option.30": "30일 후 보관",
   "settings.dataBaseDir": "데이터 저장 경로",
   "settings.dataBaseDirDescription":
-    "앱 데이터의 루트 디렉터리입니다(기본값: 사용자 홈 디렉터리). 기존 데이터가 새 위치로 복사됩니다. .zcode/v2 접미사는 변경할 수 없습니다.",
+    "앱 데이터의 루트 디렉터리입니다(기본값: 사용자 홈 디렉터리). 기존 데이터가 새 위치로 복사됩니다. .yazcode/v2 접미사는 변경할 수 없습니다.",
   "settings.dataBaseDirPlaceholder": "기본값: 사용자 홈 디렉터리",
   "settings.dataBaseDirBrowse": "폴더 선택",
   "settings.dataBaseDirSave": "저장",
@@ -7034,7 +7034,7 @@ const koKR: Record<string, string> = {
   "chat.toolCall.workflow.run.artifacts.nextVersion": "다음 버전",
   "chat.toolCall.workflow.run.artifacts.open": "산출물 열기",
   // 动作。「下载」（存到用户挑的位置）仍缺席；「作为文件打开」
-  // 落的是宿主 ~/.zcode/tmp 下的副本，不是用户挑的位置。
+  // 落的是宿主 ~/.yazcode/tmp 下的副本，不是用户挑的位置。
   "chat.toolCall.workflow.run.artifacts.reveal": "워크스페이스에서 표시",
   "chat.toolCall.workflow.run.artifacts.copy": "복사",
   "chat.toolCall.workflow.run.artifacts.copied": "복사됨",
@@ -8507,7 +8507,7 @@ const koKR: Record<string, string> = {
   "remoteSync.device.status.online": "연결됨",
   "remoteSync.empty.title": "연결된 기기가 없습니다",
   "remoteSync.empty.description":
-    "SSH, WSL 또는 Docker 기기를 연결하여 이 기기의 구성을 해당 기기의 ~/.zcode 디렉터리로 푸시하세요.",
+    "SSH, WSL 또는 Docker 기기를 연결하여 이 기기의 구성을 해당 기기의 ~/.yazcode 디렉터리로 푸시하세요.",
   "remoteSync.empty.connect": "원격 기기 연결",
   "remoteSync.device.neverSynced": "아직 동기화되지 않음",
   "remoteSync.device.lastSynced.today": "오늘 {time}에 동기화됨",
@@ -8572,7 +8572,7 @@ const koKR: Record<string, string> = {
   "remoteSync.blocked.compatDirectory":
     "원격 항목이 ~/.agents 호환 디렉터리에 있어 덮어쓸 수 없습니다",
   "remoteSync.blocked.externalDirectory":
-    "같은 이름의 원격 플러그인이 ~/.zcode/plugins 외부(예: 개발용 체크아웃)에 있어 업데이트할 수 없습니다",
+    "같은 이름의 원격 플러그인이 ~/.yazcode/plugins 외부(예: 개발용 체크아웃)에 있어 업데이트할 수 없습니다",
   "remoteSync.blocked.targetCompatConfig":
     "원격 기기가 ~/.agents 호환 구성을 사용합니다. 푸시하면 해당 구성이 비활성화됩니다",
   "remoteSync.blocked.sourceRemoved": "원본이 제거되어 동기화할 수 없습니다",

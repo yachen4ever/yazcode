@@ -480,7 +480,7 @@ export function createSettingServiceWithMigrations(dependencies: SettingServiceD
       const targetBaseDir = newDir?.trim() || homedir();
       const validation = validateDataBaseDirTarget(targetBaseDir);
       if (!validation.ok) {
-        // Windows 安装目录由安装器/自动更新管理，把 .zcode/v2 放进去可能在升级时被覆盖。
+        // Windows 安装目录由安装器/自动更新管理，把 .yazcode/v2 放进去可能在升级时被覆盖。
         // 迁移前在 service 层拦截，避免 UI 入口变化或 RPC 调用绕过前端判断。
         const error = new Error(`${validation.code}: ${validation.forbiddenDir}`);
         (error as Error & { code: string }).code = validation.code;
@@ -530,7 +530,7 @@ export function createSettingServiceWithMigrations(dependencies: SettingServiceD
       }
       await enqueueUserInstructionsWrite(async () => {
         // 修复原因（评审 CR-01 回归）：acquireFileLock 以不带 recursive 的 mkdir(lockFile)
-        // 创建锁文件，父目录 ~/.zcode 不存在时会 ENOENT 抛出——建目录必须发生在取锁之前，
+        // 创建锁文件，父目录 ~/.yazcode 不存在时会 ENOENT 抛出——建目录必须发生在取锁之前，
         // 否则首次保存（目录尚不存在）永远失败。
         maybeThrowInjectedFsFault({ operation: "mkdir", path: dirname(userInstructionsFile) });
         await mkdir(dirname(userInstructionsFile), { recursive: true });

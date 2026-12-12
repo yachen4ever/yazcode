@@ -3113,8 +3113,6 @@ export function createLocalServices(options: {
   const sqliteReposToClose: Array<{ close(): void }> = [];
 <<<<<<< ours
 <<<<<<< current
-  // AstrBot 桥接 provider：官方 BotsService 的一个传输 provider，host 负责 attach loopback WS。
-  const astrBotProvider = createAstrBotBotProvider();
   // OV 集成实例：服务注册与启动对账共用同一实例（对账幂等、失败不影响启动）。
   // 连接配置对账（26.5.10，issue #38）：settings 表单事实源与 ovcli.conf 运行时事实源
   // 脱钩时（外部 OV 安装器更新绕过 install()）由启动对账以 ovcli 值同步回表单；

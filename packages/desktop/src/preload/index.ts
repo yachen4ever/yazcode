@@ -830,13 +830,13 @@ contextBridge.exposeInMainWorld("zcode", {
 <<<<<<< ours
   /** 导出日志：打包 ~/.yazcode/v2 及外部 agent 日志为 zip 并在 Finder 中显示 */
 ||||||| base
-  /** 导出日志：打包 ~/.zcode/v2 及外部 agent 日志为 zip 并在 Finder 中显示 */
+  /** 导出日志：打包 ~/.yazcode/v2 及外部 agent 日志为 zip 并在 Finder 中显示 */
 =======
   showExtensionNotification: (
     payload: ExtensionNotificationPayload,
   ): Promise<NotificationsShowResult> =>
     ipcRenderer.invoke(PlatformChannels.ShowExtensionNotification, payload),
-  /** 导出日志：打包 ~/.zcode/v2 及外部 agent 日志为 zip 并在 Finder 中显示 */
+  /** 导出日志：打包 ~/.yazcode/v2 及外部 agent 日志为 zip 并在 Finder 中显示 */
 >>>>>>> upstream
   exportLogs: (): Promise<{
     success: boolean;

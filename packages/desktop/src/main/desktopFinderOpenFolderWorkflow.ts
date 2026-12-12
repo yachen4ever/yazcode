@@ -10,12 +10,7 @@ const WORKFLOW_VERSION = "5";
 // Finder 服务菜单只内置中英；其它界面语言用英文。
 const SERVICES_MENU_LABELS: Record<"zh-CN" | "en-US", string> = {
   "zh-CN": "在ZCode中打开",
-<<<<<<< current
   "en-US": "Open in yazcode",
-  "fa-IR": "باز کردن در yazcode",
-=======
-  "en-US": "Open in ZCodium",
->>>>>>> before
 };
 
 const workflowScript = `first=""

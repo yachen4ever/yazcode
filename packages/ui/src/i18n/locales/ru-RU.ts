@@ -2940,7 +2940,7 @@ const ruRU: Record<string, string> = {
   "remote.connectingConfirmTitle": "Прервать текущее подключение?",
   "remote.sourceServerInstallTitle": "Требуется установка ZCode Server",
   "remote.sourceServerInstallDescription":
-    "ZCode загрузит подходящий релиз, установит его в ~/.zcode/server и запустит удалённый сервис. Существующие старые удалённые файлы сохранятся.",
+    "ZCode загрузит подходящий релиз, установит его в ~/.yazcode/server и запустит удалённый сервис. Существующие старые удалённые файлы сохранятся.",
   "remote.sourceServerInstallConfirm": "Установить и продолжить",
   "remote.installTarget": "Целевой аккаунт",
   "remote.installVersion": "Устанавливаемая версия",
@@ -3753,7 +3753,7 @@ const ruRU: Record<string, string> = {
   "settings.taskAutoArchiveDays.option.30": "Архивировать через 30 дней",
   "settings.dataBaseDir": "Путь хранения данных",
   "settings.dataBaseDirDescription":
-    "Корневая папка данных приложения (по умолчанию домашняя папка пользователя). Существующие данные будут скопированы в новое место. Суффикс .zcode/v2 изменить нельзя.",
+    "Корневая папка данных приложения (по умолчанию домашняя папка пользователя). Существующие данные будут скопированы в новое место. Суффикс .yazcode/v2 изменить нельзя.",
   "settings.dataBaseDirPlaceholder": "По умолчанию: домашняя папка пользователя",
   "settings.dataBaseDirBrowse": "Выбрать папку",
   "settings.dataBaseDirSave": "Сохранить",
@@ -7173,7 +7173,7 @@ const ruRU: Record<string, string> = {
   "chat.toolCall.workflow.run.artifacts.nextVersion": "Следующая версия",
   "chat.toolCall.workflow.run.artifacts.open": "Открыть артефакт",
   // 动作。「下载」（存到用户挑的位置）仍缺席；「作为文件打开」
-  // 落的是宿主 ~/.zcode/tmp 下的副本，不是用户挑的位置。
+  // 落的是宿主 ~/.yazcode/tmp 下的副本，不是用户挑的位置。
   "chat.toolCall.workflow.run.artifacts.reveal": "Показать в рабочем пространстве",
   "chat.toolCall.workflow.run.artifacts.copy": "Копировать",
   "chat.toolCall.workflow.run.artifacts.copied": "Скопировано",
@@ -8667,7 +8667,7 @@ const ruRU: Record<string, string> = {
   "remoteSync.device.status.online": "Подключено",
   "remoteSync.empty.title": "Нет подключённых устройств",
   "remoteSync.empty.description":
-    "Подключите устройство SSH, WSL или Docker, чтобы отправить конфигурацию этого устройства в его каталог ~/.zcode.",
+    "Подключите устройство SSH, WSL или Docker, чтобы отправить конфигурацию этого устройства в его каталог ~/.yazcode.",
   "remoteSync.empty.connect": "Подключить удалённое устройство",
   "remoteSync.device.neverSynced": "Ещё не синхронизировано",
   "remoteSync.device.lastSynced.today": "Синхронизировано сегодня в {time}",
@@ -8734,7 +8734,7 @@ const ruRU: Record<string, string> = {
   "remoteSync.blocked.compatDirectory":
     "Удалённый элемент находится в каталоге совместимости ~/.agents, перезаписать его нельзя",
   "remoteSync.blocked.externalDirectory":
-    "Удалённый плагин с тем же именем находится вне ~/.zcode/plugins (например, рабочая копия для разработки), обновить его нельзя",
+    "Удалённый плагин с тем же именем находится вне ~/.yazcode/plugins (например, рабочая копия для разработки), обновить его нельзя",
   "remoteSync.blocked.targetCompatConfig":
     "Удалённое устройство использует конфигурацию совместимости ~/.agents; отправка отключит её",
   "remoteSync.blocked.sourceRemoved": "Источник удалён, синхронизация невозможна",

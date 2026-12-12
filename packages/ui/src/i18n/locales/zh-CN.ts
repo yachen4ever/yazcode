@@ -1629,21 +1629,6 @@ const zhCN: Record<string, string> = {
     "飞书/Lark 仅支持基于 Card JSON 2.0 的流式卡片，工具调用只显示折叠摘要。",
   "bots.add": "添加",
   "bots.channel.telegram": "Telegram",
-<<<<<<< ours
-  "bots.astrbot.bridgeLabel": "AstrBot 桥接",
-  "bots.astrbot.bridgeDescription":
-    "通过本仓库的桥接插件接入 AstrBot，由 AstrBot 负责各聊天平台适配。",
-  "bots.astrbot.copyPath": "复制配置路径",
-  "bots.astrbot.openPlugin": "打开桥接插件",
-  "bots.astrbot.runtimeFilePath": "桥接运行时文件（含 url / port / token / 绑定码）：",
-  "bots.astrbot.step.install": "安装 astrbot-yazcode-plugin 插件。",
-  "bots.astrbot.step.configure": "把该文件里的 url、port、token 填入插件配置。",
-  "bots.astrbot.step.bind": "在聊天里发送 /bind <绑定码> 完成绑定。",
-  "bots.astrbot.boundDescription": "已绑定 AstrBot 桥接；消息经官方 Bots 流程处理。",
-  "bots.astrbot.unboundDescription": "安装并配置 astrbot-yazcode-plugin，然后生成绑定码完成绑定。",
-  "bots.channel.astrbot": "AstrBot",
-=======
->>>>>>> before
   "bots.channel.weixin": "微信",
   "bots.channel.feishu": "飞书",
   "bots.channel.lark": "Lark",
@@ -3249,7 +3234,7 @@ const zhCN: Record<string, string> = {
   "remote.connectingConfirmTitle": "要中止当前连接吗？",
   "remote.sourceServerInstallTitle": "需要安装 ZCode Server",
   "remote.sourceServerInstallDescription":
-    "ZCode 将上传匹配的发行包，安装到 ~/.zcode/server 并启动远端服务；现有旧远程文件会保留。",
+    "ZCode 将上传匹配的发行包，安装到 ~/.yazcode/server 并启动远端服务；现有旧远程文件会保留。",
   "remote.sourceServerInstallConfirm": "安装并继续",
   "remote.installTarget": "目标账号",
   "remote.installVersion": "安装版本",
@@ -7512,7 +7497,7 @@ const zhCN: Record<string, string> = {
   "chat.toolCall.workflow.run.artifacts.nextVersion": "下一版",
   "chat.toolCall.workflow.run.artifacts.open": "打开产物",
   // 动作。「下载」（存到用户挑的位置）仍缺席；「作为文件打开」
-  // 落的是宿主 ~/.zcode/tmp 下的副本，不是用户挑的位置。
+  // 落的是宿主 ~/.yazcode/tmp 下的副本，不是用户挑的位置。
   "chat.toolCall.workflow.run.artifacts.reveal": "在工作区显示",
   "chat.toolCall.workflow.run.artifacts.copy": "复制",
   "chat.toolCall.workflow.run.artifacts.copied": "已复制",
@@ -8972,7 +8957,7 @@ const zhCN: Record<string, string> = {
   "remoteSync.device.status.online": "已连接",
   "remoteSync.empty.title": "暂无已连接设备",
   "remoteSync.empty.description":
-    "连接 SSH、WSL 或 Docker 设备后，可以把本机配置推送到该设备的 ~/.zcode 目录。",
+    "连接 SSH、WSL 或 Docker 设备后，可以把本机配置推送到该设备的 ~/.yazcode 目录。",
   "remoteSync.empty.connect": "连接远端设备",
   "remoteSync.device.neverSynced": "尚未同步",
   "remoteSync.device.lastSynced.today": "今天 {time} 已同步",
@@ -9035,7 +9020,7 @@ const zhCN: Record<string, string> = {
   "remoteSync.blocked.targetSymlink": "远端同名项是软链，不能覆盖",
   "remoteSync.blocked.compatDirectory": "远端同名项位于 ~/.agents 兼容目录，不能覆盖",
   "remoteSync.blocked.externalDirectory":
-    "远端同名插件位于 ~/.zcode/plugins 以外的目录（例如开发中的 checkout），不能更新",
+    "远端同名插件位于 ~/.yazcode/plugins 以外的目录（例如开发中的 checkout），不能更新",
   "remoteSync.blocked.targetCompatConfig": "远端使用 ~/.agents 兼容配置，推送会使其失效",
   "remoteSync.blocked.sourceRemoved": "来源已删除，不能同步",
   "remoteSync.blocked.remoteLatestMismatch": "远端来源的最新版本与本机不一致",

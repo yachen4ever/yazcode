@@ -7,7 +7,7 @@ export function resolveSkillSourceType(skillPath: string): SkillSourceType {
   if (normalized.includes("/.zcode/skills/")) {
     return "glm";
   }
-  if (normalized.includes("/.zcode/cli/plugins/cache/")) {
+  if (normalized.includes("/.yazcode/cli/plugins/cache/")) {
     return "glm";
   }
   return "unknown";

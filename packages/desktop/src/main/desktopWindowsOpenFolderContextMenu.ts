@@ -8,12 +8,7 @@ const DRIVE_MENU_KEY = `HKCU\\Software\\Classes\\Drive\\shell\\${MENU_KEY_NAME}`
 // 系统右键菜单只内置中英；其它界面语言用英文。
 const MENU_LABELS: Record<"zh-CN" | "en-US", string> = {
   "zh-CN": "在ZCode中打开",
-<<<<<<< current
   "en-US": "Open in yazcode",
-  "fa-IR": "باز کردن در yazcode",
-=======
-  "en-US": "Open in ZCodium",
->>>>>>> before
 };
 
 type Logger = {

@@ -476,13 +476,13 @@ export const PlatformChannels = {
 <<<<<<< ours
   /** Renderer → Main：导出日志（打包 ~/.yazcode/v2 及外部 agent 日志为 zip 并在 Finder 中显示） */
 ||||||| base
-  /** Renderer → Main：导出日志（打包 ~/.zcode/v2 及外部 agent 日志为 zip 并在 Finder 中显示） */
+  /** Renderer → Main：导出日志（打包 ~/.yazcode/v2 及外部 agent 日志为 zip 并在 Finder 中显示） */
 =======
   /** Renderer → Main：弹扩展的系统通知并返回结果（§18.1 H8） */
   ShowExtensionNotification: "zcode:show-extension-notification",
   /** Main → Preload：用户点了扩展通知，携带插件 id 与要打开的视图 */
   ExtensionNotificationClick: "zcode:extension-notification-click",
-  /** Renderer → Main：导出日志（打包 ~/.zcode/v2 及外部 agent 日志为 zip 并在 Finder 中显示） */
+  /** Renderer → Main：导出日志（打包 ~/.yazcode/v2 及外部 agent 日志为 zip 并在 Finder 中显示） */
 >>>>>>> upstream
   ExportLogs: "zcode:export-logs",
   /** Renderer → Main：截取当前窗口作为反馈附件 */

@@ -150,19 +150,6 @@ export function resolveExternalWorkspaceOpenDialogCopy(
     };
   }
 
-<<<<<<< current
-  if (locale === "fa-IR") {
-    return {
-      buttons: ["باز کردن پوشه", "لغو"],
-      title: "باز کردن پیوند خارجی yazcode؟",
-      message: "این پوشه در yazcode باز شود؟",
-      detail: (path) =>
-        `${path}\n\nفقط پوشه‌های منبع‌هایی را باز کنید که به آن‌ها اعتماد دارید. تنظیمات پروژه ممکن است روی runtime ایجنت اثر بگذارد.`,
-    };
-  }
-
-=======
->>>>>>> before
   return {
     buttons: ["Open folder", "Cancel"],
     title: "Open external yazcode link?",

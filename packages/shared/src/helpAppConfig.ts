@@ -61,14 +61,8 @@ export function createHelpAppConfigReader(options: {
     if (!isOfficialServiceEnabled("clientConfig"))
       return {
         community_urls: {
-<<<<<<< current
           "zh-CN": YAZCODE_ISSUES_URL,
           "en-US": YAZCODE_ISSUES_URL,
-          "fa-IR": YAZCODE_ISSUES_URL,
-=======
-          "zh-CN": ZCODIUM_ISSUES_URL,
-          "en-US": ZCODIUM_ISSUES_URL,
->>>>>>> before
         },
         feedback_url: YAZCODE_ISSUES_URL,
         feedback_use_external_form: true,

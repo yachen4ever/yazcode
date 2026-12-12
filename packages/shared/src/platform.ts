@@ -1442,12 +1442,12 @@ export interface IPlatformService {
 <<<<<<< ours
   /** 导出日志：打包 ~/.yazcode/v2 及外部 agent 日志为 zip 并在系统文件浏览器中显示 */
 ||||||| base
-  /** 导出日志：打包 ~/.zcode/v2 及外部 agent 日志为 zip 并在系统文件浏览器中显示 */
+  /** 导出日志：打包 ~/.yazcode/v2 及外部 agent 日志为 zip 并在系统文件浏览器中显示 */
 =======
   /** 显式 App 导航能力：只在桌面导航 owner 挂载时注册，返回真实导航提交结果。 */
   onAppControlNavigation?(handler: AppNavigationHandler): () => void;
 
-  /** 导出日志：打包 ~/.zcode/v2 及外部 agent 日志为 zip 并在系统文件浏览器中显示 */
+  /** 导出日志：打包 ~/.yazcode/v2 及外部 agent 日志为 zip 并在系统文件浏览器中显示 */
 >>>>>>> upstream
   exportLogs(): Promise<{ success: boolean; path?: string; error?: string }>;
 
