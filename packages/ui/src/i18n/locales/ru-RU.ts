@@ -5085,7 +5085,8 @@ const ruRU: Record<string, string> = {
   "sidebar.usage.plan.toolCalls": "Вызовы инструментов",
   "sidebar.usage.plan.mcp": "yazcode MCP",
   "sidebar.usage.plan.zcodeMcp": "yazcode MCP",
-  "sidebar.usage.plan.zcodeMcpDescription": "Суммарная дневная квота встроенных MCP-плагинов yazcode",
+  "sidebar.usage.plan.zcodeMcpDescription":
+    "Суммарная дневная квота встроенных MCP-плагинов yazcode",
   "chat.planUsage.title": "Использование тарифа",
   "chat.planUsage.titleWithPlan": "Использование тарифа {plan}",
   "chat.planUsage.providerFallback": "Текущий провайдер",

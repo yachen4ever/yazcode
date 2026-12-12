@@ -1,5 +1,5 @@
 import { HostResponseTypes, type NetworkCaptureBatch } from "@zcode/shared";
-import { createNodeNetworkCapture } from "@zcode/shared";
+import { createNodeNetworkCapture } from "@zcode/shared/node";
 import { localRuntimeNetworkCapture } from "@zcode/services/node";
 
 export function createHostNetworkCapture(

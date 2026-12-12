@@ -2,6 +2,7 @@
   "name": "zcode",
   "version": "26.5.15",
   "private": true,
+  "license": "MIT AND Apache-2.0",
   "type": "module",
   "imports": {
     "#libreoffice/*": "./scripts/preinstalled-tools/libreoffice/*.mjs",
@@ -159,6 +160,5 @@
       "@extend-ai/react-xlsx@0.16.0": "patches/@extend-ai__react-xlsx@0.16.0.patch",
       "@radix-ui/react-menu@2.1.16": "patches/@radix-ui__react-menu@2.1.16.patch"
     }
-  },
-  "license": "MIT AND Apache-2.0"
+  }
 }

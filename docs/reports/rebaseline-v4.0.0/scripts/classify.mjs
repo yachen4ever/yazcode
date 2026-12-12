@@ -26,7 +26,8 @@ const OURS = process.env.OURS ?? "main";
 // yazcode 分叉点：首个 yachen 提交 9df4b9c13 的父提交（ZCodium 时代末态）
 const BOUNDARY = "1f5a69e3d";
 
-const git = async (args) => (await execFileP("git", ["-C", repo, ...args], { maxBuffer: 1 << 30 })).stdout;
+const git = async (args) =>
+  (await execFileP("git", ["-C", repo, ...args], { maxBuffer: 1 << 30 })).stdout;
 
 function lsTreeParse(out) {
   const m = new Map();
@@ -47,7 +48,15 @@ trees.boundary = lsTreeParse(await git(["ls-tree", "-r", "-z", BOUNDARY]));
 // 本仓历史：path -> 触达提交（新→旧）
 const hist = new Map();
 {
-  const out = await git(["log", "--format=C\t%H\t%ad\t%an\t%s", "--date=short", "--name-only", "--no-renames", "--no-merges", "872ad960.." + OURS]);
+  const out = await git([
+    "log",
+    "--format=C\t%H\t%ad\t%an\t%s",
+    "--date=short",
+    "--name-only",
+    "--no-renames",
+    "--no-merges",
+    "872ad960.." + OURS,
+  ]);
   let cur = null;
   for (const line of out.split("\n")) {
     if (line.startsWith("C\t")) {
@@ -64,7 +73,16 @@ const hist = new Map();
 // 本仓删除记录：path -> 最近一次删除它的提交
 const deletedBy = new Map();
 {
-  const out = await git(["log", "--diff-filter=D", "--format=C\t%H\t%ad\t%an\t%s", "--date=short", "--name-only", "--no-renames", "--no-merges", "872ad960.." + OURS]);
+  const out = await git([
+    "log",
+    "--diff-filter=D",
+    "--format=C\t%H\t%ad\t%an\t%s",
+    "--date=short",
+    "--name-only",
+    "--no-renames",
+    "--no-merges",
+    "872ad960.." + OURS,
+  ]);
   let cur = null;
   for (const line of out.split("\n")) {
     if (line.startsWith("C\t")) {
@@ -89,7 +107,10 @@ function numstat(a, b) {
       try {
         const out = await git(["diff", "--numstat", a, b]);
         const [add, del] = out.split("\t");
-        const res = add === "-" ? { add: -1, del: -1, binary: true } : { add: +add, del: +del, binary: false };
+        const res =
+          add === "-"
+            ? { add: -1, del: -1, binary: true }
+            : { add: +add, del: +del, binary: false };
         numstatCache.set(key, res);
         resolve(res);
       } catch (e) {
@@ -103,7 +124,11 @@ function numstat(a, b) {
     if (inflight < 12) {
       inflight++;
       run();
-    } else waiting.push(() => { inflight++; run(); });
+    } else
+      waiting.push(() => {
+        inflight++;
+        run();
+      });
   });
   return p;
 }
@@ -113,11 +138,18 @@ const rows = [];
 for (const [p, o] of trees.ours) {
   const up = UP.map(([id]) => (trees[id].has(p) ? trees[id].get(p) : null));
   const eq = [];
-  up.forEach((e, k) => { if (e && e.sha === o.sha) eq.push(k); });
+  up.forEach((e, k) => {
+    if (e && e.sha === o.sha) eq.push(k);
+  });
   const inU10 = up[10] !== null;
   const row = {
-    p, ours: o.sha, inU10, u10: up[10]?.sha ?? null, mode: o.mode,
-    dir: dir2(p), boundarySame: trees.boundary.get(p)?.sha === o.sha,
+    p,
+    ours: o.sha,
+    inU10,
+    u10: up[10]?.sha ?? null,
+    mode: o.mode,
+    dir: dir2(p),
+    boundarySame: trees.boundary.get(p)?.sha === o.sha,
     histLen: hist.get(p)?.length ?? 0,
     last: hist.get(p)?.[0] ?? null,
   };
@@ -137,35 +169,39 @@ for (const [p, o] of trees.ours) {
 // LOCAL_DELTA：找最近上游版本
 const local = rows.filter((r) => r.cls === "LOCAL_DELTA");
 console.error(`LOCAL_DELTA ${local.length}`);
-await Promise.all(local.map(async (row) => {
-  const p = row.p;
-  const cands = [];
-  for (let k = 0; k < UP.length; k++) {
-    const e = trees[UP[k][0]].get(p);
-    if (e && !cands.some((c) => c.sha === e.sha)) cands.push({ k, sha: e.sha });
-  }
-  const scored = await Promise.all(cands.map(async (c) => ({ ...c, ...(await numstat(row.ours, c.sha)) })));
-  scored.sort((x, y) => {
-    const dx = (x.binary ? 1e9 : x.add + x.del) - (y.binary ? 1e9 : y.add + y.del);
-    return dx !== 0 ? dx : y.k - x.k;
-  });
-  const best = scored[0];
-  row.knear = best.k;
-  row.deltaAdd = best.add;
-  row.deltaDel = best.del;
-  row.deltaBinary = best.binary;
-  row.runnerK = scored[1]?.k ?? null;
-  row.runnerDist = scored[1] ? (scored[1].binary ? -1 : scored[1].add + scored[1].del) : null;
-  row.dist = best.binary ? -1 : best.add + best.del;
-  if (row.inU10 && row.u10 !== best.sha) {
-    const upDelta = await numstat(best.sha, row.u10);
-    row.upAdd = upDelta.add;
-    row.upDel = upDelta.del;
-    row.upChanged = true;
-  } else {
-    row.upChanged = false;
-  }
-}));
+await Promise.all(
+  local.map(async (row) => {
+    const p = row.p;
+    const cands = [];
+    for (let k = 0; k < UP.length; k++) {
+      const e = trees[UP[k][0]].get(p);
+      if (e && !cands.some((c) => c.sha === e.sha)) cands.push({ k, sha: e.sha });
+    }
+    const scored = await Promise.all(
+      cands.map(async (c) => ({ ...c, ...(await numstat(row.ours, c.sha)) })),
+    );
+    scored.sort((x, y) => {
+      const dx = (x.binary ? 1e9 : x.add + x.del) - (y.binary ? 1e9 : y.add + y.del);
+      return dx !== 0 ? dx : y.k - x.k;
+    });
+    const best = scored[0];
+    row.knear = best.k;
+    row.deltaAdd = best.add;
+    row.deltaDel = best.del;
+    row.deltaBinary = best.binary;
+    row.runnerK = scored[1]?.k ?? null;
+    row.runnerDist = scored[1] ? (scored[1].binary ? -1 : scored[1].add + scored[1].del) : null;
+    row.dist = best.binary ? -1 : best.add + best.del;
+    if (row.inU10 && row.u10 !== best.sha) {
+      const upDelta = await numstat(best.sha, row.u10);
+      row.upAdd = upDelta.add;
+      row.upDel = upDelta.del;
+      row.upChanged = true;
+    } else {
+      row.upChanged = false;
+    }
+  }),
+);
 
 // 上游独有路径（U10 有、本仓无）
 const upOnly = [];
@@ -177,7 +213,10 @@ for (const [p, e] of trees[UP[10][0]]) {
   const top2 = seg.slice(0, 2).join("/");
   const top3 = seg.slice(0, 3).join("/");
   const upOnlyRow = {
-    p, sha: e.sha, firstSeen: first, dir: top2,
+    p,
+    sha: e.sha,
+    firstSeen: first,
+    dir: top2,
     top1inOurs: [...trees.ours.keys()].some((q) => q === top1 || q.startsWith(top1 + "/")),
   };
   upOnly.push(upOnlyRow);
@@ -203,30 +242,145 @@ fs.writeFileSync(path.join(outdir, "uponly.json"), JSON.stringify(upOnly));
 // ---- 汇总 ----
 const count = (arr, f) => {
   const m = new Map();
-  for (const x of arr) { const k = f(x); m.set(k, (m.get(k) ?? 0) + 1); }
+  for (const x of arr) {
+    const k = f(x);
+    m.set(k, (m.get(k) ?? 0) + 1);
+  }
   return [...m.entries()].sort((a, b) => b[1] - a[1]);
 };
 const show = (title, entries, n = 40) => {
   console.log(`\n== ${title}`);
   for (const [k, v] of entries.slice(0, n)) console.log(`${String(v).padStart(7)}  ${k}`);
 };
-show("ours paths by class", count(rows, (r) => r.cls));
-show("UPSTREAM_BLOB: kmax (最新匹配版本)", count(rows.filter((r) => r.cls === "UPSTREAM_BLOB"), (r) => `${UP[r.kmax][0]} v${UP[r.kmax][2]}`));
-show("UPSTREAM_BLOB_REMOVED_UPSTREAM: kmax", count(rows.filter((r) => r.cls === "UPSTREAM_BLOB_REMOVED_UPSTREAM"), (r) => `${UP[r.kmax][0]} v${UP[r.kmax][2]}`));
-show("UPSTREAM_BLOB by dir", count(rows.filter((r) => r.cls === "UPSTREAM_BLOB"), (r) => r.dir), 30);
+show(
+  "ours paths by class",
+  count(rows, (r) => r.cls),
+);
+show(
+  "UPSTREAM_BLOB: kmax (最新匹配版本)",
+  count(
+    rows.filter((r) => r.cls === "UPSTREAM_BLOB"),
+    (r) => `${UP[r.kmax][0]} v${UP[r.kmax][2]}`,
+  ),
+);
+show(
+  "UPSTREAM_BLOB_REMOVED_UPSTREAM: kmax",
+  count(
+    rows.filter((r) => r.cls === "UPSTREAM_BLOB_REMOVED_UPSTREAM"),
+    (r) => `${UP[r.kmax][0]} v${UP[r.kmax][2]}`,
+  ),
+);
+show(
+  "UPSTREAM_BLOB by dir",
+  count(
+    rows.filter((r) => r.cls === "UPSTREAM_BLOB"),
+    (r) => r.dir,
+  ),
+  30,
+);
 const ld = rows.filter((r) => r.cls === "LOCAL_DELTA");
-show("LOCAL_DELTA: knearest", count(ld, (r) => `${UP[r.knear][0]} v${UP[r.knear][2]}`));
-show("LOCAL_DELTA: upChanged(基→v4 上游也改)", count(ld, (r) => String(r.upChanged)));
-show("LOCAL_DELTA: boundarySame(ZCodium 时代后未动)", count(ld, (r) => String(r.boundarySame)));
-show("LOCAL_DELTA: boundarySame × upChanged", count(ld, (r) => `boundarySame=${r.boundarySame} upChanged=${r.upChanged} inU10=${r.inU10}`));
-show("LOCAL_DELTA by dir", count(ld, (r) => r.dir), 40);
-show("LOCAL_DELTA upChanged by dir", count(ld.filter((r) => r.upChanged), (r) => r.dir), 40);
-show("LOCAL_DELTA upChanged: dist bucket (本仓改动行数)", count(ld.filter((r) => r.upChanged), (r) => r.dist < 0 ? "binary" : r.dist <= 10 ? "<=10" : r.dist <= 50 ? "11-50" : r.dist <= 200 ? "51-200" : r.dist <= 1000 ? "201-1000" : ">1000"));
-show("LOCAL_DELTA upChanged: up delta bucket (上游改动行数)", count(ld.filter((r) => r.upChanged), (r) => (r.upAdd + r.upDel) <= 50 ? "<=50" : (r.upAdd + r.upDel) <= 200 ? "51-200" : (r.upAdd + r.upDel) <= 1000 ? "201-1000" : ">1000"));
-show("OURS_ONLY_NEVER_UPSTREAM by dir", count(rows.filter((r) => r.cls === "OURS_ONLY_NEVER_UPSTREAM"), (r) => r.dir), 40);
-show("UPSTREAM_NEW / DELETED_BY_US", count(upOnly, (r) => r.cls));
-show("DELETED_BY_US by commit", count(upOnly.filter((r) => r.cls === "DELETED_BY_US"), (r) => `${r.deletedBy.h} ${r.deletedBy.d} ${r.deletedBy.s.slice(0, 70)}`), 40);
-show("DELETED_BY_US by dir", count(upOnly.filter((r) => r.cls === "DELETED_BY_US"), (r) => r.dir), 40);
-show("UPSTREAM_NEW by dir (top1inOurs)", count(upOnly.filter((r) => r.cls === "UPSTREAM_NEW"), (r) => `${r.top1inOurs ? "LIVE " : "CUT  "} ${r.dir}`), 80);
-show("UPSTREAM_NEW firstSeen", count(upOnly.filter((r) => r.cls === "UPSTREAM_NEW"), (r) => `${UP[r.firstSeen][0]} v${UP[r.firstSeen][2]}`));
+show(
+  "LOCAL_DELTA: knearest",
+  count(ld, (r) => `${UP[r.knear][0]} v${UP[r.knear][2]}`),
+);
+show(
+  "LOCAL_DELTA: upChanged(基→v4 上游也改)",
+  count(ld, (r) => String(r.upChanged)),
+);
+show(
+  "LOCAL_DELTA: boundarySame(ZCodium 时代后未动)",
+  count(ld, (r) => String(r.boundarySame)),
+);
+show(
+  "LOCAL_DELTA: boundarySame × upChanged",
+  count(ld, (r) => `boundarySame=${r.boundarySame} upChanged=${r.upChanged} inU10=${r.inU10}`),
+);
+show(
+  "LOCAL_DELTA by dir",
+  count(ld, (r) => r.dir),
+  40,
+);
+show(
+  "LOCAL_DELTA upChanged by dir",
+  count(
+    ld.filter((r) => r.upChanged),
+    (r) => r.dir,
+  ),
+  40,
+);
+show(
+  "LOCAL_DELTA upChanged: dist bucket (本仓改动行数)",
+  count(
+    ld.filter((r) => r.upChanged),
+    (r) =>
+      r.dist < 0
+        ? "binary"
+        : r.dist <= 10
+          ? "<=10"
+          : r.dist <= 50
+            ? "11-50"
+            : r.dist <= 200
+              ? "51-200"
+              : r.dist <= 1000
+                ? "201-1000"
+                : ">1000",
+  ),
+);
+show(
+  "LOCAL_DELTA upChanged: up delta bucket (上游改动行数)",
+  count(
+    ld.filter((r) => r.upChanged),
+    (r) =>
+      r.upAdd + r.upDel <= 50
+        ? "<=50"
+        : r.upAdd + r.upDel <= 200
+          ? "51-200"
+          : r.upAdd + r.upDel <= 1000
+            ? "201-1000"
+            : ">1000",
+  ),
+);
+show(
+  "OURS_ONLY_NEVER_UPSTREAM by dir",
+  count(
+    rows.filter((r) => r.cls === "OURS_ONLY_NEVER_UPSTREAM"),
+    (r) => r.dir,
+  ),
+  40,
+);
+show(
+  "UPSTREAM_NEW / DELETED_BY_US",
+  count(upOnly, (r) => r.cls),
+);
+show(
+  "DELETED_BY_US by commit",
+  count(
+    upOnly.filter((r) => r.cls === "DELETED_BY_US"),
+    (r) => `${r.deletedBy.h} ${r.deletedBy.d} ${r.deletedBy.s.slice(0, 70)}`,
+  ),
+  40,
+);
+show(
+  "DELETED_BY_US by dir",
+  count(
+    upOnly.filter((r) => r.cls === "DELETED_BY_US"),
+    (r) => r.dir,
+  ),
+  40,
+);
+show(
+  "UPSTREAM_NEW by dir (top1inOurs)",
+  count(
+    upOnly.filter((r) => r.cls === "UPSTREAM_NEW"),
+    (r) => `${r.top1inOurs ? "LIVE " : "CUT  "} ${r.dir}`,
+  ),
+  80,
+);
+show(
+  "UPSTREAM_NEW firstSeen",
+  count(
+    upOnly.filter((r) => r.cls === "UPSTREAM_NEW"),
+    (r) => `${UP[r.firstSeen][0]} v${UP[r.firstSeen][2]}`,
+  ),
+);
 console.log("\ndone");

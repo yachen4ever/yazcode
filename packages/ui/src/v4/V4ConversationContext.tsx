@@ -175,7 +175,10 @@ function ReadyV4ConversationProvider({
     return {
       layer,
       sendCommand: (envelope: CommandEnvelope, context?: { projectId?: string | null }) =>
-        transport.sendCommand(envelope, context ? { projectId: context.projectId ?? "" } : undefined),
+        transport.sendCommand(
+          envelope,
+          context ? { projectId: context.projectId ?? "" } : undefined,
+        ),
       fileChanges: (params: V4ConversationFileChangesParams) => transport.fileChanges(params),
       fileRewindPreview: (params: V4ConversationFileRewindPreviewParams) =>
         transport.fileRewindPreview(params),
@@ -252,7 +255,7 @@ export function V4ConversationProvider({
       remoteSessionId={ready.remoteSessionId}
     >
       <RemoteConversationAvailability available={resolution.rpcReady} banner={disconnectedBanner}>
-      {children}
+        {children}
       </RemoteConversationAvailability>
     </ReadyV4ConversationProvider>
   );
@@ -333,7 +336,7 @@ export function V4PaneConversationProvider({
         available={targetResolution.rpcReady}
         banner={disconnectedBanner}
       >
-      {children}
+        {children}
       </RemoteConversationAvailability>
     </ReadyV4PaneConversationProvider>
   );
@@ -367,7 +370,10 @@ function ReadyV4PaneConversationProvider({
       value: {
         layer: lease.layer,
         sendCommand: (envelope: CommandEnvelope, context?: { projectId?: string | null }) =>
-          lease.transport.sendCommand(envelope, context ? { projectId: context.projectId ?? "" } : undefined),
+          lease.transport.sendCommand(
+            envelope,
+            context ? { projectId: context.projectId ?? "" } : undefined,
+          ),
         fileChanges: (params: V4ConversationFileChangesParams) =>
           lease.transport.fileChanges(params),
         fileRewindPreview: (params: V4ConversationFileRewindPreviewParams) =>

@@ -1,5 +1,4 @@
-import {
-  LoaderCircle, Loader2Icon } from "lucide-react";
+import { LoaderCircle, Loader2Icon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button.js";
 import {

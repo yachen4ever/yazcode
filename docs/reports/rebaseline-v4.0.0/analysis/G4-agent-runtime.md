@@ -8,17 +8,17 @@
 
 ## 总表
 
-| # | 特性 | 裁决 | 重贴难度 |
-|---|------|------|----------|
-| 1 | 记忆三态 + 内置 OpenViking 集成 | **KEEP** | 低–中 |
-| 2 | 连通性探针 / 重试预算 / registry refresh 去重 | **MERGE** | 中 |
-| 3 | system 消息归一条件放宽 + 诊断标记 | **KEEP** | 低–中 |
-| 4 | additionalDirectories 白名单消费（CLI 侧） | **MERGE**（主体 TAKE-UPSTREAM） | 删除低，补缺口中 |
-| 5 | gen-ui P1 CLI/bootstrap 接线 | **TAKE-UPSTREAM** | 低 |
-| 6 | 视觉桥接 | **KEEP** | 中 |
-| 7a | Codex hooks 兼容 | **MERGE** | 低–中 |
-| 7b | zip 解压挂起修复 | **KEEP** | 低（自动合并干净） |
-| 7c | 补上游 3.15.1 的白拿修复 | **TAKE-UPSTREAM** | 无 |
+| #   | 特性                                          | 裁决                            | 重贴难度           |
+| --- | --------------------------------------------- | ------------------------------- | ------------------ |
+| 1   | 记忆三态 + 内置 OpenViking 集成               | **KEEP**                        | 低–中              |
+| 2   | 连通性探针 / 重试预算 / registry refresh 去重 | **MERGE**                       | 中                 |
+| 3   | system 消息归一条件放宽 + 诊断标记            | **KEEP**                        | 低–中              |
+| 4   | additionalDirectories 白名单消费（CLI 侧）    | **MERGE**（主体 TAKE-UPSTREAM） | 删除低，补缺口中   |
+| 5   | gen-ui P1 CLI/bootstrap 接线                  | **TAKE-UPSTREAM**               | 低                 |
+| 6   | 视觉桥接                                      | **KEEP**                        | 中                 |
+| 7a  | Codex hooks 兼容                              | **MERGE**                       | 低–中              |
+| 7b  | zip 解压挂起修复                              | **KEEP**                        | 低（自动合并干净） |
+| 7c  | 补上游 3.15.1 的白拿修复                      | **TAKE-UPSTREAM**               | 无                 |
 
 ---
 
@@ -81,13 +81,13 @@
 
 **挂接点 A：MCP proxy 注册。** 本仓写的是用户配置文件条目（`openvikingService.ts:120 mergeCliConfig` → `mcp.servers.openviking = {command: process.execPath, args: [<root>/zcode/servers/mcp-proxy.mjs], env: {ELECTRON_RUN_AS_NODE, OPENVIKING_INTEGRATION_ID, OPENVIKING_HOOK_SOURCE}}`）。v4 的装载链：
 
-| 环节 | v4 位置 | 对 OV 的影响 |
-|------|---------|-------------|
-| 装载 | `cli/adapters/src/mcp/config-loader.ts:56-209` `createMcpConfigurationLoader.load()` | 用户配置文件的 server 标成 `source: {kind:"user"}`（L82-86）；项目文件标 `workspace` 并过 `normalizeProjectMcpServer` |
-| 监听 | `cli/adapters/src/mcp/config-source.ts:47-171` `createDynamicMcpConfigSource` / `createConfigView` | 配置文件变为**被监听的动态源**，变更后发布新快照（L123-134） |
-| 整形 | `cli/bootstrap/src/app/dynamic-mcp-config.ts:19-81` `createAppMcpConfigurationSource` → `cli/bootstrap/src/mcp-config.ts:217-240` `resolveEffectiveMcpConfiguration` | 合并序 `pluginServers → explicit ?? 磁盘 → builtIn`，与 3.14 相同 |
-| 冻结 | `cli/bootstrap/src/app/runtime-config.ts:86-101, 142` | 只有 `workspace` 来源进 `untrustedProjectMcpServers`（L89-101） |
-| 拉起 | `cli/adapters/src/mcp/index.ts:2311-2345` `createTransport` | env 合并 `{...buildMcpStdioEnv(...), ...config.env}`，`config.env` 里的 `ELECTRON_RUN_AS_NODE` 保留 |
+| 环节 | v4 位置                                                                                                                                                              | 对 OV 的影响                                                                                                          |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 装载 | `cli/adapters/src/mcp/config-loader.ts:56-209` `createMcpConfigurationLoader.load()`                                                                                 | 用户配置文件的 server 标成 `source: {kind:"user"}`（L82-86）；项目文件标 `workspace` 并过 `normalizeProjectMcpServer` |
+| 监听 | `cli/adapters/src/mcp/config-source.ts:47-171` `createDynamicMcpConfigSource` / `createConfigView`                                                                   | 配置文件变为**被监听的动态源**，变更后发布新快照（L123-134）                                                          |
+| 整形 | `cli/bootstrap/src/app/dynamic-mcp-config.ts:19-81` `createAppMcpConfigurationSource` → `cli/bootstrap/src/mcp-config.ts:217-240` `resolveEffectiveMcpConfiguration` | 合并序 `pluginServers → explicit ?? 磁盘 → builtIn`，与 3.14 相同                                                     |
+| 冻结 | `cli/bootstrap/src/app/runtime-config.ts:86-101, 142`                                                                                                                | 只有 `workspace` 来源进 `untrustedProjectMcpServers`（L89-101）                                                       |
+| 拉起 | `cli/adapters/src/mcp/index.ts:2311-2345` `createTransport`                                                                                                          | env 合并 `{...buildMcpStdioEnv(...), ...config.env}`，`config.env` 里的 `ELECTRON_RUN_AS_NODE` 保留                   |
 
 - **已确认**：OV 的 server 来自用户配置文件 → `source: "user"` → 不进待信任集合 → 自动连接。v4 新增的信任机制（`createWorkspaceMcpTrust`、`workspace-mcp-trust/`、`workspace-plugin-trust/`、声明摘要）只作用于 workspace 来源的 server 与项目目录插件，**不影响**一个写在用户配置里的 vendored 本地 MCP server。
 - **已确认**：配置 schema 未变。`cli/adapters/src/config/schema.ts` 的 `mcpSchema`（L114-116）与 `hooksSchema`（L275-293）和 3.14 一致，7 个 hook 事件名一致；`{command,args,env}` 无 `type` 的写法仍由 `normalizeMcpServerConfigInput` 归一。
@@ -125,14 +125,14 @@
 
 ### (2) 探针 / 重试预算 / 去重
 
-| 本仓能力 | v4 对应 | 结论 |
-|---------|---------|------|
-| `ModelRetryBudget.Single = "single"` | `ModelRetryBudget.SingleAttempt = "single-attempt"`（`cli/contracts/src/model/index.ts:47-51`）；`cli/adapters/src/model/retry-budget.ts:24-38` `isSingleAttemptRetryBudget` / `resolveRetryOptionsForBudget` | 上游已有等价机制，名字与值不同 |
-| 探测走 Single | v4 `testModelConnectivity`（`cli/core/src/runtime/methods/workspace-generate-text.ts:53-106`）**不设任何预算**，走默认重试 | 上游没有 |
-| 探测 10s 上限 | v4 仍用共用的 `WORKSPACE_GENERATE_TEXT_TIMEOUT_MS = 60_000`（L25, L76） | 上游没有 |
-| 输出预算 1 token | v4 改成 `min(512, 模型上限)`（L26, L61-67），注释：「1 Token 会被部分上游的输出下限校验拒绝」 | 上游改了，且有理由 |
-| refresh 去重 | v4 `testProviderModelConnectivity`（`cli/bootstrap/src/zcode-protocol/workspace-model-runtime.ts:46-76`）仍是**无条件** `refreshProviderRegistry("provider-connectivity")`；`zcodeProviderTestModelConnectivityParamsSchema` 只有 `workspace`/`selection`（`zcode-protocol/index.ts:2663-2668`） | 上游没有 |
-| 探测 app 缓存 | v4 仍是每次 `createWorkspaceZCodeApp` + `finally app.close()` | 上游没有 |
+| 本仓能力                             | v4 对应                                                                                                                                                                                                                                                                                          | 结论                           |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| `ModelRetryBudget.Single = "single"` | `ModelRetryBudget.SingleAttempt = "single-attempt"`（`cli/contracts/src/model/index.ts:47-51`）；`cli/adapters/src/model/retry-budget.ts:24-38` `isSingleAttemptRetryBudget` / `resolveRetryOptionsForBudget`                                                                                    | 上游已有等价机制，名字与值不同 |
+| 探测走 Single                        | v4 `testModelConnectivity`（`cli/core/src/runtime/methods/workspace-generate-text.ts:53-106`）**不设任何预算**，走默认重试                                                                                                                                                                       | 上游没有                       |
+| 探测 10s 上限                        | v4 仍用共用的 `WORKSPACE_GENERATE_TEXT_TIMEOUT_MS = 60_000`（L25, L76）                                                                                                                                                                                                                          | 上游没有                       |
+| 输出预算 1 token                     | v4 改成 `min(512, 模型上限)`（L26, L61-67），注释：「1 Token 会被部分上游的输出下限校验拒绝」                                                                                                                                                                                                    | 上游改了，且有理由             |
+| refresh 去重                         | v4 `testProviderModelConnectivity`（`cli/bootstrap/src/zcode-protocol/workspace-model-runtime.ts:46-76`）仍是**无条件** `refreshProviderRegistry("provider-connectivity")`；`zcodeProviderTestModelConnectivityParamsSchema` 只有 `workspace`/`selection`（`zcode-protocol/index.ts:2663-2668`） | 上游没有                       |
+| 探测 app 缓存                        | v4 仍是每次 `createWorkspaceZCodeApp` + `finally app.close()`                                                                                                                                                                                                                                    | 上游没有                       |
 
 **已确认（结构变化，直接影响重贴方式）**：
 
@@ -154,17 +154,17 @@
 
 上游设计记录：`docs/superpowers/specs/2026-09-09-virtual-project-design.md` §3.2 裁决 B1–B18（L105-141）、§4.3（L439-456）、§4.3.2 验收（L545-559）。
 
-| 维度 | 本仓 main | 上游 v4.0.0 | 证据 |
-|------|-----------|-------------|------|
-| skills 发现 | 每附加目录加 `.zcode/skills` + `.agents/skills`，`namespace = basename` | 同 | v4 `cli/adapters/src/skills/roots.ts:57-67`；另有实时目录 `skills/catalog.ts:50,175,228,299` |
-| commands 发现 | 每附加目录加 `.zcode/commands` + `.agents/commands`，`name` 不变 + `namespace` 元数据 | 同样加根，但命令**改名**为 `<namespace 小写>/<name>` | v4 `cli/adapters/src/commands/roots.ts:57-67`、`commands/index.ts:217` |
-| subagents 发现 | 每附加目录加 `.zcode/agents`，profile 名 `<namespace>:<name>` | 同样加根，profile 名 `<namespace>/<name>` | v4 `cli/bootstrap/src/subagents.ts:55-68`、`runtime-subagents/index.ts:12-28` |
-| skill 限定名 | `qualifiedName = "<namespace>:<name>"` | `qualifiedName = "<namespace>/<name>"` | v4 `cli/adapters/src/skills/index.ts:200` |
-| permissionMode 剥离 | 解析器对 `source === "project"` 置 undefined + bootstrap `sanitizeProjectAgentProfile` | 解析器同一条规则（已移到 shared） | v4 `packages/shared/src/subagent-profile-parser.ts:65` |
-| 信任边界 | 白名单：只进 skills/commands/subagents + env-info | 同样边界，且是成文裁决：B3 AGENTS.md、B6 MCP、B7 settings、B8 hooks、B9 plugins、B10 permissions、B11 memory 全部「只读 session 绑定目录链」；B14「保留 CLI 按 workingDirectory 的配置消费链」 | spec L125-141、L453「不变：AGENTS.md、config(settings/mcp/hooks/plugins)、memory、permissions 仍只按 workingDirectory 解析」 |
-| env-info | 经 `ContextSourcePort` 传入 | 由 runtime config 直接给 context builder，另有 added/removed 增量公告 | v4 `cli/core/src/context/builder.ts:126-130`、`sections/env-info.ts:19-21,249-251`、`methods/context-refresh.ts:225-262` |
-| 协议三通道 | create / resume / V4 subscribe，`max 256` | 同形，另加 v4 `createSession` 命令、runtime preferences、cron/off-peak | v4 `zcode-protocol/index.ts:2033,2061,2208`、`zcode-protocol-v4/command.ts:94`、`transport.ts:462` |
-| `AgentRuntimeConfig.additionalDirectories` | 本仓新增字段，注释「白名单接线」 | 上游已有同名字段 | v4 `cli/core/src/runtime/types.ts:277-278` |
+| 维度                                       | 本仓 main                                                                              | 上游 v4.0.0                                                                                                                                                                                    | 证据                                                                                                                         |
+| ------------------------------------------ | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| skills 发现                                | 每附加目录加 `.zcode/skills` + `.agents/skills`，`namespace = basename`                | 同                                                                                                                                                                                             | v4 `cli/adapters/src/skills/roots.ts:57-67`；另有实时目录 `skills/catalog.ts:50,175,228,299`                                 |
+| commands 发现                              | 每附加目录加 `.zcode/commands` + `.agents/commands`，`name` 不变 + `namespace` 元数据  | 同样加根，但命令**改名**为 `<namespace 小写>/<name>`                                                                                                                                           | v4 `cli/adapters/src/commands/roots.ts:57-67`、`commands/index.ts:217`                                                       |
+| subagents 发现                             | 每附加目录加 `.zcode/agents`，profile 名 `<namespace>:<name>`                          | 同样加根，profile 名 `<namespace>/<name>`                                                                                                                                                      | v4 `cli/bootstrap/src/subagents.ts:55-68`、`runtime-subagents/index.ts:12-28`                                                |
+| skill 限定名                               | `qualifiedName = "<namespace>:<name>"`                                                 | `qualifiedName = "<namespace>/<name>"`                                                                                                                                                         | v4 `cli/adapters/src/skills/index.ts:200`                                                                                    |
+| permissionMode 剥离                        | 解析器对 `source === "project"` 置 undefined + bootstrap `sanitizeProjectAgentProfile` | 解析器同一条规则（已移到 shared）                                                                                                                                                              | v4 `packages/shared/src/subagent-profile-parser.ts:65`                                                                       |
+| 信任边界                                   | 白名单：只进 skills/commands/subagents + env-info                                      | 同样边界，且是成文裁决：B3 AGENTS.md、B6 MCP、B7 settings、B8 hooks、B9 plugins、B10 permissions、B11 memory 全部「只读 session 绑定目录链」；B14「保留 CLI 按 workingDirectory 的配置消费链」 | spec L125-141、L453「不变：AGENTS.md、config(settings/mcp/hooks/plugins)、memory、permissions 仍只按 workingDirectory 解析」 |
+| env-info                                   | 经 `ContextSourcePort` 传入                                                            | 由 runtime config 直接给 context builder，另有 added/removed 增量公告                                                                                                                          | v4 `cli/core/src/context/builder.ts:126-130`、`sections/env-info.ts:19-21,249-251`、`methods/context-refresh.ts:225-262`     |
+| 协议三通道                                 | create / resume / V4 subscribe，`max 256`                                              | 同形，另加 v4 `createSession` 命令、runtime preferences、cron/off-peak                                                                                                                         | v4 `zcode-protocol/index.ts:2033,2061,2208`、`zcode-protocol-v4/command.ts:94`、`transport.ts:462`                           |
+| `AgentRuntimeConfig.additionalDirectories` | 本仓新增字段，注释「白名单接线」                                                       | 上游已有同名字段                                                                                                                                                                               | v4 `cli/core/src/runtime/types.ts:277-278`                                                                                   |
 
 - **已确认（上游已知缺口）**：v4 桌面本地会话的 subagent 来自 **Host 快照**（`cli/bootstrap/src/app/create-app.ts:261-271`：`hostSubagentSnapshot ? subagentProfilesFromSnapshot(...) : await loadZCodeAgentProfiles({..., additionalDirectories})`），而 Host 快照只读 `<workspace>/.zcode/agents`（`packages/services/src/subagents/subagentRuntimeConfig.ts:200`）。上游自己的 issue 记录了这一点，状态 `needs-triage`：`docs/issues/subagent-runtime-config-legacy/01-host-snapshot-drops-additional-directories.md`——「用户放在附加目录里的自定义 subagent，在桌面本地会话中不可用」。skills 与 commands 不受影响（走 CLI 的 `dynamic-skill-catalog.ts:40` 与 `custom-commands.ts:25,104`）。
 - **已确认**：本仓 main 的桌面路径是 CLI `loadZCodeAgentProfiles({additionalDirectories})`（`create-app.ts:211-217`），附加目录的子代理**可用**。直接 TAKE-UPSTREAM 会让这一项回归。
@@ -174,17 +174,17 @@
 
 **结论：上游 v4 原生有完整 gen-ui 系统，本仓 P1 的 CLI/bootstrap 部分是它的子集。**
 
-| 本仓挂接点 | v4 对应 | 状态 |
-|-----------|---------|------|
-| `runtime-config.ts` `genUiOutputRoot: (options.env ?? process.env)[GEN_UI_OUTPUT_ROOT_ENV]` | 同一行（v4 L106；本仓 L122） | 逐字相同 |
-| `cli/core/src/runtime/helpers/gen-ui-output.ts` | v4 同文件，多了 fork 子会话参数 | 本仓是未改动的上游 blob |
-| `cli/bootstrap/src/app/visualize-skill-gate.ts` | v4 同文件 | 与 v4 逐字节相同 |
-| `cli/bootstrap/src/app/startup-marks.ts` | v4 同文件 | 本仓是未改动的上游 blob |
-| `cli/bootstrap/src/skills.ts`、`skill-reference-catalog.ts`、`workspace-model-runtime.ts` 的 `includeVisualize` | 同 | 同 |
-| `apps/zcode-cli/packages/visualize-plugin/**`（26 文件，0.1.0） | v4 0.1.2 | 本仓全是未改动的上游 blob（`UPSTREAM_BLOB`/`SAME_V4`） |
-| `cli/core/src/context/sections/desktop.ts` | v4 重写：正文改由环境公告发送（`meta_user`/`dynamic`），Gen UI 目录「列在环境里」 | 上游演进 |
-| — | v4 新增：visualize 插件未启用时清空 `genUiOutputRoot`（`create-app.ts:453-458`）；实时技能目录里按 `includeVisualize` 排除（`dynamic-skill-catalog.ts:54`） | 上游更完整 |
-| `official-plugin-definitions.ts` visualize `defaultEnabled: true`（本仓 L153） | v4 `defaultEnabled: false`（L148），注释「交互视图默认关闭，避免默认注入固定上下文；旧开关由配置迁移关闭一次」；配套 `migrateVisualizeDefaultOffInFileConfig` | **产品决策不同** |
+| 本仓挂接点                                                                                                      | v4 对应                                                                                                                                                       | 状态                                                   |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `runtime-config.ts` `genUiOutputRoot: (options.env ?? process.env)[GEN_UI_OUTPUT_ROOT_ENV]`                     | 同一行（v4 L106；本仓 L122）                                                                                                                                  | 逐字相同                                               |
+| `cli/core/src/runtime/helpers/gen-ui-output.ts`                                                                 | v4 同文件，多了 fork 子会话参数                                                                                                                               | 本仓是未改动的上游 blob                                |
+| `cli/bootstrap/src/app/visualize-skill-gate.ts`                                                                 | v4 同文件                                                                                                                                                     | 与 v4 逐字节相同                                       |
+| `cli/bootstrap/src/app/startup-marks.ts`                                                                        | v4 同文件                                                                                                                                                     | 本仓是未改动的上游 blob                                |
+| `cli/bootstrap/src/skills.ts`、`skill-reference-catalog.ts`、`workspace-model-runtime.ts` 的 `includeVisualize` | 同                                                                                                                                                            | 同                                                     |
+| `apps/zcode-cli/packages/visualize-plugin/**`（26 文件，0.1.0）                                                 | v4 0.1.2                                                                                                                                                      | 本仓全是未改动的上游 blob（`UPSTREAM_BLOB`/`SAME_V4`） |
+| `cli/core/src/context/sections/desktop.ts`                                                                      | v4 重写：正文改由环境公告发送（`meta_user`/`dynamic`），Gen UI 目录「列在环境里」                                                                             | 上游演进                                               |
+| —                                                                                                               | v4 新增：visualize 插件未启用时清空 `genUiOutputRoot`（`create-app.ts:453-458`）；实时技能目录里按 `includeVisualize` 排除（`dynamic-skill-catalog.ts:54`）   | 上游更完整                                             |
+| `official-plugin-definitions.ts` visualize `defaultEnabled: true`（本仓 L153）                                  | v4 `defaultEnabled: false`（L148），注释「交互视图默认关闭，避免默认注入固定上下文；旧开关由配置迁移关闭一次」；配套 `migrateVisualizeDefaultOffInFileConfig` | **产品决策不同**                                       |
 
 ### (6) 视觉桥接
 
@@ -230,14 +230,14 @@
 
 重贴挂接点：
 
-| 挂接点 | 文件 : 函数 | v4 下的变化 |
-|--------|------------|-------------|
-| 服务注册 | `packages/services/src/node.ts` `createLocalServices`：`createOpenVikingService({connectionSettings})`（本仓 L2462）+ `.register(IOpenVikingService, …)`（L2634） | 函数仍在（v4 L1257），注册链位置变 |
-| 启动对账 | `packages/services/src/node.ts` L2708 `void openVikingService.reconcileStartup()` | 挂在 `createLocalServices` 返回前，不变 |
-| 三态下发 | `packages/services/src/node.ts` L2277、`packages/desktop/src/host/remoteWorkspaceServiceCollection.ts` L271-274 | v4 对应位置是 `memoryEnabled: settings.memoryEnabled === true`（`node.ts:2667`） |
-| 通道与导出 | `packages/shared/src/channels.ts` `ServiceChannels.OpenViking`；`packages/services/src/accessor.ts`、`index.ts`；`packages/client/src/remoteServiceAccess.ts` | 全是加行，冲突为并列的 import/export 列表 |
-| 设置 schema | `packages/shared/src/validationAppSettings.ts` `memoryProviderSchema` / `openvikingConnectionSchema`；`validation.ts`；`protocol.ts` | v4 仍是 `memoryEnabled: z.boolean()`（L591, L711） |
-| 打包 | `packages/desktop/electron-builder.config.js` extraResources `{from: vendor/openviking, to: "openviking"}` | 单点；`resolvePackagedRuntimeRoot()` 读 `process.resourcesPath`，不挂上游代码 |
+| 挂接点      | 文件 : 函数                                                                                                                                                       | v4 下的变化                                                                      |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 服务注册    | `packages/services/src/node.ts` `createLocalServices`：`createOpenVikingService({connectionSettings})`（本仓 L2462）+ `.register(IOpenVikingService, …)`（L2634） | 函数仍在（v4 L1257），注册链位置变                                               |
+| 启动对账    | `packages/services/src/node.ts` L2708 `void openVikingService.reconcileStartup()`                                                                                 | 挂在 `createLocalServices` 返回前，不变                                          |
+| 三态下发    | `packages/services/src/node.ts` L2277、`packages/desktop/src/host/remoteWorkspaceServiceCollection.ts` L271-274                                                   | v4 对应位置是 `memoryEnabled: settings.memoryEnabled === true`（`node.ts:2667`） |
+| 通道与导出  | `packages/shared/src/channels.ts` `ServiceChannels.OpenViking`；`packages/services/src/accessor.ts`、`index.ts`；`packages/client/src/remoteServiceAccess.ts`     | 全是加行，冲突为并列的 import/export 列表                                        |
+| 设置 schema | `packages/shared/src/validationAppSettings.ts` `memoryProviderSchema` / `openvikingConnectionSchema`；`validation.ts`；`protocol.ts`                              | v4 仍是 `memoryEnabled: z.boolean()`（L591, L711）                               |
+| 打包        | `packages/desktop/electron-builder.config.js` extraResources `{from: vendor/openviking, to: "openviking"}`                                                        | 单点；`resolvePackagedRuntimeRoot()` 读 `process.resourcesPath`，不挂上游代码    |
 
 重贴时必须做的适配（3 项）：
 
@@ -290,17 +290,17 @@
 
 上游没有等价机制。重贴挂接点：
 
-| 文件 : 符号 | v4 结构变化 | 难度 |
-|------------|-------------|------|
-| `cli/adapters/src/model/vision-bridge.ts`（OURS_ONLY） | 无；只需在 `model/index.ts` 保留 `export * from "./vision-bridge.js"`（冲突块 #19，上游同处删了 `official-coding-plan-gateway` 导出） | 低 |
-| `cli/contracts/src/interfaces/vision-bridge.port.ts`（OURS_ONLY） | 无 | 低 |
-| `cli/core/src/runtime/helpers/vision-fallback.ts`（OURS_ONLY） | 无 | 低 |
-| `cli/core/src/runtime/methods/model.ts`：`runModelTextRequest` 包装 + `runModelTextRequestAttempt` | 函数体大改、形状不变；冲突只有 import 块（#100）。重贴 = 把 v4 的函数体改名，外面加包装 | 中 |
-| `cli/core/src/runtime/types.ts`：`MemoryRuntimeConfig.provider`、`VisionFallbackRuntimeConfig`、`AgentRuntimeDeps.visionBridgePort` | 与 v4 新增的 `McpStartupPolicy` 等相邻（冲突块 #104-105） | 低 |
-| `cli/core/src/runtime/agent-runtime.ts`：`this.visionBridgePort = deps.visionBridgePort` | 与 v4 的 `configureOffPeakRuntime(...)` 相邻（冲突块 #95） | 低 |
-| `cli/bootstrap/src/app/vision-bridge-port.ts`、`vision-fallback-config.ts`（OURS_ONLY） | 依赖 G3 的 TLS 字段（见上） | 低（取决于 G3） |
-| `cli/bootstrap/src/app/runtime-config.ts`：`visionFallback: {cacheFilePath, ...readVisionFallbackSettings(env)}` | 0 冲突 | 低 |
-| `cli/bootstrap/src/app/create-app.ts`：`createVisionBridgePort({env, registry})` + 注入 `visionBridgePort` | 与附加目录、gen-ui、subagent 快照改动相邻（冲突块 #52-54） | 中 |
+| 文件 : 符号                                                                                                                         | v4 结构变化                                                                                                                           | 难度            |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `cli/adapters/src/model/vision-bridge.ts`（OURS_ONLY）                                                                              | 无；只需在 `model/index.ts` 保留 `export * from "./vision-bridge.js"`（冲突块 #19，上游同处删了 `official-coding-plan-gateway` 导出） | 低              |
+| `cli/contracts/src/interfaces/vision-bridge.port.ts`（OURS_ONLY）                                                                   | 无                                                                                                                                    | 低              |
+| `cli/core/src/runtime/helpers/vision-fallback.ts`（OURS_ONLY）                                                                      | 无                                                                                                                                    | 低              |
+| `cli/core/src/runtime/methods/model.ts`：`runModelTextRequest` 包装 + `runModelTextRequestAttempt`                                  | 函数体大改、形状不变；冲突只有 import 块（#100）。重贴 = 把 v4 的函数体改名，外面加包装                                               | 中              |
+| `cli/core/src/runtime/types.ts`：`MemoryRuntimeConfig.provider`、`VisionFallbackRuntimeConfig`、`AgentRuntimeDeps.visionBridgePort` | 与 v4 新增的 `McpStartupPolicy` 等相邻（冲突块 #104-105）                                                                             | 低              |
+| `cli/core/src/runtime/agent-runtime.ts`：`this.visionBridgePort = deps.visionBridgePort`                                            | 与 v4 的 `configureOffPeakRuntime(...)` 相邻（冲突块 #95）                                                                            | 低              |
+| `cli/bootstrap/src/app/vision-bridge-port.ts`、`vision-fallback-config.ts`（OURS_ONLY）                                             | 依赖 G3 的 TLS 字段（见上）                                                                                                           | 低（取决于 G3） |
+| `cli/bootstrap/src/app/runtime-config.ts`：`visionFallback: {cacheFilePath, ...readVisionFallbackSettings(env)}`                    | 0 冲突                                                                                                                                | 低              |
+| `cli/bootstrap/src/app/create-app.ts`：`createVisionBridgePort({env, registry})` + 注入 `visionBridgePort`                          | 与附加目录、gen-ui、subagent 快照改动相邻（冲突块 #52-54）                                                                            | 中              |
 
 需要留意的两点：
 
@@ -546,15 +546,17 @@ v4 全线 vitest + `tests/` 目录。本仓 node:test 风格测试若只是文�
 
 **A3. 多目录项目的宿主侧怎么走（跨组，G5 主导）**
 上游 v4 有完整的虚拟项目栈（`packages/services/src/project-storage/`、`project/`、任务树侧栏、自动归档、`resolveSessionDirectories`），本仓是一套自建的项目实体。
+
 - (a) 整体采用上游虚拟项目，写一次性迁移把本仓 `projects`/`project_roots` 与 `tasks` 三列迁过去；
 - (b) 保留本仓项目实体，在上游协议形状上重贴。
-推荐 (a)。(b) 要在 6 个以上高冲突文件上长期维护分叉，且绕不开 R3 的迁移 id 撞车。注意语义差异：上游 B17「普通任务不存创建时目录快照」，本仓「任务行首发前固化、之后改项目 roots 不改写已存在任务」——采用 (a) 会改变这一条用户可见行为。
+  推荐 (a)。(b) 要在 6 个以上高冲突文件上长期维护分叉，且绕不开 R3 的迁移 id 撞车。注意语义差异：上游 B17「普通任务不存创建时目录快照」，本仓「任务行首发前固化、之后改项目 roots 不改写已存在任务」——采用 (a) 会改变这一条用户可见行为。
 
 **A4. visualize 插件默认开还是关**
 上游 v4 默认关，并用一次性迁移把存量显式开关也关掉；本仓默认开（Gen UI 开箱可用）。
+
 - (a) 跟随上游默认关：零本地差异，用户需在插件管理里手动启用才有内联视图；
 - (b) 保留默认开：`official-plugin-definitions.ts` 一行，另需屏蔽 `migrateVisualizeDefaultOffInFileConfig`，否则它会把用户显式开启的状态改回关。
-推荐 (a)，前提是接受「内联可视化不再是开箱行为」。若产品上要保留开箱，选 (b) 并接受 2 处长期差异。
+  推荐 (a)，前提是接受「内联可视化不再是开箱行为」。若产品上要保留开箱，选 (b) 并接受 2 处长期差异。
 
 **A5. CLI 线上是否继续下发 `memoryProvider` 三态枚举**
 已确认 CLI 不读 `memory.provider`，三态完全靠 `memoryEnabled` 布尔生效；v4 的会话遥测新增了对 `memoryEnabled` 的消费。

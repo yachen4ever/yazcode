@@ -93,9 +93,7 @@ export function importLegacyYazcodeProjects(db: DatabaseSync): void {
   }, new Map<string, LegacyRootRow[]>());
 
   const existing = db
-    .prepare(
-      "SELECT project_id, host_id, name, position, pinned FROM projects WHERE deleted=0",
-    )
+    .prepare("SELECT project_id, host_id, name, position, pinned FROM projects WHERE deleted=0")
     .all() as unknown as ProjectRow[];
   const existingRoots = new Map<string, string[]>();
   for (const row of db

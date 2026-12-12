@@ -97,10 +97,7 @@ export function createTelegramChannelRuntime(deps: TelegramChannelRuntimeDeps) {
     while (!signal.aborted) {
       let lock: Awaited<ReturnType<typeof acquireTelegramPollingLock>>;
       try {
-        lock = await (deps.acquirePollingLock ?? acquireTelegramPollingLock)(
-          token,
-          bot.id,
-        );
+        lock = await (deps.acquirePollingLock ?? acquireTelegramPollingLock)(token, bot.id);
       } catch (error) {
         if (signal.aborted) {
           return;

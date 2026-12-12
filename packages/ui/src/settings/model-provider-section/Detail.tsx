@@ -797,7 +797,7 @@ export function ModelProviderSectionDetail({
               openCodingPlanUpgrade({
                 providerId: selectedNavItem.presetId,
                 initialAudience: options.initialAudience,
-                });
+              });
             }}
             upgradePlansVisible={upgradePlansVisible}
             onUpgradePlansVisibleChange={handleUpgradePlansVisibleChange}

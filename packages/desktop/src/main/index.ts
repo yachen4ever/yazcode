@@ -22,6 +22,14 @@ import {
   configureDatabaseStartupQuit,
 } from "./databaseStartupRelay.js";
 import { ensureDesktopDeviceMidSync } from "./desktopDeviceMid.js";
+import { createAppLaunchGate } from "./appLaunchGate.js";
+import { createAppLaunchCoordinator } from "./appLaunchCoordinator.js";
+import {
+  createDesktopContextPromptRollout,
+  createElectronDesktopContextPromptConfigFetcher,
+} from "./desktopContextPromptRollout.js";
+import { createTempTextAttachment } from "./tempTextAttachment.js";
+import { mainMemoryDiagnosticsRegistry } from "./mainMemoryDiagnostics.js";
 import { buildBrowserViewCloseTabNotification } from "./browserView/browserCloseTabNotification.js";
 import { BrowserGuestManager } from "./browserView/browserGuestManager.js";
 import { createElectronBrowserWebmRecorder } from "./browserView/electronBrowserWebmRecorder.js";
@@ -52,6 +60,7 @@ import {
   ipcMain,
   MessageChannelMain,
   nativeImage,
+  powerMonitor,
   protocol,
   session,
   shell,
@@ -61,9 +70,10 @@ import { randomUUID } from "node:crypto";
 import type { UtilityProcess as ElectronUtilityProcess } from "electron";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
-import { homedir } from "node:os";
+import { homedir, hostname } from "node:os";
 import {
   createSettingService,
+  createCredentialService,
   createAccountUserIdLoader,
   createAccountAuthorizationLoader,
   buildRuntimeProcessEnvPatch,
@@ -254,7 +264,6 @@ import {
   snapshotWindowsPackagedResources,
   WINDOWS_UPDATE_LOCK_RELEASE_GRACE_MS,
 } from "./windowsInstallResourceLocks.js";
-import { mainMemoryDiagnosticsRegistry } from "./mainMemoryDiagnostics.js";
 import {
   PLUGIN_SANDBOX_PRIVILEGED_SCHEME,
   getPluginSandboxHost,
@@ -287,7 +296,8 @@ const fallbackEnabled = enablePrivateFileKeyFallback({
     }),
   onReset: ({ status, ...event }) => {
     const detail = { ...event, platform: process.platform };
-    if (status === "reset") logger.info("[credential] 凭据密钥不可用，已备份并重置凭据存储", detail);
+    if (status === "reset")
+      logger.info("[credential] 凭据密钥不可用，已备份并重置凭据存储", detail);
     else if (status === "failed") logger.warn("[credential] 凭据存储自动重置失败", detail);
     else logger.info("[credential] 凭据存储自动重置已放弃（锁内复核不再满足）", detail);
   },

@@ -1,5 +1,4 @@
-import {
-  LoaderCircle, Loader2Icon } from "lucide-react";
+import { LoaderCircle, Loader2Icon } from "lucide-react";
 import type { UsageEntitlementSnapshot, UsageQuotaLimit } from "@zcode/shared";
 import { cn } from "@/components/lib/utils.js";
 import {

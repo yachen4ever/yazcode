@@ -26,11 +26,12 @@ import {
   type HostPreparedProjectWorkspace,
   type HostProjectWorkspaceNavigationInput,
 } from "@zcode/shared";
-import type {
-  RemoteConnectionStats,
-  RemoteDisconnectReason,
-  RemoteGaugeTransition,
-} from "./desktopRemoteUsageArmsTelemetry.js";
+interface RemoteConnectionStats {
+  activeSessionCount: number;
+  activeTargetCount: number;
+}
+type RemoteDisconnectReason = string;
+type RemoteGaugeTransition = string;
 import type { RemoteAssetDirs } from "./desktopRuntimeEnv.js";
 import {
   ProviderProvisioningEnvironmentCoordinator,

@@ -3303,7 +3303,7 @@ export function createLocalServices(options: {
       IPluginManagementService,
       createPluginManagementService({
         zcodeAgentService,
-            onMutationSucceeded: options?.onPluginManagementMutated,
+        onMutationSucceeded: options?.onPluginManagementMutated,
       }),
     )
     .register(ISubagentsService, subagentsService)
@@ -3599,7 +3599,6 @@ function buildAgentClientLanguageEnv(locale: string | undefined): Record<string,
   const value = locale?.trim();
   return value && /^[\x20-\x7e]+$/.test(value) ? { [ZCODE_CLIENT_LANGUAGE_ENV]: value } : {};
 }
-
 
 /**
  * 远控登录态读取：只读 OAuth 凭据，不修改登录状态。

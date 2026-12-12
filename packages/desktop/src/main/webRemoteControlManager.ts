@@ -1544,9 +1544,6 @@ export function createWebRemoteControlManager(dependencies: WebRemoteControlMana
       case "rpc-frame-ack":
         routeRpcTransportPayload(runtime, payload);
         break;
-      case "telemetry-report":
-        // 遥测已剥离：手机端历史事件静默忽略，不影响 replayable 链路。
-        break;
       case "mobile-diagnostic":
         logMobileDiagnostic(runtime, payload);
         break;

@@ -110,7 +110,13 @@ export function createLegacySingleRootProjectService(
             ...active.map((task) => ({ ...task, pinned: false, archived: false })),
             ...pinned.map((task) => ({ ...task, pinned: true, archived: false })),
             ...archived.map((task) => ({ ...task, pinned: false, archived: true })),
-          ].map((task): ProjectTask => ({ ...task, hostId: options.hostId, projectId: projectId ?? "" }));
+          ].map(
+            (task): ProjectTask => ({
+              ...task,
+              hostId: options.hostId,
+              projectId: projectId ?? "",
+            }),
+          );
         }),
       );
       // 行集合仍来自远端 app 的索引；不读取 runtime snapshot 推导存在性或终态。

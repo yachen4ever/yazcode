@@ -1,4 +1,275 @@
 {
   "version": 1,
-  "violations": []
+  "violations": [
+    {
+      "rule": "missing-module-artifact",
+      "file": "packages/ui/src/v4/telemetry/local-ttft",
+      "module": "local-ttft-renderer",
+      "detail": "module.ts",
+      "message": "模块 local-ttft-renderer 缺少 module.ts",
+      "fingerprint": "01ecd248a63e72bc",
+      "global": false
+    },
+    {
+      "rule": "deep-import",
+      "file": "packages/services/src/project/projectService.ts",
+      "module": "project",
+      "detail": "packages/services/src/session/remotePolicy.ts",
+      "message": "跨模块只能通过公开入口访问 packages/services/src/session/remotePolicy.ts（import \"../session/remotePolicy.js\"）",
+      "fingerprint": "069ba81dc875a019",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/local-ttft",
+      "module": "local-ttft-cli",
+      "detail": "CONTRACT.md",
+      "message": "模块 local-ttft-cli 缺少 CONTRACT.md",
+      "fingerprint": "0b4eaa42030dc1bf",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/local-ttft",
+      "module": "local-ttft-cli",
+      "detail": "contract.ts",
+      "message": "模块 local-ttft-cli 缺少 contract.ts",
+      "fingerprint": "0e11b046f6c0b996",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "packages/desktop/src/renderer/src/local-ttft",
+      "module": "local-ttft-desktop",
+      "detail": "contract.ts",
+      "message": "模块 local-ttft-desktop 缺少 contract.ts",
+      "fingerprint": "1e2123286d124766",
+      "global": false
+    },
+    {
+      "rule": "deep-import",
+      "file": "packages/services/src/project/projectService.ts",
+      "module": "project",
+      "detail": "packages/services/src/session/projectRepository.ts",
+      "message": "跨模块只能通过公开入口访问 packages/services/src/session/projectRepository.ts（import \"../session/projectRepository.js\"）",
+      "fingerprint": "3cf6acb7aac785cd",
+      "global": false
+    },
+    {
+      "rule": "module-dependency",
+      "file": "packages/services/src/project/projectService.ts",
+      "module": "project",
+      "detail": "packages/services/src/session/projectRepository.ts",
+      "message": "模块 project 未声明依赖 session（import \"../session/projectRepository.js\"）",
+      "fingerprint": "3fe5bc5f6f741d15",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "packages/services/src/conversation-telemetry",
+      "module": "conversation-telemetry-service",
+      "detail": "CONTRACT.md",
+      "message": "模块 conversation-telemetry-service 缺少 CONTRACT.md",
+      "fingerprint": "4395ea4660fee8d8",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "packages/shared/src/conversation-telemetry",
+      "module": "conversation-telemetry-engine",
+      "detail": "contract.example.ts",
+      "message": "模块 conversation-telemetry-engine 缺少 contract.example.ts",
+      "fingerprint": "4a72f3dee5c7ba69",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "packages/services/src/conversation-telemetry",
+      "module": "conversation-telemetry-service",
+      "detail": "contract.ts",
+      "message": "模块 conversation-telemetry-service 缺少 contract.ts",
+      "fingerprint": "4eff7d260fb2bd84",
+      "global": false
+    },
+    {
+      "rule": "max-public-methods",
+      "file": "packages/ui/src/v4/telemetry/local-ttft/contract.ts",
+      "module": "local-ttft-renderer",
+      "detail": "14",
+      "message": "契约公开方法超过上限 12",
+      "fingerprint": "5a3ea70721858f91",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "packages/desktop/src/renderer/src/local-ttft",
+      "module": "local-ttft-desktop",
+      "detail": "contract.example.ts",
+      "message": "模块 local-ttft-desktop 缺少 contract.example.ts",
+      "fingerprint": "5bff5600ef32f1cb",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "packages/shared/src/conversation-telemetry",
+      "module": "conversation-telemetry-engine",
+      "detail": "module.ts",
+      "message": "模块 conversation-telemetry-engine 缺少 module.ts",
+      "fingerprint": "615082ab6a8e83bc",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/local-ttft",
+      "module": "local-ttft-cli",
+      "detail": "contract.example.ts",
+      "message": "模块 local-ttft-cli 缺少 contract.example.ts",
+      "fingerprint": "6a2fea8607c472e5",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "packages/shared/src/conversation-telemetry",
+      "module": "conversation-telemetry-engine",
+      "detail": "CONTRACT.md",
+      "message": "模块 conversation-telemetry-engine 缺少 CONTRACT.md",
+      "fingerprint": "706344fa68899d5d",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/local-ttft",
+      "module": "local-ttft-cli",
+      "detail": "module.ts",
+      "message": "模块 local-ttft-cli 缺少 module.ts",
+      "fingerprint": "7230a781abc311b2",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "packages/shared/src/local-ttft",
+      "module": "local-ttft-contract",
+      "detail": "CONTRACT.md",
+      "message": "模块 local-ttft-contract 缺少 CONTRACT.md",
+      "fingerprint": "728194250782705d",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "packages/shared/src/local-ttft",
+      "module": "local-ttft-contract",
+      "detail": "contract.example.ts",
+      "message": "模块 local-ttft-contract 缺少 contract.example.ts",
+      "fingerprint": "7e062626d91d588f",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "packages/shared/src/local-ttft",
+      "module": "local-ttft-contract",
+      "detail": "contract.ts",
+      "message": "模块 local-ttft-contract 缺少 contract.ts",
+      "fingerprint": "8724bed4de33b3dd",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "packages/shared/src/local-ttft",
+      "module": "local-ttft-contract",
+      "detail": "module.ts",
+      "message": "模块 local-ttft-contract 缺少 module.ts",
+      "fingerprint": "8766bc6922dcac62",
+      "global": false
+    },
+    {
+      "rule": "deep-import",
+      "file": "packages/services/src/project/project.ts",
+      "module": "project",
+      "detail": "packages/services/src/session/projectRepository.ts",
+      "message": "跨模块只能通过公开入口访问 packages/services/src/session/projectRepository.ts（import \"../session/projectRepository.js\"）",
+      "fingerprint": "9e16ae035ae9d756",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "packages/ui/src/v4/telemetry/local-ttft",
+      "module": "local-ttft-renderer",
+      "detail": "CONTRACT.md",
+      "message": "模块 local-ttft-renderer 缺少 CONTRACT.md",
+      "fingerprint": "b8f39c758a271ac3",
+      "global": false
+    },
+    {
+      "rule": "module-dependency",
+      "file": "packages/services/src/project/projectService.ts",
+      "module": "project",
+      "detail": "packages/services/src/session/remotePolicy.ts",
+      "message": "模块 project 未声明依赖 session（import \"../session/remotePolicy.js\"）",
+      "fingerprint": "bf6dbf566adb3170",
+      "global": false
+    },
+    {
+      "rule": "module-dependency",
+      "file": "packages/services/src/project/project.ts",
+      "module": "project",
+      "detail": "packages/services/src/session/projectRepository.ts",
+      "message": "模块 project 未声明依赖 session（import \"../session/projectRepository.js\"）",
+      "fingerprint": "ccc74f3f2494e7ef",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "packages/desktop/src/renderer/src/local-ttft",
+      "module": "local-ttft-desktop",
+      "detail": "CONTRACT.md",
+      "message": "模块 local-ttft-desktop 缺少 CONTRACT.md",
+      "fingerprint": "d01a73451297cd9b",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "packages/desktop/src/renderer/src/local-ttft",
+      "module": "local-ttft-desktop",
+      "detail": "module.ts",
+      "message": "模块 local-ttft-desktop 缺少 module.ts",
+      "fingerprint": "d189e1c51671350d",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "packages/services/src/conversation-telemetry",
+      "module": "conversation-telemetry-service",
+      "detail": "module.ts",
+      "message": "模块 conversation-telemetry-service 缺少 module.ts",
+      "fingerprint": "d32159d5ce7e6947",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "packages/services/src/conversation-telemetry",
+      "module": "conversation-telemetry-service",
+      "detail": "contract.example.ts",
+      "message": "模块 conversation-telemetry-service 缺少 contract.example.ts",
+      "fingerprint": "e730e45dd680bbb6",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "packages/ui/src/v4/telemetry/local-ttft",
+      "module": "local-ttft-renderer",
+      "detail": "contract.example.ts",
+      "message": "模块 local-ttft-renderer 缺少 contract.example.ts",
+      "fingerprint": "e9b1e203ab6a5515",
+      "global": false
+    },
+    {
+      "rule": "missing-module-artifact",
+      "file": "packages/shared/src/conversation-telemetry",
+      "module": "conversation-telemetry-engine",
+      "detail": "contract.ts",
+      "message": "模块 conversation-telemetry-engine 缺少 contract.ts",
+      "fingerprint": "f837871af79a94de",
+      "global": false
+    }
+  ]
 }

@@ -377,7 +377,6 @@ export function MemorySettingsSection({
   );
 }
 
-
 /**
  * 设置页记忆入口：把 v4 页面 props 适配到本仓三态 MemorySettingsSection。
  * OpenViking 档位仍由 section 内的连接表单与激活回调处理。

@@ -1,9 +1,7 @@
 import { useState } from "react";
 import { Smartphone } from "lucide-react";
 import type { WebRemoteControlStatus } from "@zcode/shared";
-import {
-  parseRemoteWorkspaceIdentity,
-} from "@zcode/shared";
+import { parseRemoteWorkspaceIdentity } from "@zcode/shared";
 import { Button } from "@/components/ui/button.js";
 import { cn } from "@/components/lib/utils.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";

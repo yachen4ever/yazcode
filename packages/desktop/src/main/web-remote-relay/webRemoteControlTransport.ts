@@ -18,10 +18,9 @@ import {
   type WebRemoteControlRelayV2IncomingMessage,
   type WebRemoteControlRelayV2OutgoingMessage,
 } from "@zcode/shared/web-remote-relay";
-import {
-  noteWebRemoteRelayConnectAttempt,
-  noteWebRemoteRelayReconnect,
-} from "#src/main/desktopNetworkTelemetry.js";
+// 网络遥测已剥离：远控 relay 连接不再写入内部网络样本。
+function noteWebRemoteRelayConnectAttempt(..._args: unknown[]): void {}
+function noteWebRemoteRelayReconnect(..._args: unknown[]): void {}
 
 import type {
   WebRemoteControlDeviceTransportState,

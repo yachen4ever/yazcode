@@ -8,8 +8,7 @@ import {
   type ZCodeAccountAccess,
   type ZCodeProviderAccountAccess,
 } from "@zcode/shared";
-import {
-  Loader2Icon, InfoIcon, LoaderCircle } from "lucide-react";
+import { Loader2Icon, InfoIcon, LoaderCircle } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";

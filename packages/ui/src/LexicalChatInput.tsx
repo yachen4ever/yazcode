@@ -1213,7 +1213,6 @@ function TextContentPlugin({
       if (publication.publish === null) return;
 
       onChange(publication.publish);
-
     });
   }, [editor, onChange, onUserInputClear, onUserInputPresenceChange, onUserInputStart, taskId]);
 

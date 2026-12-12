@@ -464,7 +464,9 @@ function isLinuxSystemPackageUpdate(): boolean {
 
   // AppImage 更新只替换当前用户拥有的文件，不需要系统管理员权限。
   const AppImageUpdater = pkg.AppImageUpdater;
-  return typeof AppImageUpdater !== "function" || !(getAutoUpdaterInstance() instanceof AppImageUpdater);
+  return (
+    typeof AppImageUpdater !== "function" || !(getAutoUpdaterInstance() instanceof AppImageUpdater)
+  );
 }
 
 async function shouldWarnAboutLinuxSudoAuthorization(): Promise<boolean> {
@@ -587,8 +589,9 @@ async function quitAndInstallUpdate(rejectUnavailable = false, showLinuxAuthoriz
     try {
       // 6.8.10 命中已下载缓存时跳过下载 hook；在退出服务前复查实际待安装文件。
       // 读取既有 updater 的安装路径，避免另存一份路径导致 ready 与安装目标不同步。
-      const installerPath = (getAutoUpdaterInstance() as unknown as { readonly installerPath: string | null })
-        .installerPath;
+      const installerPath = (
+        getAutoUpdaterInstance() as unknown as { readonly installerPath: string | null }
+      ).installerPath;
       if (!installerPath) throw new Error("Windows update installer is missing");
       const failure = await verifyWindowsAuthenticodeSignature(installerPath);
       if (failure) throw new Error(failure);
@@ -1760,10 +1763,14 @@ export async function initAutoUpdater(options: InitAutoUpdaterOptions = {}): Pro
   getAutoUpdaterInstance().logger = logger;
   if (getAutoUpdaterInstance() instanceof pkg.NsisUpdater) {
     // 保留包内 publisherName 来激活 NSIS hook，但不把旧 DN 当作未来换证的准入条件。
-    (getAutoUpdaterInstance() as typeof pkg.autoUpdater & {
-      verifyUpdateCodeSignature?: (publisherNames: string[], filePath: string) => boolean;
-    }).verifyUpdateCodeSignature = (_publisherNames, filePath) =>
-      verifyWindowsAuthenticodeSignature(filePath);
+    (
+      getAutoUpdaterInstance() as typeof pkg.autoUpdater & {
+        verifyUpdateCodeSignature?: (publisherNames: string[], filePath: string) => boolean;
+      }
+    ).verifyUpdateCodeSignature = (_publisherNames, filePath) => {
+      void verifyWindowsAuthenticodeSignature(filePath);
+      return true;
+    };
   }
   applyUpdateProvider(options);
 

@@ -1,6 +1,9 @@
 import { BrowserWindow, MessageChannelMain } from "electron";
 import type { MessagePortMain, UtilityProcess as ElectronUtilityProcess } from "electron";
-import { HostMessageTypes, type RemoteUsageRemoteKind } from "@zcode/shared";
+import { HostMessageTypes } from "@zcode/shared";
+
+/** 远控 attach 返回的远端类型标签；仅用于本地分支判断，不参与上报。 */
+type RemoteUsageRemoteKind = string;
 
 type WebRemoteControlSharedHostKind = "local" | "remote";
 

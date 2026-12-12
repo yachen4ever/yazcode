@@ -27,4 +27,3 @@ export function ConversationTelemetryPaneAttachment({
 }) {
   return <>{children}</>;
 }
-

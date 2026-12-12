@@ -1,6 +1,7 @@
 import { lookup } from "node:dns/promises";
 import { BlockList } from "node:net";
 import type { LookupFunction } from "node:net";
+import type { LookupAddress } from "node:dns";
 import { Agent, fetch as undiciFetch } from "undici";
 
 /**
@@ -90,10 +91,14 @@ interface DohJsonResponse {
 /** DoH JSON 查询的注入面：给定完整请求 URL，返回解析后的 JSON 体。 */
 export type RemoteDohJsonImpl = (url: string) => Promise<unknown>;
 
-export type RemoteLookupAddress = Awaited<ReturnType<typeof lookup>>;
+export type RemoteLookupAddress = LookupAddress;
+export type RemoteLookupAddresses = LookupAddress[];
 
 export type RemoteFetchImpl = typeof undiciFetch;
-export type RemoteLookupImpl = typeof lookup;
+export type RemoteLookupImpl = (
+  hostname: string,
+  options: { all: true; verbatim: true },
+) => Promise<LookupAddress[]>;
 
 export interface RemoteFetchGuardOptions {
   /** 允许的 URL scheme（含冒号），如 ["https:"]；初始地址与每一跳重定向都校验。 */
@@ -133,12 +138,12 @@ export async function resolvePublicAddresses(
   url: URL,
   lookupImpl: RemoteLookupImpl = lookup,
   dohJsonImpl: RemoteDohJsonImpl = defaultDohJson,
-): Promise<RemoteLookupAddress> {
+): Promise<RemoteLookupAddresses> {
   const hostname = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
   if (hostname === "localhost" || hostname.endsWith(".localhost")) {
     throw new RemoteFetchError("remote_address_not_allowed");
   }
-  let addresses: RemoteLookupAddress;
+  let addresses: RemoteLookupAddresses;
   try {
     addresses = await lookupImpl(hostname, { all: true, verbatim: true });
   } catch {
@@ -191,7 +196,7 @@ async function defaultDohJson(url: string): Promise<unknown> {
 async function resolveDohAddresses(
   hostname: string,
   dohJsonImpl: RemoteDohJsonImpl,
-): Promise<RemoteLookupAddress[] | null> {
+): Promise<RemoteLookupAddresses | null> {
   const query = (type: number) =>
     dohJsonImpl(`${DEFAULT_DOH_ENDPOINT}?name=${encodeURIComponent(hostname)}&type=${type}`);
   let answers: Array<{ type?: number; data?: string }>;
@@ -208,7 +213,7 @@ async function resolveDohAddresses(
   } catch {
     return null;
   }
-  const resolved: RemoteLookupAddress[] = [];
+  const resolved: RemoteLookupAddresses = [];
   for (const { type, data } of answers) {
     if (!data || (type !== DNS_TYPE_A && type !== DNS_TYPE_AAAA)) continue;
     const family = type === DNS_TYPE_A ? 4 : 6;

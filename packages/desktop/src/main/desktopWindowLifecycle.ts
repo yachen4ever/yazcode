@@ -70,6 +70,7 @@ export function createWindow(options: {
   runtimeProcessEnvWaitTimeoutMs?: number;
   /** Local Host map insertion completed; presentation facts can now be replayed safely. */
   onHostProcessReady?: (windowKey: number) => void;
+  awaitFirstHostSpawnDecision?: () => Promise<void>;
   resolveBrowserViewOwner?: Parameters<typeof createBrowserWindow>[0]["resolveBrowserViewOwner"];
 }) {
   const win = createBrowserWindow({
