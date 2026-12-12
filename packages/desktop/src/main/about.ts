@@ -84,6 +84,30 @@ const ABOUT_MESSAGES: Record<
     auditNotice: "Community audit build, not affiliated with Z.AI.",
     copyright: (year) => `Copyright © ${year} yazcode.`,
   },
+  "ja-JP": {
+    aboutTitle: "About yazcode",
+    versionLabel: "version",
+    okButtonLabel: "OK",
+    optimizedForAppleSilicon: "Optimized for Apple Silicon.",
+    auditNotice: "Community audit build, not affiliated with Z.AI.",
+    copyright: (year) => `Copyright © ${year} yazcode.`,
+  },
+  "ru-RU": {
+    aboutTitle: "About yazcode",
+    versionLabel: "version",
+    okButtonLabel: "OK",
+    optimizedForAppleSilicon: "Optimized for Apple Silicon.",
+    auditNotice: "Community audit build, not affiliated with Z.AI.",
+    copyright: (year) => `Copyright © ${year} yazcode.`,
+  },
+  "ko-KR": {
+    aboutTitle: "About yazcode",
+    versionLabel: "version",
+    okButtonLabel: "OK",
+    optimizedForAppleSilicon: "Optimized for Apple Silicon.",
+    auditNotice: "Community audit build, not affiliated with Z.AI.",
+    copyright: (year) => `Copyright © ${year} yazcode.`,
+  },
 };
 
 function normalizeValue(value: string | undefined | null): string {

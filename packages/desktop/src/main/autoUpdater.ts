@@ -1760,7 +1760,9 @@ export async function initAutoUpdater(options: InitAutoUpdaterOptions = {}): Pro
   getAutoUpdaterInstance().logger = logger;
   if (getAutoUpdaterInstance() instanceof pkg.NsisUpdater) {
     // 保留包内 publisherName 来激活 NSIS hook，但不把旧 DN 当作未来换证的准入条件。
-    getAutoUpdaterInstance().verifyUpdateCodeSignature = (_publisherNames, filePath) =>
+    (getAutoUpdaterInstance() as typeof pkg.autoUpdater & {
+      verifyUpdateCodeSignature?: (publisherNames: string[], filePath: string) => boolean;
+    }).verifyUpdateCodeSignature = (_publisherNames, filePath) =>
       verifyWindowsAuthenticodeSignature(filePath);
   }
   applyUpdateProvider(options);
