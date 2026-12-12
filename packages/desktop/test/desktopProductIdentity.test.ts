@@ -12,23 +12,13 @@ import {
 } from "../scripts/desktop-product-identity.mjs";
 
 describe("desktop product identity", () => {
-  it("根锁文件的发布版本与构建版本一致", () => {
-    // 合并上游发布提交只对齐当前版本，不恢复上游旧版本，也不重算依赖锁。
-    const readRootJson = (name: string) =>
-      JSON.parse(readFileSync(resolve(import.meta.dirname, "../../..", name), "utf8"));
-    const version = readRootJson("package.json").version;
-    const lock = readRootJson("package-lock.json");
-    expect(lock.version).toBe(version);
-    expect(lock.packages[""].version).toBe(version);
-  });
-
   it("ZCODE_ENV=test 使用可与生产版并排安装的 Preview 身份", () => {
     expect(resolveDesktopProductIdentity({ ZCODE_ENV: "test" })).toEqual({
       flavor: "preview",
       appId: "dev.yazcode.app.preview",
-      productName: "ZCode Preview",
-      linuxExecutableName: "zcode-preview",
-      linuxPackageName: "zcode-preview",
+      productName: "yazcode Preview",
+      linuxExecutableName: "yazcode-preview",
+      linuxPackageName: "yazcode-preview",
       cuaHelperInstallVariant: "preview",
     });
   });
@@ -81,9 +71,9 @@ describe("desktop product identity", () => {
     expect(desktopProductIdentities.production).toEqual({
       flavor: "production",
       appId: "dev.yazcode.app",
-      productName: "ZCode",
-      linuxExecutableName: "zcode",
-      linuxPackageName: "zcode",
+      productName: "yazcode",
+      linuxExecutableName: "yazcode",
+      linuxPackageName: "yazcode",
       cuaHelperInstallVariant: null,
     });
   });

@@ -170,9 +170,10 @@ export default defineConfig(({ command, mode }) => {
   // `.env*` 只提供链接常量；当前产品环境由启动脚本或 CI 注入 ZCODE_ENV。
   const env = loadEnv(mode, "../..", "");
   const repoRoot = resolve(__dirname, "../..");
-  const zcodeEnv = resolveZCodeEnv(env.ZCODE_ENV);
+  const zcodeEnv = resolveZCodeEnv(process.env.ZCODE_ENV ?? env.ZCODE_ENV);
   // 安装包身份与后端环境分轴；renderer 用它决定是否展示更新入口。
   const zcodeProductFlavor = resolveDesktopProductFlavor({
+    ZCODE_PREVIEW_IDENTITY: process.env.ZCODE_PREVIEW_IDENTITY ?? env.ZCODE_PREVIEW_IDENTITY,
     ...process.env,
     ...env,
     ZCODE_ENV: zcodeEnv,
@@ -194,7 +195,10 @@ export default defineConfig(({ command, mode }) => {
     env.VITE_CODING_PLAN_WEBVIEW_ORIGIN ?? process.env.VITE_CODING_PLAN_WEBVIEW_ORIGIN ?? "";
   const plugins = [
     // 仅开发服务器装配，所有 build 都不注入；后端 ZCODE_ENV 不决定是否开启开发工具。
-    ...(command === "serve" && mode !== "production" && env.ZCODE_REACT_SCAN !== "0"
+    ...(command === "serve" &&
+    mode !== "production" &&
+    env.ZCODE_REACT_SCAN !== "0" &&
+    process.env.ZCODE_REACT_SCAN !== "0"
       ? [createReactScanDevPlugin()]
       : []),
     ...(e2eCoverageEnabled ? [createE2EUIRendererCoveragePlugin(repoRoot)] : []),

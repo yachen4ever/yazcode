@@ -1092,8 +1092,6 @@ export default {
     icon: "build/icon_installer.icns",
     contents: [
       // 实验性调整：为隐藏资源文件显式指定图标坐标，尽量把它们移到角落区域。
-      { x: 640, y: 56, type: "file", path: ".background.tiff" },
-      { x: 640, y: 56, type: "file", path: ".VolumeIcon.icns" },
       // 应用图标与 Applications 链接上移：Finder 窗口外框比图标视图内容区高约 70px（工具栏），
       // 背景（620x560）比可见内容区更高，所有元素必须排在顶部可见区内，否则需要滚动才能看到说明文件。
       { x: 150, y: 120 },

@@ -4,6 +4,7 @@ import { parseEnv } from "node:util";
 import { pathToFileURL } from "node:url";
 import { tsImport } from "tsx/esm/api";
 import { isPublishInjectionTrusted, stripHostInjectedEnv } from "./host-env-boundary.mjs";
+import { loadEndpointEnv } from "./load-endpoint-env.mjs";
 
 const repositoryRoot = resolve(import.meta.dirname, "..");
 

@@ -60,6 +60,8 @@ export const DEV_CHANNEL_ENV_ALLOWLIST = [
   "ZCODE_CUA_PRODUCT_HELPER",
   "ZCODE_CUA_HELPER_ALLOW_UNSIGNED_LOCAL",
   "ZCODE_DEBUG",
+  // React Scan 开发工具开关（仅 dev server 装配，构建期无害）
+  "ZCODE_REACT_SCAN",
   // E2E 通道
   "ZCODE_E2E_COVERAGE",
   "ZCODE_E2E_ARTIFACT_DIR",
