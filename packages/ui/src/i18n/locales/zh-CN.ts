@@ -14,7 +14,7 @@ const zhCN: Record<string, string> = {
   "preinstalledTools.delete": "删除",
   "preinstalledTools.deleteTitle": "删除 {name}？",
   "preinstalledTools.deleteDescription": "将释放约 {size} GB 磁盘空间。",
-  "preinstalledTools.deleteAutoNotice": "自动预装开启时，下次启动 ZCode 会重新下载。",
+  "preinstalledTools.deleteAutoNotice": "自动预装开启时，下次启动 yazcode 会重新下载。",
   "preinstalledTools.deleteNotice.python": "Agent 额外安装的 Python 包也会删除。",
   "preinstalledTools.deleteCancel": "取消",
   "preinstalledTools.deletionBlocked": "{name} 正在被 Agent 使用，请稍后再试。",
@@ -26,7 +26,7 @@ const zhCN: Record<string, string> = {
   "preinstalledTools.agentEnabled": "Agent 使用预装版本",
   "preinstalledTools.agentEnabledDescription": "关闭后，Agent 使用这台电脑上已有的 {name}。",
   "preinstalledTools.autoInstallDescription":
-    "启动 ZCode 时自动在后台准备。关闭后不再自动下载，已安装的工具仍可使用。",
+    "启动 yazcode 时自动在后台准备。关闭后不再自动下载，已安装的工具仍可使用。",
   "preinstalledTools.remoteNotice": "当前打开的是远端工作区。这里管理的是本机，不会安装到远端。",
   "preinstalledTools.download": "下载",
   "preinstalledTools.cancel": "取消下载",
@@ -37,7 +37,7 @@ const zhCN: Record<string, string> = {
   "preinstalledTools.purpose.libreoffice": "用于文档转 PDF、PPT 转换和表格公式重算",
   "preinstalledTools.loading": "正在读取…",
   "preinstalledTools.loadFailed":
-    "预装工具未能启动。请重启 ZCode 后再试；如果仍然失败，请通过“帮助 → 导出日志”反馈问题。",
+    "预装工具未能启动。请重启 yazcode 后再试；如果仍然失败，请通过“帮助 → 导出日志”反馈问题。",
   "preinstalledTools.unavailable": "当前版本暂未提供此工具。",
   "preinstalledTools.readyInfo": "版本 {version} · 占用 {size} GB",
   "preinstalledTools.downloadInfo": "正在下载 {loaded} / {total} MB",
@@ -256,8 +256,8 @@ const zhCN: Record<string, string> = {
     "只从本机移除，{device} 上的项目及其他客户端不受影响。",
   "projectManagement.confirm.restoreLocal": "本机项目之后可在本页的「已移除的项目」中恢复。",
   "projectManagement.confirm.restoreRemote": "远程项目之后可从对应设备重新添加。",
-  "projectManagement.confirm.data.option": "同时删除它们的 ZCode 数据",
-  "projectManagement.confirm.data.optionOne": "同时删除它的 ZCode 数据",
+  "projectManagement.confirm.data.option": "同时删除它们的 yazcode 数据",
+  "projectManagement.confirm.data.optionOne": "同时删除它的 yazcode 数据",
   "projectManagement.confirm.data.note": "这 {count} 个本机项目的会话、会话文件、检查点和记忆。",
   "projectManagement.confirm.data.noteOne": "这个本机项目的会话、会话文件、检查点和记忆。",
   "projectManagement.confirm.data.calculating": "正在计算…",
@@ -331,7 +331,7 @@ const zhCN: Record<string, string> = {
   "project.hasUnread": "项目有未读任务",
   "project.projectOrder": "项目排序",
   "project.taskOrder": "任务排序",
-  "project.browseHint": "ZCode 可读取和编辑这些文件夹",
+  "project.browseHint": "yazcode 可读取和编辑这些文件夹",
   "project.connectAndBrowseHint": "设备当前{status}，点击后先连接",
   "project.selectHost": "选择远程连接",
   "project.back": "返回",
@@ -345,7 +345,7 @@ const zhCN: Record<string, string> = {
   "project.trustFolderTitle": "信任此文件夹吗？",
   "project.trustFoldersTitle": "信任这些文件夹吗？",
   "project.trustFoldersDescription":
-    "ZCode 可在当前权限设置允许的范围内读取、编辑这些文件夹中的文件，并运行命令。请仅在你信任列出的所有文件夹时继续。",
+    "yazcode 可在当前权限设置允许的范围内读取、编辑这些文件夹中的文件，并运行命令。请仅在你信任列出的所有文件夹时继续。",
   "project.trustFoldersAndCreate": "信任文件夹并创建",
   "project.trustFoldersAndRestore": "信任文件夹并恢复",
   "project.existingOnDeviceHint": "这台设备上已有项目？",
@@ -369,7 +369,7 @@ const zhCN: Record<string, string> = {
   "git.managedWorktree.error.bucket-exhausted": "无法分配 worktree 目录",
   "git.managedWorktree.error.worktree-dirty": "worktree 有未提交的改动",
   "git.managedWorktree.error.worktree-in-use": "有任务正在使用这个 worktree",
-  "git.managedWorktree.error.not-managed": "这个目录不是 ZCode 管理的 worktree",
+  "git.managedWorktree.error.not-managed": "这个目录不是 yazcode 管理的 worktree",
   "git.managedWorktree.error.local-only": "只有本地项目支持 worktree",
   "git.managedWorktree.error.git-failed": "Git 操作失败",
   "git.managedWorktree.error.task-immovable": "worktree 任务不能移动到其他项目",
@@ -405,7 +405,7 @@ const zhCN: Record<string, string> = {
     "暂时无法确认任务是否已启动，未做任何删除，请稍后再试",
   "git.managedWorktree.error.removing": "这个 worktree 正在删除，请稍后再试",
   "git.managedWorktree.dialog.title": "Worktrees",
-  "git.managedWorktree.dialog.description": "{project} 中由 ZCode 管理的 worktree",
+  "git.managedWorktree.dialog.description": "{project} 中由 yazcode 管理的 worktree",
   "git.managedWorktree.dialog.loadFailed": "无法读取 worktree 列表",
   "git.managedWorktree.dialog.empty": "还没有 worktree",
   "git.managedWorktree.dialog.detached": "detached · {sha}",
@@ -556,7 +556,7 @@ const zhCN: Record<string, string> = {
   "remote.action.downgrade-server": "将远端切换到 {version}",
   "remote.downgradeConfirmTitle": "将远端切换到 {version}？",
   "remote.downgradeConfirmDescription":
-    "远端 ZCode 服务将从 {current} 切换到与本机桌面端相同的 {version}。仍在使用新版本桌面端的设备连接时，需要再次更新远端。旧版本可能无法完整显示新版本写入的内容。",
+    "远端 yazcode 服务将从 {current} 切换到与本机桌面端相同的 {version}。仍在使用新版本桌面端的设备连接时，需要再次更新远端。旧版本可能无法完整显示新版本写入的内容。",
   "remote.downgradeConfirm": "切换",
   "remote.downgradedHint": "该远端已由旧版桌面端从 {from} 切换到当前版本。确认后才会更新远端。",
   "remote.action.install": "安装并连接",
@@ -717,12 +717,7 @@ const zhCN: Record<string, string> = {
   "occupationOnboarding.heroTitle": "简单、迅捷、氛围十足！",
   "occupationOnboarding.heroDescription": "多智能体协作完成复杂目标，随时随地尽在掌控。",
   "occupationOnboarding.title": "你的主要工作方向是？",
-<<<<<<< ours
   "occupationOnboarding.description": "选择最接近你日常工作的一项，让 yazcode 更懂你的工作。",
-=======
-  "occupationOnboarding.description":
-    "选择最接近你日常工作的一项，让 ZCodium 更懂你的工作。",
->>>>>>> before
   "occupationOnboarding.office": "白领 / 办公人群",
   "occupationOnboarding.developer": "软件开发/数据/AI",
   "occupationOnboarding.student": "学生/教师/科研",
@@ -736,13 +731,9 @@ const zhCN: Record<string, string> = {
   "occupationOnboarding.suggestions": "开启主动任务推荐",
   "occupationOnboarding.suggestionsDescription": "在新对话中显示任务建议，点击后填入输入框。",
   "occupationOnboarding.close": "退出引导",
-<<<<<<< ours
   "startup.global.silent": "正在启动 yazcode",
-||||||| base
-  "startup.global.silent": "正在启动 ZCode",
-=======
   "plugin.discovery.confirmTitle": "官方插件推荐",
-  "plugin.discovery.official": "ZCode 官方市场",
+  "plugin.discovery.official": "yazcode 官方市场",
   "plugin.discovery.workspaceEnable": "将在当前工作区启用此插件。",
   "plugin.discovery.userInstall": "插件安装到当前用户，使用前可能还需要配置或授权。",
   "plugin.discovery.responseFailed": "提交选择失败，请重试。",
@@ -750,8 +741,6 @@ const zhCN: Record<string, string> = {
   "plugin.discovery.install": "安装",
   "plugin.discovery.enable": "启用",
 
-  "startup.global.silent": "正在启动 ZCode",
->>>>>>> upstream
   "startup.global.upgrading": "正在升级本地数据",
   "startup.global.initializing": "正在初始化本地数据",
   "startup.global.waiting": "正在等待数据库准备",
@@ -858,12 +847,7 @@ const zhCN: Record<string, string> = {
   "settings.modelProvider.connectionSuggestionStale": "套餐状态已变化，请在模型设置中重新选择。",
   "settings.modelProvider.connectionSwitchFailed": "切换套餐失败，原连接未更改。请重试。",
   "settings.modelProvider.connectionUnavailable": "原连接方式已不可用，请重新选择。",
-<<<<<<< ours
   "settings.modelProvider.navigationUnavailable": "要查看的接入端点不可用，请选择其他接入端点。",
-||||||| base
-  "settings.modelProvider.navigationUnavailable": "要查看的供应商不可用，请选择其他供应商。",
-=======
-  "settings.modelProvider.navigationUnavailable": "要查看的供应商不可用，请选择其他供应商。",
   "marketingTouch.idle": "准备就绪",
   "marketingTouch.verifying": "正在验证…",
   "marketingTouch.submitting": "正在处理…",
@@ -872,7 +856,6 @@ const zhCN: Record<string, string> = {
   "marketingTouch.uncertain":
     "暂时无法确认操作结果，请稍后查看权益。为避免重复提交，本轮不再重试。",
   "marketingTouch.succeeded": "操作成功",
->>>>>>> upstream
   "workspace.context.lastActivity": "最近活动 {time}",
   "bots.privateDelivery.retry": "重新发送回复",
   "bots.privateDelivery.retryHint": "将以文本重新发送完整回复，可能重复已收到的内容。",
@@ -1005,36 +988,18 @@ const zhCN: Record<string, string> = {
   "conversationShare.readonly.execute": "执行",
   "conversationShare.readonly.changes": "修改",
   "conversationShare.readonly.artifactPreview": "下载文件",
-  "conversation.row.unreadable": "这条内容需要更新 ZCode 查看",
-  "conversationShare.readonly.unsupportedRows": "部分内容需要更新 ZCode 查看",
+  "conversation.row.unreadable": "这条内容需要更新 yazcode 查看",
+  "conversationShare.readonly.unsupportedRows": "部分内容需要更新 yazcode 查看",
   "conversationShare.workflowSnapshot": "工具调用时的快照，不会实时更新",
   "conversationShare.shareTitle": "分享标题",
   "conversationShare.permissionLabel": "访问权限",
-<<<<<<< ours
-  "conversationShare.permission.private": "仅自己可见",
-  "conversationShare.permission.privateHint": "适合个人留档",
-  "conversationShare.permission.linkViewer": "拥有链接的人都可查看",
-  "conversationShare.permission.linkViewerHint": "不能导入继续",
-  "conversationShare.permission.linkViewerSummary": "链接持有者可查看",
-  "conversationShare.permission.linkEditor": "拥有链接的人可导入并继续",
-  "conversationShare.permission.linkEditorHint": "可导入到 yazcode",
-  "conversationShare.permission.linkEditorSummary": "链接持有者可导入并继续",
-  "conversationShare.permission.privateSummary": "仅自己可见",
-||||||| base
-  "conversationShare.permission.private": "仅自己可见",
-  "conversationShare.permission.privateHint": "适合个人留档",
-  "conversationShare.permission.linkViewer": "拥有链接的人都可查看",
-  "conversationShare.permission.linkViewerHint": "不能导入继续",
-  "conversationShare.permission.linkViewerSummary": "链接持有者可查看",
-  "conversationShare.permission.linkEditor": "拥有链接的人可导入并继续",
-  "conversationShare.permission.linkEditorHint": "可导入到 ZCode",
-  "conversationShare.permission.linkEditorSummary": "链接持有者可导入并继续",
-  "conversationShare.permission.privateSummary": "仅自己可见",
-=======
   "conversationShare.permission.private": "仅自己",
+  "conversationShare.permission.privateHint": "适合个人留档",
   "conversationShare.permission.linkViewer": "凭链接查看",
+  "conversationShare.permission.linkViewerHint": "不能导入继续",
   "conversationShare.permission.linkViewerSummary": "凭链接查看",
   "conversationShare.permission.linkEditor": "凭链接导入并继续",
+  "conversationShare.permission.linkEditorHint": "可导入到 yazcode",
   "conversationShare.permission.linkEditorSummary": "凭链接导入并继续",
   "conversationShare.permission.privateSummary": "仅自己",
   "conversationShare.ttlLabel": "有效期",
@@ -1043,7 +1008,6 @@ const zhCN: Record<string, string> = {
   "conversationShare.ttl.day": "1 天",
   "conversationShare.ttl.days": "{count} 天",
   "conversationShare.error.shareRevoked": "分享已被撤销，请重新生成链接。",
->>>>>>> upstream
   "conversationShare.openLink": "打开分享页",
   "conversationShare.result.title": "分享已创建",
   "conversationShare.result.openInBrowser": "浏览器查看",
@@ -1061,7 +1025,7 @@ const zhCN: Record<string, string> = {
   "conversationShare.error.preparationNotFound": "分享准备记录已失效，请重新生成链接。",
   "conversationShare.error.preparationExpired": "分享准备已过期，请重新生成链接。",
   "conversationShare.import.notAllowed": "此分享仅支持查看，无法导入。请让分享者开放导入权限。",
-  "conversationShare.import.unsupportedVersion": "当前版本不支持此分享格式，请更新 ZCode。",
+  "conversationShare.import.unsupportedVersion": "当前版本不支持此分享格式，请更新 yazcode。",
   "conversationShare.issue.ruleLabel": "校验规则",
   "conversationShare.issue.pathLabel": "字段位置",
   "conversationShare.issue.fieldLabel": "字段",
@@ -1069,7 +1033,7 @@ const zhCN: Record<string, string> = {
   "conversationShare.issue.rowKindLabel": "内容类型",
   "conversationShare.publishFailed": "生成分享链接失败，请重试",
   "conversationShare.error.authenticationRequired":
-    "请先登录 ZCode 后再分享。若已登录，请重新登录后重试。",
+    "请先登录 yazcode 后再分享。若已登录，请重新登录后重试。",
   "conversationShare.error.featureDisabled": "分享功能当前不可用，请稍后再试。",
   "conversationShare.error.artifactNotAllowed":
     "某个预览文件的类型暂不支持分享，请取消选择对应对话后重试。",
@@ -1079,7 +1043,7 @@ const zhCN: Record<string, string> = {
   "conversationShare.error.invalidContractHttp":
     "分享服务接口异常（HTTP {status}），暂时无法完成发布。请重试；若仍失败，请提供错误详情。",
   "conversationShare.error.invalidContract":
-    "ZCode 无法读取分享服务返回的结果，未能完成分享。请稍后重试；若仍失败，请在“错误详情”中复制请求 ID，并联系支持人员。",
+    "yazcode 无法读取分享服务返回的结果，未能完成分享。请稍后重试；若仍失败，请在“错误详情”中复制请求 ID，并联系支持人员。",
   "conversationShare.issue.clientRequestIdLabel": "客户端请求 ID",
   "conversationShare.issue.codeLabel": "错误码",
   "conversationShare.error.network": "分享请求连接中断或超时，请检查网络后重试。",
@@ -1172,7 +1136,7 @@ const zhCN: Record<string, string> = {
   "conversationShare.issue.unknown":
     "分享未能完成，暂时无法确定原因。请重试；若仍失败，请提供错误详情。",
   "conversationShare.issue.unsupportedContent":
-    "第 {turnOrdinal} 轮的部分内容格式与分享服务不兼容，请更新 ZCode，或取消该轮后分享。",
+    "第 {turnOrdinal} 轮的部分内容格式与分享服务不兼容，请更新 yazcode，或取消该轮后分享。",
   "conversationShare.issue.artifactTypeRejected":
     "第 {turnOrdinal} 轮的 {artifactDisplayName}（{artifactType}）暂不支持分享，请取消该轮后重试。",
   "conversationShare.issue.artifactFormatMismatch":
@@ -1273,21 +1237,8 @@ const zhCN: Record<string, string> = {
   "conversationShare.import.installing": "正在安装分享文件",
   "conversationShare.import.committing": "正在创建分享会话",
   "conversationShare.import.complete": "分享导入完成",
-<<<<<<< ours
-<<<<<<< current
   "conversationShare.import.loginRequired": "该分享暂不支持匿名导入，请登录 yazcode 后重试",
-=======
-  "conversationShare.import.loginRequired":
-    "该分享暂不支持匿名导入，请登录 ZCodium 后重试",
->>>>>>> before
   "conversationShare.import.notFound": "分享不存在或无权访问",
-||||||| base
-  "conversationShare.import.loginRequired": "该分享暂不支持匿名导入，请登录 ZCode 后重试",
-  "conversationShare.import.notFound": "分享不存在或当前账号无权访问",
-=======
-  "conversationShare.import.loginRequired": "该分享暂不支持匿名导入，请登录 ZCode 后重试",
-  "conversationShare.import.notFound": "分享不存在或当前账号无权访问，请检查链接和登录账号。",
->>>>>>> upstream
   "conversationShare.import.expired": "分享已过期，请让分享者重新生成",
   "conversationShare.import.revoked": "分享已被撤销，请让分享者重新分享",
   "conversationShare.import.integrityFailed": "分享内容校验失败，请让分享者重新生成链接。",
@@ -1794,15 +1745,8 @@ const zhCN: Record<string, string> = {
   "welcome.login": "登录",
   "welcome.loggingIn": "登录中...",
   "welcome.loginFailed": "登录失败",
-<<<<<<< ours
   "login.title": "配置 API",
   "login.description": "配置 API Key 后即可开始使用 yazcode",
-||||||| base
-  "login.title": "欢迎来到 ZCode",
-  "login.description": "连接账号，开始使用 ZCode",
-=======
-  "login.title": "欢迎来到 ZCode",
-  "login.description": "登录 Z.AI，开始使用 ZCode",
   "login.copyright": "© 2026 北京智谱华章科技股份有限公司",
   "login.agreement.prefix": "登录即表示同意",
   "login.agreement.conjunction": "和",
@@ -1813,7 +1757,6 @@ const zhCN: Record<string, string> = {
   "login.singleLogin.switchToGlobal": "Switch to Global",
   "login.singleLogin.switchToDomestic": "切换到中国",
   "login.singleLogin.waiting": "等待浏览器完成认证...",
->>>>>>> upstream
   "login.oauth.activeProviderHint": "当前已登录提供方：{provider}。新登录会替换当前登录身份。",
   "login.credentialStore.title": "凭据存储需要恢复",
   "login.credentialStore.description": "凭据文件已损坏。可先备份原件，再建立空的凭据存储。",
@@ -2168,9 +2111,6 @@ const zhCN: Record<string, string> = {
   "genUi.confirm": "交互视图请求发送消息",
   "genUi.cancel": "取消",
   "genUi.send": "发送",
-  "genUi.incomplete": "本次回复未完成，交互视图未加载",
-  "genUi.waiting": "生成完成后显示交互视图",
-  "genUi.invalid": "交互视图引用无效",
   "genUi.reset": "重置",
   "genUi.original": "预览原始值",
   "genUi.submit": "提交设计变更",
@@ -2772,7 +2712,6 @@ const zhCN: Record<string, string> = {
   "taskList.codexConnectivityUnavailable":
     "预热检测到当前网络无法访问 {host}，后续对话可能无法正常开始",
   "workspaceSidebar.workspaces": "任务",
-  "workspaceSidebar.addProject": "添加项目",
   "workspaceSidebar.archivedTasks": "归档任务",
   "workspaceSidebar.taskViewOptions": "筛选和排序",
   "workspaceSidebar.organize": "视图",
@@ -2782,7 +2721,6 @@ const zhCN: Record<string, string> = {
   "workspaceSidebar.projectsSection": "项目",
   "workspaceSidebar.newConversation": "新建任务",
   "workspaceSidebar.reorderSection": "移动{section}分区",
-<<<<<<< ours
   "workspaceSidebar.addProject": "添加项目",
   "workspaceSidebar.noConversations": "还没有任务",
   "workspaceSidebar.newProject": "新建项目",
@@ -2790,18 +2728,9 @@ const zhCN: Record<string, string> = {
   "workspaceSidebar.noProjects": "尚未打开项目",
   "workspaceSidebar.viewByWorkspace": "按项目",
   "workspaceSidebar.organizeChronologicalList": "时间线",
-||||||| base
-  "workspaceSidebar.addProject": "添加项目",
-  "workspaceSidebar.noConversations": "还没有任务",
-  "workspaceSidebar.noProjects": "尚未打开项目",
-  "workspaceSidebar.viewByWorkspace": "按项目",
-  "workspaceSidebar.organizeChronologicalList": "时间线",
-=======
->>>>>>> upstream
   "workspaceSidebar.sortBy": "排序方式",
   "workspaceSidebar.sortByCreated": "创建时间",
   "workspaceSidebar.sortByUpdated": "更新时间",
-<<<<<<< ours
   "projectEditor.description": "项目是名称与有序目录列表；主目录是新建任务的执行目录",
   "projectEditor.createTitle": "新建项目",
   "projectEditor.editTitle": "编辑项目",
@@ -2839,22 +2768,6 @@ const zhCN: Record<string, string> = {
   "workspaceSidebar.removeRunningWorkspace.confirm": "移除并停止运行",
   "workspaceSidebar.windowsReservedNameRisk":
     "已移除项目，但检测到 {count} 个 Windows 保留名文件，可能影响后续删除或重命名目录：{path}",
-||||||| base
-  "workspaceSidebar.expandAllGroups": "展开全部",
-  "workspaceSidebar.collapseAllGroups": "收起全部",
-  "workspaceSidebar.searchTasks": "搜索任务",
-  "workspaceSidebar.searchTasksPlaceholder": "搜索任务...",
-  "workspaceSidebar.searchArchivedTasksPlaceholder": "搜索归档任务...",
-  "workspaceSidebar.closeTaskSearch": "关闭任务搜索",
-  "workspaceSidebar.remove": "移除",
-  "workspaceSidebar.removeRunningWorkspace.title": "移除运行中的项目？",
-  "workspaceSidebar.removeRunningWorkspace.description":
-    "该项目还有运行中的对话或 Agent。移除项目会停止并释放相关运行状态，历史任务不会被删除。",
-  "workspaceSidebar.removeRunningWorkspace.confirm": "移除并停止运行",
-  "workspaceSidebar.windowsReservedNameRisk":
-    "已移除项目，但检测到 {count} 个 Windows 保留名文件，可能影响后续删除或重命名目录：{path}",
-=======
->>>>>>> upstream
   "workspaceSidebar.reconnect": "重新连接",
   "workspaceSidebar.sourceTaskUnavailable": "该设备尚未完成连接，请先重连",
   "workspaceSidebar.connectIdentifyTitle": "连接此设备",
@@ -2877,12 +2790,12 @@ const zhCN: Record<string, string> = {
   "workspaceSidebar.recoveringAutomaticAttempt": "正在自动恢复连接（{attempt}/{limit}）",
   "workspaceSidebar.reconnectingManual": "正在手动重新连接",
   "workspaceSidebar.notConnected": "未连接",
-  "remote.error.sourceServerInstallRequired": "远程设备尚未安装 ZCode Server，需要先确认安装。",
+  "remote.error.sourceServerInstallRequired": "远程设备尚未安装 yazcode Server，需要先确认安装。",
   "remote.error.sourceServerIdentityChangePending":
     "连接目标的身份已变化，请确认是否作为新设备使用。",
   "remote.error.credentialsRequired": "没有可用的 SSH 密码或私钥凭据，请返回配置后补充。",
   "remote.error.sourceServerUpgradeRequired":
-    "远程设备与当前 ZCode Desktop 版本不兼容，需要先升级。",
+    "远程设备与当前 yazcode Desktop 版本不兼容，需要先升级。",
   "remote.error.sourceServerRunningTasks": "远程设备仍有运行中的任务，请等待结束或确认强制更新。",
   "remote.error.sourceServerDowngradeUnconfirmed":
     "远程设备已更新到更高版本，本次操作没有降级远端。",
@@ -2919,17 +2832,9 @@ const zhCN: Record<string, string> = {
   "remote.error.retryableHint": "你可以稍后重试。",
   "remote.error.connectionClosed": "远程连接已断开",
   "workspaceSidebar.unavailableLocalDirectory":
-<<<<<<< ours
     "工作区目录不存在或无法访问，当前仅可查看历史记录。恢复该目录后重启 yazcode 即可继续使用。",
   "workspaceSidebar.showSidebar": "显示侧边栏",
   "workspaceSidebar.hideSidebar": "隐藏侧边栏",
-||||||| base
-    "工作区目录不存在或无法访问，当前仅可查看历史记录。恢复该目录后重启 ZCode 即可继续使用。",
-  "workspaceSidebar.showSidebar": "显示侧边栏",
-  "workspaceSidebar.hideSidebar": "隐藏侧边栏",
-=======
-    "工作区目录不存在或无法访问，当前仅可查看历史记录。恢复该目录后重启 ZCode 即可继续使用。",
->>>>>>> upstream
   "workspaceSidebar.toggleSidebar": "切换侧边栏",
   "workspaceSidebar.resizeSidebar": "调整侧边栏宽度",
   "workspaceSidebar.showFileTree": "查看文件",
@@ -3055,7 +2960,7 @@ const zhCN: Record<string, string> = {
   "remote.phaseSub.restarting": "正在重启远端服务",
   "remote.phase.channel": "连接设备",
   "remote.phase.identify": "识别设备",
-  "remote.phase.deploy": "安装 ZCode Server",
+  "remote.phase.deploy": "安装 yazcode Server",
   "remote.phase.handshake": "启动并检查兼容性",
   "remote.phase.workspace": "打开项目目录",
   "remote.phaseSub.workspaceReading": "正在读取 {path}",
@@ -3065,7 +2970,7 @@ const zhCN: Record<string, string> = {
   "remote.progress.copyError": "复制错误详情",
   "remote.progress.copied": "已复制",
   "remote.link.local": "本机",
-  "remote.link.localVersion": "ZCode v{version}",
+  "remote.link.localVersion": "yazcode v{version}",
   "remote.link.deviceHint": "连接后显示设备信息",
   "remote.link.devicePending": "远程设备",
   "remote.recognizedDevice": "已连接到设备 {device}",
@@ -3095,7 +3000,7 @@ const zhCN: Record<string, string> = {
   "remote.phaseSub.channelEstablished.docker": "已连接容器",
   "remote.phaseSub.channelEstablished": "已连接到设备",
   "remote.phaseSub.identifyExisting": "已连接设备 {device}",
-  "remote.phaseSub.identifyNew": "新设备 · 尚未安装 ZCode Server",
+  "remote.phaseSub.identifyNew": "新设备 · 尚未安装 yazcode Server",
   "remote.phaseSub.deploySkipped": "远端已是 v{version} · 跳过部署",
   "remote.phaseSub.deployWaitingConfirm": "等待确认安装…",
   "remote.phaseSub.deployUploading": "上传 {file} · {sent} / {total}",
@@ -3116,11 +3021,6 @@ const zhCN: Record<string, string> = {
     "登录后即可使用手机远程控制。手机和电脑需登录同一账号。",
   "webRemoteControl.authRequired.login": "登录",
   "webRemoteControl.title": "移动端远程控制",
-<<<<<<< ours
-  "webRemoteControl.description": "通过聊天机器人控制 yazcode 工作区。",
-||||||| base
-  "webRemoteControl.description": "通过聊天机器人控制 ZCode 工作区。",
-=======
   "webRemoteControl.description": "扫码或在手机上打开链接，即可远程控制当前工作区。",
   "webRemoteControl.statusLabel": "会话状态",
   "webRemoteControl.status.idle": "未开启",
@@ -3142,7 +3042,6 @@ const zhCN: Record<string, string> = {
   "webRemoteControl.mobileQr.description": "用手机相机扫码，在手机上打开这个工作区。",
   "webRemoteControl.statusTag.phone": "手机",
   "webRemoteControl.statusTag.ready": "已就绪",
->>>>>>> upstream
   "webRemoteControl.botChannel.title": "使用 Bot Channel",
   "webRemoteControl.botChannel.description": "连接聊天 Bot，适合更长时间的移动端访问。",
   "webRemoteControl.botChannel.weixin.title": "微信",
@@ -3221,7 +3120,7 @@ const zhCN: Record<string, string> = {
   "remote.kind.server": "Server",
   "remote.kind.wsl": "WSL",
   "remote.kind.docker": "Docker",
-  "remote.kind.server.note": "Server（直连已运行的 ZCode 服务）仅在开发模式下显示。",
+  "remote.kind.server.note": "Server（直连已运行的 yazcode 服务）仅在开发模式下显示。",
   "remote.addAndConnect": "添加并连接",
   "remote.connect": "连接",
   "remote.connecting": "正在连接...",
@@ -3232,15 +3131,15 @@ const zhCN: Record<string, string> = {
   "remote.connectionLog": "连接日志",
   "remote.connectionLogEmpty": "等待连接日志输出...",
   "remote.connectingConfirmTitle": "要中止当前连接吗？",
-  "remote.sourceServerInstallTitle": "需要安装 ZCode Server",
+  "remote.sourceServerInstallTitle": "需要安装 yazcode Server",
   "remote.sourceServerInstallDescription":
-    "ZCode 将上传匹配的发行包，安装到 ~/.yazcode/server 并启动远端服务；现有旧远程文件会保留。",
+    "yazcode 将上传匹配的发行包，安装到 ~/.yazcode/server 并启动远端服务；现有旧远程文件会保留。",
   "remote.sourceServerInstallConfirm": "安装并继续",
   "remote.installTarget": "目标账号",
   "remote.installVersion": "安装版本",
   "remote.installLocation": "安装位置",
   "remote.sourceServerBoundaryTitle": "本地离线，任务照常运行",
-  "remote.sourceServerBoundaryDescription": "关闭 ZCode 或休眠本机，\n远程任务继续运行。",
+  "remote.sourceServerBoundaryDescription": "关闭 yazcode 或休眠本机，\n远程任务继续运行。",
   "remote.sourceServerBoundaryEyebrow": "新版远程连接",
   "remote.sourceServerBoundaryLocalDevice": "本地电脑",
   "remote.sourceServerBoundaryLocalStatus": "已休眠 / 已关闭",
@@ -3261,7 +3160,7 @@ const zhCN: Record<string, string> = {
   "settings.source.retiredReason.reinstalled": "因连接目标身份变化而归档，仅作记录",
   "settings.source.retiredEntryNote": "连接目标身份变化，新身份已确认",
   "settings.source.retiredNameSuffix": "（旧）",
-  "settings.source.reinstallRequired": "远端已卸载 ZCode Server；连接与任务记录仍保留在本机",
+  "settings.source.reinstallRequired": "远端已卸载 yazcode Server；连接与任务记录仍保留在本机",
   "settings.source.reinstallAndConnect": "重新安装并连接",
   "settings.source.copyDeviceId": "复制设备 ID",
   "common.justNow": "刚刚",
@@ -3282,7 +3181,7 @@ const zhCN: Record<string, string> = {
   "settings.source.reinstallRemoteServiceHint": "用本机版本重新安装，保留项目和任务",
   "settings.source.reinstallRemoteServiceTitle": "重新安装远端服务？",
   "settings.source.reinstallRemoteServiceDescription":
-    "将在 {source} 上重新安装 ZCode Server {version}。损坏的程序文件会被替换，项目、任务、设置和登录信息都会保留。",
+    "将在 {source} 上重新安装 yazcode Server {version}。损坏的程序文件会被替换，项目、任务、设置和登录信息都会保留。",
   "settings.source.reinstallRemoteServiceConfirm": "重新安装",
   "settings.source.stopRemoteService": "停止远端服务",
   "settings.source.stopRemoteServiceTitle": "停止远端服务？",
@@ -3291,9 +3190,9 @@ const zhCN: Record<string, string> = {
   "settings.source.remoteServiceRunningTasksUnavailable": "设备未提供任务清单。",
   "settings.source.remoteServiceNoRunningTasks": "此设备当前没有运行中的任务。",
   "settings.source.remoteServiceOtherClientsNotice":
-    "其他电脑上的 ZCode 若连着这台设备，可能会重新启动远端服务。",
+    "其他电脑上的 yazcode 若连着这台设备，可能会重新启动远端服务。",
   "settings.source.stopRemoteServiceStartupReconnectNotice":
-    "「启动时自动重连」已开启，下次打开 ZCode 时会重新启动远端服务。",
+    "「启动时自动重连」已开启，下次打开 yazcode 时会重新启动远端服务。",
   "settings.source.remoteServiceUpdateRequired": "更新远端服务后可用",
   "settings.source.removeOpenProjects": "将断开以下已打开的项目：\n{projects}",
   "settings.source.noOpenProjects": "这台设备没有已打开的项目。",
@@ -3301,7 +3200,7 @@ const zhCN: Record<string, string> = {
   "settings.machine.unknownRemote": "远程设备",
   "settings.source.connectionName": "连接名",
   "settings.source.connectionAddress": "地址",
-  "settings.source.connectionNameHint": "只用于在 ZCode 中区分这条连接。",
+  "settings.source.connectionNameHint": "只用于在 yazcode 中区分这条连接。",
   "settings.source.deviceNameRequired": "设备名不能为空。",
   "settings.source.error.connection-profile-unavailable": "此连接已不可用，请刷新后重试。",
   "settings.source.error.recent-project-unresolved": "无法确定原项目，请从侧栏选择项目。",
@@ -3335,15 +3234,15 @@ const zhCN: Record<string, string> = {
   "settings.source.hideMigrationReport": "收起迁移报告",
   "settings.source.online": "已连接",
   "settings.source.unknownDevice": "远程设备",
-  "settings.source.updateAvailable": "ZCode Server 有可用更新。",
-  "settings.source.updateRequired": "连接前需要更新 ZCode Server。",
-  "settings.source.updateInProgress": "正在更新 ZCode Server…",
-  "settings.source.updateProgress": "ZCode Server 更新进度",
+  "settings.source.updateAvailable": "yazcode Server 有可用更新。",
+  "settings.source.updateRequired": "连接前需要更新 yazcode Server。",
+  "settings.source.updateInProgress": "正在更新 yazcode Server…",
+  "settings.source.updateProgress": "yazcode Server 更新进度",
   "settings.source.updatePhase.preparing": "正在准备更新",
   "settings.source.updatePhase.checking": "正在检查设备和更新资源",
   "settings.source.updatePhase.downloading": "正在下载更新资源",
   "settings.source.updatePhase.uploading": "正在上传更新资源",
-  "settings.source.updatePhase.installing": "正在安装 ZCode Server",
+  "settings.source.updatePhase.installing": "正在安装 yazcode Server",
   "settings.source.updatePhase.reconnecting": "正在启动服务并重新连接",
   "settings.source.updatePhase.completed": "更新完成",
   "settings.source.updateLog": "更新日志（{count}）",
@@ -3405,13 +3304,13 @@ const zhCN: Record<string, string> = {
   "sourceServer.restartCompletedToast": "已重启 {source} 的远端服务并重新连接。",
   "sourceServer.restartFailedToast": "未能重启 {source} 的远端服务，请查看详情。",
   "sourceServer.controllerUpdateAvailableToast":
-    "{source} 需要更新 ZCode\nDesktop {current} → {available}，请更新 ZCode 后重新连接。",
+    "{source} 需要更新 yazcode\nDesktop {current} → {available}，请更新 yazcode 后重新连接。",
   "settings.source.forceUpdate": "强制更新",
   "settings.source.forceUpdateTitle": "强制更新此设备？",
   "settings.source.forceUpdateDescription":
     "强制更新会中断此设备上仍在运行的任务。请确认这些任务可以停止。",
   "settings.source.controllerUpdateRequired":
-    "需要先升级当前 ZCode Desktop，不能从这里更新 Server。",
+    "需要先升级当前 yazcode Desktop，不能从这里更新 Server。",
   "settings.source.neverConnected": "未连接",
   "settings.source.unidentifiedProfiles": "未连接",
   "settings.source.unidentifiedProfilesDescription":
@@ -3470,7 +3369,7 @@ const zhCN: Record<string, string> = {
   "remote.log.dockerTarget": "目标 Docker 容器：{container}",
   "remote.log.requestingSession": "正在请求宿主进程创建远程 session...",
   "remote.log.sessionReady": "远程 session 已创建完成，接下来可以选择目录。",
-  "server.description": "连接已经运行的 ZCode server。",
+  "server.description": "连接已经运行的 yazcode server。",
   "server.url": "Server URL",
   "server.urlPlaceholder": "例如 https://studio.example.com:3030",
   "server.name": "显示名称",
@@ -3675,7 +3574,7 @@ const zhCN: Record<string, string> = {
   "chat.previewCards.video": "视频",
   "chat.previewCards.audio": "音频",
   "chat.previewCards.openExternal": "在浏览器中打开",
-  "chat.message.link.openInZCode": "在 ZCode 中打开",
+  "chat.message.link.openInZCode": "在 yazcode 中打开",
   "chat.previewCards.previewInSidePane": "预览",
   "chat.previewCards.openDefaultApp": "使用默认应用打开",
   "chat.previewCards.openWith": "打开方式",
@@ -4089,7 +3988,7 @@ const zhCN: Record<string, string> = {
   "settings.officialServicesTitle": "Z.AI 服务",
   "settings.officialServices.title": "Z.AI 服务连接",
   "settings.officialServices.description":
-    "这些是 Z.AI（ZCode）的服务，打开后会连接 Z.AI 的服务器。如无必要，请保持关闭。部分服务在启动时加载，修改后需重启应用生效。",
+    "这些是 Z.AI（yazcode）的服务，打开后会连接 Z.AI 的服务器。如无必要，请保持关闭。部分服务在启动时加载，修改后需重启应用生效。",
   "settings.officialServices.account.title": "Z.AI API 配置",
   "settings.officialServices.account.desc": "配置 Z.AI API Key 并使用相关能力。",
   "settings.officialServices.codingPlan.title": "套餐与额度",
@@ -4169,19 +4068,14 @@ const zhCN: Record<string, string> = {
     "启用 Browser Use 插件，让新会话可以通过内置浏览器访问和操作网页。",
   "settings.browser.control.enabledToast": "已开启内置浏览器控制",
   "settings.browser.control.disabledToast": "已关闭内置浏览器控制",
-<<<<<<< ours
-  // 26.5.6 修复项 3：26.5.5 分态说明上线时漏提交三语定义，任何 locale 都渲染出原始 key。
   "settings.browser.control.loadingHint": "浏览器控制状态加载中…",
   "settings.browser.control.unavailableHint":
     "浏览器控制插件未就绪，可稍后重试或重启应用后重进本页",
-||||||| base
-=======
   "settings.browser.open.section": "打开方式",
   "settings.browser.htmlClickOpensBrowser": "单击 HTML 文件时在内置浏览器中打开",
   "settings.browser.htmlClickOpensBrowserDescription":
     "开启后，在文件树中单击本地 .html 文件会在内置浏览器中打开；关闭时打开源码预览。右键菜单的「打开」始终打开源码预览。",
   "settings.browser.htmlClickOpensBrowserSaveError": "保存打开方式失败，请重试",
->>>>>>> upstream
   "settings.browser.security.section": "安全",
   "settings.embeddedBrowserAllowInsecureCertificates": "忽略证书校验",
   "settings.embeddedBrowserAllowInsecureCertificatesDescription":
@@ -4372,11 +4266,7 @@ const zhCN: Record<string, string> = {
   "settings.previewBadge.dark": "深色",
   "settings.modelProviderTitle": "模型设置",
   "settings.mcpTitle": "MCP 服务器",
-<<<<<<< ours
   "settings.mcp.description": "管理 yazcode Agent 使用的 MCP 服务器配置。",
-||||||| base
-  "settings.mcp.description": "管理 ZCode Agent 使用的 MCP 服务器配置。",
-=======
   "settings.mcp.trust.action": "信任",
   "settings.mcp.trust.revoke": "撤销信任",
   "settings.mcp.trust.title": "信任工作区 MCP：{name}",
@@ -4386,8 +4276,6 @@ const zhCN: Record<string, string> = {
   "settings.mcp.trust.pending": "当前声明待信任",
   "settings.mcp.trust.trusted": "当前声明已信任",
   "settings.mcp.trust.failed": "声明已变化或信任服务不可用，请刷新后重试。",
-  "settings.mcp.description": "管理 ZCode Agent 使用的 MCP 服务器配置。",
->>>>>>> upstream
   "settings.mcp.create.open": "新建 MCP 服务器",
   "settings.mcp.import.open": "从外部 Agent 导入 MCP 服务器",
   "settings.mcp.import.action": "导入",
@@ -4452,7 +4340,7 @@ const zhCN: Record<string, string> = {
   "settings.mcp.failureAdvice.config_invalid":
     "请检查 MCP 配置中的命令、参数、地址和环境变量，修正后刷新状态。",
   "settings.mcp.failureAdvice.runtime_unavailable":
-    "请在运行该 MCP 的设备上安装或配置所需运行时，并确认 ZCode 可以找到其启动命令。",
+    "请在运行该 MCP 的设备上安装或配置所需运行时，并确认 yazcode 可以找到其启动命令。",
   "settings.mcp.failureAdvice.process_start_failed":
     "请在运行该 MCP 的设备上检查启动命令、工作目录、脚本路径和执行权限。Python 依赖须按插件的依赖清单（如 requirements.txt）安装到该命令使用的解释器或虚拟环境中；Node MCP 需检查 Node.js 和项目依赖。修复后刷新状态。",
   "settings.mcp.failureAdvice.network_unreachable":
@@ -4466,11 +4354,11 @@ const zhCN: Record<string, string> = {
   "settings.mcp.failureAdvice.unexpected_disconnect":
     "请查看下方错误和服务器日志，检查进程是否退出、依赖是否缺失或连接是否中断，然后刷新状态。",
   "settings.mcp.failureAdvice.oauth_authorization_failed":
-    "请重新打开该 MCP 的授权入口，完成浏览器授权后返回 ZCode 刷新状态。",
+    "请重新打开该 MCP 的授权入口，完成浏览器授权后返回 yazcode 刷新状态。",
   "settings.mcp.failureAdvice.official_origin_untrusted":
     "请核对插件和服务器地址是否来自可信配置。不要关闭安全校验或将登录凭证填入未知地址。",
   "settings.mcp.failureAdvice.not_authenticated":
-    "请先登录 ZCode，再刷新 MCP 状态。若账号仍显示已登录，请重新登录后重试。",
+    "请先登录 yazcode，再刷新 MCP 状态。若账号仍显示已登录，请重新登录后重试。",
   "settings.mcp.failureAdvice.coding_plan_required":
     "请在模型设置中核对当前账号的 Coding Plan 及所选团队或项目，确认权益有效后刷新状态。",
   "settings.mcp.failureAdvice.server_not_found":
@@ -4794,36 +4682,6 @@ const zhCN: Record<string, string> = {
   "settings.modelProvider.codingPlan.systemBusy": "系统繁忙，请稍后再试。",
   "settings.modelProvider.codingPlan.subscriptionBusy": "订阅繁忙",
   "settings.modelProvider.codingPlan.subscriptionBusyButton": "订阅繁忙",
-<<<<<<< ours
-||||||| base
-  "settings.modelProvider.codingPlan.pendingOrder":
-    "当前存在未完成订单，请先完成或取消后再发起新的购买。",
-  "settings.modelProvider.codingPlan.paymentTimeout":
-    "支付仍在处理中，请完成支付后重新检查编程套餐状态。",
-  "settings.modelProvider.codingPlan.zaiOverseasPaymentRequired":
-    "Z.ai 海外套餐需要通过 PayPal 或 Z.ai 官方支付页完成，不能使用支付宝签约流程。",
-  "settings.modelProvider.codingPlan.paypalSetupRequired": "请先完成 PayPal 授权后再继续支付。",
-  "settings.modelProvider.codingPlan.paypalApproveUrlMissing": "PayPal 授权链接为空，请稍后重试。",
-  "settings.modelProvider.codingPlan.paypalUnsupported": "当前账号或地区暂不支持 PayPal 支付。",
-  "settings.modelProvider.codingPlan.paypalCancelled":
-    "PayPal 授权已取消，可重新选择 PayPal 再试。",
-  "settings.modelProvider.codingPlan.paypalSubscribeFailed":
-    "PayPal 订阅创建失败。请确认 PayPal 授权已完成后重试；如果仍失败，可稍后再试或换用银行卡支付。",
-=======
-  "settings.modelProvider.codingPlan.pendingOrder":
-    "当前存在未完成订单，请先完成或取消后再发起新的购买。",
-  "settings.modelProvider.codingPlan.paymentTimeout":
-    "支付仍在处理中，请完成支付后重新检查编程套餐状态。",
-  "settings.modelProvider.codingPlan.zaiOverseasPaymentRequired":
-    "Z.ai 全球套餐需要通过 PayPal 或 Z.ai 官方支付页完成，不能使用支付宝签约流程。",
-  "settings.modelProvider.codingPlan.paypalSetupRequired": "请先完成 PayPal 授权后再继续支付。",
-  "settings.modelProvider.codingPlan.paypalApproveUrlMissing": "PayPal 授权链接为空，请稍后重试。",
-  "settings.modelProvider.codingPlan.paypalUnsupported": "当前账号或地区暂不支持 PayPal 支付。",
-  "settings.modelProvider.codingPlan.paypalCancelled":
-    "PayPal 授权已取消，可重新选择 PayPal 再试。",
-  "settings.modelProvider.codingPlan.paypalSubscribeFailed":
-    "PayPal 订阅创建失败。请确认 PayPal 授权已完成后重试；如果仍失败，可稍后再试或换用银行卡支付。",
->>>>>>> upstream
   "settings.modelProvider.codingPlan.securityVerificationRequired":
     "继续购买前需要先完成安全验证。",
   "settings.modelProvider.codingPlan.securityVerificationCancelled": "已取消安全验证。",
@@ -4834,438 +4692,6 @@ const zhCN: Record<string, string> = {
   "settings.modelProvider.codingPlan.start.freeBadge": "Free",
   "settings.modelProvider.codingPlan.start.freeEquityTitle": "体验计划",
   "settings.modelProvider.codingPlan.start.freeEquityDetails": "连接后即可使用基础编程能力。",
-<<<<<<< ours
-||||||| base
-  "settings.modelProvider.codingPlan.paymentDialog.title": "{product} 连续包月计划",
-  "settings.modelProvider.codingPlan.paymentDialog.close": "关闭支付弹窗",
-  "settings.modelProvider.codingPlan.paymentDialog.originalAmount": "新套餐原价",
-  "settings.modelProvider.codingPlan.paymentDialog.discountActivity": "优惠活动",
-  "settings.modelProvider.codingPlan.paymentDialog.currentPlanCredit": "现有套餐剩余价值",
-  "settings.modelProvider.codingPlan.paymentDialog.payAmount": "实付金额",
-  "settings.modelProvider.codingPlan.paymentDialog.deductions": "抵扣费用",
-  "settings.modelProvider.codingPlan.paymentDialog.alipayScan": "请使用支付宝扫码支付",
-  "settings.modelProvider.codingPlan.paymentDialog.polling": "正在等待支付确认",
-  "settings.modelProvider.codingPlan.paymentDialog.qrAlt": "支付二维码",
-  "settings.modelProvider.codingPlan.paymentDialog.qrLoading": "正在生成二维码",
-  "settings.modelProvider.codingPlan.paymentDialog.qrError": "二维码生成失败，请重试。",
-  "settings.modelProvider.codingPlan.paymentDialog.qrExpired": "二维码已过期",
-  "settings.modelProvider.codingPlan.paymentDialog.refreshQr": "刷新二维码",
-  "settings.modelProvider.codingPlan.paymentDialog.tipAutoRenew": "按「{price}/月」自动续费。",
-  "settings.modelProvider.codingPlan.paymentDialog.tipDeduction":
-    "优先扣赠金，其次余额，最后支付宝扣费。",
-  "settings.modelProvider.codingPlan.paymentDialog.tipPeriodic": "每月自动扣款，取消后停止续费。",
-  "settings.modelProvider.codingPlan.paymentDialog.tipCancel":
-    "您可在续费日前至少 3 天，前往「个人套餐概览页」关闭自动续费。",
-  "settings.modelProvider.codingPlan.paymentDialog.tipCancelPrefix": "续费日前至少 3 天，可前往「",
-  "settings.modelProvider.codingPlan.paymentDialog.planOverviewLink": "个人套餐",
-  "settings.modelProvider.codingPlan.paymentDialog.tipCancelSuffix": "」关闭自动续费。",
-  "settings.modelProvider.codingPlan.paymentDialog.ruleTitle": "账号使用规范",
-  "settings.modelProvider.codingPlan.paymentDialog.ruleDescription":
-    "仅限订阅人在官方许可的产品范围内使用。严禁将账号出借、转让或以任何形式提供给第三方使用，亦不得用于非正当或违反法律法规及平台规则的行为。如发现平台将限制或封禁账号，且不予退款。",
-  "settings.modelProvider.codingPlan.paymentDialog.agreement":
-    "支付即视您同意《服务协议》《订阅及自动续费协议》，虚拟商品一经支付不支持退款",
-  "settings.modelProvider.codingPlan.enterprise.purchaseMethod": "服务方式",
-  "settings.modelProvider.codingPlan.enterprise.purchaseMethodTooltipTitle": "服务方式说明",
-  "settings.modelProvider.codingPlan.enterprise.purchaseMethodTooltipDescription":
-    "1. 按月采购仅支持 1、3、6、12 个月，12 个月享九折。\n2. 连续订阅：在自动续费时，按照赠金>余额>支付宝的顺序进行自动扣款",
-  "settings.modelProvider.codingPlan.enterprise.tier.lite": "基础版",
-  "settings.modelProvider.codingPlan.enterprise.tier.pro": "标准版",
-  "settings.modelProvider.codingPlan.enterprise.tier.max": "高级版",
-  "settings.modelProvider.codingPlan.enterprise.configTitle": "套餐配置",
-  "settings.modelProvider.codingPlan.enterprise.packageType": "套餐类型",
-  "settings.modelProvider.codingPlan.enterprise.packageSeats": "套餐席位",
-  "settings.modelProvider.codingPlan.enterprise.autoRenewAuthorization":
-    "您授权我们为您开通自动续费功能",
-  "settings.modelProvider.codingPlan.enterprise.seatMonthlyPrice": "{price}/席/月",
-  "settings.modelProvider.codingPlan.enterprise.refresh": "刷新",
-  "settings.modelProvider.codingPlan.enterprise.singleSeatPrice": "单席位价格",
-  "settings.modelProvider.codingPlan.enterprise.singleSeatFrom": "按单席位计价",
-  "settings.modelProvider.codingPlan.enterprise.unitPrice": "单席位价格",
-  "settings.modelProvider.codingPlan.enterprise.seats": "席位数",
-  "settings.modelProvider.codingPlan.enterprise.seatInputUnit": "席位",
-  "settings.modelProvider.codingPlan.enterprise.seatsUnit": "席",
-  "settings.modelProvider.codingPlan.enterprise.duration": "采购时长",
-  "settings.modelProvider.codingPlan.enterprise.durationUnit.month": "月",
-  "settings.modelProvider.codingPlan.enterprise.durationUnit.quarter": "季",
-  "settings.modelProvider.codingPlan.enterprise.durationUnit.year": "年",
-  "settings.modelProvider.codingPlan.enterprise.durationInputUnit.month": "个月",
-  "settings.modelProvider.codingPlan.enterprise.durationInputUnit.year": "年",
-  "settings.modelProvider.codingPlan.enterprise.durationDiscountOption": "九折",
-  "settings.modelProvider.codingPlan.enterprise.calculating": "试算中",
-  "settings.modelProvider.codingPlan.enterprise.productsLoadingDescription":
-    "正在从 BigModel 读取团队套餐价格。",
-  "settings.modelProvider.codingPlan.enterprise.productsEmptyDescription":
-    "当前暂无可购买的团队套餐。",
-  "settings.modelProvider.codingPlan.enterprise.productsError": "团队套餐读取失败",
-  "settings.modelProvider.codingPlan.enterprise.choosePurchaseMethod": "服务方式",
-  "settings.modelProvider.codingPlan.enterprise.purchaseMethodDescription":
-    "您授权我们为您开通自动续费功能。先选择服务方式、席位数和一次性采购时长，再确认支付金额。",
-  "settings.modelProvider.codingPlan.enterprise.continuousDescription": "按所选周期自动续费。",
-  "settings.modelProvider.codingPlan.enterprise.oneTimeDescription": "一次性采购指定时长。",
-  "settings.modelProvider.codingPlan.enterprise.unit.monthly": "/席/月",
-  "settings.modelProvider.codingPlan.enterprise.unit.quarterly": "/席/季",
-  "settings.modelProvider.codingPlan.enterprise.unit.yearly": "/席/年",
-  "settings.modelProvider.codingPlan.enterprise.benefitSeats": "按席位开通团队权限",
-  "settings.modelProvider.codingPlan.enterprise.benefitBilling": "集中结算和支付",
-  "settings.modelProvider.codingPlan.enterprise.benefitQuota": "团队 Coding 额度",
-  "settings.modelProvider.codingPlan.enterprise.balanceTitle": "余额抵扣",
-  "settings.modelProvider.codingPlan.enterprise.useGiftBalance": "使用赠金",
-  "settings.modelProvider.codingPlan.enterprise.useCashBalance": "使用余额",
-  "settings.modelProvider.codingPlan.enterprise.currentGiftBalance": "当前账户赠金 {amount}",
-  "settings.modelProvider.codingPlan.enterprise.currentCashBalance": "当前账户余额 {amount}",
-  "settings.modelProvider.codingPlan.enterprise.recharge": "去充值",
-  "settings.modelProvider.codingPlan.enterprise.giftBalance": "赠金余额",
-  "settings.modelProvider.codingPlan.enterprise.cashBalance": "现金余额",
-  "settings.modelProvider.codingPlan.enterprise.balanceAvailable": "可用 {amount}",
-  "settings.modelProvider.codingPlan.enterprise.giftBalanceDeduction": "赠金抵扣",
-  "settings.modelProvider.codingPlan.enterprise.cashBalanceDeduction": "现金余额抵扣",
-  "settings.modelProvider.codingPlan.enterprise.calculateDescription":
-    "订单试算完成后会更新支付金额。",
-  "settings.modelProvider.codingPlan.enterprise.paymentNotesTitle": "支付说明",
-  "settings.modelProvider.codingPlan.enterprise.paymentNotesDescription":
-    "余额和赠金抵扣以后端试算结果为准。连续订阅需保留后端要求的第三方实付金额。",
-  "settings.modelProvider.codingPlan.enterprise.amountDetails": "金额明细",
-  "settings.modelProvider.codingPlan.enterprise.seatQuantity": "席位数量",
-  "settings.modelProvider.codingPlan.enterprise.seatCountValue": "{count} 个",
-  "settings.modelProvider.codingPlan.enterprise.orderOriginalAmount": "订单原价",
-  "settings.modelProvider.codingPlan.enterprise.orderDiscount": "{discount}优惠",
-  "settings.modelProvider.codingPlan.enterprise.teamAgreementPrefix": "同意 ",
-  "settings.modelProvider.codingPlan.enterprise.teamAgreementLink": "团队套餐购买协议",
-  "settings.modelProvider.codingPlan.enterprise.cancel": "取消",
-  "settings.modelProvider.codingPlan.enterprise.confirmPay": "确认并支付",
-  "settings.modelProvider.codingPlan.enterprise.confirmTitle": "购买 {product} 企业套餐",
-  "settings.modelProvider.codingPlan.enterprise.paymentDialog.title": "{product} 企业套餐支付",
-  "settings.modelProvider.codingPlan.enterprise.paymentDialog.tipTotal":
-    "二维码金额为按席位数和采购时长试算后的总价。",
-  "settings.modelProvider.codingPlan.enterprise.paymentDialog.tipDeduction":
-    "余额和赠金抵扣以确认支付页的试算结果为准。",
-  "settings.modelProvider.codingPlan.enterprise.paymentDialog.tipComplete":
-    "支付成功后将自动刷新企业套餐价格和当前 Coding Plan 权益。",
-  "settings.modelProvider.codingPlan.enterprise.pendingOrderTitle": "您有一笔尚未支付的订单",
-  "settings.modelProvider.codingPlan.enterprise.pendingOrderDescription":
-    "是否继续？你可以取消这笔订单后重新选择套餐，或直接继续支付原订单。",
-  "settings.modelProvider.codingPlan.enterprise.pendingOrderCancel": "取消订单",
-  "settings.modelProvider.codingPlan.enterprise.pendingOrderContinue": "继续支付",
-  "settings.modelProvider.codingPlan.enterprise.pendingOrderProductMissing":
-    "未找到待支付订单对应的套餐，请刷新套餐后重试。",
-  "settings.modelProvider.codingPlan.overseasPayment.title": "{product} overseas payment",
-  "settings.modelProvider.codingPlan.overseasPayment.description":
-    "Amount due: {price}. Choose PayPal or continue on the official Z.ai payment page.",
-  "settings.modelProvider.codingPlan.overseasPayment.paypal": "PayPal",
-  "settings.modelProvider.codingPlan.overseasPayment.paypalDescription":
-    "Open PayPal authorization, then return here to continue.",
-  "settings.modelProvider.codingPlan.overseasPayment.paypalAuthorize": "Continue to PayPal",
-  "settings.modelProvider.codingPlan.overseasPayment.paypalContinue":
-    "I authorized PayPal, continue payment",
-  "settings.modelProvider.codingPlan.overseasPayment.selectPaymentMethod": "Payment method",
-  "settings.modelProvider.codingPlan.overseasPayment.cardPayment": "Credit card / debit card",
-  "settings.modelProvider.codingPlan.overseasPayment.savedCards": "Saved cards",
-  "settings.modelProvider.codingPlan.overseasPayment.refreshCards": "Refresh cards",
-  "settings.modelProvider.codingPlan.overseasPayment.deleteCard": "Delete card",
-  "settings.modelProvider.codingPlan.overseasPayment.cardsLoading": "Loading saved cards...",
-  "settings.modelProvider.codingPlan.overseasPayment.noSavedCards": "No saved cards yet.",
-  "settings.modelProvider.codingPlan.overseasPayment.addCard": "Add card",
-  "settings.modelProvider.codingPlan.overseasPayment.changeCard": "Change card",
-  "settings.modelProvider.codingPlan.overseasPayment.cardExpires": "Expires {month}/{year}",
-  "settings.modelProvider.codingPlan.overseasPayment.cardInformation": "Card information",
-  "settings.modelProvider.codingPlan.overseasPayment.nameOnCard": "Name on card",
-  "settings.modelProvider.codingPlan.overseasPayment.billingAddress": "Billing address",
-  "settings.modelProvider.codingPlan.overseasPayment.country": "Country",
-  "settings.modelProvider.codingPlan.overseasPayment.countryRequired":
-    "Select a billing country or region.",
-  "settings.modelProvider.codingPlan.overseasPayment.addressLine1": "Address line 1",
-  "settings.modelProvider.codingPlan.overseasPayment.city": "City",
-  "settings.modelProvider.codingPlan.overseasPayment.postalCode": "Postal code",
-  "settings.modelProvider.codingPlan.overseasPayment.payWithCard": "Pay with card",
-  "settings.modelProvider.codingPlan.overseasPayment.saveCard": "Save card",
-  "settings.modelProvider.codingPlan.overseasPayment.confirm": "Confirm",
-  "settings.modelProvider.codingPlan.overseasPayment.amount.originalAmount": "Original price",
-  "settings.modelProvider.codingPlan.overseasPayment.amount.discountActivity": "Discount",
-  "settings.modelProvider.codingPlan.overseasPayment.amount.currentPlanCredit":
-    "Current plan credit",
-  "settings.modelProvider.codingPlan.overseasPayment.amount.payAmount": "Amount due",
-  "settings.modelProvider.codingPlan.overseasPayment.amount.deductions": "Deductions",
-  "settings.modelProvider.codingPlan.overseasPayment.addCardBeforeConfirm":
-    "Add a card before confirming.",
-  "settings.modelProvider.codingPlan.overseasPayment.stripeNotReady":
-    "Stripe is still loading. Try again in a moment.",
-  "settings.modelProvider.codingPlan.overseasPayment.cardElementMissing":
-    "Card input is not ready. Refresh and try again.",
-  "settings.modelProvider.codingPlan.overseasPayment.stripe3dsFailed":
-    "Stripe 3DS verification failed.",
-  "settings.modelProvider.codingPlan.overseasPayment.stripePaymentMethodFailed":
-    "Stripe payment method failed.",
-  "settings.modelProvider.codingPlan.overseasPayment.stripePublishableKeyMissing":
-    "Stripe card entry is not configured in this build.",
-  "settings.modelProvider.codingPlan.overseasPayment.close": "Maybe later",
-  "settings.modelProvider.codingPlan.overseasPayment.renewalPolicyTitle": "Renewal Policy",
-  "settings.modelProvider.codingPlan.overseasPayment.accountPolicyTitle": "Account Usage Policy",
-  "settings.modelProvider.codingPlan.overseasPayment.period.month": "month",
-  "settings.modelProvider.codingPlan.overseasPayment.period.quarter": "quarter",
-  "settings.modelProvider.codingPlan.overseasPayment.period.year": "year",
-  "settings.modelProvider.codingPlan.overseasPayment.recurringPeriod.month": "Monthly",
-  "settings.modelProvider.codingPlan.overseasPayment.recurringPeriod.quarter": "Quarterly",
-  "settings.modelProvider.codingPlan.overseasPayment.recurringPeriod.year": "Yearly",
-  "settings.modelProvider.codingPlan.overseasPayment.renewalCharge":
-    "{price} will be charged automatically per {period}.",
-  "settings.modelProvider.codingPlan.overseasPayment.renewalChargeFallback":
-    "Future renewals will follow your selected subscription cycle. The actual renewal amount is subject to your renewal invoice.",
-  "settings.modelProvider.codingPlan.overseasPayment.renewalDeduction":
-    "Payments will be deducted first from bonus credits, then from your account balance, and finally via credit card.",
-  "settings.modelProvider.codingPlan.overseasPayment.renewalMinimum":
-    "Please note that a small minimum applies when charging your credit card. If the remaining amount is less, we will round up the deduction to meet this minimum.",
-  "settings.modelProvider.codingPlan.overseasPayment.renewalRecurring":
-    "{period} charges will continue on a recurring basis until you cancel in accordance with our Terms of Service.",
-  "settings.modelProvider.codingPlan.overseasPayment.renewalCancelPrefix":
-    "You may disable auto-renewal at least 1 day before the renewal date in your ",
-  "settings.modelProvider.codingPlan.overseasPayment.subscriptionSettingLink":
-    "subscription setting",
-  "settings.modelProvider.codingPlan.overseasPayment.renewalCancelSuffix": ".",
-  "settings.modelProvider.codingPlan.overseasPayment.accountPolicyPrefix":
-    "The GLM Coding Plan is strictly limited to use by the subscriber within ",
-  "settings.modelProvider.codingPlan.overseasPayment.supportedProductsLink":
-    "officially supported products",
-  "settings.modelProvider.codingPlan.overseasPayment.accountPolicyAfterSupportedProducts":
-    ". Any sharing, resale, transfer, or third-party access is strictly prohibited. Any improper, unauthorized, or policy-violating use may result in immediate account restriction or suspension with no refunds. Please comply with our ",
-  "settings.modelProvider.codingPlan.overseasPayment.termsLink": "Terms",
-  "settings.modelProvider.codingPlan.overseasPayment.accountPolicyBetween": " and ",
-  "settings.modelProvider.codingPlan.overseasPayment.policyLink": "Policy",
-  "settings.modelProvider.codingPlan.overseasPayment.accountPolicySuffix": ".",
-  "settings.modelProvider.codingPlan.overseasPayment.authorizationPrefix":
-    "You agree that Z.ai will charge your card the above amount now and on a recurring basis according to your subscription plan until you cancel in accordance with our ",
-  "settings.modelProvider.codingPlan.overseasPayment.authorizationTermsLink": "terms",
-  "settings.modelProvider.codingPlan.overseasPayment.authorizationSuffix": ".",
-  "settings.modelProvider.codingPlan.paymentDialog.agreementPrefix": "同意",
-  "settings.modelProvider.codingPlan.paymentDialog.serviceAgreementLink": "《服务协议》",
-  "settings.modelProvider.codingPlan.paymentDialog.agreementBetween": "、",
-  "settings.modelProvider.codingPlan.paymentDialog.subscriptionAgreementLink":
-    "《订阅及自动续费协议》",
-  "settings.modelProvider.codingPlan.paymentDialog.agreementSuffix": "，虚拟商品一经支付不支持退款",
-  "settings.modelProvider.codingPlan.product.soldOut": "已售罄",
-  "settings.modelProvider.codingPlan.product.forbidden": "当前账号不可购买",
-  "settings.modelProvider.codingPlan.product.unavailable": "不可购买",
-  "settings.modelProvider.codingPlan.product.subscribeNow": "立即订阅",
-  "settings.modelProvider.codingPlan.product.unavailableTooltipPrefix": "当前套餐不可购买，",
-  "settings.modelProvider.codingPlan.product.unavailableTooltipLink": "查看详情",
-  "settings.modelProvider.codingPlan.product.included": "已有权益",
-  "settings.modelProvider.codingPlan.product.firstPromo": "首购优惠",
-  "settings.modelProvider.codingPlan.product.delay": "{time} 生效",
-=======
-  "settings.modelProvider.codingPlan.paymentDialog.title": "{product} 连续包月计划",
-  "settings.modelProvider.codingPlan.paymentDialog.close": "关闭支付弹窗",
-  "settings.modelProvider.codingPlan.paymentDialog.originalAmount": "新套餐原价",
-  "settings.modelProvider.codingPlan.paymentDialog.discountActivity": "优惠活动",
-  "settings.modelProvider.codingPlan.paymentDialog.currentPlanCredit": "现有套餐剩余价值",
-  "settings.modelProvider.codingPlan.paymentDialog.payAmount": "实付金额",
-  "settings.modelProvider.codingPlan.paymentDialog.deductions": "抵扣费用",
-  "settings.modelProvider.codingPlan.paymentDialog.alipayScan": "请使用支付宝扫码支付",
-  "settings.modelProvider.codingPlan.paymentDialog.polling": "正在等待支付确认",
-  "settings.modelProvider.codingPlan.paymentDialog.qrAlt": "支付二维码",
-  "settings.modelProvider.codingPlan.paymentDialog.qrLoading": "正在生成二维码",
-  "settings.modelProvider.codingPlan.paymentDialog.qrError": "二维码生成失败，请重试。",
-  "settings.modelProvider.codingPlan.paymentDialog.qrExpired": "二维码已过期",
-  "settings.modelProvider.codingPlan.paymentDialog.refreshQr": "刷新二维码",
-  "settings.modelProvider.codingPlan.paymentDialog.tipAutoRenew": "按「{price}/月」自动续费。",
-  "settings.modelProvider.codingPlan.paymentDialog.tipDeduction":
-    "优先扣赠金，其次余额，最后支付宝扣费。",
-  "settings.modelProvider.codingPlan.paymentDialog.tipPeriodic": "每月自动扣款，取消后停止续费。",
-  "settings.modelProvider.codingPlan.paymentDialog.tipCancel":
-    "您可在续费日前至少 3 天，前往「个人套餐概览页」关闭自动续费。",
-  "settings.modelProvider.codingPlan.paymentDialog.tipCancelPrefix": "续费日前至少 3 天，可前往「",
-  "settings.modelProvider.codingPlan.paymentDialog.planOverviewLink": "个人套餐",
-  "settings.modelProvider.codingPlan.paymentDialog.tipCancelSuffix": "」关闭自动续费。",
-  "settings.modelProvider.codingPlan.paymentDialog.ruleTitle": "账号使用规范",
-  "settings.modelProvider.codingPlan.paymentDialog.ruleDescription":
-    "仅限订阅人在官方许可的产品范围内使用。严禁将账号出借、转让或以任何形式提供给第三方使用，亦不得用于非正当或违反法律法规及平台规则的行为。如发现平台将限制或封禁账号，且不予退款。",
-  "settings.modelProvider.codingPlan.paymentDialog.agreement":
-    "支付即视您同意《服务协议》《订阅及自动续费协议》，虚拟商品一经支付不支持退款",
-  "settings.modelProvider.codingPlan.enterprise.purchaseMethod": "服务方式",
-  "settings.modelProvider.codingPlan.enterprise.purchaseMethodTooltipTitle": "服务方式说明",
-  "settings.modelProvider.codingPlan.enterprise.purchaseMethodTooltipDescription":
-    "1. 按月采购仅支持 1、3、6、12 个月，12 个月享九折。\n2. 连续订阅：在自动续费时，按照赠金>余额>支付宝的顺序进行自动扣款",
-  "settings.modelProvider.codingPlan.enterprise.tier.lite": "基础版",
-  "settings.modelProvider.codingPlan.enterprise.tier.pro": "标准版",
-  "settings.modelProvider.codingPlan.enterprise.tier.max": "高级版",
-  "settings.modelProvider.codingPlan.enterprise.configTitle": "套餐配置",
-  "settings.modelProvider.codingPlan.enterprise.packageType": "套餐类型",
-  "settings.modelProvider.codingPlan.enterprise.packageSeats": "套餐席位",
-  "settings.modelProvider.codingPlan.enterprise.autoRenewAuthorization":
-    "您授权我们为您开通自动续费功能",
-  "settings.modelProvider.codingPlan.enterprise.seatMonthlyPrice": "{price}/席/月",
-  "settings.modelProvider.codingPlan.enterprise.refresh": "刷新",
-  "settings.modelProvider.codingPlan.enterprise.singleSeatPrice": "单席位价格",
-  "settings.modelProvider.codingPlan.enterprise.singleSeatFrom": "按单席位计价",
-  "settings.modelProvider.codingPlan.enterprise.unitPrice": "单席位价格",
-  "settings.modelProvider.codingPlan.enterprise.seats": "席位数",
-  "settings.modelProvider.codingPlan.enterprise.seatInputUnit": "席位",
-  "settings.modelProvider.codingPlan.enterprise.seatsUnit": "席",
-  "settings.modelProvider.codingPlan.enterprise.duration": "采购时长",
-  "settings.modelProvider.codingPlan.enterprise.durationUnit.month": "月",
-  "settings.modelProvider.codingPlan.enterprise.durationUnit.quarter": "季",
-  "settings.modelProvider.codingPlan.enterprise.durationUnit.year": "年",
-  "settings.modelProvider.codingPlan.enterprise.durationInputUnit.month": "个月",
-  "settings.modelProvider.codingPlan.enterprise.durationInputUnit.year": "年",
-  "settings.modelProvider.codingPlan.enterprise.durationDiscountOption": "九折",
-  "settings.modelProvider.codingPlan.enterprise.calculating": "试算中",
-  "settings.modelProvider.codingPlan.enterprise.productsLoadingDescription":
-    "正在从 BigModel 读取团队套餐价格。",
-  "settings.modelProvider.codingPlan.enterprise.productsEmptyDescription":
-    "当前暂无可购买的团队套餐。",
-  "settings.modelProvider.codingPlan.enterprise.productsError": "团队套餐读取失败",
-  "settings.modelProvider.codingPlan.enterprise.choosePurchaseMethod": "服务方式",
-  "settings.modelProvider.codingPlan.enterprise.purchaseMethodDescription":
-    "您授权我们为您开通自动续费功能。先选择服务方式、席位数和一次性采购时长，再确认支付金额。",
-  "settings.modelProvider.codingPlan.enterprise.continuousDescription": "按所选周期自动续费。",
-  "settings.modelProvider.codingPlan.enterprise.oneTimeDescription": "一次性采购指定时长。",
-  "settings.modelProvider.codingPlan.enterprise.unit.monthly": "/席/月",
-  "settings.modelProvider.codingPlan.enterprise.unit.quarterly": "/席/季",
-  "settings.modelProvider.codingPlan.enterprise.unit.yearly": "/席/年",
-  "settings.modelProvider.codingPlan.enterprise.benefitSeats": "按席位开通团队权限",
-  "settings.modelProvider.codingPlan.enterprise.benefitBilling": "集中结算和支付",
-  "settings.modelProvider.codingPlan.enterprise.benefitQuota": "团队 Coding 额度",
-  "settings.modelProvider.codingPlan.enterprise.balanceTitle": "余额抵扣",
-  "settings.modelProvider.codingPlan.enterprise.useGiftBalance": "使用赠金",
-  "settings.modelProvider.codingPlan.enterprise.useCashBalance": "使用余额",
-  "settings.modelProvider.codingPlan.enterprise.currentGiftBalance": "当前账户赠金 {amount}",
-  "settings.modelProvider.codingPlan.enterprise.currentCashBalance": "当前账户余额 {amount}",
-  "settings.modelProvider.codingPlan.enterprise.recharge": "去充值",
-  "settings.modelProvider.codingPlan.enterprise.giftBalance": "赠金余额",
-  "settings.modelProvider.codingPlan.enterprise.cashBalance": "现金余额",
-  "settings.modelProvider.codingPlan.enterprise.balanceAvailable": "可用 {amount}",
-  "settings.modelProvider.codingPlan.enterprise.giftBalanceDeduction": "赠金抵扣",
-  "settings.modelProvider.codingPlan.enterprise.cashBalanceDeduction": "现金余额抵扣",
-  "settings.modelProvider.codingPlan.enterprise.calculateDescription":
-    "订单试算完成后会更新支付金额。",
-  "settings.modelProvider.codingPlan.enterprise.paymentNotesTitle": "支付说明",
-  "settings.modelProvider.codingPlan.enterprise.paymentNotesDescription":
-    "余额和赠金抵扣以后端试算结果为准。连续订阅需保留后端要求的第三方实付金额。",
-  "settings.modelProvider.codingPlan.enterprise.amountDetails": "金额明细",
-  "settings.modelProvider.codingPlan.enterprise.seatQuantity": "席位数量",
-  "settings.modelProvider.codingPlan.enterprise.seatCountValue": "{count} 个",
-  "settings.modelProvider.codingPlan.enterprise.orderOriginalAmount": "订单原价",
-  "settings.modelProvider.codingPlan.enterprise.orderDiscount": "{discount}优惠",
-  "settings.modelProvider.codingPlan.enterprise.teamAgreementPrefix": "同意 ",
-  "settings.modelProvider.codingPlan.enterprise.teamAgreementLink": "团队套餐购买协议",
-  "settings.modelProvider.codingPlan.enterprise.cancel": "取消",
-  "settings.modelProvider.codingPlan.enterprise.confirmPay": "确认并支付",
-  "settings.modelProvider.codingPlan.enterprise.confirmTitle": "购买 {product} 企业套餐",
-  "settings.modelProvider.codingPlan.enterprise.paymentDialog.title": "{product} 企业套餐支付",
-  "settings.modelProvider.codingPlan.enterprise.paymentDialog.tipTotal":
-    "二维码金额为按席位数和采购时长试算后的总价。",
-  "settings.modelProvider.codingPlan.enterprise.paymentDialog.tipDeduction":
-    "余额和赠金抵扣以确认支付页的试算结果为准。",
-  "settings.modelProvider.codingPlan.enterprise.paymentDialog.tipComplete":
-    "支付成功后将自动刷新企业套餐价格和当前 Coding Plan 权益。",
-  "settings.modelProvider.codingPlan.enterprise.pendingOrderTitle": "您有一笔尚未支付的订单",
-  "settings.modelProvider.codingPlan.enterprise.pendingOrderDescription":
-    "是否继续？你可以取消这笔订单后重新选择套餐，或直接继续支付原订单。",
-  "settings.modelProvider.codingPlan.enterprise.pendingOrderCancel": "取消订单",
-  "settings.modelProvider.codingPlan.enterprise.pendingOrderContinue": "继续支付",
-  "settings.modelProvider.codingPlan.enterprise.pendingOrderProductMissing":
-    "未找到待支付订单对应的套餐，请刷新套餐后重试。",
-  "settings.modelProvider.codingPlan.overseasPayment.title": "{product} 全球套餐支付",
-  "settings.modelProvider.codingPlan.overseasPayment.description":
-    "应付金额：{price}。可选择 PayPal，或前往 Z.ai 官方支付页继续支付。",
-  "settings.modelProvider.codingPlan.overseasPayment.paypal": "PayPal",
-  "settings.modelProvider.codingPlan.overseasPayment.paypalDescription":
-    "Open PayPal authorization, then return here to continue.",
-  "settings.modelProvider.codingPlan.overseasPayment.paypalAuthorize": "Continue to PayPal",
-  "settings.modelProvider.codingPlan.overseasPayment.paypalContinue":
-    "I authorized PayPal, continue payment",
-  "settings.modelProvider.codingPlan.overseasPayment.selectPaymentMethod": "Payment method",
-  "settings.modelProvider.codingPlan.overseasPayment.cardPayment": "Credit card / debit card",
-  "settings.modelProvider.codingPlan.overseasPayment.savedCards": "Saved cards",
-  "settings.modelProvider.codingPlan.overseasPayment.refreshCards": "Refresh cards",
-  "settings.modelProvider.codingPlan.overseasPayment.deleteCard": "Delete card",
-  "settings.modelProvider.codingPlan.overseasPayment.cardsLoading": "Loading saved cards...",
-  "settings.modelProvider.codingPlan.overseasPayment.noSavedCards": "No saved cards yet.",
-  "settings.modelProvider.codingPlan.overseasPayment.addCard": "Add card",
-  "settings.modelProvider.codingPlan.overseasPayment.changeCard": "Change card",
-  "settings.modelProvider.codingPlan.overseasPayment.cardExpires": "Expires {month}/{year}",
-  "settings.modelProvider.codingPlan.overseasPayment.cardInformation": "Card information",
-  "settings.modelProvider.codingPlan.overseasPayment.nameOnCard": "Name on card",
-  "settings.modelProvider.codingPlan.overseasPayment.billingAddress": "Billing address",
-  "settings.modelProvider.codingPlan.overseasPayment.country": "Country",
-  "settings.modelProvider.codingPlan.overseasPayment.countryRequired":
-    "Select a billing country or region.",
-  "settings.modelProvider.codingPlan.overseasPayment.addressLine1": "Address line 1",
-  "settings.modelProvider.codingPlan.overseasPayment.city": "City",
-  "settings.modelProvider.codingPlan.overseasPayment.postalCode": "Postal code",
-  "settings.modelProvider.codingPlan.overseasPayment.payWithCard": "Pay with card",
-  "settings.modelProvider.codingPlan.overseasPayment.saveCard": "Save card",
-  "settings.modelProvider.codingPlan.overseasPayment.confirm": "Confirm",
-  "settings.modelProvider.codingPlan.overseasPayment.amount.originalAmount": "Original price",
-  "settings.modelProvider.codingPlan.overseasPayment.amount.discountActivity": "Discount",
-  "settings.modelProvider.codingPlan.overseasPayment.amount.currentPlanCredit":
-    "Current plan credit",
-  "settings.modelProvider.codingPlan.overseasPayment.amount.payAmount": "Amount due",
-  "settings.modelProvider.codingPlan.overseasPayment.amount.deductions": "Deductions",
-  "settings.modelProvider.codingPlan.overseasPayment.addCardBeforeConfirm":
-    "Add a card before confirming.",
-  "settings.modelProvider.codingPlan.overseasPayment.stripeNotReady":
-    "Stripe is still loading. Try again in a moment.",
-  "settings.modelProvider.codingPlan.overseasPayment.cardElementMissing":
-    "Card input is not ready. Refresh and try again.",
-  "settings.modelProvider.codingPlan.overseasPayment.stripe3dsFailed":
-    "Stripe 3DS verification failed.",
-  "settings.modelProvider.codingPlan.overseasPayment.stripePaymentMethodFailed":
-    "Stripe payment method failed.",
-  "settings.modelProvider.codingPlan.overseasPayment.stripePublishableKeyMissing":
-    "Stripe card entry is not configured in this build.",
-  "settings.modelProvider.codingPlan.overseasPayment.close": "Maybe later",
-  "settings.modelProvider.codingPlan.overseasPayment.renewalPolicyTitle": "Renewal Policy",
-  "settings.modelProvider.codingPlan.overseasPayment.accountPolicyTitle": "Account Usage Policy",
-  "settings.modelProvider.codingPlan.overseasPayment.period.month": "month",
-  "settings.modelProvider.codingPlan.overseasPayment.period.quarter": "quarter",
-  "settings.modelProvider.codingPlan.overseasPayment.period.year": "year",
-  "settings.modelProvider.codingPlan.overseasPayment.recurringPeriod.month": "Monthly",
-  "settings.modelProvider.codingPlan.overseasPayment.recurringPeriod.quarter": "Quarterly",
-  "settings.modelProvider.codingPlan.overseasPayment.recurringPeriod.year": "Yearly",
-  "settings.modelProvider.codingPlan.overseasPayment.renewalCharge":
-    "{price} will be charged automatically per {period}.",
-  "settings.modelProvider.codingPlan.overseasPayment.renewalChargeFallback":
-    "Future renewals will follow your selected subscription cycle. The actual renewal amount is subject to your renewal invoice.",
-  "settings.modelProvider.codingPlan.overseasPayment.renewalDeduction":
-    "Payments will be deducted first from bonus credits, then from your account balance, and finally via credit card.",
-  "settings.modelProvider.codingPlan.overseasPayment.renewalMinimum":
-    "Please note that a small minimum applies when charging your credit card. If the remaining amount is less, we will round up the deduction to meet this minimum.",
-  "settings.modelProvider.codingPlan.overseasPayment.renewalRecurring":
-    "{period} charges will continue on a recurring basis until you cancel in accordance with our Terms of Service.",
-  "settings.modelProvider.codingPlan.overseasPayment.renewalCancelPrefix":
-    "You may disable auto-renewal at least 1 day before the renewal date in your ",
-  "settings.modelProvider.codingPlan.overseasPayment.subscriptionSettingLink":
-    "subscription setting",
-  "settings.modelProvider.codingPlan.overseasPayment.renewalCancelSuffix": ".",
-  "settings.modelProvider.codingPlan.overseasPayment.accountPolicyPrefix":
-    "The GLM Coding Plan is strictly limited to use by the subscriber within ",
-  "settings.modelProvider.codingPlan.overseasPayment.supportedProductsLink":
-    "officially supported products",
-  "settings.modelProvider.codingPlan.overseasPayment.accountPolicyAfterSupportedProducts":
-    ". Any sharing, resale, transfer, or third-party access is strictly prohibited. Any improper, unauthorized, or policy-violating use may result in immediate account restriction or suspension with no refunds. Please comply with our ",
-  "settings.modelProvider.codingPlan.overseasPayment.termsLink": "Terms",
-  "settings.modelProvider.codingPlan.overseasPayment.accountPolicyBetween": " and ",
-  "settings.modelProvider.codingPlan.overseasPayment.policyLink": "Policy",
-  "settings.modelProvider.codingPlan.overseasPayment.accountPolicySuffix": ".",
-  "settings.modelProvider.codingPlan.overseasPayment.authorizationPrefix":
-    "You agree that Z.ai will charge your card the above amount now and on a recurring basis according to your subscription plan until you cancel in accordance with our ",
-  "settings.modelProvider.codingPlan.overseasPayment.authorizationTermsLink": "terms",
-  "settings.modelProvider.codingPlan.overseasPayment.authorizationSuffix": ".",
-  "settings.modelProvider.codingPlan.paymentDialog.agreementPrefix": "同意",
-  "settings.modelProvider.codingPlan.paymentDialog.serviceAgreementLink": "《服务协议》",
-  "settings.modelProvider.codingPlan.paymentDialog.agreementBetween": "、",
-  "settings.modelProvider.codingPlan.paymentDialog.subscriptionAgreementLink":
-    "《订阅及自动续费协议》",
-  "settings.modelProvider.codingPlan.paymentDialog.agreementSuffix": "，虚拟商品一经支付不支持退款",
-  "settings.modelProvider.codingPlan.product.soldOut": "已售罄",
-  "settings.modelProvider.codingPlan.product.forbidden": "当前账号不可购买",
-  "settings.modelProvider.codingPlan.product.unavailable": "不可购买",
-  "settings.modelProvider.codingPlan.product.subscribeNow": "立即订阅",
-  "settings.modelProvider.codingPlan.product.unavailableTooltipPrefix": "当前套餐不可购买，",
-  "settings.modelProvider.codingPlan.product.unavailableTooltipLink": "查看详情",
-  "settings.modelProvider.codingPlan.product.included": "已有权益",
-  "settings.modelProvider.codingPlan.product.firstPromo": "首购优惠",
-  "settings.modelProvider.codingPlan.product.delay": "{time} 生效",
->>>>>>> upstream
   "settings.modelProvider.codingPlan.zai.plan.lite.name": "Lite",
   "settings.modelProvider.codingPlan.zai.plan.lite.summary": "基础用量额度",
   "settings.modelProvider.codingPlan.zai.plan.pro.name": "Pro",
@@ -5702,7 +5128,7 @@ const zhCN: Record<string, string> = {
   "settings.skills.removeFailed": "移除技能失败。",
   "settings.skills.delete.title": "删除技能",
   "settings.skills.delete.description": "确定删除「{name}」？将从磁盘移除该技能目录，且无法撤销。",
-  "settings.skills.agent.glm": "ZCode Agent",
+  "settings.skills.agent.glm": "yazcode Agent",
   "settings.skills.agent.unknown": "未知来源",
   "settings.skills.create.open": "新建技能",
   "settings.skills.create.taskCreateFailed":
@@ -5819,11 +5245,11 @@ const zhCN: Record<string, string> = {
   "settings.plugins.store.showLess": "收起",
   "settings.plugins.store.install": "安装",
   // 带扩展的插件（docs/plugins/plugin-publishing.md §4.3–4.4）。档位名与完全访问原文复用 extensions.grants.*。
-  "settings.plugins.store.extension.requiresUpdate": "需要更新 ZCode",
+  "settings.plugins.store.extension.requiresUpdate": "需要更新 yazcode",
   "settings.plugins.store.extension.incompatibleHint":
-    "这个插件需要更新版本的 ZCode。更新 ZCode 后再安装。",
+    "这个插件需要更新版本的 yazcode。更新 yazcode 后再安装。",
   "settings.plugins.store.extension.title": "含常驻代码",
-  "settings.plugins.store.extension.description": "启用后，插件的扩展代码在 ZCode 里常驻运行。",
+  "settings.plugins.store.extension.description": "启用后，插件的扩展代码在 yazcode 里常驻运行。",
   "settings.plugins.store.extension.grantsTitle": "申请的权限",
   "settings.plugins.store.extension.noGrants": "不申请权限",
   "settings.plugins.store.extension.consentNote":
@@ -6181,7 +5607,7 @@ const zhCN: Record<string, string> = {
   "settings.hooks.customJson": "自定义字段 JSON",
   "settings.hooks.customJsonObjectError": "自定义字段必须是 JSON object。",
   "settings.hooks.customJsonParseError": "自定义字段 JSON 解析失败。",
-  "settings.plugins.zcodeOnly": "仅支持 ZCode Agent",
+  "settings.plugins.zcodeOnly": "仅支持 yazcode Agent",
   "settingsSync.dialog.title": "导入设置",
   "settingsSync.dialog.description": "仅导入缺失项；已存在配置会自动跳过。",
   "settingsSync.action.skip": "暂不导入",
@@ -6242,29 +5668,14 @@ const zhCN: Record<string, string> = {
   "settingsSync.discovery.categoryCount": "发现分类：{count}",
   "settingsSync.discovery.error": "检测失败：{error}",
   "settingsSync.discovery.continue": "继续选择",
-<<<<<<< ours
   "onboarding.dialog.title": "欢迎使用 yazcode",
   "onboarding.dialog.description": "选择如何开始第一次会话。",
-||||||| base
-  "onboarding.dialog.title": "欢迎使用 ZCode",
-  "onboarding.dialog.description": "选择如何开始第一次会话。",
-=======
->>>>>>> upstream
   "onboarding.wizard.label": "迁移向导",
-<<<<<<< ours
   "onboarding.welcome.eyebrow": "首次启动设置",
   "onboarding.welcome.title": "欢迎使用 yazcode",
   "onboarding.welcome.start": "开始使用 yazcode",
   "onboarding.welcome.migrate": "数据迁移向导",
   "onboarding.welcome.helper": "可立即导入旧工具设置，或先跳过，稍后在设置中继续迁移。",
-||||||| base
-  "onboarding.welcome.eyebrow": "首次启动设置",
-  "onboarding.welcome.title": "欢迎使用 ZCode",
-  "onboarding.welcome.start": "开始使用 ZCode",
-  "onboarding.welcome.migrate": "数据迁移向导",
-  "onboarding.welcome.helper": "可立即导入旧工具设置，或先跳过，稍后在设置中继续迁移。",
-=======
->>>>>>> upstream
   "onboarding.step.session": "会话",
   "onboarding.step.skillsImport": "Skills",
   "onboarding.step.mcpImport": "MCP 服务器",
@@ -6278,14 +5689,8 @@ const zhCN: Record<string, string> = {
   "onboarding.stepDescription.mcpImport": "从外部 Agent 配置中选择要合并的 MCP 服务器。",
   "onboarding.stepDescription.pluginsImport": "在最终迁移前，从外部 Agent 选择要导入的插件。",
   "onboarding.stepDescription.commandsImport": "在最终迁移前，从外部 Agent 选择要导入的命令。",
-<<<<<<< ours
   "onboarding.stepDescription.migration": "开始迁移并等待 yazcode 完成导入。",
-||||||| base
-  "onboarding.stepDescription.migration": "开始迁移并等待 ZCode 完成导入。",
-=======
   "onboarding.stepDescription.agentSettings": "选择要导入的各 Agent 模型供应商。",
-  "onboarding.stepDescription.migration": "开始迁移并等待 ZCode 完成导入。",
->>>>>>> upstream
   "onboarding.sessions.empty": "暂无可迁移工作区。请先扫描本地历史，再勾选要迁移的工作区。",
   "onboarding.sessions.count": "{count} 个会话",
   "onboarding.sessions.unlimited": "不限制",
@@ -6679,12 +6084,7 @@ const zhCN: Record<string, string> = {
   "chat.toolbar.computerUse.label": "电脑操作",
   "chat.toolbar.computerUse.tooltip.idle": "电脑操作空闲——首次使用时自动启动",
   "chat.toolbar.computerUse.tooltip.starting": "正在启用电脑操作插件…",
-<<<<<<< ours
   "chat.toolbar.computerUse.tooltip.ready": "电脑操作已就绪 · 直接描述你想让 yazcode 做的事",
-=======
-  "chat.toolbar.computerUse.tooltip.ready":
-    "电脑操作已就绪 · 直接描述你想让 ZCodium 做的事",
->>>>>>> before
   "chat.toolbar.computerUse.tooltip.permissionRequired": "缺少 macOS 权限，点击完成授权",
   "chat.toolbar.computerUse.tooltip.error":
     "电脑操作启用失败 · 重启 yazcode 应用后重试，或让 yazcode 排查日志",
@@ -7175,12 +6575,7 @@ const zhCN: Record<string, string> = {
   "workflows.hub.detail.meta.saveFailed": "保存失败：{reason}",
   "workflows.hub.detail.meta.descriptionRequired": "说明不能为空",
   "workflows.hub.detail.script": "脚本",
-<<<<<<< current
   "workflows.hub.detail.script.note": "脚本只读。要改脚本，在对话里让 yazcode 修订后另存一版。",
-=======
-  "workflows.hub.detail.script.note":
-    "脚本只读。要改脚本，在对话里让 ZCodium 修订后另存一版。",
->>>>>>> before
   "workflows.hub.detail.script.copy": "复制脚本",
   "workflows.hub.detail.loadError": "无法读取这个工作流：{reason}",
   "workflows.hub.detail.notFound": "这个工作流已不在项目里。",
@@ -7380,7 +6775,7 @@ const zhCN: Record<string, string> = {
   // 「配置」弹层（docs/dynamic-workflow/presentation.md「The settings popover」）：改子代理模型与最大并发数，
   // 应用即一次 GUI 修订（新 run 接着跑，旧 run 停下，已完成的步骤作缓存带过去）。
   // 完成卡与 run 侧板上的「保存 / 再次运行」（docs/dynamic-workflow/transcript-and-notifications.md
-  // 「Saving the run, and running it again」）。两条路：交给 ZCode 提炼，或按原样直接写下去。
+  // 「Saving the run, and running it again」）。两条路：交给 yazcode 提炼，或按原样直接写下去。
   "chat.toolCall.workflow.saveRun.action": "保存",
   "chat.toolCall.workflow.saveRun.runAgain": "再次运行",
   "chat.toolCall.workflow.saveRun.starting": "启动中…",
@@ -7389,9 +6784,9 @@ const zhCN: Record<string, string> = {
   "chat.toolCall.workflow.saveRun.announce.project": "已保存到项目",
   "chat.toolCall.workflow.saveRun.announce.global": "已保存为全局工作流",
   "chat.toolCall.workflow.saveRun.title": "保存工作流",
-  "chat.toolCall.workflow.saveRun.lead": "让 ZCode 帮我提炼保存",
-  "chat.toolCall.workflow.saveRun.lead.hint": "ZCode 会帮你提炼出可复用的工作流，再交你确认。",
-  "chat.toolCall.workflow.saveRun.lead.sending": "已交给 ZCode…",
+  "chat.toolCall.workflow.saveRun.lead": "让 yazcode 帮我提炼保存",
+  "chat.toolCall.workflow.saveRun.lead.hint": "yazcode 会帮你提炼出可复用的工作流，再交你确认。",
+  "chat.toolCall.workflow.saveRun.lead.sending": "已交给 yazcode…",
   "chat.toolCall.workflow.saveRun.lead.unsupported": "当前 agent 不支持直接保存。",
   "chat.toolCall.workflow.saveRun.or": "或按原样直接保存",
   "chat.toolCall.workflow.saveRun.name": "名称",
@@ -7796,15 +7191,9 @@ const zhCN: Record<string, string> = {
   "chat.error.collapseDetails": "收起详情",
   "chat.error.feedback": "反馈问题",
   "chat.error.feedbackOpened": "已打开反馈，并自动带上报错现场",
-<<<<<<< ours
   "chat.error.noAvailableModel": "当前没有可用模型。请配置自定义模型。",
-||||||| base
-  "chat.error.noAvailableModel": "当前没有可用模型。请开通编程套餐或配置自定义模型。",
-=======
-  "chat.error.noAvailableModel": "当前没有可用模型。请开通编程套餐或配置自定义模型。",
   "chat.error.remoteNoAvailableModel":
     "此远程设备尚无可用模型，请先在本机配置模型，保存后会自动同步到远程设备",
->>>>>>> upstream
   "chat.error.sendFailed": "发送失败，请稍后重试。",
   "chat.error.modelSettings": "模型设置",
   "chat.error.setModels": "配置",
@@ -7814,30 +7203,11 @@ const zhCN: Record<string, string> = {
   "chat.quota.startPlan.bucketActivityLow":
     "{model} 活动额度剩余 {percent}（{remaining} tokens）。",
   "chat.quota.startPlan.modelVeryLow": "{model} 套餐额度剩余 {percent}（{remaining} tokens）。",
-<<<<<<< ours
   "chat.quota.startPlan.modelExhausted": "{model} 可用额度已用完，可切换其他模型。",
   "chat.quota.startPlan.dailyExhausted": "体验额度已用完，请等待额度恢复。",
   "chat.quota.startPlan.concurrentLimit": "当前系统繁忙，请切换模型或稍后再试。",
-||||||| base
-  "chat.quota.startPlan.modelExhausted": "{model} 可用额度已用完，可切换其他模型或升级套餐。",
-  "chat.quota.startPlan.dailyExhausted": "体验套餐可用额度已用完，请升级套餐或等待额度恢复。",
-  "chat.quota.startPlan.concurrentLimit": "当前系统繁忙，请切换模型、升级账户，或稍后再试。",
-=======
-  "chat.quota.startPlan.modelExhausted":
-    "{model} 可用额度已用完，可更换其他模型或切换到 Coding Plan 订阅。",
-  "chat.quota.startPlan.dailyExhausted":
-    "体验套餐可用额度已用完，请切换到 Coding Plan 订阅或等待额度恢复。",
-  "chat.quota.startPlan.concurrentLimit":
-    "当前系统繁忙，请更换模型、切换到 Coding Plan 订阅，或稍后再试。",
->>>>>>> upstream
   "chat.quota.startPlan.concurrentLimit.retryExhausted":
-<<<<<<< ours
     "当前系统繁忙，当前自动重试已达到最大次数，请稍后再试。",
-||||||| base
-    "当前系统繁忙，当前自动重试已达到最大次数，请稍后再试或升级账户。",
-=======
-    "当前系统繁忙，当前自动重试已达到最大次数，请稍后再试或切换到 Coding Plan 订阅。",
->>>>>>> upstream
   "chat.quota.startPlan.concurrentLimit.switchModel":
     "当前模型请求已达到并发上限，请切换模型继续当前任务",
   "chat.quota.mcp.quotaExhausted": "yazcode MCP「{server}」今日额度已用完，明天自动恢复。",
@@ -8055,55 +7425,25 @@ const zhCN: Record<string, string> = {
   "zcode.error.ZCODE_RUNTIME_MODEL_UNAVAILABLE":
     "当前使用的模型已不可用，请从当前模型列表中选择一个可用模型后继续。",
   "zcode.error.ZCODE_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
-<<<<<<< ours
     "当前模型不可用，请检查是否已将该 API Key 添加到项目成员列表",
   "zcode.error.providerBusiness.1006": "API Key 已失效，请重新配置后再试。",
-||||||| base
-    "当前模型不可用，请检查是否已将当前账号添加到项目成员列表",
-  "zcode.error.providerBusiness.1006": "登录状态已失效，请重新登录后再试。",
-=======
-    "当前模型不可用，请检查是否已将当前账号添加到项目成员列表",
   "zcode.error.CLAUDE_UNKNOWN_COMMAND":
     "Claude Code 未知命令 {command}。请确认命令名称，或切换到支持该命令的 Agent/技能后重试。",
   "zcode.error.CLAUDE_UNKNOWN_COMMAND_WITH_ARGS":
     "Claude Code 未知命令 {command}（参数：{args}）。请确认命令名称，或切换到支持该命令的 Agent/技能后重试。",
-  "zcode.error.providerBusiness.1006": "登录状态已失效，请重新登录后再试。",
->>>>>>> upstream
   "zcode.error.providerBusiness.1005":
-<<<<<<< ours
     "今日免费计划额度已用完。请切换模型或等待额度恢复。",
-||||||| base
-    "今日免费计划额度已用完。请升级账户、切换模型，或等待额度恢复。",
-=======
-    "今日免费计划额度已用完。请切换到 Coding Plan 订阅、更换模型，或等待额度恢复。",
->>>>>>> upstream
   "zcode.error.providerBusiness.3006": "当前模型不在可用范围内，请切换到允许的模型后重试。",
   "zcode.error.providerBusiness.3002": "请求过于频繁，请稍后重试。",
   "zcode.error.providerBusiness.3001": "请求参数错误，请检查输入后重试。",
-<<<<<<< ours
   "zcode.error.providerBusiness.3007": "请求被网关安全校验拒绝，请稍后重试或联系支持。",
   "zcode.error.providerBusiness.3008": "当前系统繁忙，请切换模型或稍后再试。",
   "zcode.error.providerBusiness.3009": "当前系统繁忙，请切换模型或稍后再试。",
   "zcode.error.providerBusiness.3010": "当前系统繁忙，请切换模型或稍后再试。",
-  "zcode.error.providerBusiness.3102": "已超过单次最长运行时间，请创建新的闲时任务继续。",
-||||||| base
-  "zcode.error.providerBusiness.3007": "请求被网关安全校验拒绝，请稍后重试或联系支持。",
-  "zcode.error.providerBusiness.3008": "当前系统繁忙，请切换模型、升级账户，或稍后再试。",
-  "zcode.error.providerBusiness.3009": "当前系统繁忙，请切换模型、升级账户，或稍后再试。",
-  "zcode.error.providerBusiness.3010": "当前系统繁忙，请切换模型、升级账户，或稍后再试。",
-  "zcode.error.providerBusiness.3102": "已超过单次最长运行时间，请创建新的闲时任务继续。",
-=======
-  "zcode.error.providerBusiness.3008":
-    "当前系统繁忙，请更换模型、切换到 Coding Plan 订阅，或稍后再试。",
-  "zcode.error.providerBusiness.3009":
-    "当前系统繁忙，请更换模型、切换到 Coding Plan 订阅，或稍后再试。",
-  "zcode.error.providerBusiness.3010":
-    "当前系统繁忙，请更换模型、切换到 Coding Plan 订阅，或稍后再试。",
   "zcode.error.providerBusiness.3102":
     "排到任务时设备未在线。额度已返还，请保持设备在线后重新创建闲时任务。",
   "zcode.error.providerBusiness.3106": "已超过单次最长运行时间，请创建新的闲时任务继续。",
   "zcode.error.offPeakTicketExpired": "此闲时任务已无法继续，请创建新的闲时任务。",
->>>>>>> upstream
   "zcode.error.modelSuspiciousEmpty": "模型未返回任何内容。",
   "zcode.error.providerBusiness.2007": "上游服务暂时不可用，请稍后重试。",
   "zcode.error.providerBusiness.429": "请求过于频繁，请稍后重试。",
@@ -8910,12 +8250,9 @@ const zhCN: Record<string, string> = {
   "scheduledPreview.toast.running": "正在运行“{title}”…",
   "scheduledPreview.toast.view": "查看",
   "scheduledPreview.addSchedule": "添加计划",
-<<<<<<< ours
   "genUi.waiting": "可视化生成中……",
   "genUi.incomplete": "可视化引用不完整，未能渲染。",
   "genUi.invalid": "可视化引用无效，已跳过该区块。",
-||||||| base
-=======
   "chat.highspeed.label": "加速中",
   "chat.highspeed.expiresAt": "加速卡有效至 {time}",
   "chat.highspeed.modelLocked": "加速期间模型已锁定",
@@ -8941,13 +8278,13 @@ const zhCN: Record<string, string> = {
   "globalNotice.highspeed.textCopied": "已复制分享文案",
   "globalNotice.highspeed.textCopyFailed": "复制分享文案失败，请重试",
   "globalNotice.highspeed.copyImage": "复制图片",
-  "globalNotice.highspeed.badge": "ZCode & Coding Plan 专属权益",
+  "globalNotice.highspeed.badge": "yazcode & Coding Plan 专属权益",
   "globalNotice.highspeed.standardTaskSpeed": "标准生成速度",
   "globalNotice.highspeed.relativeTaskDuration": "相对生成耗时",
   "globalNotice.highspeed.speedSummary": "HighSpeed · {duration}",
   "globalNotice.highspeed.lessWaiting": "减少等待 {percent}%",
   "globalNotice.highspeed.copySummary":
-    "我用 ZCode 高速卡节省了 {duration} 秒的时间，你也来试试吧。下载 ZCode https://zcode.z.ai",
+    "我用 yazcode 高速卡节省了 {duration} 秒的时间，你也来试试吧。下载 yazcode https://zcode.z.ai",
   "globalNotice.highspeed.imageSummary": "{tokens} tokens · 节省 {duration} 秒",
   "globalNotice.highspeed.close": "关闭加速分享卡片",
   "remoteSync.title": "数据同步",
@@ -9073,12 +8410,12 @@ const zhCN: Record<string, string> = {
   "voiceInput.action.openSoundSettings": "打开声音设置",
   "voiceInput.permission.title": "需要麦克风权限",
   "voiceInput.permission.description.mac":
-    "点击「重新授权」，然后在系统弹框中选择「允许」。也可以在「系统设置 › 隐私与安全性 › 麦克风」中打开 ZCode。",
+    "点击「重新授权」，然后在系统弹框中选择「允许」。也可以在「系统设置 › 隐私与安全性 › 麦克风」中打开 yazcode。",
   "voiceInput.permission.reauthorize": "重新授权",
-  "voiceInput.permission.restartTitle": "需要重启 ZCode",
+  "voiceInput.permission.restartTitle": "需要重启 yazcode",
   "voiceInput.permission.restartDescription":
-    "已重置麦克风授权。重启 ZCode 后点击麦克风，在系统弹框中选择「允许」。",
-  "voiceInput.permission.relaunch": "重启 ZCode",
+    "已重置麦克风授权。重启 yazcode 后点击麦克风，在系统弹框中选择「允许」。",
+  "voiceInput.permission.relaunch": "重启 yazcode",
   "voiceInput.permission.granted": "已开启麦克风权限，点击麦克风开始语音输入。",
   "voiceInput.permission.description.windows":
     "请在「设置 › 隐私和安全性 › 麦克风」中同时打开「麦克风访问权限」和「允许桌面应用访问麦克风」。",
@@ -9106,7 +8443,6 @@ const zhCN: Record<string, string> = {
   "voiceInput.error.audio_limit_exceeded": "已达到单次录音时长上限，已保留识别到的文字。",
   "voiceInput.error.failed": "语音识别失败，请重试。",
   ...requestSecurityMessagesZhCN,
->>>>>>> upstream
 };
 
 export default zhCN;
