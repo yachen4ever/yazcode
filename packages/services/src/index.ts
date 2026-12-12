@@ -239,13 +239,7 @@ export type { ProjectMemoryFileSummary, ProjectMemoryWorkspaceSummary } from "./
 
 // OpenViking integration — IOpenVikingService is both a type (interface) and value (descriptor).
 export { IOpenVikingService } from "./openviking/openviking.js";
-export { IProjectService } from "./project/project.js";
-export type {
-  PreparedProjectSession,
-  ResolvedSessionDirectories,
-  ResolveSessionDirectoriesInput,
-} from "./project/project.js";
-export type { ProjectRecord, ProjectRoot, SaveProjectInput } from "./session/projectRepository.js";
+export type { ProjectRecord } from "./session/projectRepository.js";
 // remote-policy 纯函数零 node:* 依赖（projectRepository 仅类型导入，编译后无 import），
 // 可安全值导出进根 barrel；browserSafeBarrel 守卫静态验证该约束（P4 远端口径单点）。
 export {

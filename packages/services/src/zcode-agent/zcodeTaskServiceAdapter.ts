@@ -131,7 +131,7 @@ import type {
   ZCodeTaskReadyOutcome,
   ZCodeTaskTerminalOutcome,
 } from "../session/zcodeTaskService.js";
-import type { IProjectService, PreparedProjectSession } from "../project/project.js";
+import type { IProjectService, ProjectDirectories } from "#src/project/contract.js";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import {
   AUTOMATION_MUTATION_TOOL_NAMES,
@@ -212,8 +212,6 @@ interface TaskTargetWithMcpServers extends TaskTarget {
   thoughtLevel?: string;
   mcpServers?: ZCodeAgentMcpServer[];
   toolDenylist?: string[];
-  /** 多目录项目附加目录：经 resolveSessionDirectories 解析（任务行固化值优先），随 resume 下发。 */
-  additionalDirectories?: string[];
 }
 
 type WorkspaceEventInput = string | ZCodeWorkspaceEventSubscriptionParams;
@@ -1405,10 +1403,9 @@ export function createZCodeTaskServiceAdapter(
       });
       return null;
     });
-    const additionalDirectories = await resolveProjectAdditionalDirectories(meta, reason, params);
     if (hintsConfig?.skipConfigHints) {
-      // model/thoughtLevel 已由调用方显式提供：跳过配置回填（含日志），仅解析项目附加目录。
-      return { ...(additionalDirectories?.length ? { additionalDirectories } : {}) };
+      // model/thoughtLevel 已由调用方显式提供：跳过配置回填（含日志）。
+      return {};
     }
     const model = meta?.model?.trim();
     const thoughtLevel = meta?.thoughtLevel?.trim();
@@ -1427,50 +1424,7 @@ export function createZCodeTaskServiceAdapter(
     return {
       ...(model ? { model } : {}),
       ...(thoughtLevel ? { thoughtLevel } : {}),
-      ...(additionalDirectories?.length ? { additionalDirectories } : {}),
     };
-  }
-
-  /**
-   * P2 冷恢复/恢复路径的附加目录解析（spec：docs/specs/multi-root-projects.md）：
-   * 任务 meta 带 projectId 时经 resolveSessionDirectories 重解析——任务行固化值
-   * （rootPath/executionDirectories）优先，缺失再按项目当前 roots 补。解析失败降级为
-   * 无附加目录（会话仍可恢复），不阻塞恢复链路。非项目任务恒为 undefined。
-   */
-  async function resolveProjectAdditionalDirectories(
-    meta: ZCodeTaskMeta | null,
-    reason: "replayable_snapshot" | "resume_task" | "cold_recovery_subscribe",
-    params: TaskTarget,
-  ): Promise<string[] | undefined> {
-    const projectId = meta?.projectId?.trim();
-    if (!projectId) return undefined;
-    if (!options.projectService?.resolveSessionDirectories) {
-      logger.warn(undefined, "宿主未装配 ProjectService，恢复路径跳过附加目录下发", {
-        reason,
-        taskId: params.taskId,
-        projectId,
-      });
-      return undefined;
-    }
-    try {
-      const resolved = await options.projectService.resolveSessionDirectories({
-        projectId,
-        taskWorkspacePath: meta?.rootPath,
-        // 空数组 = 固化了「显式空」：必须原样传（不能 ?? 折叠），否则单 root 项目
-        // 会错误回落项目当前 roots。
-        taskExecutionDirectories: meta?.executionDirectories ?? null,
-      });
-      return [...resolved.additionalDirectories];
-    } catch (error) {
-      logger.warn(undefined, "解析项目附加目录失败，恢复继续不带附加目录", {
-        error: error instanceof Error ? error.message : String(error),
-        reason,
-        taskId: params.taskId,
-        projectId,
-        workspacePath: params.workspacePath,
-      });
-      return undefined;
-    }
   }
 
   async function updateIndexedPresentation(meta: ZCodeTaskMeta): Promise<ZCodeTaskMeta> {
@@ -1825,7 +1779,7 @@ export function createZCodeTaskServiceAdapter(
       // 项目任务：cwd 一律取项目 primary root（prepareSession，文件系统缺失即拒绝），
       // 附加目录固化进任务行——改项目 roots 不影响已建任务（spec 数据契约）。
       const projectId = params.projectId?.trim() || undefined;
-      let projectDirectories: PreparedProjectSession | undefined;
+      let projectDirectories: ProjectDirectories | undefined;
       if (projectId) {
         if (!options.projectService)
           throw new Error("project.service-unavailable: 宿主未装配 ProjectService");

@@ -334,10 +334,7 @@ export class FeedbackHttpClient {
     // 审计版不连接官方服务：必须在凭证读取与网络请求前短路。
     assertOfficialServiceAvailable("feedback");
 
-    const headers = mergeFeedbackRequestHeaders(
-      authHeaders ?? (await this.options.getAuthHeaders()),
-      init?.headers,
-    );
+    const headers = mergeFeedbackRequestHeaders(authHeaders, init?.headers);
     const url = `${this.apiBaseUrl}${path}`;
     const method = init?.method ?? "GET";
     const requestId = getHeaderValue(headers, "x-request-id");

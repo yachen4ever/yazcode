@@ -385,6 +385,10 @@ export function resolveRuntimeProductEndpointConfig(
   };
 }
 
+export interface BuildZCodeEndpointUrlsOptions {
+  appVersion?: string;
+}
+
 export function buildZCodeEndpointUrls(
   origin: string,
   options: BuildZCodeEndpointUrlsOptions = {},

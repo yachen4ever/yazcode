@@ -1,9 +1,8 @@
 import {
   collectTelemetryRendererContext,
   resolveWorkspaceTelemetryDetail,
-  ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID,
   type RendererTelemetryEventPayload,
-} from "@zcode/shared";
+} from "../telemetryShim.js";
 import type { ConversationTelemetryFact } from "@zcode/shared/zcode-protocol-v4";
 // 设置页插件管理薄服务实现——plugins/* 旧协议词的唯一 host 侧消费点。
 // 插件安装/市场/启停的事实源在 zcode-cli 进程（读写 ~/.yazcode 插件目录并热更新

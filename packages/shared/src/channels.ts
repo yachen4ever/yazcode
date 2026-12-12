@@ -194,7 +194,6 @@ export const ServiceChannels = {
   /** OpenViking 记忆集成（安装 / 卸载 / 连接校验） */
   OpenViking: "openviking",
   /** 多目录项目服务 */
-  Project: "project",
   /** OutputStyle 管理服务 */
   OutputStyle: "output-style",
   /** 首次启动设置同步服务 */

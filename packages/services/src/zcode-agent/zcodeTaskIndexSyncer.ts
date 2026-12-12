@@ -272,7 +272,7 @@ interface PendingTopicFrames<TFrame> {
 export function createZCodeTaskIndexSyncer(
   options: CreateZCodeTaskIndexSyncerOptions,
 ): ZCodeTaskIndexSyncer {
-  const { agentService, taskIndexRepo, sessionProjectContextRegistry } = options;
+  const { agentService, taskIndexRepo } = options;
   // task index 的事件摄入从旧协议 shadow 订阅（session/subscribe +
   // session/event + state.updated）整体迁到 v4 帧——sessions-index topic 提供
   // status(phase)/title/lastActivity 的 workspace 级 conflated 最新态，

@@ -83,8 +83,6 @@ interface TaskIndexRow {
   title_overridden: number;
   searchable_text: string;
   meta_json: string;
-  /** 任务 cwd；本地普通任务与 workspace_path 相同，worktree 任务指向 worktree 内。 */
-  root_path?: string | null;
   /** 受管 worktree 根目录（docs/git/worktree.md §6.6.1）；不是 worktree 任务时为 NULL。 */
   worktree_root?: string | null;
 }

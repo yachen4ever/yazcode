@@ -402,6 +402,10 @@ export interface AppSettings {
   agentAlwaysBackgroundEnabled?: boolean;
   /** 新建或冷恢复 Session 是否启用 Memory；默认关闭。 */
   memoryEnabled?: boolean;
+  /** 记忆提供方三态；CLI 只消费派生的 memoryEnabled 布尔。 */
+  memoryProvider?: "disable" | "local" | "openviking";
+  /** OpenViking 连接配置；仅 memoryProvider === "openviking" 时有意义。 */
+  openvikingConnection?: { url: string; userKey: string; verifiedAt?: number };
   /** Agent 回复语言（自由文本，未设置时跟随对话语言）；只由 Main 写入，见 docs/i18n/agent-reply-language.md。 */
   replyLanguage?: string;
   onboardingOccupation?:

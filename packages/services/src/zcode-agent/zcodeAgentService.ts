@@ -21,14 +21,7 @@ import {
   ZCODE_PROVIDER_PROJECT_TOKEN_NETWORK_ERROR,
   zcodeProviderRuntimeHeadersErrorCode,
 } from "@zcode/shared";
-import { RemoteConversationTelemetry } from "#src/conversation-telemetry/remoteConversationTelemetry.js";
-import { toAgentPluginDiscoveryTelemetry } from "#src/plugins/pluginManagementService.js";
-import {
-  remoteConversationTelemetryEventSchema,
-  type RemoteConversationTelemetryEvent,
-} from "@zcode/shared/conversation-telemetry";
-import { resolveWorkspaceTelemetryDetail, type RendererTelemetryEventPayload } from "@zcode/shared";
-import { isAuxiliarySessionKind } from "@zcode/shared";
+import { isAuxiliarySessionKind, localTtftFactsSchema, type LocalTtftFacts } from "@zcode/shared";
 import { createAppControlReverseRpc } from "#src/app-control/index.js";
 import type { AppControlService } from "#src/app-control/contract.js";
 import { SessionControlError } from "@zcode/session-control/contracts";
@@ -1151,7 +1144,6 @@ interface CreateZCodeAgentServiceBaseOptions extends Omit<
   /** 仅供 MCP 状态探测进程使用，不能把空闲回收传给 chat。 */
   mcpStatusIdleTimeoutMs?: number;
   /** Desktop Host 注入：Agent 插件推荐事实在此单点转成插件业务埋点。 */
-  reportPluginTelemetryEvent?: (event: RendererTelemetryEventPayload) => void;
   accountProviderConfigSource?: ProviderSource<AccountProviderConfigSnapshot>;
   /** Desktop Host 请求 Main 登记 Agent 已授权的精确本地视频路径。 */
   authorizeLocalMediaPreviewPath?: (path: string) => Promise<string>;
@@ -1515,8 +1507,7 @@ export function createZCodeAgentService(
   const conversationTelemetryFactEmitters = new Map<string, Emitter<ConversationTelemetryInput>>();
   const contextComposition = createContextCompositionClient({
     onModelRequestMetrics: (workspace, fact) => {
-      if (!collectRemoteConversationFact(workspace, fact))
-        getConversationTelemetryFactEmitter(workspace).fire(fact);
+      getConversationTelemetryFactEmitter(workspace).fire(fact);
     },
     getExistingClient: (target) => getReadOnlyClient(target, "existing-only"),
     isRuntimeUnavailableError: (error) =>
@@ -1531,28 +1522,6 @@ export function createZCodeAgentService(
     getPluginManagementClient: () => getPluginManagementClient(),
     getExistingClient: (target) => getReadOnlyClient(target, "existing-only"),
   });
-  const remoteConversationTelemetryEmitter = new Emitter<RemoteConversationTelemetryEvent>();
-  const remoteConversationTelemetry = new Map<string, RemoteConversationTelemetry>();
-  function collectRemoteConversationFact(
-    workspace: ZCodeAgentWorkspaceTarget,
-    fact: ConversationTelemetryInput,
-  ): boolean {
-    const key = resolveWorkspaceKey(workspace);
-    let collector = remoteConversationTelemetry.get(key);
-    if (!collector) {
-      collector = new RemoteConversationTelemetry({
-        workspaceScopeKey: `${v4ConnectionId}\0${key}`,
-        workspaceTelemetryDetail: resolveWorkspaceTelemetryDetail(workspace),
-        report: async (event) =>
-          remoteConversationTelemetryEmitter.fire(
-            remoteConversationTelemetryEventSchema.parse(event),
-          ),
-      });
-      remoteConversationTelemetry.set(key, collector);
-    }
-    return collector.acceptFact(fact);
-  }
-
   const offPeakLifecycleEmitters = new Map<string, Emitter<OffPeakLifecycleNotification>>();
   const pluginUiToolResultEmitter = new Emitter<
     PluginUiToolResultNotification & ZCodeAgentWorkspaceTarget
@@ -2013,14 +1982,15 @@ export function createZCodeAgentService(
     client: ZCodeProtocolClient;
     reason: string;
     refreshRegistry?: boolean;
-  }): Promise<void> {
-    if (!accountProviderConfigSource) return;
-    const previous = accountConfigSyncByClient.get(params.client) ?? Promise.resolve();
+  }): Promise<{ pushed: boolean }> {
+    if (!accountProviderConfigSource) return { pushed: false };
+    const previous = accountConfigSyncByClient.get(params.client) ?? Promise.resolve(false);
     const current = previous
       .catch(() => {
         // 前一次失败不能阻断后续较新的 Account Config；当前调用会重新尝试。
       })
       .then(async () => {
+        let pushed = false;
         // 排队前异步读取可能晚返回，把旧结果排在新结果之后。读取与交付
         // 共用现有 Client 串行队列；不新增发送屏障，也不按内容 revision 猜测时间先后。
         const snapshot = await accountProviderConfigSource.read();
@@ -2045,6 +2015,7 @@ export function createZCodeAgentService(
             throw new Error("Account Config 接收回执版本与交付版本不一致");
           }
           accountConfigReceivedRevisionByClient.set(params.client, result.receivedRevision);
+          pushed = true;
           logger.info(undefined, "account provider config 已交付到 ZCode agent", {
             providerCount: result.providerCount,
             reason: params.reason,
@@ -2059,6 +2030,7 @@ export function createZCodeAgentService(
             zcodeProviderRefreshRegistryResultSchema,
           );
         }
+        return pushed;
       });
     accountConfigSyncByClient.set(params.client, current);
     try {
@@ -2075,8 +2047,8 @@ export function createZCodeAgentService(
     reason: string;
     workspace: ZCodeAgentWorkspaceTarget;
     refreshRegistry?: boolean;
-  }): Promise<void> {
-    await syncAccountProviderConfigToClient({
+  }): Promise<{ pushed: boolean }> {
+    return syncAccountProviderConfigToClient({
       client: params.client,
       reason: params.reason,
       refreshRegistry: params.refreshRegistry,
@@ -2821,18 +2793,9 @@ export function createZCodeAgentService(
         if (message.method === V4_NOTIFICATIONS.conversationTelemetryFact) {
           const parsed = conversationTelemetryFactSchema.safeParse(message.params);
           if (parsed.success && parsed.data.kind === "plugin.discovery") {
-            // 插件推荐事实只在 Host 上报一次，不进 renderer / 远控引擎，避免多窗口或手机重复计数。
-            try {
-              options?.reportPluginTelemetryEvent?.(
-                toAgentPluginDiscoveryTelemetry(parsed.data, workspace),
-              );
-            } catch {
-              /* 观测端故障与会话主链路隔离。 */
-            }
+            // 插件推荐埋点已剥离：事实不进入 renderer / 远控引擎，避免多窗口或手机重复计数。
           } else if (parsed.success) {
-            // 远控事实由执行服务独占，避免桌面同时打开该会话时重复计 step。
-            if (!collectRemoteConversationFact(workspace, parsed.data))
-              getConversationTelemetryFactEmitter(workspace).fire(parsed.data);
+            getConversationTelemetryFactEmitter(workspace).fire(parsed.data);
           } else {
             // 严格丢弃未知字段，避免 CLI runtime 新字段未经审计穿透到 renderer reporter。
             logger.warn(undefined, "丢弃无效 v4 conversation telemetry fact", {
@@ -7045,8 +7008,6 @@ export function createZCodeAgentService(
           // Bug 根因：冷订阅过去只传 sessionId，CLI 只能从历史 session.path 反推
           // workspace 身份；该路径已可能被 path.resolve 改写。当前 attachment 才是权威来源。
           workspace: buildWorkspaceRef(params),
-          ...(resumeThoughtLevel ? { resumeThoughtLevel } : {}),
-          ...(additionalDirectories !== undefined ? { additionalDirectories } : {}),
           ...(params.base ? { base: params.base } : {}),
           ...(params.visibility ? { visibility: params.visibility } : {}),
         },
@@ -7718,9 +7679,6 @@ export function createZCodeAgentService(
       // 审计版已删除 TTFT 采集和协议通知；兼容现有 UI 订阅接口，不保存状态或产生网络行为。
       return Event.None;
     },
-    onDynamicRemoteConversationTelemetry() {
-      return remoteConversationTelemetryEmitter.event;
-    },
     onDynamicConversationTelemetryFact(params: ZCodeAgentWorkspaceTarget) {
       return getConversationTelemetryFactEmitter(params).event;
     },
@@ -7969,8 +7927,6 @@ export function createZCodeAgentService(
         // 该入口被 restartWorkspaceProcess 用作 runtime invalidation，并非
         // workspace/service 真 teardown。销毁 workspace emitter 会让既有 UI/task-index
         // listener 永久绑在死对象上；emitters 只由 disposeLocalState/disposeAll 释放。
-        remoteConversationTelemetry.get(workspaceKey)?.dispose();
-        remoteConversationTelemetry.delete(workspaceKey);
       }
       await processManager.disposeWorkspace(params);
     },

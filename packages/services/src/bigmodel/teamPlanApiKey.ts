@@ -164,34 +164,6 @@ export async function ensureBigModelTeamPlanProjectApiKeyWithStatus(params: {
   };
 }
 
-export async function copyBigModelTeamPlanProjectApiKeySecret(params: {
-  apiClient: ApiClient;
-  authorization: string;
-  apiKey: string;
-  host: string;
-  teamContext: BigModelTeamPlanBizContext;
-  timeoutMs: number;
-}): Promise<string | null> {
-  // 审计版不连接官方服务：必须在凭证读取与网络请求前短路。
-  assertOfficialServiceAvailable("codingPlan");
-
-  const copyPayload = await readApiJson<BigModelBizEnvelope<BigModelTeamPlanApiKeySecret>>(
-    params.apiClient,
-    `${buildBigModelTeamPlanApiKeysUrl(params.host, params.teamContext)}/copy/${encodeURIComponent(
-      params.apiKey,
-    )}`,
-    {
-      method: "GET",
-      timeoutMs: params.timeoutMs,
-      headers: createBigModelBizHeaders(params.authorization, params.teamContext),
-    },
-  );
-  const secretKey = isSuccessfulBigModelBizEnvelope(copyPayload)
-    ? (copyPayload.data?.secretKey?.trim() ?? "")
-    : "";
-  return secretKey || null;
-}
-
 function buildBigModelTeamPlanApiKeysUrl(
   host: string,
   teamContext: BigModelTeamPlanBizContext,

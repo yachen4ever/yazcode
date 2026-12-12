@@ -95,7 +95,7 @@ export async function prepareTasksIndexStorage(
   }
   markTasksStorageMigrated(path);
   const repos = [
-    new TaskIndexRepo(path, LOCK_WAIT_MS),
+    new TaskIndexRepo(undefined, undefined, path, LOCK_WAIT_MS),
     new AutomationRepo(path, LOCK_WAIT_MS),
     new OffPeakTaskRepo(path, LOCK_WAIT_MS),
   ];

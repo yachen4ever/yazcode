@@ -1,3 +1,4 @@
+import type { ICredentialService } from "../credential/credential.js";
 import type {
   ApiClient,
   AppUsageRequest,

@@ -2,7 +2,7 @@ import {
   collectTelemetryRendererContext,
   resolveWorkspaceTelemetryDetail,
   type RendererTelemetryEventPayload,
-} from "@zcode/shared";
+} from "../telemetryShim.js";
 import type {
   ZCodeMcpReadResourceResult,
   ZCodeMcpUiCallToolResult,

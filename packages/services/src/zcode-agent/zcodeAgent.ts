@@ -23,7 +23,6 @@ import type {
   ZCodeSessionContentProfile,
 } from "@zcode/shared";
 /* eslint-disable max-lines -- ZCode agent service 接口集中声明 protocol/session/workspace 方法，拆分会增加 service descriptor 迁移成本。 */
-import type { RemoteConversationTelemetryEvent } from "@zcode/shared/conversation-telemetry";
 import type { Event, IDisposable } from "@zcode/rpc";
 import { ServiceChannels } from "@zcode/shared";
 import type { AppUsageRange, AppUsageSnapshot, ZCodeTaskTokenUsageResult } from "@zcode/shared";
@@ -222,12 +221,6 @@ export interface ZCodeAgentResumeSessionParams extends ZCodeAgentSessionTarget {
   // 禁 Bash 等）。否则 resume 后模型可见工具面/执行权限会比创建时更宽。
   toolAllowlist?: string[];
   toolDenylist?: string[];
-  /**
-   * 多目录项目附加目录（docs/specs/multi-root-projects.md）：Host 侧经
-   * resolveSessionDirectories 解析（任务行固化值优先）后随 resume 下发；
-   * CLI 侧仅白名单消费，不进配置装配。
-   */
-  additionalDirectories?: string[];
 }
 
 export interface ZCodeAgentInitializeResult {
@@ -294,11 +287,6 @@ export interface ZCodeAgentCreateSessionParams extends ZCodeAgentWorkspaceTarget
   toolAllowlist?: string[];
   toolDenylist?: string[];
   importedHistory?: ZCodeSessionImportHistory;
-  /**
-   * 多目录项目附加目录（docs/specs/multi-root-projects.md）：与 cwd 覆写同一份
-   * prepareSession 产物，随 session create 下发；CLI 侧仅白名单消费，不进配置装配。
-   */
-  additionalDirectories?: string[];
 }
 
 export interface ZCodeAgentListSessionsParams extends ZCodeAgentWorkspaceTarget {
@@ -1013,7 +1001,6 @@ export interface IZCodeAgentService {
   onDynamicPluginStartupDegraded(params: ZCodeAgentWorkspaceTarget): Event<void>;
   /** MCP 进程生命周期与低频内存事件，仅供可信 Host relay 上报 ARMS。 */
   /** 仅 trusted Host relay 订阅；手机统计不依赖 renderer 生命周期。 */
-  onDynamicRemoteConversationTelemetry(): Event<RemoteConversationTelemetryEvent>;
 
   onDynamicMcpTelemetry(): Event<ZCodeMcpTelemetryEvent>;
   /** MCP 进程树资源事实，只供可信 Host 汇总上报。 */

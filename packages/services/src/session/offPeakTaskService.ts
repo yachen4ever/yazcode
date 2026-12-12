@@ -41,7 +41,6 @@ export interface OffPeakTaskServiceDeps {
   /** 与 ticket/runtime 共用 resolver 后的脱敏结果，供 renderer 创建门控。 */
   resolveCodingPlanSupport: () => Promise<OffPeakCodingPlanSupport>;
   /** 只返回安全 hostname；解析失败返回空串，不能影响创建业务结果。 */
-  resolveTelemetryProviderName: () => Promise<string>;
   /** 用当前完整 Registry 解析并校验固定 Off-Peak Provider 的选择。 */
   resolveModelSelection: (input: {
     readonly modelId?: string;
@@ -210,7 +209,6 @@ export class OffPeakTaskService implements IOffPeakTaskService {
   async createTask(params: ZCodeOffPeakTaskCreateParams): Promise<OffPeakTaskCreateResult> {
     let providerName = "";
     try {
-      providerName = await this.deps.resolveTelemetryProviderName();
     } catch {
       // provider_name 只是埋点维度；解析失败不得改变创建、toast 或任务执行。
     }
