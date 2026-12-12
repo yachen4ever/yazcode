@@ -3,9 +3,9 @@ import { dirname, posix } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
-export const DEV_ELECTRON_PROTOCOL_SCHEME = "zcode";
+export const DEV_ELECTRON_PROTOCOL_SCHEME = "yazcode";
 export const DEV_ELECTRON_APP_NAME = "ZCode Dev";
-export const DEV_ELECTRON_APP_BUNDLE_ID = "dev.zcode.app.development";
+export const DEV_ELECTRON_APP_BUNDLE_ID = "dev.yazcode.app.development";
 // 副本布局版本，见 prepareDevElectronAppBundle 中的指纹说明。
 export const DEV_ELECTRON_BUNDLE_FORMAT = 3;
 const execFileAsync = promisify(execFile);
@@ -53,7 +53,7 @@ function appendProtocolDeclaration(plist) {
 }
 
 /**
- * 为 macOS 本地 Dev runtime 写入产品身份和 zcode URL scheme。
+ * 为 macOS 本地 Dev runtime 写入产品身份和 yazcode URL scheme。
  * raw Electron 的 Info.plist 没有 CFBundleURLTypes，系统只能把 zcode 交给
  * com.github.Electron；这里仅修改启动副本，避免污染 node_modules 中的 Electron。
  */

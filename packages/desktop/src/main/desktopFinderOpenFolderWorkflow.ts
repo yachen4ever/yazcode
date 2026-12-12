@@ -5,7 +5,7 @@ import { spawn } from "node:child_process";
 import { toZhOrEnLocale, type Locale } from "@zcode/shared";
 
 const WORKFLOW_NAME = "Open in yazcode.workflow";
-const WORKFLOW_BUNDLE_ID = "dev.zcode.app.finder-open-workflow";
+const WORKFLOW_BUNDLE_ID = "dev.yazcode.app.finder-open-workflow";
 const WORKFLOW_VERSION = "5";
 // Finder 服务菜单只内置中英；其它界面语言用英文。
 const SERVICES_MENU_LABELS: Record<"zh-CN" | "en-US", string> = {

@@ -25,7 +25,7 @@ describe("desktop product identity", () => {
   it("ZCODE_ENV=test 使用可与生产版并排安装的 Preview 身份", () => {
     expect(resolveDesktopProductIdentity({ ZCODE_ENV: "test" })).toEqual({
       flavor: "preview",
-      appId: "dev.zcode.app.preview",
+      appId: "dev.yazcode.app.preview",
       productName: "ZCode Preview",
       linuxExecutableName: "zcode-preview",
       linuxPackageName: "zcode-preview",
@@ -80,7 +80,7 @@ describe("desktop product identity", () => {
     );
     expect(desktopProductIdentities.production).toEqual({
       flavor: "production",
-      appId: "dev.zcode.app",
+      appId: "dev.yazcode.app",
       productName: "ZCode",
       linuxExecutableName: "zcode",
       linuxPackageName: "zcode",
@@ -113,6 +113,6 @@ describe("desktop product identity", () => {
   });
 
   it("开发态继续使用独立 AUMID，避免污染打包版 Shell 身份", () => {
-    expect(resolveWindowsAppUserModelId({}, { isPackaged: false })).toBe("cn.aminer.zcode");
+    expect(resolveWindowsAppUserModelId({}, { isPackaged: false })).toBe("cn.aminer.yazcode");
   });
 });

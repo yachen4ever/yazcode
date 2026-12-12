@@ -42,6 +42,7 @@ async function runDaemonLauncher(
     {
       env: {
         ...process.env,
+        YAZCODE_DATA_BASE_DIR: layout.dataBaseDir,
         ZCODE_DATA_BASE_DIR: layout.dataBaseDir,
         ZCODE_SERVER_ROOT: layout.serverRoot,
       },

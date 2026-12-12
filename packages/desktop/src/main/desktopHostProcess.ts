@@ -306,8 +306,8 @@ export function spawnHostProcess(
       // 远端执行器不经 desktopHostProcess 拉起，天然不带该变量（P1 限定本地工作区）。
       ZCODE_GEN_UI_OUTPUT_ROOT: resolveGenUiOutputRoot(),
       // macOS-only: the Computer Use Helper launcher runs inside this forked host utilityProcess, whose
-      // code-signing identity is a nested Electron helper (NOT dev.zcode.app). Publish THIS (main
-      // Electron) process's pid — which IS dev.zcode.app — so helperLauncher passes it as
+      // code-signing identity is a nested Electron helper (NOT dev.yazcode.app). Publish THIS (main
+      // Electron) process's pid — which IS dev.yazcode.app — so helperLauncher passes it as
       // `--launcher-pid` and the Helper's signature/peer verification succeeds instead of
       // health-timing out. Env-name mirror of services' LAUNCHER_PID_ENV. Not set on
       // Windows/Linux (CUA is macOS-only; nothing reads it there) to keep the host env pristine.

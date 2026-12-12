@@ -226,7 +226,7 @@ describe("内置 Office 预览安全边界", () => {
       "javascript:window.__officePreviewXss=1",
       "data:text/html,blocked",
       "file:///office-preview-blocked",
-      "zcode://office-preview-blocked",
+      "yazcode://office-preview-blocked",
     ]) {
       await browser.execute((target) => {
         window.open(target, "_blank");
