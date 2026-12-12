@@ -20,6 +20,10 @@ import {
 } from "@/components/ui/select.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import {
+  resolveDisplayedMemoryProvider,
+  shouldDeferMemoryProviderPersistence,
+} from "@/settings/memoryProviderSelection.js";
+import {
   MemorySettingsViewer,
   type MemoryViewerLoadingState,
 } from "@/settings/MemorySettingsViewer.js";
@@ -181,6 +185,15 @@ export function MemorySettingsSection({
   // install 只写配置，hooks 在 agent 进程创建时快照；成功后必须提示重启，
   // 不能被随后的「连接已校验」状态覆盖（issue #64）。
   const [ovActivated, setOvActivated] = useState(false);
+  // #70：从 disable/local 选 OpenViking 时先进入展示态，表单立即出现；
+  // 档位只在「保存并启用」成功后由激活回调落盘，不用空连接触发校验。
+  const [pendingProvider, setPendingProvider] = useState<MemoryProvider | null>(null);
+  const displayedProvider = resolveDisplayedMemoryProvider(memoryProvider, pendingProvider);
+
+  // 持久档位被外部改变（激活成功、设置同步、其他入口）时清掉展示态。
+  useEffect(() => {
+    setPendingProvider(null);
+  }, [memoryProvider]);
 
   // 已保存的连接发生变化时（例如从设置文件载入）重新同步表单初值。
   useEffect(() => {
@@ -244,14 +257,16 @@ export function MemorySettingsSection({
 
   const handleProviderChange = useCallback(
     (next: MemoryProvider) => {
-      // 切到 openviking 前必须已有校验通过的连接，避免保存一个装不上的档位。
-      if (next === "openviking" && !ovVerified) {
-        void handleVerify().then(() => undefined);
+      // #70：从非 openviking 档位选择 OpenViking 只进入展示态；档位由「保存并启用」落盘。
+      if (shouldDeferMemoryProviderPersistence(memoryProvider, next)) {
+        setPendingProvider("openviking");
+        setOvError(null);
         return;
       }
+      setPendingProvider(null);
       void onMemoryProviderChange(next);
     },
-    [handleVerify, onMemoryProviderChange, ovVerified],
+    [memoryProvider, onMemoryProviderChange],
   );
 
   const ovFeedbackKind = resolveOpenVikingFeedbackKind({
@@ -280,7 +295,7 @@ export function MemorySettingsSection({
           })}
           control={
             <Select
-              value={memoryProvider}
+              value={displayedProvider}
               onValueChange={(value) => {
                 handleProviderChange(value as MemoryProvider);
               }}
@@ -308,7 +323,7 @@ export function MemorySettingsSection({
         />
       </SettingsGroupCard>
 
-      {memoryProvider === "openviking" ? (
+      {displayedProvider === "openviking" ? (
         <SettingsGroupCard>
           <SettingsRow
             label={intl.formatMessage({ id: "settings.memory.ov.url" })}
@@ -375,7 +390,7 @@ export function MemorySettingsSection({
         <div className="rounded-xl border border-dashed border-border bg-transparent px-4 py-8 text-center text-ui-base text-foreground-subtle">
           {intl.formatMessage({ id: "settings.memory.viewer.localOnly" })}
         </div>
-      ) : memoryProvider !== "local" ? null : (
+      ) : displayedProvider !== "local" ? null : (
         <MemorySettingsViewer
           catalogError={catalogError}
           catalogState={catalogState}

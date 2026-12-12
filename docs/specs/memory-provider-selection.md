@@ -34,6 +34,19 @@
 4. **状态一致性**：`openviking_*` MCP 工具与集成 hooks 同属 `openviking` 档位，二者必须同进同出，不允许「hooks 装载但工具缺失」这类半开状态。
 5. **连接校验前置**。用户在设置里选定 `openviking` 并提交 url/user key 时，必须先完成连通性与鉴权校验，未通过则当场阻止保存并给出可诊断原因，不允许把失败推迟到开会话时才暴露。
 
+### 首次启用流程（26.5.16，issue #70）
+
+档位是持久事实；用户从 `disable`/`local` 选择 `openviking` 时，UI 先进入**展示态**，不直接落档位：
+
+1. 下拉保持显示 OpenViking，url/user key 表单立即出现；不再用空连接触发校验，也不会弹回原档位。
+2. `memoryProvider` **不落盘**，仍保持原值；`openvikingConnection` 也不写入。
+3. 用户完成「测试连接」并通过后点「保存并启用」；`install()` 成功且
+   `updateSharedSettings({ memoryProvider: "openviking", openvikingConnection })` 成功后，
+   档位才落到 `openviking`（既有 `handleOpenVikingActivate` 路径）。
+4. 选择 `disable` / `local` 仍即时落盘；展示态随持久档位被外部改变（激活成功、设置同步、
+   其他入口）而复位。
+5. 首次启用失败（校验或安装）不影响持久档位，错误在表单内显示；用户可修正后重试或切回。
+
 ### 连接校验的错误分类
 
 | 情形                                         | 判定（reason）   | 提示要点                               |
@@ -206,3 +219,9 @@ rollout，顺带补采中止回合的 user 轮（无 assistant/tool 块）；否
     也无效 → 保持原值（如实报错）；两源一致或未启用档位 → no-op。
 12. 首次「保存并启用」：即时反馈显示「需重启应用后生效」；当前实例内新建会话不出现
     hook-state / OV 召回，重启应用后同一配置正常。
+13. 全新环境（`memoryProvider=disable`、setting 无 `openvikingConnection`）：把档位切到
+    OpenViking → 下拉保持 OpenViking、url/user key 表单立即出现、setting 仍是 `disable`；
+    测试连接通过 → 保存并启用 → setting 落到 `openviking` 并显示重启提示；重启后档位保持
+    `openviking`。
+14. 展示态下切回 `disable` / `local`：立即落盘，表单消失；再次切到 OpenViking 仍可重新
+    进入展示态，不残留已落档的半配置。
