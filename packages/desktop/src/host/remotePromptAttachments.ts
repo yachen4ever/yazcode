@@ -3,13 +3,7 @@ import { quotePosixPathArg } from "@zcode/server/remote/posixShell.js";
 import type { TraceId, ZCodePromptAttachment } from "@zcode/shared";
 import { randomUUID } from "node:crypto";
 
-<<<<<<< ours
-const REMOTE_PROMPT_ATTACHMENT_ROOT = "~/.yazcode/tmp/prompt-attachments";
-||||||| base
-const REMOTE_PROMPT_ATTACHMENT_ROOT = "~/.yazcode/tmp/prompt-attachments";
-=======
 export const REMOTE_PROMPT_ATTACHMENT_ROOT = "~/.yazcode/tmp/prompt-attachments";
->>>>>>> upstream
 const REMOTE_PROMPT_ATTACHMENT_RELATIVE_ROOT = ".zcode/tmp/prompt-attachments";
 
 export interface RemotePromptAttachmentMaterializeInput {

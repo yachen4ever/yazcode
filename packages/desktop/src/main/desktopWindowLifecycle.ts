@@ -402,21 +402,12 @@ export function handleDesktopWindowCloseRequest(options: {
   platform: NodeJS.Platform;
   forceQuit: boolean;
   explicitQuitRequested?: boolean;
-<<<<<<< ours
-  closeToTrayOnWindows?: boolean;
-  /** 托盘就绪门禁（desktopTrayReady）；缺省 true 保持既有调用兼容，生产唯一调用点显式接线。 */
-  closeToTraySupported?: boolean;
-||||||| base
-  closeToTrayOnWindows?: boolean;
-=======
   closeToTray?: boolean;
   /**
-   * Linux 关闭驻留的托盘能力（spec：docs/desktop/linux-close-to-tray.md）。
-   * GNOME 等无 StatusNotifierWatcher 的桌面托盘不渲染且不报错，必须在隐藏前显式确认能力；
-   * 空值按"不可用"安全默认，走确认退出路径，避免窗口隐藏后失联。
+   * 托盘能力门禁（desktopTrayReady / Linux StatusNotifierWatcher）；缺省按不可用安全默认。
+   * 托盘创建失败或桌面不渲染托盘时窗口若仍 hide，用户没有任何找回窗口的入口。
    */
   closeToTraySupported?: boolean;
->>>>>>> upstream
   isLastWindow: boolean;
   label: string;
   logger: { info: (...args: unknown[]) => void };
@@ -430,33 +421,17 @@ export function handleDesktopWindowCloseRequest(options: {
   requestQuit: () => void;
   hideWindow?: () => void;
 }) {
-  // CR 修复:win32 不能短路丢弃 closeToTraySupported——它承载 resolveCloseToTraySupported
-  // 的合并裁决(Windows=托盘实例创建成功)。托盘创建失败时隐藏窗口即失联,与 spec
-  // "关窗分支与设置页能力查询都读同一合并结果"保持一致。
-  const canHideToTray =
-    (options.platform === "win32" || options.platform === "linux") &&
-    options.closeToTraySupported === true;
+  // CR 修复:win32/linux 都不能短路丢弃 closeToTraySupported——它承载
+  // resolveCloseToTraySupported 的合并裁决（Windows=托盘实例创建成功，Linux=DBus 能力探测）。
+  // 托盘创建失败时隐藏窗口即失联，与 spec「关窗分支与设置页能力查询都读同一合并结果」一致。
   if (
-<<<<<<< ours
     shouldHideWindowToTray({
       platform: options.platform,
-      closeToTrayOnWindows: options.closeToTrayOnWindows ?? true,
-      // 托盘创建失败时窗口不得隐藏到「不存在的托盘」（spec：desktop-tray-close-gate.md）。
-      closeToTraySupported: options.closeToTraySupported ?? true,
+      closeToTray: options.closeToTray === true,
+      closeToTraySupported: options.closeToTraySupported === true,
       forceQuit: options.forceQuit,
       explicitQuitRequested: options.explicitQuitRequested,
     })
-||||||| base
-    options.platform === "win32" &&
-    options.closeToTrayOnWindows &&
-    !options.forceQuit &&
-    !options.explicitQuitRequested
-=======
-    canHideToTray &&
-    options.closeToTray &&
-    !options.forceQuit &&
-    !options.explicitQuitRequested
->>>>>>> upstream
   ) {
     options.logger.info(`[createWindow] window close hidden to tray (${options.label})`);
     options.hideWindow?.();

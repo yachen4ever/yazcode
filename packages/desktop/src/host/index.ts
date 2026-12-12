@@ -71,13 +71,8 @@ import {
   ICuaPipSessionService,
   createZCodeAgentConnectionScope,
   type ZCodeAgentV4ClientMode,
-<<<<<<< ours
-||||||| base
-  collectServiceMemoryDiagnostics,
-=======
   collectServiceMemoryDiagnostics,
   createWebRemoteProjectTreeActivityBridge,
->>>>>>> upstream
 } from "@zcode/services";
 import {
   createLocalServices,
@@ -895,23 +890,6 @@ async function dispatchOffPeakRun(request: OffPeakRunDispatchRequest): Promise<{
     lifecycle.admitted();
     // 只有 init 实际新建；绑定首跑和跨票续跑只是原 Session 的后续输入。
     if (dispatchKind === "init") {
-<<<<<<< ours
-||||||| base
-      reportHostSessionCreate(parentPort, {
-        sessionId: taskId,
-        messageId: traceId,
-        source: "automation_idle",
-        workspaceIdentity: request.workspaceIdentity,
-      });
-=======
-      reportHostSessionCreate(parentPort, {
-        clientLanguage: resolveHostClientLanguage(),
-        sessionId: taskId,
-        messageId: traceId,
-        source: "automation_idle",
-        workspaceIdentity: request.workspaceIdentity,
-      });
->>>>>>> upstream
     }
     return { conversationId: taskId, sessionId: taskId, lifecycleManaged: true };
   } catch (error) {
@@ -1204,23 +1182,6 @@ async function dispatchCronRun(request: CronRunDispatchRequest): Promise<{
     });
     // prompt 创建的定时任务带 targetTaskId，追加原会话不能计成 session_create。
     if (!request.targetTaskId) {
-<<<<<<< ours
-||||||| base
-      reportHostSessionCreate(parentPort, {
-        sessionId: task.taskId,
-        messageId: promptTraceId,
-        source: "automation_scheduled",
-        workspaceIdentity: request.workspaceIdentity,
-      });
-=======
-      reportHostSessionCreate(parentPort, {
-        clientLanguage: resolveHostClientLanguage(),
-        sessionId: task.taskId,
-        messageId: promptTraceId,
-        source: "automation_scheduled",
-        workspaceIdentity: request.workspaceIdentity,
-      });
->>>>>>> upstream
     }
     return { taskId: task.taskId, sessionId: task.taskId };
   } catch (error) {
@@ -1867,11 +1828,6 @@ function resolveHostClientLanguage(): Locale | undefined {
  */
 let replyLanguage: string | null = null;
 let activeHostApiNetworkTransport: HostApiNetworkTransport | null = null;
-<<<<<<< ours
-||||||| base
-/** 本地 host services 的资源遥测订阅；远端连接的订阅由各自的 connection handle 持有。 */
-let activeLocalResourceTelemetry: IDisposable | null = null;
-=======
 let sourceServerDirectory: SourceServerDirectory | null = null;
 let sourceServerConnectionManager: SourceServerConnectionManager | null = null;
 let sourceServerManagementService: SourceServerManagementService | null = null;
@@ -1978,7 +1934,6 @@ async function ensureSourceServerConnectionManager(): Promise<SourceServerConnec
 }
 /** 本地 host services 的资源遥测订阅；远端连接的订阅由各自的 connection handle 持有。 */
 let activeLocalResourceTelemetry: IDisposable | null = null;
->>>>>>> upstream
 // 资源管理器采样只在 main 请求时执行一次，Host 不维护任何周期定时器。
 const hostResourceUsageResponder = createHostResourceUsageResponder({
   getAgentService: () => activeServices?.getOptional(IZCodeAgentService),
@@ -2617,30 +2572,6 @@ const windowHostControllerRuntime = createWindowHostControllerRuntime({
     };
   },
 });
-<<<<<<< ours
-||||||| base
-
-function wireLocalResourceTelemetry(services: ServiceCollection): void {
-  activeLocalResourceTelemetry?.dispose();
-  activeLocalResourceTelemetry = registerHostServiceResourceTelemetry({
-    services,
-    postMessage: (message) => parentPort?.postMessage(message),
-    runtimeSurface: "local",
-    onError: (error) => logger.warn("local resource telemetry subscription failed", error),
-  });
-}
-
-function disposeLocalResourceTelemetry(): void {
-  try {
-    activeLocalResourceTelemetry?.dispose();
-  } catch {
-    // 资源遥测释放失败不能阻塞 Host 的既有 shutdown barrier。
-  } finally {
-    activeLocalResourceTelemetry = null;
-  }
-}
-
-=======
 
 // 手机 project.readTree 叠加实时待处理交互；只有手机 attachment 存在时才监听投影并广播。
 const webRemoteProjectTreeActivity = createWebRemoteProjectTreeActivityBridge({
@@ -2669,7 +2600,6 @@ function disposeLocalResourceTelemetry(): void {
   }
 }
 
->>>>>>> upstream
 type ExposedServicePortHandle = {
   server: IChannelServer & { ready(): void };
   dispose(): void;
@@ -3060,13 +2990,6 @@ async function disposeHostResources(reason: string): Promise<HostShutdownResult>
 
   disposeHostResourcesInFlight = (async () => {
     logger.info(`disposing host resources, reason=${reason}`);
-<<<<<<< ours
-||||||| base
-
-    stopHostNetworkTelemetry();
-    hostSelfResourceTelemetry.stop();
-    disposeLocalResourceTelemetry();
-=======
 
     appControlNavigation.dispose();
     pluginSandboxRegistrationBridge.dispose();
@@ -3076,7 +2999,6 @@ async function disposeHostResources(reason: string): Promise<HostShutdownResult>
     hostNetworkCapture.setCaptureId(null);
     hostSelfResourceTelemetry.stop();
     disposeLocalResourceTelemetry();
->>>>>>> upstream
     disposeAttachedServicePorts();
     windowHostControllerRuntime.dispose();
     for (const key of Array.from(cronRunSubscriptions.keys())) {
@@ -3167,18 +3089,12 @@ function disposeHostResourcesBestEffort(reason: string): void {
   hasDisposedHostResources = true;
 
   logger.info(`disposing host resources, reason=${reason}`);
-<<<<<<< ours
-||||||| base
-  stopHostNetworkTelemetry();
-  disposeLocalResourceTelemetry();
-=======
   pluginSandboxRegistrationBridge.dispose();
   windowHostExtensions?.dispose();
   windowHostExtensions = null;
   stopHostNetworkTelemetry();
   hostNetworkCapture.setCaptureId(null);
   disposeLocalResourceTelemetry();
->>>>>>> upstream
   disposeAttachedServicePorts();
   windowHostControllerRuntime.dispose();
   for (const key of Array.from(cronRunSubscriptions.keys())) {
@@ -4423,10 +4339,6 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
           );
           services.register(IZCodeTaskService, reportingZCodeTaskService);
         }
-<<<<<<< ours
-||||||| base
-        wireLocalResourceTelemetry(services);
-=======
         sourceServerDirectory = new SourceServerDirectory({
           settingService: services.get(ISettingService),
           credentialService: services.get(ICredentialService),
@@ -4541,7 +4453,6 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
         services.register(IExtensionViewsService, windowHostExtensions.viewsService);
         services.register(IExtensionGrantsService, windowHostExtensions.grantsService);
         wireLocalResourceTelemetry(services);
->>>>>>> upstream
         hasDisposedHostResources = false;
         disposeHostResourcesInFlight = null;
         const agentWarmupTargets =

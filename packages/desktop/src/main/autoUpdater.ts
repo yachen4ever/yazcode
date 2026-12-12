@@ -5,20 +5,14 @@ import { app, BrowserWindow, dialog, ipcMain, Menu } from "electron";
 import type { ISettingService } from "@zcode/services";
 import pkg, { CancellationToken } from "electron-updater";
 import semver from "semver";
-const { autoUpdater } = pkg;
 const execFileAsync = promisify(execFile);
 const LINUX_SUDO_PROBE_TIMEOUT_MS = 3_000;
 import {
   DEFAULT_LOCALE,
-<<<<<<< ours
-||||||| base
-  DEFAULT_ZCODE_ENDPOINT_ORIGIN,
-=======
   DEFAULT_ZCODE_ENDPOINT_ORIGIN,
   TEST_ZCODE_ENDPOINT_ORIGIN,
   PlatformChannels,
   ZCODE_VERSION,
->>>>>>> upstream
   desktopMenuMessageIds,
   formatDesktopMenuMessage,
   getDesktopMenuMessage,
@@ -29,8 +23,8 @@ import {
   type UpdateCheckResultPayload,
   type UpdateStatePayload,
 } from "@zcode/shared";
+import { verifyWindowsAuthenticodeSignature } from "../../scripts/powershell-command.mjs";
 import { logger } from "./logger.js";
-<<<<<<< ours
 // electron-updater 的 autoUpdater 是惰性 getter：解构即当场构造平台 updater 实例
 // 并校验 app.getVersion() 的 semver。dev（未打包）下 desktop 包无 version 字段，
 // app.getVersion() 为 "0.0"——启动期 Uncaught Exception（App version "0.0" not
@@ -45,13 +39,6 @@ function getAutoUpdaterInstance(): (typeof pkg)["autoUpdater"] {
   autoUpdaterInstance ??= pkg.autoUpdater;
   return autoUpdaterInstance;
 }
-||||||| base
-import { getElectronReleasePlatform, ManifestUpdateProvider } from "./manifestUpdateProvider.js";
-const { autoUpdater } = pkg;
-=======
-import { verifyWindowsAuthenticodeSignature } from "../../scripts/powershell-command.mjs";
-import { ManifestUpdateProvider, getElectronReleasePlatform } from "./manifestUpdateProvider.js";
->>>>>>> upstream
 
 export const CHECK_FOR_UPDATE_MENU_ID = "check-for-update";
 const AUTO_UPDATE_POLL_INTERVAL_MS = 15 * 60 * 1000;
@@ -147,11 +134,6 @@ interface InitAutoUpdaterOptions {
   settingService?: SettingServiceLike;
   locale?: Locale;
   updateFeedSource?: RuntimeUpdateFeedSource;
-<<<<<<< ours
-||||||| base
-  deviceMid?: string;
-  resolveEndpointOrigin?: () => string | Promise<string>;
-=======
   deviceMid?: string;
   resolveEndpointOrigin?: () => string | Promise<string>;
   resolveZcodeJwtToken?: () => Promise<string | null | undefined>;
@@ -163,7 +145,6 @@ let pendingDownloadedUpdate: { token: CancellationToken; info: UpdateDownloadedI
 
 function isUpdateTargetLocked(): boolean {
   return quitAndInstallState !== "idle";
->>>>>>> upstream
 }
 
 function recoverFromFailedUpdateInstall(): void {
@@ -661,16 +642,7 @@ async function quitAndInstallUpdate(rejectUnavailable = false, showLinuxAuthoriz
     // 3.3.0 的 Windows 自定义 PowerShell delayed launcher 在 detached/hidden
     // 模式下可能只创建 powershell.exe，却没有稳定执行到安装器启动，用户看到应用关闭但版本不变。
     // 这里恢复 electron-updater 原生安装入口，避免把“launcher 进程创建成功”误当成更新已接管。
-<<<<<<< ours
     getAutoUpdaterInstance().quitAndInstall();
-  } finally {
-    quitAndInstallInFlight = false;
-||||||| base
-    autoUpdater.quitAndInstall();
-  } finally {
-    quitAndInstallInFlight = false;
-=======
-    autoUpdater.quitAndInstall();
     // macOS 安装入口会先返回，原生 staging 完成后才异步触发 before-quit。
     // 成功交接后保留 installing 到进程退出，阻止迟到的检查、下载结果和重复安装命令重新准入。
   } catch (error) {
@@ -678,7 +650,6 @@ async function quitAndInstallUpdate(rejectUnavailable = false, showLinuxAuthoriz
     if (rejectUnavailable) {
       throw error;
     }
->>>>>>> upstream
   }
 }
 
@@ -950,7 +921,6 @@ async function syncAutoUpdateCheckChannelFromSettings(
   activeAutoUpdateCheckChannel = nextChannel;
 }
 
-<<<<<<< ours
 function applyUpdateProvider(options: InitAutoUpdaterOptions): void {
   const customUrl = options.updateFeedSource?.url.trim();
   if (customUrl) {
@@ -973,54 +943,6 @@ function applyUpdateProvider(options: InitAutoUpdaterOptions): void {
     provider: "github",
     owner: "yachen4ever",
     repo: "yazcode",
-||||||| base
-function applyManifestUpdateProvider(options: InitAutoUpdaterOptions): void {
-  const manifestUrl = options.updateFeedSource?.url.trim();
-  autoUpdater.setFeedURL({
-    provider: "custom",
-    updateProvider: ManifestUpdateProvider,
-    endpointOrigin: DEFAULT_ZCODE_ENDPOINT_ORIGIN,
-    ...(manifestUrl ? { manifestUrl } : {}),
-    releasePlatform: getElectronReleasePlatform(),
-    deviceMid: options.deviceMid,
-    resolveEndpointOrigin:
-      options.resolveEndpointOrigin ?? (() => resolveRuntimeZCodeEndpointOrigin(process.env)),
-    resolveReleaseChannel: async () => {
-      availableUpdateChannel = await resolveUpdateReleaseChannel(options.settingService);
-      return availableUpdateChannel;
-    },
-=======
-function applyManifestUpdateProvider(options: InitAutoUpdaterOptions): void {
-  // 在更新器装配边界再次约束，避免内部调用绕过启动配置解析。
-  const manifestUrl = app.isPackaged ? undefined : options.updateFeedSource?.url.trim();
-  autoUpdater.setFeedURL({
-    provider: "custom",
-    updateProvider: ManifestUpdateProvider,
-    endpointOrigin: DEFAULT_ZCODE_ENDPOINT_ORIGIN,
-    ...(manifestUrl ? { manifestUrl } : {}),
-    releasePlatform: getElectronReleasePlatform(),
-    deviceMid: options.deviceMid,
-    resolveZcodeJwtToken: options.resolveZcodeJwtToken,
-    resolveEndpointOrigin: async () => {
-      const origin = await (
-        options.resolveEndpointOrigin ?? (() => resolveRuntimeZCodeEndpointOrigin(process.env))
-      )();
-      // 通用后端覆盖不是更新发布授权；正式包只允许既有官方 HTTPS 入口。
-      if (
-        app.isPackaged &&
-        origin !== DEFAULT_ZCODE_ENDPOINT_ORIGIN &&
-        origin !== TEST_ZCODE_ENDPOINT_ORIGIN
-      ) {
-        return DEFAULT_ZCODE_ENDPOINT_ORIGIN;
-      }
-      return origin;
-    },
-    resolveReleaseChannel: async () => {
-      const channel = await resolveUpdateReleaseChannel(options.settingService);
-      if (!isUpdateTargetLocked()) availableUpdateChannel = channel;
-      return channel;
-    },
->>>>>>> upstream
   });
   logger.info("[auto-update] github provider applied (prereleases allowed)");
 }
@@ -1684,14 +1606,7 @@ export function refreshAutoUpdaterReleaseChannel(
   _receivePreviewUpdates: boolean,
   reason = "settings receivePreviewUpdates changed",
 ) {
-<<<<<<< ours
   const nextChannel: ElectronReleaseChannel = "stable";
-||||||| base
-  const nextChannel: ElectronReleaseChannel = receivePreviewUpdates ? "preview" : "stable";
-=======
-  if (quitAndInstallState !== "idle") return;
-  const nextChannel: ElectronReleaseChannel = receivePreviewUpdates ? "preview" : "stable";
->>>>>>> upstream
 
   if (!canUseAutoUpdaterInCurrentRuntime()) {
     logger.info(`[auto-update] skip ${reason}: not packaged`);
@@ -1837,36 +1752,18 @@ export async function initAutoUpdater(options: InitAutoUpdaterOptions = {}): Pro
   // 已下载旧版本后，feed 继续推进到更高版本时，主进程必须先比较远端版本和 ready 版本，
   // 再决定是否下载。若继续让 electron-updater 自动下载，它只会按当前 app 版本判断，
   // 导致 `3.1.2` 已 ready `3.1.3` 时每次轮询都可能重复下载 `3.1.3`。
-<<<<<<< ours
   getAutoUpdaterInstance().autoDownload = false;
-  // Windows/NSIS 在窗口关闭后会异步启动安装；如果用户紧接着关机，安装器可能被系统中断，
-  // 留下半更新状态并导致下次启动失败。
-  // 这里仅在 Windows 关闭“退出即自动安装”，要求用户显式点更新；其他平台保持原有行为，避免改动既有升级链路。
-  getAutoUpdaterInstance().autoInstallOnAppQuit = process.platform !== "win32";
-  getAutoUpdaterInstance().logger = logger;
-  applyUpdateProvider(options);
-||||||| base
-  autoUpdater.autoDownload = false;
-  // Windows/NSIS 在窗口关闭后会异步启动安装；如果用户紧接着关机，安装器可能被系统中断，
-  // 留下半更新状态并导致下次启动失败。
-  // 这里仅在 Windows 关闭“退出即自动安装”，要求用户显式点更新；其他平台保持原有行为，避免改动既有升级链路。
-  autoUpdater.autoInstallOnAppQuit = process.platform !== "win32";
-  autoUpdater.logger = logger;
-  applyManifestUpdateProvider(options);
-=======
-  autoUpdater.autoDownload = false;
   // 普通退出不代表用户确认安装。此前 macOS/Linux 在 before-quit 主动安装，
   // 与失败后的 relaunch 组合后，会让有 pending 包的进程每次退出都重新安装、重启。
   // 所有平台只允许显式安装入口接管，避免退出循环及关机期间的半更新。
-  autoUpdater.autoInstallOnAppQuit = false;
-  autoUpdater.logger = logger;
-  if (autoUpdater instanceof pkg.NsisUpdater) {
+  getAutoUpdaterInstance().autoInstallOnAppQuit = false;
+  getAutoUpdaterInstance().logger = logger;
+  if (getAutoUpdaterInstance() instanceof pkg.NsisUpdater) {
     // 保留包内 publisherName 来激活 NSIS hook，但不把旧 DN 当作未来换证的准入条件。
-    autoUpdater.verifyUpdateCodeSignature = (_publisherNames, filePath) =>
+    getAutoUpdaterInstance().verifyUpdateCodeSignature = (_publisherNames, filePath) =>
       verifyWindowsAuthenticodeSignature(filePath);
   }
-  applyManifestUpdateProvider(options);
->>>>>>> upstream
+  applyUpdateProvider(options);
 
   const triggerCheckForUpdates = (reason: string) => {
     if (quitAndInstallState !== "idle") return;
@@ -1885,14 +1782,8 @@ export async function initAutoUpdater(options: InitAutoUpdaterOptions = {}): Pro
     const checkForUpdatesPromise = options.settingService
       ? (async () => {
           await syncAutoUpdateCheckChannelFromSettings(checkId, options.settingService, reason);
-<<<<<<< ours
-          await getAutoUpdaterInstance().checkForUpdates();
-||||||| base
-          await autoUpdater.checkForUpdates();
-=======
           if (isUpdateTargetLocked()) return;
-          await autoUpdater.checkForUpdates();
->>>>>>> upstream
+          await getAutoUpdaterInstance().checkForUpdates();
         })()
       : getAutoUpdaterInstance().checkForUpdates();
 
@@ -1918,14 +1809,8 @@ export async function initAutoUpdater(options: InitAutoUpdaterOptions = {}): Pro
     triggerCheckForUpdates(recheckReason);
   };
 
-<<<<<<< ours
   getAutoUpdaterInstance().on("checking-for-update", () => {
-||||||| base
-  autoUpdater.on("checking-for-update", () => {
-=======
-  autoUpdater.on("checking-for-update", () => {
     if (isUpdateTargetLocked()) return;
->>>>>>> upstream
     logger.info("[auto-update] checking for update...");
     if (hasVisibleUpdateTarget(menuState) || menuState.kind === "download-progress") {
       return;
@@ -1933,14 +1818,8 @@ export async function initAutoUpdater(options: InitAutoUpdaterOptions = {}): Pro
     setAutoUpdaterMenuState({ kind: "checking", enabled: false });
   });
 
-<<<<<<< ours
   getAutoUpdaterInstance().on("update-available", (info: UpdateDownloadedInfoLike) => {
-||||||| base
-  autoUpdater.on("update-available", (info: UpdateDownloadedInfoLike) => {
-=======
-  autoUpdater.on("update-available", (info: UpdateDownloadedInfoLike) => {
     if (isUpdateTargetLocked()) return;
->>>>>>> upstream
     logger.info(`[auto-update] new version available: ${info.version}`);
     const infoChannel = readUpdateInfoReleaseChannel(info);
     if (shouldIgnoreStaleAvailableUpdate(infoChannel)) {
@@ -2016,14 +1895,8 @@ export async function initAutoUpdater(options: InitAutoUpdaterOptions = {}): Pro
     });
   });
 
-<<<<<<< ours
   getAutoUpdaterInstance().on("update-not-available", (info) => {
-||||||| base
-  autoUpdater.on("update-not-available", (info) => {
-=======
-  autoUpdater.on("update-not-available", (info) => {
     if (isUpdateTargetLocked()) return;
->>>>>>> upstream
     void settleAutoUpdateCheckResult("update not available", () => {
       logger.info(
         `[auto-update] already up to date (local=${getCurrentAppVersionForUpdate()}, remote=${info.version})`,
@@ -2058,14 +1931,8 @@ export async function initAutoUpdater(options: InitAutoUpdaterOptions = {}): Pro
     });
   });
 
-<<<<<<< ours
   getAutoUpdaterInstance().on("download-progress", (progress) => {
-||||||| base
-  autoUpdater.on("download-progress", (progress) => {
-=======
-  autoUpdater.on("download-progress", (progress) => {
     if (isUpdateTargetLocked()) return;
->>>>>>> upstream
     // 用户快速取消下载后，electron-updater 可能还会补发旧下载流的 progress。
     // 如果继续接收这个陈旧事件，UI 会从“可更新”被重新推回“下载中”，看起来像取消后卡住。
     if (!downloadCancellationToken || downloadCancellationToken.cancelled) {
@@ -2097,88 +1964,7 @@ export async function initAutoUpdater(options: InitAutoUpdaterOptions = {}): Pro
     });
   });
 
-<<<<<<< ours
   getAutoUpdaterInstance().on("update-downloaded", (info: UpdateDownloadedInfoLike) => {
-    readyUpdateVersion = info.version;
-    readyUpdateRestoredFromPendingReleaseNotes = false;
-    readyUpdateChannel = downloadingUpdateChannel ?? availableUpdateChannel;
-    readyUpdateReleaseNotes =
-      toPostUpdateReleaseNotesPayload(info) ?? downloadingUpdateReleaseNotes;
-    clearAvailableUpdateState();
-    clearDownloadingUpdateState();
-    logger.info(
-      `[auto-update] downloaded: ${info.version}, ${process.platform === "win32" ? "waiting for explicit install" : "ready to install on quit or explicit install"}`,
-    );
-    setAutoUpdaterMenuState(buildUpdateDownloadedState(info.version));
-    notifyForceAutoUpdate({ kind: "ready", version: info.version });
-
-    if (activeForceAutoUpdateListener) {
-      notifyForceAutoUpdate({ kind: "installing" });
-      void quitAndInstallUpdate();
-    }
-
-    if (options.settingService) {
-      const releaseNotesPayload = readyUpdateReleaseNotes;
-      const persistTask = releaseNotesPayload
-        ? persistPendingPostUpdateReleaseNotes(
-            options.settingService,
-            releaseNotesPayload,
-            "update-downloaded",
-          )
-        : clearPendingPostUpdateReleaseNotes(
-            options.settingService,
-            "update-downloaded-without-release-notes",
-          );
-
-      void persistTask.catch((error) => {
-        logger.error("[auto-update] persist post-update release notes failed:", error);
-      });
-    }
-
-    for (const win of BrowserWindow.getAllWindows()) {
-      syncReadyUpdateToWindow(win);
-||||||| base
-  autoUpdater.on("update-downloaded", (info: UpdateDownloadedInfoLike) => {
-    readyUpdateVersion = info.version;
-    readyUpdateRestoredFromPendingReleaseNotes = false;
-    readyUpdateChannel = downloadingUpdateChannel ?? availableUpdateChannel;
-    readyUpdateReleaseNotes =
-      toPostUpdateReleaseNotesPayload(info) ?? downloadingUpdateReleaseNotes;
-    clearAvailableUpdateState();
-    clearDownloadingUpdateState();
-    logger.info(
-      `[auto-update] downloaded: ${info.version}, ${process.platform === "win32" ? "waiting for explicit install" : "ready to install on quit or explicit install"}`,
-    );
-    setAutoUpdaterMenuState(buildUpdateDownloadedState(info.version));
-    notifyForceAutoUpdate({ kind: "ready", version: info.version });
-
-    if (activeForceAutoUpdateListener) {
-      notifyForceAutoUpdate({ kind: "installing" });
-      void quitAndInstallUpdate();
-    }
-
-    if (options.settingService) {
-      const releaseNotesPayload = readyUpdateReleaseNotes;
-      const persistTask = releaseNotesPayload
-        ? persistPendingPostUpdateReleaseNotes(
-            options.settingService,
-            releaseNotesPayload,
-            "update-downloaded",
-          )
-        : clearPendingPostUpdateReleaseNotes(
-            options.settingService,
-            "update-downloaded-without-release-notes",
-          );
-
-      void persistTask.catch((error) => {
-        logger.error("[auto-update] persist post-update release notes failed:", error);
-      });
-    }
-
-    for (const win of BrowserWindow.getAllWindows()) {
-      syncReadyUpdateToWindow(win);
-=======
-  autoUpdater.on("update-downloaded", (info: UpdateDownloadedInfoLike) => {
     if (isUpdateTargetLocked()) return;
     if (downloadCancellationToken) {
       // updater 会在 downloadUpdate Promise 收口前同步发 ready；缓存写入仍可能失败并清包。
@@ -2187,24 +1973,17 @@ export async function initAutoUpdater(options: InitAutoUpdaterOptions = {}): Pro
         pendingDownloadedUpdate = { token: downloadCancellationToken, info };
       }
       return;
->>>>>>> upstream
     }
     publishDownloadedUpdate(info);
   });
 
-<<<<<<< ours
-  getAutoUpdaterInstance().on("error", (err) => {
-||||||| base
-  autoUpdater.on("error", (err) => {
-=======
-  autoUpdater.on("error", (err, detail: unknown) => {
+  getAutoUpdaterInstance().on("error", (err, detail: unknown) => {
     // 锁定依赖中 checkForUpdates 会携带这个来源，Mac 原生错误仅传 Error。
     // 已接受的检查可以迟到失败，不能把它误判成正在安装的原生包失败。
     if (typeof detail === "string" && detail.startsWith("Cannot check for updates:")) {
       handleAutoUpdateFailure(err, "background check failed");
       return;
     }
->>>>>>> upstream
     if (shouldIgnoreCancelledDownloadError(err)) {
       // electron-updater 在取消下载后可能异步补发 error("cancelled")。
       // 用户取消已经把状态恢复到可重试的 update-available，迟到取消事件不能再清空入口。
@@ -2272,149 +2051,8 @@ export function requestForceAutoUpdate(
   _reason = "force-update",
   _minimumVersion?: string,
 ) {
-<<<<<<< ours
   // 审计版禁用强制升级，保留兼容入口和清理函数，不触发网络、下载或安装。
   return () => {};
-||||||| base
-  const dispose = () => {
-    if (activeForceAutoUpdateListener === onStateChange) {
-      activeForceAutoUpdateListener = null;
-    }
-  };
-
-  activeForceAutoUpdateListener = onStateChange;
-  forceAutoUpdateLastLoggedProgressBucket = null;
-  logger.info(`[force-update] 自动升级开始 reason=${reason}`);
-  onStateChange({ kind: "checking" });
-
-  if (!canUseAutoUpdaterInCurrentRuntime()) {
-    const message = "not packaged";
-    logger.info(`[force-update] 自动升级跳过：${message}`);
-    onStateChange({ kind: "dev-skipped", message });
-    return dispose;
-  }
-
-  if (menuState.kind === "update-downloaded") {
-    onStateChange({ kind: "installing" });
-    void quitAndInstallUpdate();
-    return dispose;
-  }
-
-  if (menuState.kind === "update-available") {
-    downloadAvailableUpdate("force-update");
-    return dispose;
-  }
-
-  if (menuState.kind === "download-progress") {
-    onStateChange({
-      kind: "downloading",
-      ...("version" in menuState && menuState.version ? { version: menuState.version } : {}),
-      progress: menuState.progress,
-    });
-    return dispose;
-  }
-
-  if (checkForUpdatesInFlight) {
-    logger.info(`[force-update] 自动升级复用进行中的更新检查`);
-    return dispose;
-  }
-
-  const checkId = beginAutoUpdateCheck();
-  setAutoUpdaterMenuState({ kind: "checking", enabled: false });
-  autoUpdater
-    .checkForUpdates()
-    .catch((err) => {
-      const message = err instanceof Error ? err.message : String(err);
-      logger.error(`[auto-update] ${reason} check failed:`, err);
-      setAutoUpdaterMenuState(
-        readyUpdateVersion
-          ? buildUpdateDownloadedState(readyUpdateVersion)
-          : { kind: "idle", enabled: true },
-      );
-      onStateChange({ kind: "error", message });
-    })
-    .finally(() => {
-      finishAutoUpdateCheck(reason, checkId);
-    });
-
-  return () => {
-    if (activeForceAutoUpdateListener === onStateChange) {
-      activeForceAutoUpdateListener = null;
-    }
-  };
-=======
-  const dispose = () => {
-    if (activeForceAutoUpdateListener === onStateChange) {
-      activeForceAutoUpdateListener = null;
-    }
-  };
-
-  activeForceAutoUpdateListener = onStateChange;
-  forceAutoUpdateLastLoggedProgressBucket = null;
-  logger.info(`[force-update] 自动升级开始 reason=${reason}`);
-  if (quitAndInstallState !== "idle") {
-    onStateChange({ kind: "installing" });
-    return dispose;
-  }
-  onStateChange({ kind: "checking" });
-
-  if (!canUseAutoUpdaterInCurrentRuntime()) {
-    const message = "not packaged";
-    logger.info(`[force-update] 自动升级跳过：${message}`);
-    onStateChange({ kind: "dev-skipped", message });
-    return dispose;
-  }
-
-  if (menuState.kind === "update-downloaded") {
-    onStateChange({ kind: "installing" });
-    void quitAndInstallUpdate(false, false);
-    return dispose;
-  }
-
-  if (menuState.kind === "update-available") {
-    downloadAvailableUpdate("force-update");
-    return dispose;
-  }
-
-  if (menuState.kind === "download-progress") {
-    onStateChange({
-      kind: "downloading",
-      ...("version" in menuState && menuState.version ? { version: menuState.version } : {}),
-      progress: menuState.progress,
-    });
-    return dispose;
-  }
-
-  if (checkForUpdatesInFlight) {
-    logger.info(`[force-update] 自动升级复用进行中的更新检查`);
-    return dispose;
-  }
-
-  const checkId = beginAutoUpdateCheck();
-  setAutoUpdaterMenuState({ kind: "checking", enabled: false });
-  autoUpdater
-    .checkForUpdates()
-    .catch((err) => {
-      if (isUpdateTargetLocked()) return;
-      const message = err instanceof Error ? err.message : String(err);
-      logger.error(`[auto-update] ${reason} check failed:`, err);
-      setAutoUpdaterMenuState(
-        readyUpdateVersion
-          ? buildUpdateDownloadedState(readyUpdateVersion)
-          : { kind: "idle", enabled: true },
-      );
-      onStateChange({ kind: "error", message });
-    })
-    .finally(() => {
-      finishAutoUpdateCheck(reason, checkId);
-    });
-
-  return () => {
-    if (activeForceAutoUpdateListener === onStateChange) {
-      activeForceAutoUpdateListener = null;
-    }
-  };
->>>>>>> upstream
 }
 
 export function requestAutoUpdateCheckWithoutWindow(reason = "force-update") {
@@ -2526,14 +2164,8 @@ export function checkForUpdateMenuClick(originWindow?: BrowserWindow | null) {
   const checkId = beginAutoUpdateCheck();
   (async () => {
     await clearSkippedUpdateVersionForManualCheck(manualCheckChannel, autoUpdaterSettingService);
-<<<<<<< ours
-    await getAutoUpdaterInstance().checkForUpdates();
-||||||| base
-    await autoUpdater.checkForUpdates();
-=======
     if (isUpdateTargetLocked()) return;
-    await autoUpdater.checkForUpdates();
->>>>>>> upstream
+    await getAutoUpdaterInstance().checkForUpdates();
   })()
     .catch((err) => {
       if (isUpdateTargetLocked()) return;

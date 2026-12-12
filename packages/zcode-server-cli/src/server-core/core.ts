@@ -14,15 +14,8 @@ import {
   createTopicResourcePeers,
 } from "@zcode/services/node";
 import { IZCodeAgentService } from "@zcode/services";
-<<<<<<< ours
-import { readExternalEnvVar } from "@zcode/shared";
 import { migrateLegacyZCodeDataRoot } from "@zcode/services/node";
-import { ZCODE_VERSION } from "@zcode/shared";
-||||||| base
-import { ZCODE_VERSION } from "@zcode/shared";
-=======
 import { ZCODE_APP_VERSION_ENV, ZCODE_VERSION } from "@zcode/shared";
->>>>>>> upstream
 import { createCoreHttpServer } from "./http.js";
 import { createIngressToken } from "./ingressToken.js";
 import { installParentDisconnectHandler } from "./parentDisconnect.js";
@@ -82,18 +75,7 @@ export async function runServerCore(generation: number): Promise<void> {
       `当前构建未嵌入 ZCode Built-in Provider Config，且未设置 ${ZCODE_BUILTIN_PROVIDER_CONFIG_FILE_ENV}`,
     );
   }
-<<<<<<< ours
   migrateLegacyZCodeDataRoot();
-  const services = createLocalServices({
-    zcodeBuiltinProviderConfigFilePath,
-    serviceAuthorityMode: "standalone-server",
-  });
-||||||| base
-  const services = createLocalServices({
-    zcodeBuiltinProviderConfigFilePath,
-    serviceAuthorityMode: "standalone-server",
-  });
-=======
   const sourceServerId = (await resolveCoreServerId()) ?? hostname() ?? "zcode-server";
   // 旧 Supervisor 会自行回滚，候选 Core 在 owner 换代前必须保持旧格式可读。
   const legacyUpdateOwner =
@@ -109,7 +91,6 @@ export async function runServerCore(generation: number): Promise<void> {
       credentialCipherProvider,
       topicResourceRelayChannel: (request) => topicResourcePeers.getChannel(request),
     });
->>>>>>> upstream
   const taskActivityTracker = createTaskActivityTracker(services.getOptional(IZCodeAgentService));
   const ingressToken = await createIngressToken(layout);
   const http = await createCoreHttpServer(services, {

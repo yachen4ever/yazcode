@@ -183,20 +183,12 @@ export default defineConfig(({ command, mode }) => {
     env.VITE_ZCODE_E2E_STORE_BRIDGE === "1" || process.env.VITE_ZCODE_E2E_STORE_BRIDGE === "1";
   const zcodeEndpointOrigin = resolveZCodeEndpointOrigin({
     env: zcodeEnv,
-<<<<<<< ours
     envBaseOrigin:
       env.YAZCODE_BASE_URL ??
       env.ZCODE_BASE_URL ??
       env.YAZCODE_ENDPOINT_ORIGIN ??
-      env.ZCODE_ENDPOINT_ORIGIN,
-||||||| base
-    envBaseOrigin: env.ZCODE_BASE_URL ?? env.ZCODE_ENDPOINT_ORIGIN,
-=======
-    envBaseOrigin:
-      env.ZCODE_BASE_URL ??
       env.ZCODE_ENDPOINT_ORIGIN ??
       (zcodeEnv === "production" ? env.ZCODE_PRODUCTION_BASE_URL : env.ZCODE_TEST_BASE_URL),
->>>>>>> upstream
   });
   const codingPlanWebviewOrigin =
     env.VITE_CODING_PLAN_WEBVIEW_ORIGIN ?? process.env.VITE_CODING_PLAN_WEBVIEW_ORIGIN ?? "";

@@ -109,18 +109,14 @@ export class SSHBackend implements IRemoteBackend {
   private disposed = false;
   private hasEverConnected = false;
   private disconnectReported = false;
-<<<<<<< ours
   // 本次连接尝试中 hostVerifier 记录的拒绝原因。ssh2 对 verify(false) 只抛固定的
   // "Host denied (verification failed)"，分不清密钥变更与存储故障；verifier 先行记录，
   // onClientError 优先把它换成可区分、可操作的产品错误。
   private hostKeyRejection: SSHHostKeyRejection | null = null;
-||||||| base
-=======
   /** 本次连接尝试中 keyboard-interactive 提示明确要求动态口令；每次 connect 前清零，只用于认证失败的分类。 */
   private additionalVerificationPrompted = false;
   /** 在途连接尝试的失败出口；dispose 用它让等待中的 ensureConnected 立即结束。 */
   private failPendingConnect: ((error: Error) => void) | undefined;
->>>>>>> upstream
   private readonly disconnectEmitter = new Emitter<RemoteDisconnectEvent>();
   readonly onDidDisconnect = this.disconnectEmitter.event;
 
@@ -130,19 +126,13 @@ export class SSHBackend implements IRemoteBackend {
       // dispose 期间保留监听器只为吸收这类迟到事件，不能再向上层重复报告或触发未捕获异常。
       return;
     }
-<<<<<<< ours
+    // 先读取 connected：reportDisconnect 会把它清零，而 ready 后的 client-timeout 只来自 Keepalive。
     const normalizedError = this.hostKeyRejection
       ? formatHostKeyRejectionError(this.hostKeyRejection, getSSHKnownHostsPath())
-      : normalizeSSHConnectError(error);
-||||||| base
-    const normalizedError = normalizeSSHConnectError(error);
-=======
-    // 先读取 connected：reportDisconnect 会把它清零，而 ready 后的 client-timeout 只来自 Keepalive。
-    const normalizedError = normalizeSSHConnectError(error, {
-      established: this.connected,
-      additionalVerificationPrompted: this.additionalVerificationPrompted,
-    });
->>>>>>> upstream
+      : normalizeSSHConnectError(error, {
+          established: this.connected,
+          additionalVerificationPrompted: this.additionalVerificationPrompted,
+        });
     // ready 之后如果底层连接抖动，ssh2 仍会发出 "error" 事件。
     // 若没有常驻监听，Node 会把它当成未捕获异常直接抛出，可能导致 host 进程崩溃。
     // 这里先记录错误详情再上报断连；上层收到断连后会退出 host，反过来会丢掉真实 error 文案。

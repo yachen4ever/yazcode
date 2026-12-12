@@ -1,20 +1,11 @@
-<<<<<<< ours
-import {
-  createLocalServices,
-  migrateLegacyZCodeDataRoot,
-  type ZCodeAgentCommandResolver,
-} from "@zcode/services/node";
-||||||| base
-import { createLocalServices, type ZCodeAgentCommandResolver } from "@zcode/services/node";
-=======
 import {
   createLocalServices,
   getCredentialsFilePath,
+  migrateLegacyZCodeDataRoot,
   type ZCodeAgentCommandResolver,
 } from "@zcode/services/node";
 import { createServerCredentialCipher } from "@zcode/shared/credential-security";
 import type { IChannel } from "@zcode/rpc";
->>>>>>> upstream
 import {
   parseServiceAuthorityMode,
   ZCODE_REMOTE_HTTP_PROXY_ENV_KEY,

@@ -30,19 +30,9 @@ export interface ServerLayout {
   readonly serverCredentialsFile: string;
 }
 
-<<<<<<< ours
-function getDefaultServerDataRoot(): string {
+export function getDefaultServerDataRoot(): string {
   const configured = readExternalEnvVar(process.env, "ZCODE_DATA_BASE_DIR");
   return join(configured || homedir(), ".yazcode", "server");
-||||||| base
-function getDefaultServerDataRoot(): string {
-  const configured = process.env.ZCODE_DATA_BASE_DIR?.trim();
-  return join(configured || homedir(), ".zcode", "server");
-=======
-export function getDefaultServerDataRoot(): string {
-  const configured = process.env.ZCODE_DATA_BASE_DIR?.trim();
-  return join(configured || homedir(), ".zcode", "server");
->>>>>>> upstream
 }
 
 export function resolveServerLayout(serverRoot = getDefaultServerDataRoot()): ServerLayout {

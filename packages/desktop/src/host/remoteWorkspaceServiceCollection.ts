@@ -47,7 +47,6 @@ import {
   type IServiceAccessor,
 } from "@zcode/services";
 import {
-<<<<<<< ours
   ConversationShareHttpClient,
   ConversationShareService,
   createSettingService,
@@ -71,35 +70,12 @@ import {
   createMediaPreviewService,
   createCodingPlanSubscriptionService,
   createClientScenesService,
-||||||| base
-  ConversationShareHttpClient,
-  ConversationShareService,
-  createSettingService,
-  createCredentialService,
-  createBroadcastService,
-  createNodeApiClient,
-  createHostApiNetworkTransport,
-  registerHostApiNetworkTransportForDispose,
-  createOAuthService,
-  createOAuthProviderLogoutHandler,
-  createAccountProviderCredentialStore,
-  createAccountProviderCredentialService,
-  createAccountProviderRequestAuthService,
-  createAccountRequestAuthService,
-  resolveCurrentAccountAccess,
-  resolveAccountTeamPlanRuntimeApiKey,
-  createSettingsSyncService,
-  createBotsService,
-  createUsageStatsService,
-  createMediaPreviewService,
-  createCodingPlanSubscriptionService,
-  createClientScenesService,
-=======
+} from "@zcode/services/node";
+import {
   REMOTE_WORKSPACE_RPC_CHANNELS,
   assertRemoteWorkspaceRpcContract,
 } from "./remoteWorkspaceRpcContract.js";
 import {
->>>>>>> upstream
   createServiceLogger,
   createLegacySingleRootProjectService,
   createRemoteProjectService,
@@ -273,7 +249,6 @@ export function createServerRemoteWorkspaceServiceCollection(params: {
     .register(ISourceServerWorkspaceService, params.connectionServices.sourceServerWorkspaceService)
     .register(IUsageStatsService, params.connectionServices.usageStatsService)
     .register(
-<<<<<<< ours
       IUsageStatsService,
       createUsageStatsService({
         apiClient: localApiClient,
@@ -285,18 +260,10 @@ export function createServerRemoteWorkspaceServiceCollection(params: {
           params.connectionServices.providerSettingsService,
         ),
       }),
-||||||| base
-      IUsageStatsService,
-      createUsageStatsService({
-        apiClient: localApiClient,
-        accountRequestAuthService: localAccountRequestAuthService,
-        credentialService: localCredentialService,
-        zcodeAgentService: params.connectionServices.zcodeAgentService,
-      }),
-=======
+    )
+    .register(
       ICodingPlanSubscriptionService,
       params.connectionServices.codingPlanSubscriptionService,
->>>>>>> upstream
     )
     .register(IClientConfigService, params.clientConfigService)
     .register(IClientScenesService, params.connectionServices.clientScenesService)

@@ -1,9 +1,4 @@
-<<<<<<< ours
-||||||| base
-import { ingestToolExecResource } from "./desktopResourceTelemetry.js";
-import { ingestMcpResourceSamples } from "./processResourceMcpTelemetrySource.js";
-=======
-import type { HostQuitBlocker, HostRemoteConversationTelemetryResponse } from "@zcode/shared";
+import type { HostQuitBlocker } from "@zcode/shared";
 import {
   createSystemCredentialCipher,
   executeCredentialCipherRequest,
@@ -12,7 +7,6 @@ import { getCredentialsFilePath } from "@zcode/services/node";
 import { ingestToolExecResource } from "./desktopResourceTelemetry.js";
 import { bindAppControlNavigationHost } from "#src/app-control-navigation/main.js";
 import { ingestMcpResourceSamples } from "./processResourceMcpTelemetrySource.js";
->>>>>>> upstream
 /* eslint-disable max-lines -- host process 统一处理 main↔host 生命周期、日志、ZCode Agent，拆分前先保持跨进程消息收口。 */
 import {
   type HostAgentProcessErrorResponse,
@@ -21,17 +15,8 @@ import {
   type HostAgentProcessReadyResponse,
   type HostAgentProcessSpawnedResponse,
   type HostCuaOperationStateResponse,
-<<<<<<< ours
-||||||| base
-  type HostMcpTelemetryResponse,
-  type HostSessionCreateTelemetryResponse,
-=======
-  type HostMcpTelemetryResponse,
-  type HostSessionCreateTelemetryResponse,
-  type HostPluginTelemetryResponse,
   type ProviderProvisioningLaneStatus,
   type RemoteTarget,
->>>>>>> upstream
   type TaskRealtimeHostDeliveryKind,
   type WorkspacePurpose,
   CREDENTIAL_KEY_SHARE_UNAVAILABLE_ERROR_CODE,
@@ -45,25 +30,17 @@ import {
   serializeLaunchMarks,
   ZCODE_DESKTOP_CONTEXT_PROMPT_ENABLED_ENV,
 } from "@zcode/shared";
-<<<<<<< ours
-import { getMainLaunchPartialMarks } from "./desktopLaunchMarks.js";
-import { resolveGenUiOutputRoot } from "./genUi/genUiFileProtocol.js";
-import { BroadcastHub } from "./broadcastHub.js";
-import type { TaskRealtimeBus } from "./taskRealtimeBus.js";
-import { createHostLogRelay } from "./hostLogRelay.js";
-||||||| base
-import { getMainLaunchPartialMarks } from "./desktopLaunchMarks.js";
-import { BroadcastHub } from "./broadcastHub.js";
-import type { TaskRealtimeBus } from "./taskRealtimeBus.js";
-import { createHostLogRelay } from "./hostLogRelay.js";
-=======
 import type {
   PluginSandboxHandle,
   PluginSandboxRegisterRequestPayload,
   PluginSandboxRegisterResultPayload,
 } from "@zcode/shared/mcp-apps";
 import type { UtilityProcess as ElectronUtilityProcess, MessagePortMain } from "electron";
->>>>>>> upstream
+import { getMainLaunchPartialMarks } from "./desktopLaunchMarks.js";
+import { resolveGenUiOutputRoot } from "./genUi/genUiFileProtocol.js";
+import { BroadcastHub } from "./broadcastHub.js";
+import type { TaskRealtimeBus } from "./taskRealtimeBus.js";
+import { createHostLogRelay } from "./hostLogRelay.js";
 import {
   app,
   BrowserWindow,
@@ -403,15 +380,6 @@ export function spawnHostProcess(
       hostLogRelay.onStructuredLog(result.data);
       return;
     }
-<<<<<<< ours
-||||||| base
-
-    if (result.data.type === HostResponseTypes.NetworkTelemetryBatch) {
-      ingestHostNetworkObservations(result.data.observations);
-      return;
-    }
-
-=======
 
     if (result.data.type === HostResponseTypes.NetworkTelemetryBatch) {
       ingestHostNetworkObservations(result.data.observations);
@@ -421,15 +389,12 @@ export function spawnHostProcess(
       ingestHostNetworkCapture(result.data.batch, child.pid ?? 0);
       return;
     }
->>>>>>> upstream
     // CLI 自采的 60 秒样本：按 services 打的 lane 归入 cli_chat / cli_aux 角色。
     // Host 自采的 60 秒样本：main 只取 heap 作 host 角色事件的 heap 维度。
     if (result.data.type === HostResponseTypes.ResourceUsageSnapshotResult) {
       resolveHostResourceUsageResult(label, result.data);
       return;
     }
-<<<<<<< ours
-||||||| base
 
     if (result.data.type === HostResponseTypes.ToolExecResource) {
       ingestToolExecResource(result.data.sample, result.data.runtimeSurface);
@@ -445,52 +410,6 @@ export function spawnHostProcess(
       return;
     }
 
-    if (result.data.type === HostResponseTypes.McpTelemetry) {
-      dependencies.onMcpTelemetry?.(result.data);
-      return;
-    }
-
-    if (result.data.type === HostResponseTypes.SessionCreateTelemetry) {
-      dependencies.onSessionCreateTelemetry?.(result.data);
-      return;
-    }
-
-=======
-
-    if (result.data.type === HostResponseTypes.ToolExecResource) {
-      ingestToolExecResource(result.data.sample, result.data.runtimeSurface);
-      return;
-    }
-
-    if (result.data.type === HostResponseTypes.McpResourceSamples) {
-      ingestMcpResourceSamples(
-        result.data.samples,
-        result.data.runtimeSurface,
-        result.data.environmentKey,
-      );
-      return;
-    }
-
-    if (result.data.type === HostResponseTypes.McpTelemetry) {
-      dependencies.onMcpTelemetry?.(result.data);
-      return;
-    }
-
-    if (result.data.type === HostResponseTypes.PluginTelemetry) {
-      dependencies.onPluginTelemetry?.(result.data);
-      return;
-    }
-
-    if (result.data.type === HostResponseTypes.RemoteConversationTelemetry) {
-      dependencies.onRemoteConversationTelemetry?.(result.data);
-      return;
-    }
-    if (result.data.type === HostResponseTypes.SessionCreateTelemetry) {
-      dependencies.onSessionCreateTelemetry?.(result.data);
-      return;
-    }
-
->>>>>>> upstream
     if (result.data.type === HostResponseTypes.LocalMediaPreviewPathAuthorizeRequest) {
       const request = result.data;
       const authorize = dependencies.authorizeLocalMediaPreviewPath;

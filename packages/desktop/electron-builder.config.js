@@ -54,7 +54,6 @@ import {
 
 const buildMetadata = getBuildMetadata();
 const targetPlatform = getTargetPlatform();
-<<<<<<< ours
 // 宿主 CLI 会话会向子进程注入 ZCODE/YAZCODE_BUILTIN_PROVIDER_CONFIG_FILE 指向宿主
 // runtime 副本，schema 可能比仓库解析器新：extraResources 的 from 会被指到宿主副本，
 // 打出「宿主 schema 内容 + 仓库旧解析器」的包，运行时解码 ZodError，表现为
@@ -63,13 +62,10 @@ const targetPlatform = getTargetPlatform();
 // loadBuiltinProviderConfig 内部统一执行（deny-by-default，spec：
 // docs/specs/host-env-injection-boundary.md），此处不再重复外层清洗——
 // 单一原语，不留第二套语义。
-||||||| base
-=======
 // 修复原因：Windows Chrome 导入入口已暂时隐藏，默认安装包不应继续携带、签名或校验原生 helper。
 // 代码和完整供应链保留在显式 opt-in 后，便于未来恢复而不影响当前发布流程。
 const shouldPackageWindowsBrowserImportHelper =
   targetPlatform.os === "win32" && process.env.ZCODE_ENABLE_WINDOWS_BROWSER_IMPORT === "1";
->>>>>>> upstream
 const builtinProviderConfig = await loadBuiltinProviderConfig();
 // 构建期全局剥离：后续 spawn 的子构建（prepare:remote-assets 等）继承已洗涤环境。
 stripHostInjectedEnvInPlace(process.env);
@@ -1095,7 +1091,6 @@ export default {
     // 安装盘图标统一使用安装专用素材，避免复用应用图标导致安装识别度不足。
     icon: "build/icon_installer.icns",
     contents: [
-<<<<<<< ours
       // 实验性调整：为隐藏资源文件显式指定图标坐标，尽量把它们移到角落区域。
       { x: 640, y: 56, type: "file", path: ".background.tiff" },
       { x: 640, y: 56, type: "file", path: ".VolumeIcon.icns" },
@@ -1118,21 +1113,6 @@ export default {
         type: "file",
         path: resolve(desktopPackageRoot, "build/dmg/Unblock.txt"),
       },
-||||||| base
-      // 实验性调整：为隐藏资源文件显式指定图标坐标，尽量把它们移到角落区域。
-      { x: 640, y: 56, type: "file", path: ".background.tiff" },
-      { x: 640, y: 56, type: "file", path: ".VolumeIcon.icns" },
-      { x: 130, y: 220 },
-      { x: 410, y: 220, type: "link", path: "/Applications" },
-=======
-      // dmg-builder@1.2.5 的 dmgbuild 会对每个 type:"file" 条目执行 ditto <path>，
-      // path 被当作真实源文件解析。.background.tiff / .VolumeIcon.icns 是 dmgbuild
-      // 在镜像内自行生成的隐藏文件，不是源文件；把它们列进 contents 在旧 dmgbuild
-      // 上被容忍，在新 dmgbuild 上直接 ditto 报 "Cannot get the real path"（2026-10-23
-      // CI x64 DMG 实况）。隐藏文件坐标交给 dmgbuild 默认摆放，不再显式列举。
-      { x: 130, y: 220 },
-      { x: 410, y: 220, type: "link", path: "/Applications" },
->>>>>>> upstream
     ],
   },
   nsis: {

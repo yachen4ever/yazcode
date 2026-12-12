@@ -211,7 +211,6 @@ function createSharedDefines() {
     __ZCODE_CUA_HELPER_BUILD_ID__: JSON.stringify(
       process.env.ZCODE_CUA_HELPER_BUILD_ID?.trim() ?? "",
     ),
-<<<<<<< ours
     // 客户端只有一个 CDN 配置，与发布端 OSS 目标列表分离。
     __ZCODE_CDN_BASE_URL__: JSON.stringify(env.ZCODE_CDN_BASE_URL?.trim() || ""),
     // 发布构建内置的自有 remote 资源源（本仓库该 tag 的 GitHub Release 资产）。
@@ -219,10 +218,6 @@ function createSharedDefines() {
     __YAZCODE_REMOTE_ASSET_CDN_BASE_URL__: JSON.stringify(
       process.env.YAZCODE_REMOTE_ASSET_CDN_BASE_URL?.trim() || "",
     ),
-||||||| base
-    // 客户端只有一个 CDN 配置，与发布端 OSS 目标列表分离。
-    __ZCODE_CDN_BASE_URL__: JSON.stringify(env.ZCODE_CDN_BASE_URL?.trim() || ""),
-=======
     // Bugfix: remote runtime CDN 根之前硬编码在 main bundle 里，OSS/CDN 切换必须改代码。
     // 这里改成构建期从 CI 的 CDN_DOMAIN/OSS_PATH_PREFIX 注入；没有配置时保留旧默认。
     __ZCODE_REMOTE_CDN_RELEASE_ROOTS__: JSON.stringify(resolveBuildRemoteCdnReleaseRoots(env)),
@@ -232,12 +227,6 @@ function createSharedDefines() {
 function createMainDefines() {
   return {
     ...createSharedDefines(),
-    // 正式安装包无法继承 GitLab Runner 或开发终端环境。这里只把 CI 提供的低权限写入配置
-    // 编译进 Desktop Main，再由既有 Main -> Host -> Agent 安全边界定向传递。
-    __ZCODE_PACKAGED_AGENT_TELEMETRY_ENV__: JSON.stringify(
-      resolveBuildPackagedAgentTelemetryEnv(process.env),
-    ),
->>>>>>> upstream
   };
 }
 

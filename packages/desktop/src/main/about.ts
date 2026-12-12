@@ -57,14 +57,8 @@ const ABOUT_APPLICATION_NAME = "yazcode";
 // 自定义 About 内容本体是 256x328；原生窗口如果同尺寸会让内容贴满透明窗口边界。
 // 这里给 BrowserWindow 额外留出背景呼吸空间，避免正式 About 看起来比 demo 更局促。
 const ABOUT_WINDOW_WIDTH = 256;
-<<<<<<< ours
 const ABOUT_WINDOW_HEIGHT = 360;
-||||||| base
-const ABOUT_WINDOW_HEIGHT = 312;
-=======
-const ABOUT_WINDOW_HEIGHT = 312;
 // 关于窗口只内置中英；其它界面语言用英文（以前回退 DEFAULT_LOCALE 会显示中文）。
->>>>>>> upstream
 const ABOUT_MESSAGES: Record<
   "zh-CN" | "en-US",
   {

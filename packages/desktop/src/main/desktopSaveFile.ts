@@ -1,15 +1,4 @@
 import { copyFile, mkdtemp, open, rm, writeFile } from "node:fs/promises";
-<<<<<<< ours
-||||||| base
-import { lookup } from "node:dns/promises";
-import { BlockList } from "node:net";
-import type { LookupFunction } from "node:net";
-=======
-import { lookup } from "node:dns/promises";
-import type { LookupAddress } from "node:dns";
-import { BlockList } from "node:net";
-import type { LookupFunction } from "node:net";
->>>>>>> upstream
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import type { SaveFileRequest, SaveFileResult } from "@zcode/shared";
@@ -37,7 +26,6 @@ function parseRemoteImageUrl(value: unknown): URL | null {
   }
 }
 
-<<<<<<< ours
 /**
  * SSRF 守卫（BlockList + DNS 钉扎 + manual redirect 逐跳校验）已提取到
  * remoteFetchGuard.ts，与 P4 的用户脚本 URL 安装共用同一实现。本文件只保留
@@ -56,29 +44,6 @@ function guardErrorToSaveFileError(error: unknown): unknown {
       return new SaveFileError(error.code);
     default:
       return new SaveFileError("download_failed");
-||||||| base
-async function resolvePublicRemoteUrl(url: URL): Promise<Awaited<ReturnType<typeof lookup>>> {
-  const hostname = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
-  if (hostname === "localhost" || hostname.endsWith(".localhost")) {
-    throw new SaveFileError("remote_address_not_allowed");
-  }
-  let addresses: Awaited<ReturnType<typeof lookup>>;
-  try {
-    addresses = await lookup(hostname, { all: true, verbatim: true });
-  } catch {
-    throw new SaveFileError("download_failed");
-=======
-async function resolvePublicRemoteUrl(url: URL): Promise<LookupAddress[]> {
-  const hostname = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
-  if (hostname === "localhost" || hostname.endsWith(".localhost")) {
-    throw new SaveFileError("remote_address_not_allowed");
-  }
-  let addresses: LookupAddress[];
-  try {
-    addresses = await lookup(hostname, { all: true, verbatim: true });
-  } catch {
-    throw new SaveFileError("download_failed");
->>>>>>> upstream
   }
 }
 

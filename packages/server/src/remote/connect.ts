@@ -68,16 +68,10 @@ const REMOTE_RUNTIME_ENV_KEYS = [
   "ZAI_TEST_BUSINESS_BASE_URL",
   "ZAI_PRODUCTION_BUSINESS_BASE_URL",
   "ZAI_OAUTH_CLIENT_ID",
-<<<<<<< ours
-||||||| base
-  // 由 Desktop Main 计算并下发；远端 server 只消费，不重新计算。
-  ZCODE_DESKTOP_CONTEXT_PROMPT_ENABLED_ENV,
-=======
   "ZAI_TEST_OAUTH_CLIENT_ID",
   "ZAI_PRODUCTION_OAUTH_CLIENT_ID",
   // Desktop Main 已完成的单功能灰度结果；远端 server 只消费，不重新分桶。
   ZCODE_DESKTOP_CONTEXT_PROMPT_ENABLED_ENV,
->>>>>>> upstream
   // 同上：本地覆盖由 Desktop Main 按构建档位写定（buildHostProcessEnv），
   // 透传后 SSH/WSL/Docker 远端 Host 与本地 Host 得到同一档位。
   ZCODE_DYNAMIC_WORKFLOW_MODE_ENV,

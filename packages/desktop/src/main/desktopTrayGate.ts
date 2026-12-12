@@ -7,14 +7,14 @@
  */
 export function shouldHideWindowToTray(options: {
   platform: NodeJS.Platform;
-  closeToTrayOnWindows: boolean;
+  closeToTray: boolean;
   closeToTraySupported: boolean;
   forceQuit: boolean;
   explicitQuitRequested?: boolean;
 }): boolean {
   return (
-    options.platform === "win32" &&
-    options.closeToTrayOnWindows &&
+    (options.platform === "win32" || options.platform === "linux") &&
+    options.closeToTray &&
     options.closeToTraySupported &&
     !options.forceQuit &&
     !options.explicitQuitRequested

@@ -1,18 +1,9 @@
-<<<<<<< ours
-import {
-  createLocalServices,
-  getAppConfigDir,
-  migrateLegacyZCodeDataRoot,
-} from "@zcode/services/node";
-||||||| base
-import { createLocalServices, getAppConfigDir } from "@zcode/services/node";
-=======
 import {
   createServerHostServices,
   createTopicResourcePeers,
   getAppConfigDir,
+  migrateLegacyZCodeDataRoot,
 } from "@zcode/services/node";
->>>>>>> upstream
 import {
   materializeBundledZCodeBuiltinProviderConfig,
   readBundledZCodeBuiltinProviderConfig,
@@ -28,18 +19,7 @@ async function main(): Promise<void> {
   const host = process.env["ZCODE_SERVER_HOST"]?.trim() || process.env["HOST"]?.trim() || undefined;
   const staticRoot = process.env["ZCODE_WEB_STATIC_ROOT"]?.trim() || undefined;
   const authToken = process.env["ZCODE_SERVER_AUTH_TOKEN"]?.trim() || undefined;
-<<<<<<< ours
   migrateLegacyZCodeDataRoot();
-  const services = createLocalServices({
-    zcodeBuiltinProviderConfigFilePath,
-    providerProvisioningTargetEnabled: Boolean(authToken),
-  });
-||||||| base
-  const services = createLocalServices({
-    zcodeBuiltinProviderConfigFilePath,
-    providerProvisioningTargetEnabled: Boolean(authToken),
-  });
-=======
   const topicResourcePeers = createTopicResourcePeers();
   const serverId = resolveHttpServerId();
   const { services, workspaceIdentityMapper, migrationFailedPathCount } =
@@ -49,7 +29,6 @@ async function main(): Promise<void> {
       zcodeBuiltinProviderConfigFilePath,
       providerProvisioningTargetEnabled: Boolean(authToken),
     });
->>>>>>> upstream
 
   createHttpServer(services, port, {
     serverId,

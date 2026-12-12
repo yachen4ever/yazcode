@@ -27,12 +27,8 @@ import {
   type BrowserViewportSize,
 } from "@zcode/shared";
 import { executeBrowserCommandOnView, type ControlledView } from "./browserCommandExecutor.js";
-<<<<<<< ours
 import { isLateRendererTabReport } from "./rendererTabAdmission.js";
-||||||| base
-=======
 import type { ControlledViewKeyInputEvent } from "./browserCommandTypes.js";
->>>>>>> upstream
 import { executeIabPlaywrightLocator } from "./browserPlaywrightLocatorExecutor.js";
 import { recordBrowserVideo, type BrowserWebmRecorderFactory } from "./browserVideoRecorder.js";
 import { normalizePlaywrightTimeout } from "./browserPlaywrightTimeout.js";

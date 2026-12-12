@@ -59,16 +59,12 @@ export type ZCodeBuiltinDownloadResult =
 /** App/CLI 共用下载边界。总预算包含两次请求正文，不依赖 ApiClient 的响应头超时。 */
 export async function downloadZCodeBuiltinRelease(
   options: ZCodeBuiltinDownloadOptions,
-<<<<<<< ours
-): Promise<ZCodeBuiltinRelease | null> {
-  // 审计版不连接官方服务：必须在凭证读取与网络请求前短路。
-  if (!isOfficialServiceEnabled("clientConfig")) return null;
-
-||||||| base
-): Promise<ZCodeBuiltinRelease | null> {
-=======
 ): Promise<ZCodeBuiltinDownloadResult> {
->>>>>>> upstream
+  // 审计版不连接官方服务：必须在凭证读取与网络请求前短路；调用方仍拿到可排期的结果。
+  if (!isOfficialServiceEnabled("clientConfig")) {
+    return { kind: "missing", refreshIntervalMs: resolveClientConfigRefreshIntervalMs({}) };
+  }
+
   const controller = new AbortController();
   let timedOut = false;
   const timer = setTimeout(() => {

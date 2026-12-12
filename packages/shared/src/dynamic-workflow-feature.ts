@@ -101,15 +101,6 @@ export function readDynamicWorkflowOfferedMode(
 }
 
 /**
-<<<<<<< ours
- * 纯函数：把远端 envelope 的 `configs.dynamicWorkflow` 与本地覆盖环境变量折叠成一个快照。
- * 优先级：覆盖 > 远端合法值 > 缺省。远端成功但**未下发**该 key 也视为 disabled——
- * 服务端撤掉 key 等于关闭，不能沿用旧快照（单功能灰度统一的裁决语义）。
-||||||| base
- * 纯函数：把远端 envelope 的 `configs.dynamicWorkflow` 与本地覆盖环境变量折叠成一个快照。
- * 优先级：覆盖 > 远端合法值 > 缺省。远端成功但**未下发**该 key 也视为 disabled——
- * 服务端撤掉 key 等于关闭，不能沿用旧快照（与 desktopContextPromptRollout 同一裁决）。
-=======
  * 「服务端给默认、用户选择永远生效」规则的唯一实现（launch.md「The user's choice」）：
  *   - 合法的用户选择取代提供的模式，提供的是 disabled 也一样——功能已全量，服务端只决定默认值；
  *   - 缺席或非法值（旧文件、未来版本写入的新值）按跟随提供的模式处理。
@@ -135,7 +126,6 @@ export function applyDynamicWorkflowUserMode(
  * 纯函数：把远端 envelope 的 `configs.dynamicWorkflow` 与本地覆盖环境变量折叠成「提供」，再应用用户选择。
  * 提供的优先级：覆盖 > 远端合法值 > 缺省。远端成功但**未下发**该 key 也视为 disabled——
  * 服务端撤掉 key 等于关闭，不能沿用旧快照（与 desktopContextPromptRollout 同一裁决）。
->>>>>>> upstream
  */
 export function resolveDynamicWorkflowClientConfig(input: {
   remote: unknown;
