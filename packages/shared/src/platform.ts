@@ -32,31 +32,11 @@ import type {
   WebRemoteControlRendererActionResult,
 } from "#src/web-remote-relay/index.js";
 import type { AppSettings, Locale } from "./protocol.js";
-<<<<<<< ours
-||||||| base
-import type { ArmsCustomEventPayload, RendererTelemetryEventPayload } from "./telemetry.js";
-import type {
-  RendererActionTraceBatchV1,
-  RendererActionTraceConfigV1,
-} from "./rendererActionTrace.js";
-import type { RendererHeapSample } from "./validation.js";
-=======
 import type {
   ExtensionNotificationClick,
   ExtensionNotificationPayload,
   NotificationsShowResult,
 } from "#src/extension-host/notifications.js";
-import type {
-  ArmsCustomEventPayload,
-  RendererTelemetryEventPayload,
-  TelemetryRendererContext,
-} from "./telemetry.js";
-import type {
-  RendererActionTraceBatchV1,
-  RendererActionTraceConfigV1,
-} from "./rendererActionTrace.js";
-import type { RendererHeapSample } from "./validation.js";
->>>>>>> upstream
 import type {
   CuaAccessibilitySettingsResult,
   OpenCuaPermissionOnboardingOptions,
@@ -851,14 +831,8 @@ export interface ConnectRemoteRequest {
   requestId?: string;
   workspacePath?: string;
   workspaceIdentity?: string;
-<<<<<<< ours
   connectTrigger?: import("./remoteWorkspaceConnection.js").RemoteWorkspaceConnectTrigger;
-||||||| base
-  connectTrigger?: import("./remoteUsageTelemetry.js").RemoteWorkspaceConnectTrigger;
-=======
-  connectTrigger?: import("./remoteUsageTelemetry.js").RemoteWorkspaceConnectTrigger;
   confirmSourceServerInstall?: boolean;
->>>>>>> upstream
 }
 
 export interface CancelPendingRemoteConnectionRequest {
@@ -1064,14 +1038,8 @@ export interface IPlatformService {
     context?: {
       workspacePath?: string;
       workspaceIdentity?: string;
-<<<<<<< ours
       connectTrigger?: import("./remoteWorkspaceConnection.js").RemoteWorkspaceConnectTrigger;
-||||||| base
-      connectTrigger?: import("./remoteUsageTelemetry.js").RemoteWorkspaceConnectTrigger;
-=======
-      connectTrigger?: import("./remoteUsageTelemetry.js").RemoteWorkspaceConnectTrigger;
       confirmSourceServerInstall?: boolean;
->>>>>>> upstream
     },
   ): Promise<{
     success: boolean;
@@ -1213,31 +1181,6 @@ export interface IPlatformService {
   /** 触发任务状态对应的系统通知，由宿主环境决定是否真正展示 */
   showTaskNotification(payload: TaskNotificationPayload): void;
 
-<<<<<<< ours
-||||||| base
-  /** 通过宿主环境统一上报 UI 侧 telemetry 事件 */
-  reportTelemetryEvent(payload: RendererTelemetryEventPayload): Promise<void>;
-
-  /** 通过宿主环境上报 ARMS 自定义事件；Web 端当前为空实现 */
-  reportArmsCustomEvent(payload: ArmsCustomEventPayload): Promise<void>;
-
-  /** 读取 Desktop Renderer 用户操作 Trace 的当前灰度配置；Web/手机不实现。 */
-  getRendererActionTraceConfig?(): Promise<RendererActionTraceConfigV1>;
-  /** 订阅 Main 推送的 Renderer 用户操作 Trace 配置；Web/手机不实现。 */
-  onRendererActionTraceConfigChanged?(
-    callback: (config: RendererActionTraceConfigV1) => void,
-  ): () => void;
-  /** Renderer → Main：发送已结束的 ui_action batch；严格旁路、fire-and-forget。 */
-  reportRendererActionTraceBatch?(batch: RendererActionTraceBatchV1): void;
-  reportLocalTtftBatch?(batch: import("./localTtft.js").LocalTtftBatch): void;
-
-  /**
-   * Renderer → Main：主窗口 renderer 每 60 秒的 heap 读数，进 `renderer_main` 角色事件。单向 send、fire-and-forget；
-   * Web 端与手机远控没有桥，不实现即 no-op。
-   */
-  reportRendererHeapSample?(sample: RendererHeapSample): void;
-
-=======
   /**
    * 扩展的系统通知（docs/plugins/extension-host.md §18.1 H8）：Main 判断窗口焦点与平台支持后弹出，
    * 返回是否弹出与原因。Web 与手机远控不实现。
@@ -1249,32 +1192,6 @@ export interface IPlatformService {
   /** 用户点了扩展通知：Main 恢复并聚焦窗口后回调，带要打开的视图。返回 disposer。 */
   onExtensionNotificationClick?(handler: (click: ExtensionNotificationClick) => void): () => void;
 
-  /** 同步当前 UI 上下文，供宿主启动/日活事件使用；Web 可不实现。 */
-  syncTelemetryContext?(context: TelemetryRendererContext): void;
-
-  /** 通过宿主环境统一上报 UI 侧 telemetry 事件 */
-  reportTelemetryEvent(payload: RendererTelemetryEventPayload): Promise<void>;
-
-  /** 通过宿主环境上报 ARMS 自定义事件；Web 端当前为空实现 */
-  reportArmsCustomEvent(payload: ArmsCustomEventPayload): Promise<void>;
-
-  /** 读取 Desktop Renderer 用户操作 Trace 的当前灰度配置；Web/手机不实现。 */
-  getRendererActionTraceConfig?(): Promise<RendererActionTraceConfigV1>;
-  /** 订阅 Main 推送的 Renderer 用户操作 Trace 配置；Web/手机不实现。 */
-  onRendererActionTraceConfigChanged?(
-    callback: (config: RendererActionTraceConfigV1) => void,
-  ): () => void;
-  /** Renderer → Main：发送已结束的 ui_action batch；严格旁路、fire-and-forget。 */
-  reportRendererActionTraceBatch?(batch: RendererActionTraceBatchV1): void;
-  reportLocalTtftBatch?(batch: import("./local-ttft/contract.js").LocalTtftBatch): void;
-
-  /**
-   * Renderer → Main：主窗口 renderer 每 60 秒的 heap 读数，进 `renderer_main` 角色事件。单向 send、fire-and-forget；
-   * Web 端与手机远控没有桥，不实现即 no-op。
-   */
-  reportRendererHeapSample?(sample: RendererHeapSample): void;
-
->>>>>>> upstream
   /** 同步当前窗口所有 tab 的 workspace 路径到 main 进程（用于跨窗口去重） */
   syncWindowTabs(paths: string[]): void;
 
@@ -1439,16 +1356,10 @@ export interface IPlatformService {
   /** 注册用户点击系统通知后跳转到对应任务的回调，返回 disposer */
   onTaskNotificationClick(handler: (taskId: string) => void): () => void;
 
-<<<<<<< ours
-  /** 导出日志：打包 ~/.yazcode/v2 及外部 agent 日志为 zip 并在系统文件浏览器中显示 */
-||||||| base
-  /** 导出日志：打包 ~/.yazcode/v2 及外部 agent 日志为 zip 并在系统文件浏览器中显示 */
-=======
   /** 显式 App 导航能力：只在桌面导航 owner 挂载时注册，返回真实导航提交结果。 */
   onAppControlNavigation?(handler: AppNavigationHandler): () => void;
 
   /** 导出日志：打包 ~/.yazcode/v2 及外部 agent 日志为 zip 并在系统文件浏览器中显示 */
->>>>>>> upstream
   exportLogs(): Promise<{ success: boolean; path?: string; error?: string }>;
 
   /** 截取当前窗口，用于错误反馈携带现场画面；Web fallback 可返回 null */

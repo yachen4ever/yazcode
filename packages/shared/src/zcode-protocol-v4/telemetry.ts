@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { sanitizeTelemetrySkillName } from "../telemetry.js";
 import { zcodeSyntheticUserMessageSourceSchema } from "../zcode-protocol-legacy-types.js";
 import { timestampSchema } from "./core.js";
 
@@ -143,7 +142,7 @@ const toolLifecycleFactSchema = z
     skillName: z
       .string()
       .refine(
-        (value) => sanitizeTelemetrySkillName(value) === value,
+        (value) => /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/.test(value),
         "skillName must be a bounded, safe resolved Skill identifier",
       )
       .optional(),

@@ -1,16 +1,9 @@
-<<<<<<< ours
-import type { OAuthProviderId } from "./oauth.js";
-import { BIGMODEL_PROVIDER_ID, ZAI_PROVIDER_ID } from "./oauth.js";
-||||||| base
-import { BIGMODEL_PROVIDER_ID, type OAuthProviderId, ZAI_PROVIDER_ID } from "./oauth.js";
-=======
 import {
   BIGMODEL_PROVIDER_ID,
   type OAuthProviderId,
   ZAI_CN_PROVIDER_ID,
   ZAI_PROVIDER_ID,
 } from "./oauth.js";
->>>>>>> upstream
 import { BUILTIN_MODEL_PROVIDER_IDS, type BuiltinModelProviderId } from "./model-provider-types.js";
 
 export type ModelProviderFamilyId = "zai" | "bigmodel";

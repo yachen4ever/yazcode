@@ -24,39 +24,11 @@ import type {
 import type { AppSettings, Locale } from "./protocol.js";
 import type { StorageCleanRequest, StorageCleanResult, StorageUsageSnapshot } from "./storage.js";
 import type {
-<<<<<<< ours
-||||||| base
-  ArmsCustomEventPayload,
-  ConfigureFinalArmsCustomEventE2ERequest,
-  FinalArmsCustomEventE2EEntry,
-  RendererTelemetryEventPayload,
-  TelemetryRendererContext,
-} from "./telemetry.js";
-import type {
-  RendererActionTraceBatchV1,
-  RendererActionTraceConfigV1,
-} from "./rendererActionTrace.js";
-import type { RendererHeapSample } from "./validation.js";
-import type {
-=======
-  ArmsCustomEventPayload,
-  ConfigureFinalArmsCustomEventE2ERequest,
-  FinalArmsCustomEventE2EEntry,
-  RendererTelemetryEventPayload,
-  TelemetryRendererContext,
-} from "./telemetry.js";
-import type {
-  RendererActionTraceBatchV1,
-  RendererActionTraceConfigV1,
-} from "./rendererActionTrace.js";
-import type { RendererHeapSample } from "./validation.js";
-import type {
   ExtensionNotificationClick,
   ExtensionNotificationPayload,
   NotificationsShowResult,
 } from "#src/extension-host/notifications.js";
 import type {
->>>>>>> upstream
   CancelPendingRemoteConnectionRequest,
   BindRemoteWorkspaceSessionContextRequest,
   BrowserViewScreenshotSurfacePreparePayload,
@@ -219,16 +191,12 @@ export const ServiceChannels = {
   Hooks: "hooks",
   /** Memory 管理服务 */
   Memory: "memory",
-<<<<<<< ours
   /** OpenViking 记忆集成（安装 / 卸载 / 连接校验） */
   OpenViking: "openviking",
   /** 多目录项目服务 */
   Project: "project",
-||||||| base
-=======
   /** OutputStyle 管理服务 */
   OutputStyle: "output-style",
->>>>>>> upstream
   /** 首次启动设置同步服务 */
   SettingsSync: "settings-sync",
   /** Bots 远程聊天控制服务 */
@@ -473,17 +441,11 @@ export const PlatformChannels = {
   TaskNotificationSound: "zcode:task-notification-sound",
   /** Main → Preload：用户点击了系统通知，携带 taskId 让 renderer 跳转到对应任务 */
   TaskNotificationClick: "zcode:task-notification-click",
-<<<<<<< ours
-  /** Renderer → Main：导出日志（打包 ~/.yazcode/v2 及外部 agent 日志为 zip 并在 Finder 中显示） */
-||||||| base
-  /** Renderer → Main：导出日志（打包 ~/.yazcode/v2 及外部 agent 日志为 zip 并在 Finder 中显示） */
-=======
   /** Renderer → Main：弹扩展的系统通知并返回结果（§18.1 H8） */
   ShowExtensionNotification: "zcode:show-extension-notification",
   /** Main → Preload：用户点了扩展通知，携带插件 id 与要打开的视图 */
   ExtensionNotificationClick: "zcode:extension-notification-click",
   /** Renderer → Main：导出日志（打包 ~/.yazcode/v2 及外部 agent 日志为 zip 并在 Finder 中显示） */
->>>>>>> upstream
   ExportLogs: "zcode:export-logs",
   /** Renderer → Main：截取当前窗口作为反馈附件 */
   CaptureWindowScreenshot: "zcode:capture-window-screenshot",
@@ -865,16 +827,10 @@ export const HostResponseTypes = {
   BrowserExecuteRequest: "browser-execute-request",
   /** host → main：请求授权 Agent 已精确校验的本地视频路径 */
   LocalMediaPreviewPathAuthorizeRequest: "local-media-preview-path-authorize-request",
-<<<<<<< ours
-||||||| base
-  /** host → main：RPC 网络遥测批次（channel.command 成功率/耗时） */
-  NetworkTelemetryBatch: "network-telemetry-batch",
-=======
   /** host → main：登记已校验的插件 UI HTML 与 CSP，换取 sandbox 句柄（PluginSandboxRegisterRequestPayload） */
   PluginSandboxRegisterRequest: "plugin-sandbox-register-request",
   /** host → main：RPC 网络遥测批次（channel.command 成功率/耗时） */
   NetworkTelemetryBatch: "network-telemetry-batch",
->>>>>>> upstream
   /** host → main：本地 Provisioning Source 成功持久化。 */
   ProviderProvisioningSourceChanged: "provider-provisioning-source-changed",
   /** host → main：一次 Remote Environment 同步执行完毕。 */

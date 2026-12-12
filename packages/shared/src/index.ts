@@ -91,18 +91,6 @@ export {
   ZCODE_BUILD_COMMIT_ID_ENV,
   ZCODE_CLIENT_LANGUAGE_ENV,
   RUNTIME_ZCODE_DEBUG,
-<<<<<<< ours
-||||||| base
-  ZCODE_TELEMETRY_REPORT_ENDPOINT,
-  ZCODE_ARMS_RUM_ENDPOINT,
-  ZCODE_TELEMETRY_ENABLED,
-  mapZCodeEnvToArmsRumEnv,
-=======
-  ZCODE_ARMS_RUM_ENDPOINT,
-  ZCODE_TELEMETRY_REPORT_ENDPOINT,
-  ZCODE_AUTO_UPDATE_ENABLED,
-  mapZCodeEnvToArmsRumEnv,
->>>>>>> upstream
   normalizeZCodeEnv,
   normalizeZCodeProductFlavor,
 } from "./env.js";
@@ -111,7 +99,6 @@ export {
   USER_INSTRUCTIONS_MAX_BYTES,
   USER_INSTRUCTIONS_TOO_LARGE_ERROR_CODE,
 } from "./userInstructions.js";
-export * from "./rendererActionTrace.js";
 export * from "./validation.js";
 export * from "./api.js";
 export * from "./zcode-protocol/index.js";
@@ -128,12 +115,8 @@ export * from "./official-mcp-auth.js";
 export * from "./official-mcp-tool-error.js";
 export * from "./conversation-message-projection-policy.js";
 export * from "./conversation-share.js";
-<<<<<<< ours
 export * from "./officialPlatformPolicy.js";
-||||||| base
-=======
 export * from "./conversation-share-content.js";
->>>>>>> upstream
 export * from "./conversation-preview-artifacts.js";
 export * from "./zcode-session-task-status.js";
 export * from "./zcode-session-content-profile.js";
@@ -183,93 +166,13 @@ export {
   DesktopCommandIds,
   buildLocalMediaPreviewUrl,
   createOpenInEditorRemoteTarget,
-<<<<<<< ours
   // P4 自助管理的上限常量：main 用它做写盘/拉取守卫，UI 用它展示同样的文案。
   USER_SCRIPT_MAX_SOURCE_BYTES,
   USER_SCRIPT_URL_MAX_BYTES,
   USER_SCRIPT_URL_FETCH_TIMEOUT_MS,
   USER_SCRIPT_URL_MAX_REDIRECTS,
-||||||| base
-=======
   unwrapRemoteWorkspaceBindResult,
->>>>>>> upstream
 } from "./platform.js";
-<<<<<<< ours
-||||||| base
-export type {
-  ArmsCustomEventPayload,
-  ConfigureFinalArmsCustomEventE2ERequest,
-  FinalArmsCustomEventE2EEntry,
-  FinalArmsCustomEventPayload,
-  RendererTelemetryEventPayload,
-  TelemetryEventPayload,
-  TelemetryRendererContext,
-} from "./telemetry.js";
-export {
-  collectTelemetryRendererContext,
-  resolveSafeTelemetryHostname,
-  sanitizeTelemetryErrorMessage,
-  sanitizeTelemetryEventDetail,
-} from "./telemetry.js";
-export type {
-  RedactTelemetryTextOptions,
-  TelemetryProviderIdentity,
-  TelemetryProviderScope,
-} from "./telemetryRedaction.js";
-export {
-  TELEMETRY_SAFE_BUILTIN_MODEL_IDS,
-  TELEMETRY_TEXT_MAX_LENGTH,
-  redactTelemetryText,
-  redactTelemetryUrl,
-  resolveTelemetryModelId,
-  resolveTelemetryProviderScope,
-  sanitizeTelemetryModelValue,
-} from "./telemetryRedaction.js";
-export * from "./remoteUsageTelemetry.js";
-export * from "./sessionCreateTelemetry.js";
-=======
-export type {
-  ArmsCustomEventPayload,
-  ConfigureFinalArmsCustomEventE2ERequest,
-  FinalArmsCustomEventE2EEntry,
-  FinalArmsCustomEventPayload,
-  MobilePluginDiscoveryTelemetry,
-  RendererTelemetryEventPayload,
-  TelemetryEventPayload,
-  TelemetryRendererContext,
-  TelemetryUiMode,
-} from "./telemetry.js";
-export {
-  PLUGIN_TELEMETRY_EVENTS,
-  mobilePluginDiscoveryTelemetrySchema,
-  sanitizePluginTelemetryDetail,
-  collectTelemetryRendererContext,
-  normalizeTelemetryUiMode,
-  telemetryUiModeSchema,
-  resolveSafeTelemetryHostname,
-  sanitizeTelemetryErrorMessage,
-  sanitizeTelemetrySkillName,
-  sanitizeTelemetryEventDetail,
-  normalizeToolErrorCode,
-  sanitizeToolErrorCode,
-} from "./telemetry.js";
-export type {
-  RedactTelemetryTextOptions,
-  TelemetryProviderIdentity,
-  TelemetryProviderScope,
-} from "./telemetryRedaction.js";
-export {
-  TELEMETRY_SAFE_BUILTIN_MODEL_IDS,
-  TELEMETRY_TEXT_MAX_LENGTH,
-  redactTelemetryText,
-  redactTelemetryUrl,
-  resolveTelemetryModelId,
-  resolveTelemetryProviderScope,
-  sanitizeTelemetryModelValue,
-} from "./telemetryRedaction.js";
-export * from "./remoteUsageTelemetry.js";
-export * from "./sessionCreateTelemetry.js";
->>>>>>> upstream
 export type { LaunchMarks } from "./launchMarks.js";
 export { LAUNCH_MARKS_QUERY_KEY, parseLaunchMarks, serializeLaunchMarks } from "./launchMarks.js";
 export type {
@@ -324,7 +227,6 @@ export type {
   BrowserGuestAttachResult,
   EmbeddedBrowserDataClearResult,
   EmbeddedBrowserOpenUrlRequest,
-<<<<<<< ours
   IabUserscriptStatusItem,
   IabUserscriptStatusResponse,
   // P4 自助管理（renderer 宿主面，agent contracts 刻意不镜像）。
@@ -338,8 +240,6 @@ export type {
   IabUserscriptFetchSourceResult,
   IabUserscriptSourcePreview,
   IabUserscriptSource,
-||||||| base
-=======
   EmbeddedBrowserPermissionDeviceOption,
   EmbeddedBrowserPermissionPromptEvent,
   EmbeddedBrowserPermissionResolution,
@@ -348,7 +248,6 @@ export type {
   EmbeddedBrowserSitePermissionResetRequest,
   EmbeddedBrowserSitePermissionUpdateRequest,
   EmbeddedBrowserSitePermissionsSnapshot,
->>>>>>> upstream
   IPlatformService,
   AppNavigationTarget,
   AppNavigationResult,
@@ -460,7 +359,7 @@ export * from "./subagent-runtime-config.js";
 export * from "./subagent-profile.js";
 export { parseAgentProfileFromMarkdown } from "./subagent-profile-parser.js";
 
-export * from "./local-ttft/contract.js";
+export * from "./localTtft.js";
 export * from "./pluginStoreOrder.js";
 export * from "./clientConfig.js";
 export * from "./pluginStoreOrdering.js";
@@ -469,13 +368,10 @@ export * from "./rewardsEmbedded.js";
 export * from "./rewardsBridge.js";
 export * from "./session-debug.js";
 export { redactFeedbackText } from "./feedbackPrivacy.js";
-<<<<<<< ours
 
 export * from "./remoteWorkspaceConnection.js";
 export * from "./data-root.js";
 export * from "./env-names.js";
-||||||| base
-=======
 export { API_KEY_USAGE_SCENE, type ApiKeyCreationUsageScene } from "./api-key-usage-scene.js";
 export {
   isProjectTokenTransportFailureCode,
@@ -491,18 +387,13 @@ export {
   type ProjectAccessTokenInput,
   type ProjectAccessTokenMaterial,
 } from "./project-access-token-client.js";
-
 export * from "./conversationSelection.js";
 export * from "./attachment-source.js";
-
 export * from "./channel-mention.js";
 export * from "./plugin-store-visibility.js";
-
 export {
   requestSecuritySensitiveHeaders,
   isRequestSecurityFailure,
 } from "./request-security-edition/policy.js";
 export * from "./request-security-edition/verification-policy.js";
-
 export * from "./conversation-share-tool-presentation.js";
->>>>>>> upstream

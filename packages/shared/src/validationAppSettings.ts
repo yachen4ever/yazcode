@@ -684,17 +684,11 @@ const appSettingsObjectSchema = z.object({
   agentAlwaysBackgroundEnabled: z.boolean().default(true),
   onboardingOccupation: appSettingsOccupationSchema.nullish(),
   proactiveSuggestionsEnabled: z.boolean().optional(),
-<<<<<<< ours
   memoryProvider: memoryProviderSchema.default("disable"),
   openvikingConnection: openvikingConnectionSchema.optional(),
   visionFallback: visionFallbackSettingsSchema.optional(),
-||||||| base
-  memoryEnabled: z.boolean().default(false),
-=======
-  memoryEnabled: z.boolean().default(false),
   // 手改出的非法值（空串、超长）按未设置处理，不能让这一项把整份设置读坏。
   replyLanguage: replyLanguageSchema.optional().catch(undefined),
->>>>>>> upstream
   lastWorkspaceSession: z.array(appWorkspaceSessionEntrySchema).default([]),
   lastActiveWorkspace: appWorkspaceSessionEntrySchema.nullable().optional(),
   remoteConversationWorkspaceBySourceServerId: z
@@ -819,16 +813,10 @@ export const appSettingsPatchSchema = z.object({
     ])
     .nullish(),
   proactiveSuggestionsEnabled: z.boolean().optional(),
-<<<<<<< ours
   memoryProvider: memoryProviderSchema.optional(),
   openvikingConnection: openvikingConnectionSchema.optional(),
   visionFallback: visionFallbackSettingsSchema.optional(),
-||||||| base
-  memoryEnabled: z.boolean().optional(),
-=======
-  memoryEnabled: z.boolean().optional(),
   replyLanguage: replyLanguageSchema.optional(),
->>>>>>> upstream
   lastWorkspaceSession: z.array(appWorkspaceSessionEntrySchema).optional(),
   lastActiveWorkspace: appWorkspaceSessionEntrySchema.nullable().optional(),
   remoteConversationWorkspaceBySourceServerId: z

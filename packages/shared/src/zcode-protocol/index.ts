@@ -116,21 +116,15 @@ import {
   zcodeSessionKindSchema,
   zcodeSessionModeSchema,
   zcodeSessionRuntimeStateSchema,
-<<<<<<< ours
   zcodeMessageWithPartsSchema,
   zcodeMessagePartSchema,
   zcodeAdditionalDirectoriesSchema,
-||||||| base
-  zcodeMessageWithPartsSchema,
-  zcodeMessagePartSchema,
-=======
   zcodeSessionStatusSchema,
   zcodeToolStateSchema,
   zcodeWorkspaceRefSchema,
->>>>>>> upstream
 } from "../zcode-protocol-legacy-types.js";
 
-export * from "../local-ttft/contract.js";
+export * from "../localTtft.js";
 export {
   hookExecutionProjectionSchema,
   hookInvocationRowSchema,
@@ -2058,17 +2052,13 @@ export const zcodeSessionCreateParamsSchema = z
     // 动态工作流灰度：与 offPeakToolEnabled 同一
     // 模式——host 裁决后下发，缺省不下发 = 不注册工作流工具簇（fail-closed）。
     dynamicWorkflowEnabled: z.boolean().optional(),
-<<<<<<< ours
     // 多目录项目附加目录（spec：docs/specs/multi-root-projects.md）：CLI 侧仅白名单消费
     // （skills/commands/subagents 发现 + env-info），不进配置装配。旧 CLI strict schema
     // 不认时经 host 侧 omittedFields 兼容重试省略。
     additionalDirectories: zcodeAdditionalDirectoriesSchema.optional(),
-||||||| base
-=======
     // 灰度 mode 随布尔同行下发（launch.md「On demand: activation」）：`onDemand` 让 CLI 把十个
     // 工具推迟到会话首次 `/workflow` 才注册；缺席 = 按布尔行事（alwaysOn），供旧 Host 配对。
     dynamicWorkflowMode: zcodeDynamicWorkflowModeSchema.optional(),
->>>>>>> upstream
   })
   .strict();
 export type ZCodeSessionCreateParams = z.infer<typeof zcodeSessionCreateParamsSchema>;
@@ -2088,13 +2078,9 @@ export const zcodeSessionResumeParamsSchema = z
     offPeakToolEnabled: z.boolean().optional(),
     // 与 create 同语义；resume 不带会导致冷恢复丢工作流工具簇。
     dynamicWorkflowEnabled: z.boolean().optional(),
-<<<<<<< ours
     // 多目录项目附加目录：冷恢复重建 runtime 时与 create 同边界下发；缺省即无附加目录。
     additionalDirectories: zcodeAdditionalDirectoriesSchema.optional(),
-||||||| base
-=======
     dynamicWorkflowMode: zcodeDynamicWorkflowModeSchema.optional(),
->>>>>>> upstream
   })
   .strict();
 export type ZCodeSessionResumeParams = z.infer<typeof zcodeSessionResumeParamsSchema>;
@@ -2230,19 +2216,6 @@ export const zcodeSessionRuntimePreferencesResultSchema = z
   .object({
     additionalDirectories: z.array(nonEmptyString).max(256).optional(),
     nativeSearchEnhancementsEnabled: z.boolean(),
-<<<<<<< ours
-    /**
-     * 记忆提供方三态。旧 Host 只会下发 memoryEnabled，故保留它并按布尔推导：
-     * true → local，false → disable。新 Host 下发 memoryProvider 时优先。
-     */
-    memoryEnabled: z.boolean().optional(),
-    memoryProvider: z.enum(["disable", "local", "openviking"]).optional(),
-    openvikingConnection: z
-      .object({ url: z.string().min(1), userKey: z.string().min(1) })
-      .optional(),
-||||||| base
-    memoryEnabled: z.boolean().default(false),
-=======
     toolSearchMode: appToolSearchModeSchema.default("off"),
     // 旧 Host 缺席即关闭；CLI 只在创建或冷恢复 runtime 时读取。
     totalTokensReminderEnabled: z.boolean().default(false),
@@ -2252,7 +2225,6 @@ export const zcodeSessionRuntimePreferencesResultSchema = z
     // 旧 Host 缺席即不注册 App 控制工具；只由 Host 装配能力声明。
     appControlEnabled: z.boolean().optional(),
     memoryEnabled: z.boolean().default(false),
->>>>>>> upstream
     askUserQuestionAutoResolutionEnabled: z.boolean().default(true),
     integratedTerminalShell: integratedTerminalShellSelectionSchema.optional(),
     // 兼容旧 Host：缺少字段时在协议解析边界使用当前默认策略。
@@ -4748,7 +4720,7 @@ export const zcodeStoragePathReadySchema = z
   .strict();
 
 // 桌面本地 TTFT 的严格事实合同；检查点不能替代实际内容帧。
-export { localTtftFactsSchema } from "../local-ttft/contract.js";
+export { localTtftFactsSchema } from "../localTtft.js";
 // 群来源由可信 Host 注入，V4 命令与持久化输入使用相同运行时校验。
 export {
   botIdentitySchema,

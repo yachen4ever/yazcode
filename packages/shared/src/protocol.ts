@@ -373,17 +373,6 @@ export interface AppSettings {
   providerFamilyDomainMigrated?: boolean;
   /** 新建或冷恢复 Session 是否为 Bash 注入 bfs/ugrep 增强；默认启用。 */
   nativeSearchEnhancementsEnabled?: boolean;
-<<<<<<< ours
-  /**
-   * 新建或冷恢复 Session 使用的记忆提供方；默认 disable。
-   * 三态互斥无兜底：openviking 不可达时报错，不回落 local。
-   */
-  memoryProvider?: "disable" | "local" | "openviking";
-  /**
-   * OpenViking 连接配置；仅 memoryProvider === "openviking" 时有意义。
-   * verifiedAt 只用于设置页展示最近一次校验时间，不参与运行时判定。
-   */
-  openvikingConnection?: { url: string; userKey: string; verifiedAt?: number };
   /**
    * 视觉桥接配置：主模型拒绝多模态请求时，把消息中的图片交给 fallback 视觉模型
    * 转成文字描述后重试。缺省（字段缺席）= 未启用，向后兼容旧配置。
@@ -405,10 +394,6 @@ export interface AppSettings {
     string,
     { enabled: boolean; sha256?: string; pendingApproval?: boolean }
   >;
-||||||| base
-  /** 新建或冷恢复 Session 是否启用 Memory；默认关闭。 */
-  memoryEnabled?: boolean;
-=======
   /** 新建或冷恢复时读取；已有 Runtime 保持原策略。 */
   toolSearchMode?: AppToolSearchMode;
   /** token 预算提醒；新建或冷恢复时读取，已有 Runtime 保持原值。默认关闭。 */
@@ -419,7 +404,6 @@ export interface AppSettings {
   memoryEnabled?: boolean;
   /** Agent 回复语言（自由文本，未设置时跟随对话语言）；只由 Main 写入，见 docs/i18n/agent-reply-language.md。 */
   replyLanguage?: string;
->>>>>>> upstream
   onboardingOccupation?:
     | "office"
     | "developer"
