@@ -496,45 +496,7 @@ export function createRemoteWorkspaceSessionManager(options: {
     options.logger.info(
       `[window-host-remote] renderer attachment ready, sessionId=${payload.sessionId}, reason=${pending.reason}`,
     );
-<<<<<<< ours
-||||||| base
-    if (!route.connectFinalized) {
-      route.connectFinalized = true;
-      if (route.remoteUsageTelemetryEligible) {
-        try {
-          options.reportRemoteConnectionStateChanged?.({
-            rendererId: route.webContentsId,
-            remoteKind: route.descriptor.target.kind,
-            transition: "connected",
-          });
-        } catch (error) {
-          options.logger.warn("[remote-usage-arms] connected reporter failed", { error });
-        }
-      }
-    }
-=======
-    if (!route.connectFinalized) {
-      route.connectFinalized = true;
-      if (route.remoteUsageTelemetryEligible) {
-        reportRemoteRouteConnected(route);
-      }
-    }
->>>>>>> upstream
     pending.resolve();
-  }
-
-  function reportRemoteRouteConnected(route: RemoteAttachmentRoute): void {
-    try {
-      options.reportRemoteConnectionStateChanged?.({
-        rendererId: route.webContentsId,
-        remoteKind: route.descriptor.target.kind,
-        transition: "connected",
-      });
-    } catch (error) {
-      options.logger.warn("[remote-usage-arms] connected reporter failed", {
-        error,
-      });
-    }
   }
 
   function handleConnected(
@@ -574,7 +536,6 @@ export function createRemoteWorkspaceSessionManager(options: {
         existingRoute.mobileOnly = false;
         // 手机 scope 没有 renderer ready；桌面采用时重新走唯一的连接提交点。
         existingRoute.connectFinalized = false;
-        existingRoute.remoteUsageTelemetryEligible ||= pending.remoteUsageTelemetryEligible;
         existingRoute.initialAttachmentReady = (
           existingRoute.providerProvisioningReady ?? Promise.resolve()
         ).then(() => attachRendererPort(pending.win, existingRoute, "desktop-join"));
@@ -589,10 +550,7 @@ export function createRemoteWorkspaceSessionManager(options: {
       // logical session。过去这里覆盖 routesBySessionId，旧 candidate 的 ready ACK 会被
       // 判 stale，遗留 timer 最终又回收健康 attachment。重复 connect 只等待唯一 route ready。
       const promoteTelemetryEligibility =
-        !existingRoute.remoteUsageTelemetryEligible && pending.remoteUsageTelemetryEligible;
-      existingRoute.remoteUsageTelemetryEligible ||= pending.remoteUsageTelemetryEligible;
       if (promoteTelemetryEligibility && existingRoute.connectFinalized) {
-        reportRemoteRouteConnected(existingRoute);
       }
       void waitForJoinedRouteReady(existingRoute, descriptor).then(
         () => {
@@ -810,133 +768,6 @@ export function createRemoteWorkspaceSessionManager(options: {
     }
   }
 
-<<<<<<< ours
-||||||| base
-  function retireActiveRoute(
-    route: RemoteAttachmentRoute,
-    reason: RemoteDisconnectReason,
-    mutate: () => void,
-  ): void {
-    const wasActive =
-      route.remoteUsageTelemetryEligible &&
-      route.attachmentState === "attachable" &&
-      route.connectFinalized;
-    mutate();
-    if (!wasActive) return;
-
-    const common = {
-      rendererId: route.webContentsId,
-      remoteKind: route.descriptor.target.kind,
-    };
-    try {
-      options.reportRemoteConnectionStateChanged?.({ ...common, transition: reason });
-    } catch (error) {
-      // telemetry 是连接生命周期的旁路，不能因 reporter 异常回滚 route 退出状态。
-      options.logger.warn("[remote-usage-arms] disconnect gauge reporter failed", { error });
-    }
-    try {
-      options.reportRemoteDisconnect?.({
-        ...common,
-        disconnectReason: reason,
-        durationMs: Math.max(0, Math.round(monotonicNowMs() - route.connectedAtMonotonicMs)),
-      });
-    } catch (error) {
-      options.logger.warn("[remote-usage-arms] disconnect reporter failed", { error });
-    }
-  }
-
-=======
-  function retireActiveRoute(
-    route: RemoteAttachmentRoute,
-    reason: RemoteDisconnectReason,
-    mutate: () => void,
-  ): void {
-    const wasActive =
-      route.remoteUsageTelemetryEligible &&
-      route.attachmentState === "attachable" &&
-      route.connectFinalized;
-    mutate();
-    if (!wasActive) return;
-
-    const common = {
-      rendererId: route.webContentsId,
-      remoteKind: route.descriptor.target.kind,
-    };
-    try {
-      options.reportRemoteConnectionStateChanged?.({
-        ...common,
-        transition: reason,
-      });
-    } catch (error) {
-      // telemetry 是连接生命周期的旁路，不能因 reporter 异常回滚 route 退出状态。
-      options.logger.warn("[remote-usage-arms] disconnect gauge reporter failed", { error });
-    }
-    try {
-      options.reportRemoteDisconnect?.({
-        ...common,
-        disconnectReason: reason,
-        durationMs: Math.max(0, Math.round(monotonicNowMs() - route.connectedAtMonotonicMs)),
-      });
-    } catch (error) {
-      options.logger.warn("[remote-usage-arms] disconnect reporter failed", {
-        error,
-      });
-    }
-  }
-
-  interface RemoteSessionClosedNotice {
-    remoteSessionId: string;
-    exitCode?: number | null;
-    signal?: string | null;
-    error?: string;
-    recoverable?: boolean;
-    recoveryAttempt?: number;
-    recoveryLimit?: number;
-    recoveryBudgetExhausted?: boolean;
-    reasonCode?: string;
-    retryable?: boolean;
-  }
-
-  /** 把 session 断连通知给窗口；终止断连同时结束手机 bridge 上的同一 session。 */
-  function publishRemoteSessionClosed(
-    win: BrowserWindow | undefined,
-    event: RemoteSessionClosedNotice,
-  ): void {
-    if (event.recoverable !== true) {
-      options.webRemoteControlManagerRef.current?.failRemoteSession(
-        event.remoteSessionId,
-        "window-host:connection-offline",
-        {
-          reason: "workspace-closed",
-          message: "远程工作区连接已结束，请在桌面端重新连接。",
-        },
-      );
-    }
-    if (win && !win.isDestroyed() && !win.webContents.isDestroyed()) {
-      win.webContents.send(PlatformChannels.RemoteSessionClosed, {
-        sessionId: event.remoteSessionId,
-        reason: "host-exit" as const,
-        exitCode: event.exitCode ?? null,
-        signal: event.signal ?? null,
-        ...(event.error ? { error: event.error } : {}),
-        ...(event.recoverable !== undefined ? { recoverable: event.recoverable } : {}),
-        ...(event.recoveryAttempt ? { recoveryAttempt: event.recoveryAttempt } : {}),
-        ...(event.recoveryLimit ? { recoveryLimit: event.recoveryLimit } : {}),
-        ...(event.recoveryBudgetExhausted !== undefined
-          ? { recoveryBudgetExhausted: event.recoveryBudgetExhausted }
-          : {}),
-        ...(event.reasonCode ? { reasonCode: event.reasonCode } : {}),
-        ...(event.retryable !== undefined ? { retryable: event.retryable } : {}),
-      });
-      emitConnectionLog(win, {
-        sessionId: event.remoteSessionId,
-        level: "warn",
-        message: event.error || "远程 workspace 连接已断开",
-      });
-    }
-  }
-
->>>>>>> upstream
   function handleClosed(
     webContentsId: number,
     event: RemoteSessionClosedNotice & {
@@ -1042,7 +873,6 @@ export function createRemoteWorkspaceSessionManager(options: {
       attachmentState: "attachable",
       connectedAtMonotonicMs: monotonicNowMs(),
       connectFinalized: true,
-      remoteUsageTelemetryEligible: false,
     };
     routesBySessionId.set(descriptor.remoteSessionId, route);
     const environmentKey = buildRemoteEnvironmentKey(descriptor.target);
@@ -1231,7 +1061,6 @@ export function createRemoteWorkspaceSessionManager(options: {
     requestId?: string,
     context?: RemoteWorkspaceConnectContext,
     lifecycle?: {
-      remoteUsageTelemetryEligible?: boolean;
       onConnected?: (descriptor: WindowHostRemoteWorkspaceDescriptor) => void;
     },
   ): Promise<string> {
@@ -1266,13 +1095,6 @@ export function createRemoteWorkspaceSessionManager(options: {
         requestId: resolvedRequestId,
         webContentsId: win.webContents.id,
         win,
-<<<<<<< ours
-||||||| base
-        remoteUsageTelemetryEligible: lifecycle?.remoteUsageTelemetryEligible ?? false,
-=======
-        remoteUsageTelemetryEligible: lifecycle?.remoteUsageTelemetryEligible ?? false,
-        onConnected: lifecycle?.onConnected,
->>>>>>> upstream
         resolve,
         reject,
       });
