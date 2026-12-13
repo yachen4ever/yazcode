@@ -436,10 +436,24 @@ export function MemorySettingsPage(props: {
       }}
       onActivate={async (connection) => {
         if (!openViking) throw new Error("openviking.service-unavailable");
+        // #70：先安装（释放运行时 + 写 hooks/MCP 配置），成功后才落 memoryProvider；
+        // 安装失败时档位保持原值，表单也不会显示为已启用。
         await openViking.install(connection);
+        await services.settingService.update({
+          memoryProvider: "openviking",
+          openvikingConnection: {
+            url: connection.url.trim(),
+            userKey: connection.userKey.trim(),
+            verifiedAt: Date.now(),
+          },
+        });
+        await refresh();
       }}
       onUninstall={async () => {
         await openViking?.uninstall();
+        // 卸载后 openviking 档位没有运行时可用，退回 disable。
+        await services.settingService.update({ memoryProvider: "disable" });
+        await refresh();
       }}
       projectMemoryViewerAvailable={props.isDesktop}
       workspaceDisplayNames={props.workspaceDisplayNames}
