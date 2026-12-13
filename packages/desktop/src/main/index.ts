@@ -213,6 +213,7 @@ import {
   loadWindow,
   spawnHostProcess,
 } from "./desktopHostProcess.js";
+import { startDesktopCuaDriverHost, stopDesktopCuaDriverHost } from "./desktopCuaDriverHost.js";
 import { spawnCronScheduler, type CronSchedulerHandle } from "./desktopCronScheduler.js";
 import { createExtensionHostSupervisor } from "#src/main/extensionHostSupervisor.js";
 import {
@@ -1086,7 +1087,10 @@ broadcastHub.onMobilePushEvent = (event) =>
 app
   .whenReady()
   .then(() => powerMonitor.on("resume", () => void webRemoteControlManager.refreshNotifications()));
-app.on("will-quit", () => webRemoteControlManager.disposeNotifications());
+app.on("will-quit", () => {
+  webRemoteControlManager.disposeNotifications();
+  void stopDesktopCuaDriverHost();
+});
 
 let forceUpdateMainWindowCreationBlocked = false;
 
@@ -2197,6 +2201,8 @@ installOfficialPlatformNetworkPolicy();
 
 app.whenReady().then(async () => {
   markMainLaunchAppReady();
+  // macOS Computer Use：先起嵌入宿主，后续 host fork 才能拿到 ZCODE_CUA_DRIVER_SOCKET。
+  await startDesktopCuaDriverHost();
   installRequestSecurityDiagnostics(session.defaultSession.webRequest, logger);
   installLocalMediaPreviewProtocol(session.defaultSession.protocol, {
     isPathAuthorized: localMediaPreviewPathRegistry.isAuthorized,

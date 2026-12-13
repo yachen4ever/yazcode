@@ -97,8 +97,8 @@ import { requestTaskNavigation } from "@/store/zcodeSessionStoreNavigation.js";
 import { useOptionalProjectDirectory } from "@/project-sidebar/ProjectDirectoryProvider.js";
 import type { ProjectTask } from "@/project-sidebar/contract.js";
 import { useOptionalPlatform } from "@/hooks/usePlatform.js";
-import { reportAppTelemetryEvent } from "@/lib/appTelemetry.js";
-import { runUserAction, runUserActionAsync } from "@/lib/userActionTelemetry.js";
+import { noteAppEvent } from "@/lib/appTelemetry.js";
+import { runLocalAction, runLocalActionAsync } from "@/lib/actionRunner.js";
 import { logger } from "@/logger.js";
 import { PluginUiModelContextChip, formatPluginDisplayName } from "@/plugin-ui/index.js";
 import type { AssistantPreviewCard } from "@/lib/assistantPreviewCards.js";
@@ -290,7 +290,7 @@ const CopyRowAction = memo(function CopyRowAction({
   const [copied, setCopied] = useState(false);
   const handleCopy = useCallback(() => {
     if (!text || !navigator.clipboard) return;
-    void runUserActionAsync({
+    void runLocalActionAsync({
       input: { featureId: "conversation.history.feedback", action: "copy", trigger: "button" },
       operation: () => navigator.clipboard.writeText(text),
       completed: { resultSource: "platform_result" },
@@ -1404,7 +1404,7 @@ export const ConversationAssistantTextActions = memo(function ConversationAssist
         );
       }
       if (platform && entityId) {
-        void reportAppTelemetryEvent(
+        void noteAppEvent(
           platform,
           {
             elementName: "assistant_message_feedback",
@@ -1427,7 +1427,7 @@ export const ConversationAssistantTextActions = memo(function ConversationAssist
   );
   const handleFork = useCallback(() => {
     if (entityId) {
-      runUserAction({
+      runLocalAction({
         input: { featureId: "conversation.history.branch", action: "fork", trigger: "button" },
         operation: () => onFork?.({ rowId, entityId }),
         completed: { resultSource: "optimistic_projection" },

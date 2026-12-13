@@ -1,10 +1,7 @@
 import type { BuiltinModelProviderId, IPlatformService } from "@zcode/shared";
 import type { IOAuthService } from "@zcode/services";
 import { resolveOAuthProviderIdByPreset } from "./utils.js";
-import {
-  reportAppTelemetryEvent,
-  resolvePresetModelProviderTelemetryLabel,
-} from "@/lib/appTelemetry.js";
+import { noteAppEvent, resolvePresetModelProviderTelemetryLabel } from "@/lib/appTelemetry.js";
 import { logger } from "@/logger.js";
 
 export async function startPresetSubscriptionLogin(params: {
@@ -39,7 +36,7 @@ export async function reportPresetSubscriptionSuccess(params: {
   platform: IPlatformService;
   presetId: BuiltinModelProviderId;
 }) {
-  await reportAppTelemetryEvent(
+  await noteAppEvent(
     params.platform,
     {
       elementName: "add_model_success",

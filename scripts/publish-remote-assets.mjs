@@ -2,7 +2,7 @@
 /**
  * 把 mock-cdn 的目录式 remote 资源布局转换为 GitHub Release 扁平资产布局。
  *
- * mock-cdn（prepare-prebuilds.mjs 产出）：
+ * mock-cdn（stage:remote-assets 产出）：
  *   releases/<version>/manifest-<arch>.json
  *   components/<platform>/<component>/<version+sha>.tar.gz
  *

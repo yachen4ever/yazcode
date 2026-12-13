@@ -15,7 +15,7 @@ import {
   resolveMcpFailureMessageId,
 } from "@/settings/McpFailurePresentation.js";
 import { SettingsResourceList } from "@/settings/SettingsResourceGroup.js";
-import { runUserAction } from "@/lib/userActionTelemetry.js";
+import { runLocalAction } from "@/lib/actionRunner.js";
 import { CircleIcon, Cable, LoaderCircle, ExternalLink, Plus } from "lucide-react";
 
 export function McpStatusDot({

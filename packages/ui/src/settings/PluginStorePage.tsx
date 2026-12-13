@@ -1,7 +1,7 @@
 import type { DraftPluginUiOpenRequest } from "@/plugin-ui/contract.js";
 import { withPluginTelemetry } from "@zcode/services";
 import { usePlatform } from "@/hooks/usePlatform.js";
-import { reportAppTelemetryEvent } from "@/lib/appTelemetry.js";
+import { noteAppEvent } from "@/lib/appTelemetry.js";
 /* eslint-disable max-lines -- 插件商店容器统一编排列表/详情、市场源对话框、卸载确认、试用跳转与技能刷新收尾，集中维护保证交互一致。 */
 import { PluginAddMenu } from "@/conversation-workspace-target/PluginAddMenu.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -252,7 +252,7 @@ export function PluginStorePage({
     const observer = new IntersectionObserver(([entry]) => {
       const next = Boolean(entry?.isIntersecting);
       if (next && !visible) {
-        void reportAppTelemetryEvent(
+        void noteAppEvent(
           platform,
           {
             elementName: "plugin_discovery",
@@ -828,7 +828,7 @@ export function PluginStorePage({
           onQueryChange={setQuery}
           onSearchSubmit={() => {
             if (!query.trim()) return;
-            void reportAppTelemetryEvent(
+            void noteAppEvent(
               platform,
               {
                 elementName: "plugin_discovery",

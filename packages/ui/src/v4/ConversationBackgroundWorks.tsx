@@ -6,7 +6,7 @@ import {
   testId,
 } from "@zcode/shared/test-ids";
 import type { BackgroundWorkSummary } from "@zcode/shared/zcode-protocol-v4";
-import { runUserAction } from "@/lib/userActionTelemetry.js";
+import { runLocalAction } from "@/lib/actionRunner.js";
 
 export interface ConversationBackgroundWorksProps {
   works: readonly BackgroundWorkSummary[];
@@ -71,7 +71,7 @@ const CancelButton = memo(function CancelButton({
 }) {
   const handleClick = useCallback(
     () =>
-      runUserAction({
+      runLocalAction({
         input: { featureId: "conversation.background_work", action: "cancel", trigger: "button" },
         operation: () => onCancel(workId),
         completed: { resultSource: "optimistic_projection" },

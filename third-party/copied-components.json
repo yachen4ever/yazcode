@@ -341,19 +341,6 @@
     ]
   },
   {
-    "id": "minimax-code pptx skill",
-    "referenceRevision": "564e9166d81f87b0b767b005e4779d4697b512be",
-    "source": "https://raw.githubusercontent.com/MiniMaxAI/minimax-code/564e9166d81f87b0b767b005e4779d4697b512be/LICENSE",
-    "file": "third-party/upstream/28bb5c2948742f9f8d27ed84882844d09dff07cb5df64f20729875e8582a18ea.txt",
-    "sha256": "28bb5c2948742f9f8d27ed84882844d09dff07cb5df64f20729875e8582a18ea",
-    "importRevision": "564e9166d81f87b0b767b005e4779d4697b512be",
-    "provenance": "Copied byte-for-byte from packages/local-runtime/assets/skills/pptx in the upstream repository; the import revision is verified against a local clone whose working tree is clean at that commit. In 2026-10 the vendored copy was de-branded: the optional upstream sidecar element-map protocol (host-proprietary preview-edit tooling, inert without its host runtime) was removed together with its helper script and reference documents. modifiedFiles lists every file whose contents changed relative to the byte-for-byte import.",
-    "roots": [".agents/skills/pptx"],
-    "scope": "PowerPoint read/create/edit instructions and the bundled helper scripts. The optional upstream sidecar element-map protocol (host-proprietary preview-edit tooling) was removed in the 2026-10 de-branding.",
-    "license": "MIT",
-    "modifiedFiles": [".agents/skills/pptx/SKILL.md"]
-  },
-  {
     "id": "minimax-code pdf skill",
     "referenceRevision": "564e9166d81f87b0b767b005e4779d4697b512be",
     "source": "https://raw.githubusercontent.com/MiniMaxAI/minimax-code/564e9166d81f87b0b767b005e4779d4697b512be/LICENSE",

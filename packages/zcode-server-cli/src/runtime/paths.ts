@@ -62,7 +62,7 @@ export function resolveServerLayout(serverRoot = getDefaultServerDataRoot()): Se
     updateTransactionFile: join(root, "update-transaction.json"),
     updateLockFile: join(runDir, "update.lock"),
     supervisorStartupFailureFile: join(runDir, "supervisor-startup-failure.json"),
-    sharedCredentialsFile: join(dataBaseDir, ".zcode", "v2", "credentials.json"),
+    sharedCredentialsFile: join(dataBaseDir, ".yazcode", "v2", "credentials.json"),
     serverCredentialsFile: join(root, "credentials", "credentials.json"),
   };
 }
@@ -158,5 +158,5 @@ export function assertServerDataRoot(serverRoot: string): string {
 }
 
 export function serverDataRootFromBase(baseDir: string): string {
-  return join(resolve(baseDir), ".zcode", "server");
+  return join(resolve(baseDir), ".yazcode", "server");
 }

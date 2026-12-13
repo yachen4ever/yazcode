@@ -8,7 +8,7 @@ import {
 } from "@zcode/shared";
 import type { ProviderSettingsView } from "@zcode/services";
 import { logger } from "@/logger.js";
-import { reportAppTelemetryEvent } from "@/lib/appTelemetry.js";
+import { noteAppEvent } from "@/lib/appTelemetry.js";
 
 export type CodingPlanUpgradeSource =
   | "profile_menu"
@@ -172,7 +172,7 @@ export function reportCodingPlanUpgradeClick(
   if (!platform || !context) {
     return;
   }
-  void reportAppTelemetryEvent(
+  void noteAppEvent(
     platform,
     {
       eventType: "ck",

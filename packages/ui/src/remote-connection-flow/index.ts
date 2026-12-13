@@ -62,7 +62,7 @@ import {
   resolveSourceServerReinstallAvailability,
   runSourceServerUpdate,
 } from "@/lib/sourceServerUpdateAction.js";
-import { startUserAction, type UserActionHandle } from "@/lib/userActionTelemetry.js";
+import { beginLocalAction, type LocalActionHandle } from "@/lib/actionRunner.js";
 import {
   useRemoteBoundaryAcknowledgement,
   RemoteConnectionConnectingStep,
@@ -162,7 +162,7 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
   const refreshingIntentRef = useRef<number | null>(null);
   const [refreshingIntent, setRefreshingIntent] = useState(false);
   const consumedOpenIntentIdRef = useRef<number | undefined>(undefined);
-  const activeTraceRef = useRef<{ requestId: string; trace: UserActionHandle } | null>(null);
+  const activeTraceRef = useRef<{ requestId: string; trace: LocalActionHandle } | null>(null);
   const cancelActiveTrace = useCallback(() => {
     const active = activeTraceRef.current;
     activeTraceRef.current = null;
@@ -763,7 +763,7 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
     setUpgradeProfileId(null);
     setDowngradeProfileId(null);
     setCurrentStep("connecting");
-    const trace = startUserAction({
+    const trace = beginLocalAction({
       featureId: "workspace.remote.lifecycle",
       action: "connect",
       trigger: "button",
@@ -771,7 +771,7 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
       remoteKind: nextTarget.kind,
     });
     activeTraceRef.current = { requestId, trace };
-    const finishTrace = (finish: (action: UserActionHandle) => void) => {
+    const finishTrace = (finish: (action: LocalActionHandle) => void) => {
       if (activeTraceRef.current?.requestId !== requestId) return;
       activeTraceRef.current = null;
       finish(trace);

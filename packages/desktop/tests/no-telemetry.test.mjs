@@ -18,7 +18,7 @@ test("desktop cannot initialize telemetry exporters or forwarding bridges", asyn
     const content = await readFile(file, "utf8");
     assert.doesNotMatch(
       content,
-      /@arms\/rum-electron|@opentelemetry\/|createTelemetryCore|createDesktopTelemetryFetch|installArmsRumBridgeIpcForward|new NetworkTelemetryChannelServer|registerHostNetworkTelemetry/,
+      /@arms\/rum-electron|@opentelemetry\/|createTelemetryCore|createDesktopTelemetryFetch|installArmsRumBridgeIpcForward|new NetworkTelemetryChannelServer|registerHostNetworkTelemetry|ArmsBrowserRum|initArmsBrowserRumOnce|recordArmsCustomEvent/,
       file.pathname,
     );
     assert.doesNotMatch(
@@ -127,6 +127,7 @@ test("OAuth delivery and remote connection retain business behavior without tele
     "./desktopNotifications.js": {},
     "./desktopOAuthDeepLink.js": { deliverPendingDeepLink: () => delivered++ },
     "./desktopMainIpcHelpers.js": {},
+    "./desktopWebRemoteControlIpc.js": { registerWebRemoteControlIpcHandlers: () => {} },
   });
   let args;
   registerRemoteIpcHandlers({
@@ -146,11 +147,13 @@ test("OAuth delivery and remote connection retain business behavior without tele
     ),
     { success: true, sessionId: "session" },
   );
-  assert.deepEqual(args, [
+  assert.deepEqual(args.slice(0, 4), [
     win,
     target,
     "request",
     { workspacePath: "/project", workspaceIdentity: "identity" },
   ]);
+  // 上游 v4 追加了 onConnected 回调参数；不改变业务行为，只校验其存在。
+  assert.equal(typeof args[4]?.onConnected, "function");
   for (const name of handlers.keys()) assert.doesNotMatch(name, /Telemetry|Arms|Trace|Ttft/);
 });

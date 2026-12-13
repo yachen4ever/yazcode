@@ -5,6 +5,7 @@ import {
 } from "@zcode/shared/credential-security";
 import { getCredentialsFilePath } from "@zcode/services/node";
 import { bindAppControlNavigationHost } from "#src/app-control-navigation/main.js";
+import { getDesktopCuaDriverSocketPath } from "./desktopCuaDriverHost.js";
 /* eslint-disable max-lines -- host process 统一处理 main↔host 生命周期、日志、ZCode Agent，拆分前先保持跨进程消息收口。 */
 import {
   type HostAgentProcessErrorResponse,
@@ -279,6 +280,10 @@ export function spawnHostProcess(
       // health-timing out. Env-name mirror of services' LAUNCHER_PID_ENV. Not set on
       // Windows/Linux (CUA is macOS-only; nothing reads it there) to keep the host env pristine.
       ...(process.platform === "darwin" ? { ZCODE_CUA_LAUNCHER_PID: String(process.pid) } : {}),
+      // macOS：Main 持有的 cua-driver 嵌入宿主 socket，注入给 node_repl host 的 CuaDriver.connect。
+      ...(process.platform === "darwin" && getDesktopCuaDriverSocketPath()
+        ? { ZCODE_CUA_DRIVER_SOCKET: getDesktopCuaDriverSocketPath()! }
+        : {}),
     },
   });
 

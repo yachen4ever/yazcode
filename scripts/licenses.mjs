@@ -114,11 +114,6 @@ const PROD_REVIEWED = [
     "libvips 以独立、可替换的共享库随 sharp 分发，仅真实 Computer Use 截图使用；声明附 LGPL-3.0 原文",
   ],
   [
-    /^elkjs$/,
-    "yellow-weak",
-    "仅内部开发文档站 apps/dev-docs 使用，不随产品分发、不部署；按 EPL-2.0 使用",
-  ],
-  [
     /^@trycua\/cua-driver/,
     "yellow-weak",
     "Computer Use 原生运行时（MIT AND MPL-2.0）：MPL 组件为独立、可替换的原生库，未修改源码；随包分发时在 THIRD-PARTY-NOTICES 附 MPL-2.0 原文",

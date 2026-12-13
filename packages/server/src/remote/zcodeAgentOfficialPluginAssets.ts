@@ -102,11 +102,8 @@ export const REMOTE_AGENT_OFFICIAL_PLUGIN_REQUIRED_RELATIVE_PATHS = [
   "browser-use-plugin/skills/web-gui-tester/SKILL.md",
   // 修复原因：仅校验 manifest 无法发现文档插件缺少技能正文。
   // 文档插件 0.2.0 起带查看面板，远端还必须有 office-runtime 构建出的 server 与面板资源。
-  // 本仓办公插件另带视觉评审 Agent，缺失时同样只在会话里失败。
   "pdf-plugin/.zcode-plugin/plugin.json",
-  "pdf-plugin/agents/visual-judge.md",
   "documents-plugin/.zcode-plugin/plugin.json",
-  "documents-plugin/agents/visual-judge.md",
   "spreadsheets-plugin/.zcode-plugin/plugin.json",
   "image-search-plugin/.mcp.json",
   ...["documents", "pdf", "presentations", "spreadsheets"].flatMap((name) =>

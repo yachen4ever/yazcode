@@ -5,28 +5,6 @@
     "providerConfigRules": {
       "templateRules": [
         {
-          "templateId": "zai-api",
-          "templateNameMap": {
-            "zh-CN": "Z.ai Coding Plan",
-            "en-US": "Z.ai Coding Plan"
-          },
-          "config": {
-            "access": {
-              "type": "zhipu-coding-plan-api-key",
-              "apiKeyManagementUrl": "https://z.ai/manage-apikey/apikey-list"
-            },
-            "api": {
-              "type": "anthropic-messages",
-              "baseUrl": "https://api.z.ai/api/anthropic"
-            },
-            "builtinModelIds": ["GLM-5.3", "GLM-5.3-Flash"],
-            "logo": {
-              "type": "builtin",
-              "key": "zai"
-            }
-          }
-        },
-        {
           "templateId": "zai-standard-api",
           "templateNameMap": {
             "zh-CN": "Z.ai API",
@@ -71,28 +49,6 @@
             "logo": {
               "type": "builtin",
               "key": "zai"
-            }
-          }
-        },
-        {
-          "templateId": "bigmodel-api",
-          "templateNameMap": {
-            "zh-CN": "BigModel Coding Plan",
-            "en-US": "BigModel Coding Plan"
-          },
-          "config": {
-            "access": {
-              "type": "zhipu-coding-plan-api-key",
-              "apiKeyManagementUrl": "https://bigmodel.cn/coding-plan/personal/overview"
-            },
-            "api": {
-              "type": "anthropic-messages",
-              "baseUrl": "https://open.bigmodel.cn/api/anthropic"
-            },
-            "builtinModelIds": ["GLM-5.3", "GLM-5.3-Flash"],
-            "logo": {
-              "type": "builtin",
-              "key": "bigmodel"
             }
           }
         },
@@ -175,64 +131,6 @@
           }
         },
         {
-          "templateId": "kimi-code-cn",
-          "templateNameMap": {
-            "zh-CN": "Kimi Code（国内）",
-            "en-US": "Kimi Code (China)"
-          },
-          "config": {
-            "access": {
-              "type": "api-key",
-              "apiKeyManagementUrl": "https://www.kimi.com/code/console"
-            },
-            "api": {
-              "type": "openai-chat-completions",
-              "baseUrl": "https://api.kimi.com/coding/v1"
-            },
-            "builtinModelIds": [
-              "k3.1-pro",
-              "k3.1-pro-highspeed",
-              "k3",
-              "k3-256k",
-              "kimi-for-coding",
-              "kimi-for-coding-highspeed"
-            ],
-            "logo": {
-              "type": "builtin",
-              "key": "moonshot-kimi"
-            }
-          }
-        },
-        {
-          "templateId": "kimi-code-intl",
-          "templateNameMap": {
-            "zh-CN": "Kimi Code（国际）",
-            "en-US": "Kimi Code (International)"
-          },
-          "config": {
-            "access": {
-              "type": "api-key",
-              "apiKeyManagementUrl": "https://www.kimi.com/code/console"
-            },
-            "api": {
-              "type": "openai-chat-completions",
-              "baseUrl": "https://api.kimi.ai/coding/v1"
-            },
-            "builtinModelIds": [
-              "k3.1-pro",
-              "k3.1-pro-highspeed",
-              "k3",
-              "k3-256k",
-              "kimi-for-coding",
-              "kimi-for-coding-highspeed"
-            ],
-            "logo": {
-              "type": "builtin",
-              "key": "moonshot-kimi"
-            }
-          }
-        },
-        {
           "templateId": "minimax",
           "templateNameMap": {
             "zh-CN": "MiniMax",
@@ -255,28 +153,6 @@
               "MiniMax-M2.5",
               "MiniMax-M2.5-highspeed"
             ],
-            "logo": {
-              "type": "builtin",
-              "key": "minimax"
-            }
-          }
-        },
-        {
-          "templateId": "minimax-m-plan-cn",
-          "templateNameMap": {
-            "zh-CN": "MiniMax M Plan（中国）",
-            "en-US": "MiniMax M Plan (China)"
-          },
-          "config": {
-            "access": {
-              "type": "api-key",
-              "apiKeyManagementUrl": "https://platform.minimax.cn/console/plan"
-            },
-            "api": {
-              "type": "anthropic-messages",
-              "baseUrl": "https://api.minimax.cn/anthropic"
-            },
-            "builtinModelIds": ["MiniMax-M3.1-Flash", "MiniMax-M3.1-Flash-Preview"],
             "logo": {
               "type": "builtin",
               "key": "minimax"
@@ -308,7 +184,7 @@
         {
           "templateId": "qwen-alibaba-model-studio-cn",
           "templateNameMap": {
-            "zh-CN": "阿里云百炼（中国）",
+            "zh-CN": "\u963f\u91cc\u4e91\u767e\u70bc\uff08\u4e2d\u56fd\uff09",
             "en-US": "Alibaba Cloud (China)"
           },
           "config": {
@@ -344,7 +220,7 @@
         {
           "templateId": "qwen-alibaba-model-studio-intl",
           "templateNameMap": {
-            "zh-CN": "阿里云百炼（国际）",
+            "zh-CN": "\u963f\u91cc\u4e91\u767e\u70bc\uff08\u56fd\u9645\uff09",
             "en-US": "Alibaba Cloud (Global)"
           },
           "config": {
@@ -379,50 +255,6 @@
           }
         },
         {
-          "templateId": "qwen-coding-plan-cn",
-          "templateNameMap": {
-            "zh-CN": "阿里云百炼 Coding Plan（中国）",
-            "en-US": "Alibaba Coding Plan (China)"
-          },
-          "config": {
-            "access": {
-              "type": "api-key",
-              "apiKeyManagementUrl": "https://bailian.console.aliyun.com/cn-beijing/?tab=coding-plan"
-            },
-            "api": {
-              "type": "openai-chat-completions",
-              "baseUrl": "https://coding.dashscope.aliyuncs.com/v1"
-            },
-            "builtinModelIds": ["qwen3.7-plus"],
-            "logo": {
-              "type": "builtin",
-              "key": "alibaba-model-studio"
-            }
-          }
-        },
-        {
-          "templateId": "qwen-token-plan-team-cn",
-          "templateNameMap": {
-            "zh-CN": "阿里云百炼 Token Plan 团队版（中国）",
-            "en-US": "Alibaba Token Plan Team (China)"
-          },
-          "config": {
-            "access": {
-              "type": "api-key",
-              "apiKeyManagementUrl": "https://bailian.console.aliyun.com/"
-            },
-            "api": {
-              "type": "openai-chat-completions",
-              "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
-            },
-            "builtinModelIds": ["qwen3.8-max", "qwen3.8-flash"],
-            "logo": {
-              "type": "builtin",
-              "key": "alibaba-model-studio"
-            }
-          }
-        },
-        {
           "templateId": "xiaomi-mimo",
           "templateNameMap": {
             "zh-CN": "Xiaomi MiMo API",
@@ -445,31 +277,9 @@
           }
         },
         {
-          "templateId": "xiaomi-mimo-token-plan",
-          "templateNameMap": {
-            "zh-CN": "Xiaomi MiMo Token Plan",
-            "en-US": "Xiaomi MiMo Token Plan"
-          },
-          "config": {
-            "access": {
-              "type": "api-key",
-              "apiKeyManagementUrl": "https://platform.xiaomimimo.com/"
-            },
-            "api": {
-              "type": "anthropic-messages",
-              "baseUrl": "https://token-plan-cn.xiaomimimo.com/anthropic"
-            },
-            "builtinModelIds": ["mimo-v2.6-pro", "mimo-v2.6-flash"],
-            "logo": {
-              "type": "builtin",
-              "key": "xiaomi-mimo"
-            }
-          }
-        },
-        {
           "templateId": "tencent-tokenhub-cn",
           "templateNameMap": {
-            "zh-CN": "腾讯 TokenHub 广州 API（中国站）",
+            "zh-CN": "\u817e\u8baf TokenHub \u5e7f\u5dde API\uff08\u4e2d\u56fd\u7ad9\uff09",
             "en-US": "Tencent TokenHub Guangzhou API (China account)"
           },
           "config": {
@@ -491,7 +301,7 @@
         {
           "templateId": "tencent-tokenhub-intl",
           "templateNameMap": {
-            "zh-CN": "腾讯 TokenHub 新加坡 API（中国站）",
+            "zh-CN": "\u817e\u8baf TokenHub \u65b0\u52a0\u5761 API\uff08\u4e2d\u56fd\u7ad9\uff09",
             "en-US": "Tencent TokenHub Singapore API (China account)"
           },
           "config": {
@@ -513,7 +323,7 @@
         {
           "templateId": "volcengine-ark",
           "templateNameMap": {
-            "zh-CN": "火山方舟 API",
+            "zh-CN": "\u706b\u5c71\u65b9\u821f API",
             "en-US": "Volcano Ark API"
           },
           "config": {
@@ -538,53 +348,9 @@
           }
         },
         {
-          "templateId": "volcengine-coding-plan",
-          "templateNameMap": {
-            "zh-CN": "火山方舟 Coding Plan",
-            "en-US": "Volcano Ark Coding Plan"
-          },
-          "config": {
-            "access": {
-              "type": "api-key",
-              "apiKeyManagementUrl": "https://ark.volcengine.com/region:cn-beijing"
-            },
-            "api": {
-              "type": "anthropic-messages",
-              "baseUrl": "https://ark.cn-beijing.volces.com/api/coding"
-            },
-            "builtinModelIds": ["doubao-seed-2.1-pro", "doubao-seed-2.1-lite"],
-            "logo": {
-              "type": "builtin",
-              "key": "volcengine"
-            }
-          }
-        },
-        {
-          "templateId": "volcengine-agent-plan",
-          "templateNameMap": {
-            "zh-CN": "火山方舟 Agent Plan",
-            "en-US": "Volcano Ark Agent Plan"
-          },
-          "config": {
-            "access": {
-              "type": "api-key",
-              "apiKeyManagementUrl": "https://ark.volcengine.com/region:cn-beijing"
-            },
-            "api": {
-              "type": "anthropic-messages",
-              "baseUrl": "https://ark.cn-beijing.volces.com/api/plan"
-            },
-            "builtinModelIds": ["doubao-seed-2.1-pro", "doubao-seed-2.1-lite"],
-            "logo": {
-              "type": "builtin",
-              "key": "volcengine"
-            }
-          }
-        },
-        {
           "templateId": "stepfun",
           "templateNameMap": {
-            "zh-CN": "阶跃星辰 API",
+            "zh-CN": "\u9636\u8dc3\u661f\u8fb0 API",
             "en-US": "StepFun API"
           },
           "config": {
@@ -595,28 +361,6 @@
             "api": {
               "type": "anthropic-messages",
               "baseUrl": "https://api.stepfun.com"
-            },
-            "builtinModelIds": ["step-5-preview", "step-3.7-flash"],
-            "logo": {
-              "type": "builtin",
-              "key": "stepfun"
-            }
-          }
-        },
-        {
-          "templateId": "stepfun-step-plan",
-          "templateNameMap": {
-            "zh-CN": "阶跃星辰 Step Plan",
-            "en-US": "StepFun Step Plan"
-          },
-          "config": {
-            "access": {
-              "type": "api-key",
-              "apiKeyManagementUrl": "https://platform.stepfun.com/interface-key"
-            },
-            "api": {
-              "type": "anthropic-messages",
-              "baseUrl": "https://api.stepfun.com/step_plan"
             },
             "builtinModelIds": ["step-5-preview", "step-3.7-flash"],
             "logo": {
@@ -717,7 +461,7 @@
         {
           "templateId": "siliconflow-cn",
           "templateNameMap": {
-            "zh-CN": "硅基流动 API（中国）",
+            "zh-CN": "\u7845\u57fa\u6d41\u52a8 API\uff08\u4e2d\u56fd\uff09",
             "en-US": "SiliconFlow API (China)"
           },
           "config": {

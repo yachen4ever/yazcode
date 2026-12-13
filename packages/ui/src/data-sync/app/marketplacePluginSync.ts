@@ -16,7 +16,7 @@ import {
   type IPluginManagementService,
   type IServiceAccessor,
 } from "@zcode/services";
-import { reportAppTelemetryEvent } from "@/lib/appTelemetry.js";
+import { noteAppEvent } from "@/lib/appTelemetry.js";
 import { logger } from "@/logger.js";
 import {
   buildMarketplacePluginSyncItems,
@@ -71,7 +71,7 @@ export function createPluginSyncResultReporter(
   remoteKind: RemoteTarget["kind"] | undefined,
 ): (outcome: PluginSyncOutcome) => void {
   return ({ pluginId, marketplace, result, durationMs }) => {
-    void reportAppTelemetryEvent(
+    void noteAppEvent(
       platform,
       {
         elementName: "plugin_lifecycle",

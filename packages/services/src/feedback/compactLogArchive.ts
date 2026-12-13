@@ -25,7 +25,7 @@ export async function prepareCompactLogArchive(options?: {
   return createFeedbackDiagnosticArchive({
     sources: [
       {
-        directory: join(homedir(), ".zcode", "cli", CLI_MEMORY_DIAGNOSTIC_DIRECTORY),
+        directory: join(homedir(), ".yazcode", "cli", CLI_MEMORY_DIAGNOSTIC_DIRECTORY),
         archivePrefix: ".yazcode/cli/memory-diagnostics",
         contentPolicy: "cli-memory",
         onlyCurrentDay: false,

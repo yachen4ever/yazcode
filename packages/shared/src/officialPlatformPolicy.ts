@@ -138,7 +138,7 @@ export function assertConversationShareRemoved(): void {
   throw new Error(`对话分享已在 yazcode 下线。反馈请访问 ${YAZCODE_ISSUES_URL}`);
 }
 
-export const YAZCODE_ISSUES_URL = "https://github.com/ZCodium-project/ZCodium/issues";
+export const YAZCODE_ISSUES_URL = "https://github.com/yachen4ever/yazcode/issues";
 
 export function assertOfficialPlatformAvailable(): void {
   if (!isOfficialPlatformEnabled()) {

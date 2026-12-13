@@ -60,7 +60,7 @@ import { TaskTitleOverflowText } from "@/components/TaskTitleOverflowText.js";
 import { createTaskWorkbenchDragPreview } from "@/lib/taskWorkbenchDragPreview.js";
 import { resolveTaskSourceLabel } from "@/lib/taskSourceAttribution.js";
 import { logger } from "@/logger.js";
-import { runUserAction, runUserActionAsync } from "@/lib/userActionTelemetry.js";
+import { runLocalAction, runLocalActionAsync } from "@/lib/actionRunner.js";
 import { TaskRowActionButton } from "@/workspace-grouped-tasks/task-row-action-button.js";
 import { TaskWorkflowRunLines } from "@/components/workflow-run-line/TaskWorkflowRunLines.js";
 
@@ -541,7 +541,7 @@ export const MemoTaskItem = memo(function TaskListItem({
         onClick={(event) => {
           event.preventDefault();
           event.stopPropagation();
-          void runUserActionAsync({
+          void runLocalActionAsync({
             input: { featureId: "workbench.file", action: "open_tree", trigger: "button" },
             operation: async () => onOpenFileTree?.(),
             completed: { resultSource: "local_commit" },

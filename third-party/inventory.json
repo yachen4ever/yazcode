@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "inputHashEncoding": "UTF-8 with CRLF normalized to LF; notice and source snapshot hashes remain byte-exact",
   "scope": "Production dependency union across current workspace projects, copied source/assets and native tools; not a per-installer SBOM or a certification of all licensing obligations.",
-  "noticesSha256": "f03b22880d4024e1902f4025e809c47a818e099b9652c258a6ee3d84e86af4f1",
+  "noticesSha256": "917f88728b6bc346b6f07128666c7473f0282e5981022f707d6cc5a51f0ce7a2",
   "inputs": {
     ".agents/skills/agent-browser/references/authentication.md": "e2c3b0f4a1dc1368dee821f03c000d818a48421d09f3872525dddffe73f2112b",
     ".agents/skills/agent-browser/references/commands.md": "17522fc56d742663f47231ff06c4811abc87e12c7f78e11f94d253ddd540a909",
@@ -342,20 +342,6 @@
     ".agents/skills/pdf-ops/templates/translate-preserve-layout/README.md": "260373946d16ef2c2a3e27825490bbb5f7586b219cf8565bf1ea3208966ddcf2",
     ".agents/skills/pdf-ops/templates/translate-preserve-layout/skeleton.html": "38f4a92811b6baca2932f101993680341adc576797ee9b78ec7baa9d2a81ea1a",
     ".agents/skills/pdf-ops/templates/translate-preserve-layout/terminology.template.json": "71ec83e653cea9fcc65dbad396a886d61eb7a50f011a63d9b943bcaa78ce28e8",
-    ".agents/skills/pptx/LICENSE": "28bb5c2948742f9f8d27ed84882844d09dff07cb5df64f20729875e8582a18ea",
-    ".agents/skills/pptx/references/design-system.md": "3131bc4ab70720087e4f7c41c90a653ef041e29b4ef70ccc12f5ee6ea6dd47fc",
-    ".agents/skills/pptx/references/editing.md": "f8d6f724c4bd7e92f11ed8775ddd37b4a68fee5669209a529796d043039395ee",
-    ".agents/skills/pptx/references/pitfalls.md": "aaf35900e97171e2c59d0864debcde28e144749e7a82ad26fbb58ee8ea7ee8e5",
-    ".agents/skills/pptx/references/pptxgenjs.md": "4b66df00dd581c2eeadb140fd9bbad71daea6fb48b424f97b993f8521e41d470",
-    ".agents/skills/pptx/references/python-pptx-recipes.md": "0d6693b661392186e9b4717a53a77173b198f4e2526c3426282fc56e66c98cc4",
-    ".agents/skills/pptx/references/slide-types.md": "fa2c0da76d420463990317dc5932e607cea5e126389ca391e3e5718629b0cb38",
-    ".agents/skills/pptx/scripts/audit_pptx.py": "5f354e9468b896f013496f049b5a17acdf672bbef0a40c327509e0f8d75e50b7",
-    ".agents/skills/pptx/scripts/extract_comments.py": "0af25aa907f691128dcbc61e344d3f488379027faa2a001885164b7379c95343",
-    ".agents/skills/pptx/scripts/extract_images.py": "af69a9395f4903a7e455623413394a9baff9d595ade9a39af534893eeef96456",
-    ".agents/skills/pptx/scripts/extract_pptx.py": "f142acd15d31f155c80205ae9c9361f92b4c9180bae97d7aebd96756cdef22da",
-    ".agents/skills/pptx/scripts/pdf2png.swift": "feb505d04494420880aabcc1d20c5d9827d431af4dba8a74a87b921a3b1099a3",
-    ".agents/skills/pptx/scripts/pptx-screenshot.sh": "08ff4197a74322deca802cca75b5a1e4570108b7d57fc7997b6a89f3e65cf360",
-    ".agents/skills/pptx/SKILL.md": "26f2da28a9623d141466e322c947262d7222ac7082c6d2846d361d647e8bb1b7",
     ".agents/skills/react-best-practices/AGENTS.md": "11a9a8c9c5eb0c94052a9b67623d49f505a677f376fbeec41791a975b17b2b56",
     ".agents/skills/react-best-practices/metadata.json": "c4e18bac3290fbe1b471a605867d4df68b03144ea26b8befdbe8f9d8fd124354",
     ".agents/skills/react-best-practices/README.md": "3e655903c32e4b0d0f65d0124d594d992ad1447e3b3fe6df6c149a979c54f97e",
@@ -495,7 +481,6 @@
     ".agents/skills/xlsx-ops/scripts/office/validators/redlining.py": "932c73c43c5c8dc9cfbe8b8c20c4d156d43affa79618fac8560fc111091779da",
     ".agents/skills/xlsx-ops/scripts/recalc.py": "803446444b116746eb5c14f101225421de6d7439b3ed1bba1e9df4fa80c862a5",
     ".agents/skills/xlsx-ops/SKILL.md": "74d324161219fc346a34ea1d27635a479a851acc8773f2bbca798e887e85ad1f",
-    "apps/dev-docs/package.json": "3830c01890b83081debf6596aceb19734924f43b4dee2111c5ea85584f3e944b",
     "apps/zcode-cli/package.json": "b8953309e6c65b79fe10051b0b182a7206a50ee95730cc0a3fc3818a806988b4",
     "apps/zcode-cli/packages/adapters/package.json": "9c2474c0587d401331c3da58d41aa1a726e9809f3815d7f25a635d27605a7454",
     "apps/zcode-cli/packages/android-emulator-plugin/package.json": "d18ceacb2513b17f41140e2265493f59ff28d0343b4c30e402691992bbd54b75",
@@ -868,15 +853,17 @@
     "apps/zcode-cli/packages/design-plugin/skills/design/design-resources/skills/plan-design-review/SKILL.md": "02ed6ee9824f17da6a3e259d1a05bc87274ae0bf5bb710afc70cacae8db7b186",
     "apps/zcode-cli/packages/design-plugin/skills/design/design-resources/skills/taste-skill/LICENSE": "4575a543ab88dad12ccea7d97e563d0bce5b448b06072e65d3264497dad326df",
     "apps/zcode-cli/packages/design-plugin/skills/design/design-resources/skills/taste-skill/SKILL.md": "26528cb6a75b2d3e485897e65f07d49a646687720f64bf88901c66b1afebc99a",
+    "apps/zcode-cli/packages/documents-plugin/.turbo/turbo-build.log": "26d748a11de5129af4f305c746dff77754630b96be3804449999cec909631418",
     "apps/zcode-cli/packages/documents-plugin/.zcode-plugin/plugin.json": "f56766681174c292916d6821f52b72ed39e48c641909f48ba99d639d4ca4a492",
     "apps/zcode-cli/packages/documents-plugin/dist/LICENSE": "e5c04526c473c044ed897a169d4185089a36b787944710bef1e74bb7d7d11176",
-    "apps/zcode-cli/packages/documents-plugin/dist/server.mjs": "ce4711fcd4d087f00f95c00caa1e751a527ee8b702969ffe622edab0b167343a",
+    "apps/zcode-cli/packages/documents-plugin/dist/server.mjs": "e329bbc66dc27783061d40d6ac6ba4b9821fdb6caa9e27096f6d2b2d026d0c8f",
     "apps/zcode-cli/packages/documents-plugin/dist/THIRD_PARTY_NOTICES.txt": "3cb8b4635fa62cb35d352894729bfb8b1183e2f47b9773f4a48d02ee8701276f",
     "apps/zcode-cli/packages/documents-plugin/dist/ui/assets.json": "a0a468c1ddf066093b5396583276c98dd3634c7fd3b06c9ab913ba3f11ee3dc4",
     "apps/zcode-cli/packages/documents-plugin/dist/ui/bundle-0.txt": "a64a397c960723ee52d6ff84edbd91d0a3533d780029777d5a693ad9bcf6faf8",
     "apps/zcode-cli/packages/documents-plugin/dist/ui/panel.css": "a47ca1f5285c1cd5f972b86a7787fc1215030421140c5b4f1ec10a76fad08889",
     "apps/zcode-cli/packages/documents-plugin/dist/ui/panel.html": "b87cdcd6745217ec2d69fdb3e7460d719c9c29ba52d16e59a6c8c56ad26b44ca",
     "apps/zcode-cli/packages/documents-plugin/node_modules/@zcode/office-runtime/.gitignore": "824fe4c5608404c9fa88b0aefc1a42521db182276d01c8ba99cd1c59dfc381f7",
+    "apps/zcode-cli/packages/documents-plugin/node_modules/@zcode/office-runtime/.turbo/turbo-build.log": "b14b95be686cf91aeab67a49d5bea5234ad19f832d45cd873e0d8e47f15eb67a",
     "apps/zcode-cli/packages/documents-plugin/node_modules/@zcode/office-runtime/contract.example.ts": "bb212a096fd7f69910711de52314dee07fe423461efb94c77b918da733a842bb",
     "apps/zcode-cli/packages/documents-plugin/node_modules/@zcode/office-runtime/CONTRACT.md": "fa6270f623a3db9f98a7d420731ede0e2ef5c7d90b8261b80c7b53703396d6b9",
     "apps/zcode-cli/packages/documents-plugin/node_modules/@zcode/office-runtime/contract.test.ts": "3a453927dedab25ea4f54153763f440011359cdc4762644206bc42f05c28db24",
@@ -1147,6 +1134,7 @@
     "apps/zcode-cli/packages/ios-simulator-plugin/package.json": "fc38d3f6d88598f2c84aced1dfbbef0682addc54e477500dbe323e829c74217a",
     "apps/zcode-cli/packages/node-repl-host/package.json": "c1b21350e4a955130c9f1f3181889c44926913257ab7d93578c3d6e499e1b393",
     "apps/zcode-cli/packages/office-runtime/package.json": "c51046c5646a0670e554ac4b5949c70cc029c1ba94a5ee3b277b26208e2b4063",
+    "apps/zcode-cli/packages/pdf-plugin/.turbo/turbo-build.log": "1bead86c30b83bf3c52aba934ac990d830fef15c34e842fdacc8b656cdc2ffae",
     "apps/zcode-cli/packages/pdf-plugin/.zcode-plugin/plugin.json": "9e709cef6e1f3be6968af208c13b155385e51230f0a7e1bc738c3921c3b2b562",
     "apps/zcode-cli/packages/pdf-plugin/dist/LICENSE": "e5c04526c473c044ed897a169d4185089a36b787944710bef1e74bb7d7d11176",
     "apps/zcode-cli/packages/pdf-plugin/dist/server.mjs": "580f78323280d2f4875b56c2401db1f02a1aef441fad3887518f7092db2bff95",
@@ -1446,6 +1434,7 @@
     "apps/zcode-cli/packages/pdf-plugin/dist/ui/pdfjs/wasm/openjpeg.wasm": "e8cd6b5198663635babb62b04c4b24d1835ccb58517c4596de053e0f256b2591",
     "apps/zcode-cli/packages/pdf-plugin/dist/ui/pdfjs/wasm/qcms_bg.wasm": "2ee879104cfa58e71ebf0417d49375c4a916c881bc8ebc974b52a8495b989f06",
     "apps/zcode-cli/packages/pdf-plugin/node_modules/@zcode/office-runtime/.gitignore": "824fe4c5608404c9fa88b0aefc1a42521db182276d01c8ba99cd1c59dfc381f7",
+    "apps/zcode-cli/packages/pdf-plugin/node_modules/@zcode/office-runtime/.turbo/turbo-build.log": "b14b95be686cf91aeab67a49d5bea5234ad19f832d45cd873e0d8e47f15eb67a",
     "apps/zcode-cli/packages/pdf-plugin/node_modules/@zcode/office-runtime/contract.example.ts": "bb212a096fd7f69910711de52314dee07fe423461efb94c77b918da733a842bb",
     "apps/zcode-cli/packages/pdf-plugin/node_modules/@zcode/office-runtime/CONTRACT.md": "fa6270f623a3db9f98a7d420731ede0e2ef5c7d90b8261b80c7b53703396d6b9",
     "apps/zcode-cli/packages/pdf-plugin/node_modules/@zcode/office-runtime/contract.test.ts": "3a453927dedab25ea4f54153763f440011359cdc4762644206bc42f05c28db24",
@@ -1713,9 +1702,10 @@
     "apps/zcode-cli/packages/restore-legacy-sessions-plugin/package.json": "ee180a70bc31e945dfa798fd2592a3150cd2e55d546d44be361a90a24cb33fd3",
     "apps/zcode-cli/packages/shared-types/package.json": "6616fb50cf5b4b854273d09411f38857c17df5d4b4abebdfe5d9601e7341e451",
     "apps/zcode-cli/packages/skill-creator-plugin/package.json": "9477f2dbaf0de233856a8d71f8aa1e4fac95e189358887df5c3b7c13672727a6",
+    "apps/zcode-cli/packages/spreadsheets-plugin/.turbo/turbo-build.log": "5146c426383ef9c62681cc455c9c6d81df03e147ba2d00afb2503cc844d8b668",
     "apps/zcode-cli/packages/spreadsheets-plugin/.zcode-plugin/plugin.json": "2be235ededa5f462b26ea734cbaaa1adac4bc9f50bfcfe946de18047bc033954",
     "apps/zcode-cli/packages/spreadsheets-plugin/dist/LICENSE": "e5c04526c473c044ed897a169d4185089a36b787944710bef1e74bb7d7d11176",
-    "apps/zcode-cli/packages/spreadsheets-plugin/dist/server.mjs": "f85d596363bdb4131e405f03f89633cfd966607ff0e8eaab9f06c96ebb5909a8",
+    "apps/zcode-cli/packages/spreadsheets-plugin/dist/server.mjs": "8f51e1807c95cd73888624f768181bbafe11ce661088477cca96e0fcc8eb54e8",
     "apps/zcode-cli/packages/spreadsheets-plugin/dist/THIRD_PARTY_NOTICES.txt": "75b4fb9019bd7c3ab65e6ebb0571f989e1aec984da222cf341e22dadb265d071",
     "apps/zcode-cli/packages/spreadsheets-plugin/dist/ui/assets.json": "13e2e1527603e645cf373b64e859f7ee2893fda4e5405c9f3b63d557e72789d6",
     "apps/zcode-cli/packages/spreadsheets-plugin/dist/ui/bundle-0.txt": "8af3a29a5fb05c4b9cf411e37594956e7dbdebf68bd225fa7f24eaca0ee003cd",
@@ -1724,6 +1714,7 @@
     "apps/zcode-cli/packages/spreadsheets-plugin/dist/ui/sheets.wasm": "610c37636c19c625255454ae41d1d26592d494cb097cd5d5c79fb4cf5538dc2f",
     "apps/zcode-cli/packages/spreadsheets-plugin/dist/ui/xlsx-worker.js": "e2773ae8d285388e43a8dd943870a4d04ae0dd2eb7c50f89a141d8b98b958c1e",
     "apps/zcode-cli/packages/spreadsheets-plugin/node_modules/@zcode/office-runtime/.gitignore": "824fe4c5608404c9fa88b0aefc1a42521db182276d01c8ba99cd1c59dfc381f7",
+    "apps/zcode-cli/packages/spreadsheets-plugin/node_modules/@zcode/office-runtime/.turbo/turbo-build.log": "b14b95be686cf91aeab67a49d5bea5234ad19f832d45cd873e0d8e47f15eb67a",
     "apps/zcode-cli/packages/spreadsheets-plugin/node_modules/@zcode/office-runtime/contract.example.ts": "bb212a096fd7f69910711de52314dee07fe423461efb94c77b918da733a842bb",
     "apps/zcode-cli/packages/spreadsheets-plugin/node_modules/@zcode/office-runtime/CONTRACT.md": "fa6270f623a3db9f98a7d420731ede0e2ef5c7d90b8261b80c7b53703396d6b9",
     "apps/zcode-cli/packages/spreadsheets-plugin/node_modules/@zcode/office-runtime/contract.test.ts": "3a453927dedab25ea4f54153763f440011359cdc4762644206bc42f05c28db24",
@@ -1983,10 +1974,10 @@
     "apps/zcode-cli/tools/prompt-trajectory/package.json": "a8374fef7b1f1814d91dfe5ef5f3d369de8d12f73601dbed6e026f2b12bcca0d",
     "apps/zcode-cli/tools/provider-regression/package.json": "65065e1cba48ffbac435ae7490623b2ccb79f664e813892592de3fca4fce099c",
     "apps/zcode-cli/tools/typescript/package.json": "23d7e50d2089d205ce3022c5bafbb6b3e31d000e41ac678a5934e0b72627cf3a",
-    "package.json": "6e93b1c4b060c1f574f32d69b176d96a9c00ee0f39004d6a4fc4aa9da668b201",
+    "package.json": "77db97542c1638564aa41cf80c2f363f63d59c595685705979463900f1620003",
     "packages/client/package.json": "e76f441549130dc3e5e68072a36b6cb9044e19a6625f1e813f19a4def2b1b689",
     "packages/design-runtime/package.json": "b6dc98000617715d546d33c1c2b349dad61953f81ce81b3e549c6fa9eb632879",
-    "packages/desktop/package.json": "0e40fc8785ad020ad1d8f5d0e57dbeb3b275528cd50edb2ca38e107376189c08",
+    "packages/desktop/package.json": "f96204a829c88733c7b3bc7fbd064abb18922a5326091b16eb3e8a66403de9d5",
     "packages/desktop/src/renderer/public/material-icons/3d.svg": "9527b849f0fba57ca7640e2717b3a19cb5f5e046712cbbd8b75d73af338c68fb",
     "packages/desktop/src/renderer/public/material-icons/abap.svg": "1335bd7eb9a0ed49deb622330d680c2e97731726a7a5eee8e4f46dc1e5db4de4",
     "packages/desktop/src/renderer/public/material-icons/abc.svg": "d1a68020e8f020ef29dca5f94dc8613b7ae8fb5b212d8b1cc23b0f975ac7acda",
@@ -4441,13 +4432,13 @@
     "patches/@radix-ui__react-menu@2.1.16.patch": "4b05eae73074149ac453ee047d9f48707df7d5c9ddedeab8d514f9b9fa097a6c",
     "patches/vitest@4.1.7.patch": "11fdb66aa985e1d77e68752deeb7c1130ae33c9a4e2968f23aae8adaf8bc9ba0",
     "patches/wdio-electron-service@9.2.1.patch": "52481dae5e76772fcb8c2a9ff42feb3d0e1478e28815a4b975c81b9287e3385f",
-    "pnpm-lock.yaml": "8f1428766ecf55b32ce2e9b0a0b5ff1473a95af3110d3f8cecdb11a10b3d5221",
-    "pnpm-workspace.yaml": "ddf4d195a433a1fae0a991462b9b19281435d7055d768d2a2942de8f4aff89f3",
+    "pnpm-lock.yaml": "b865416e27f6d6b9dd0512c77ef7c12e0e963842096ee243ebf972102ac30493",
+    "pnpm-workspace.yaml": "f18a18233e82cda1dc40be61bf2ad1bc99de25de63ad0be64bc652761a638372",
     "scripts/license-texts/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "scripts/license-texts/MPL-2.0.txt": "5eba353fe5076ac3432177f8ab1cf75e3afcd0584251e37c3bfead5f447d040e",
     "scripts/native-search-tools-config.mjs": "7cadab538877a3f64a3161f1c64ec50fe06c83aa32dbebef3553941c314a689a",
     "scripts/remote-native-search-tools-config.mjs": "2ddb7054e219ea487596cbdcb83d5c7eac9f239cfe169cfac22e3759d95d7c35",
-    "third-party/copied-components.json": "acf25e968a4f53f70c067fbdcb892ba6b288ee60fc9d8a7ee497c61b49bf6a80",
+    "third-party/copied-components.json": "1d2f25254b10ab8fc9841fae4df50f5453c53ec23e8a4e30441b7cb636413c6c",
     "third-party/embedded-components.json": "9586ccca15897f56d4ca1d703dffe9e02880fedd766c1dff93f7ac1f52ea891a",
     "third-party/native-search/licenses/00373c9bf56a894b2ed67586596bc1e8b0630cabbaf1ab46c75fc754b6bcd1ce.txt": "00373c9bf56a894b2ed67586596bc1e8b0630cabbaf1ab46c75fc754b6bcd1ce",
     "third-party/native-search/licenses/01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f.txt": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f",
@@ -4564,7 +4555,7 @@
     "third-party/native-search/licenses/f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af.txt": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
     "third-party/native-search/licenses/f9c375a1be4a41f7b70301dd83c91cb89e41567478859b77eef375a52d782505.txt": "f9c375a1be4a41f7b70301dd83c91cb89e41567478859b77eef375a52d782505",
     "third-party/native-search/sources.json": "3ed43433e5a4c684c0d751bc03facc3f020d5077d8ffd299156a54b51a1ec6d9",
-    "third-party/npm-overrides.json": "c1e5dd327d3f18df47f5d048f973461671070609b4df0070bc2975b61a9a8f1a",
+    "third-party/npm-overrides.json": "fe9565a6cd57a3ccfe528c504c94ce56c0d33f478cb6d1c90fa427d0167467f9",
     "third-party/runtime/node-22.16.0-LICENSE.txt": "1ae62e2015784ba438db7b04ebd33f3c4ff3efdb824c111c4ececd99945fd52d",
     "third-party/runtime/node-24.14.0-LICENSE.txt": "4573185d56580da2b890ba34a85a409257640f1c5632eade4300137266194d18",
     "third-party/runtime/sources.json": "b27bc8d81aeb71108e523602364ffbb6a1b19c2d5d47733fd43094b769006741",
@@ -5731,6 +5722,118 @@
         {
           "member": "readme.md (license section)",
           "sha256": "0743b206924944d6470f9644304d29205d9f4eda0798082727ec3b9480601784"
+        }
+      ]
+    },
+    {
+      "name": "@img/colour",
+      "version": "1.1.0",
+      "license": "MIT",
+      "repository": "git+https://github.com/lovell/colour.git",
+      "acceptedMissingNotice": "npm 包内仅有 README/许可标签，无完整 LICENSE 文件；标准条款（Apache-2.0 / LGPL-3.0）随本声明提供",
+      "notices": []
+    },
+    {
+      "name": "@img/sharp-darwin-arm64",
+      "version": "0.34.5",
+      "license": "Apache-2.0",
+      "repository": "git+https://github.com/lovell/sharp.git",
+      "notices": [
+        {
+          "member": "LICENSE",
+          "sha256": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+        }
+      ]
+    },
+    {
+      "name": "@img/sharp-darwin-x64",
+      "version": "0.34.5",
+      "license": "Apache-2.0",
+      "repository": "git+https://github.com/lovell/sharp.git",
+      "notices": [
+        {
+          "member": "LICENSE",
+          "sha256": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+        }
+      ]
+    },
+    {
+      "name": "@img/sharp-libvips-darwin-arm64",
+      "version": "1.2.4",
+      "license": "LGPL-3.0-or-later",
+      "repository": "git+https://github.com/lovell/sharp-libvips.git",
+      "acceptedMissingNotice": "npm 包内仅有 README/许可标签，无完整 LICENSE 文件；标准条款（Apache-2.0 / LGPL-3.0）随本声明提供",
+      "notices": []
+    },
+    {
+      "name": "@img/sharp-libvips-darwin-x64",
+      "version": "1.2.4",
+      "license": "LGPL-3.0-or-later",
+      "repository": "git+https://github.com/lovell/sharp-libvips.git",
+      "acceptedMissingNotice": "npm 包内仅有 README/许可标签，无完整 LICENSE 文件；标准条款（Apache-2.0 / LGPL-3.0）随本声明提供",
+      "notices": []
+    },
+    {
+      "name": "@img/sharp-libvips-linux-arm64",
+      "version": "1.2.4",
+      "license": "LGPL-3.0-or-later",
+      "repository": "git+https://github.com/lovell/sharp-libvips.git",
+      "acceptedMissingNotice": "npm 包内仅有 README/许可标签，无完整 LICENSE 文件；标准条款（Apache-2.0 / LGPL-3.0）随本声明提供",
+      "notices": []
+    },
+    {
+      "name": "@img/sharp-libvips-linux-x64",
+      "version": "1.2.4",
+      "license": "LGPL-3.0-or-later",
+      "repository": "git+https://github.com/lovell/sharp-libvips.git",
+      "acceptedMissingNotice": "npm 包内仅有 README/许可标签，无完整 LICENSE 文件；标准条款（Apache-2.0 / LGPL-3.0）随本声明提供",
+      "notices": []
+    },
+    {
+      "name": "@img/sharp-linux-arm64",
+      "version": "0.34.5",
+      "license": "Apache-2.0",
+      "repository": "git+https://github.com/lovell/sharp.git",
+      "notices": [
+        {
+          "member": "LICENSE",
+          "sha256": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+        }
+      ]
+    },
+    {
+      "name": "@img/sharp-linux-x64",
+      "version": "0.34.5",
+      "license": "Apache-2.0",
+      "repository": "git+https://github.com/lovell/sharp.git",
+      "notices": [
+        {
+          "member": "LICENSE",
+          "sha256": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+        }
+      ]
+    },
+    {
+      "name": "@img/sharp-win32-arm64",
+      "version": "0.34.5",
+      "license": "Apache-2.0 AND LGPL-3.0-or-later",
+      "repository": "git+https://github.com/lovell/sharp.git",
+      "notices": [
+        {
+          "member": "LICENSE",
+          "sha256": "dc1f5d2d43c5531dfe0acaf4e950ea5dbe3e61e1850cf0e983bda7efc10d6693"
+        }
+      ]
+    },
+    {
+      "name": "@img/sharp-win32-x64",
+      "version": "0.34.5",
+      "license": "Apache-2.0 AND LGPL-3.0-or-later",
+      "repository": "git+https://github.com/lovell/sharp.git",
+      "notices": [
+        {
+          "member": "LICENSE",
+          "sha256": "dc1f5d2d43c5531dfe0acaf4e950ea5dbe3e61e1850cf0e983bda7efc10d6693"
         }
       ]
     },
@@ -11676,6 +11779,18 @@
       ]
     },
     {
+      "name": "detect-libc",
+      "version": "2.1.2",
+      "license": "Apache-2.0",
+      "repository": "git://github.com/lovell/detect-libc.git",
+      "notices": [
+        {
+          "member": "LICENSE",
+          "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+        }
+      ]
+    },
+    {
       "name": "detect-node-es",
       "version": "1.1.0",
       "license": "MIT",
@@ -11932,18 +12047,6 @@
         {
           "member": "LICENSE",
           "sha256": "bed8d0ab3e6031817f775a641ff37313b0f5591bc8ba0ed79b978dafbd4231ce"
-        }
-      ]
-    },
-    {
-      "name": "elkjs",
-      "version": "0.12.2",
-      "license": "EPL-2.0 OR GPL-3.0-or-later",
-      "repository": "https://github.com/kieler/elkjs.git",
-      "notices": [
-        {
-          "member": "LICENSE.md",
-          "sha256": "637e81f4a1b6b4079535c499fca05e238cf7605c1ff5b76d60d7da7ce96700c9"
         }
       ]
     },
@@ -18248,6 +18351,18 @@
         {
           "member": "README.md (license section)",
           "sha256": "ec88057ca4f135ebf6ab98505eeda39e37374c904fcafb38fc6f47423b8c778b"
+        }
+      ]
+    },
+    {
+      "name": "sharp",
+      "version": "0.34.5",
+      "license": "Apache-2.0",
+      "repository": "git://github.com/lovell/sharp.git",
+      "notices": [
+        {
+          "member": "LICENSE",
+          "sha256": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
         }
       ]
     },
@@ -32293,81 +32408,6 @@
       ]
     },
     {
-      "id": "minimax-code pptx skill",
-      "referenceRevision": "564e9166d81f87b0b767b005e4779d4697b512be",
-      "source": "https://raw.githubusercontent.com/MiniMaxAI/minimax-code/564e9166d81f87b0b767b005e4779d4697b512be/LICENSE",
-      "file": "third-party/upstream/28bb5c2948742f9f8d27ed84882844d09dff07cb5df64f20729875e8582a18ea.txt",
-      "sha256": "28bb5c2948742f9f8d27ed84882844d09dff07cb5df64f20729875e8582a18ea",
-      "importRevision": "564e9166d81f87b0b767b005e4779d4697b512be",
-      "provenance": "Copied byte-for-byte from packages/local-runtime/assets/skills/pptx in the upstream repository; the import revision is verified against a local clone whose working tree is clean at that commit. In 2026-10 the vendored copy was de-branded: the optional upstream sidecar element-map protocol (host-proprietary preview-edit tooling, inert without its host runtime) was removed together with its helper script and reference documents. modifiedFiles lists every file whose contents changed relative to the byte-for-byte import.",
-      "roots": [
-        ".agents/skills/pptx"
-      ],
-      "scope": "PowerPoint read/create/edit instructions and the bundled helper scripts. The optional upstream sidecar element-map protocol (host-proprietary preview-edit tooling) was removed in the 2026-10 de-branding.",
-      "license": "MIT",
-      "modifiedFiles": [
-        ".agents/skills/pptx/SKILL.md"
-      ],
-      "files": [
-        {
-          "file": ".agents/skills/pptx/LICENSE",
-          "sha256": "28bb5c2948742f9f8d27ed84882844d09dff07cb5df64f20729875e8582a18ea"
-        },
-        {
-          "file": ".agents/skills/pptx/SKILL.md",
-          "sha256": "26f2da28a9623d141466e322c947262d7222ac7082c6d2846d361d647e8bb1b7"
-        },
-        {
-          "file": ".agents/skills/pptx/references/design-system.md",
-          "sha256": "3131bc4ab70720087e4f7c41c90a653ef041e29b4ef70ccc12f5ee6ea6dd47fc"
-        },
-        {
-          "file": ".agents/skills/pptx/references/editing.md",
-          "sha256": "f8d6f724c4bd7e92f11ed8775ddd37b4a68fee5669209a529796d043039395ee"
-        },
-        {
-          "file": ".agents/skills/pptx/references/pitfalls.md",
-          "sha256": "aaf35900e97171e2c59d0864debcde28e144749e7a82ad26fbb58ee8ea7ee8e5"
-        },
-        {
-          "file": ".agents/skills/pptx/references/pptxgenjs.md",
-          "sha256": "4b66df00dd581c2eeadb140fd9bbad71daea6fb48b424f97b993f8521e41d470"
-        },
-        {
-          "file": ".agents/skills/pptx/references/python-pptx-recipes.md",
-          "sha256": "0d6693b661392186e9b4717a53a77173b198f4e2526c3426282fc56e66c98cc4"
-        },
-        {
-          "file": ".agents/skills/pptx/references/slide-types.md",
-          "sha256": "fa2c0da76d420463990317dc5932e607cea5e126389ca391e3e5718629b0cb38"
-        },
-        {
-          "file": ".agents/skills/pptx/scripts/audit_pptx.py",
-          "sha256": "5f354e9468b896f013496f049b5a17acdf672bbef0a40c327509e0f8d75e50b7"
-        },
-        {
-          "file": ".agents/skills/pptx/scripts/extract_comments.py",
-          "sha256": "0af25aa907f691128dcbc61e344d3f488379027faa2a001885164b7379c95343"
-        },
-        {
-          "file": ".agents/skills/pptx/scripts/extract_images.py",
-          "sha256": "af69a9395f4903a7e455623413394a9baff9d595ade9a39af534893eeef96456"
-        },
-        {
-          "file": ".agents/skills/pptx/scripts/extract_pptx.py",
-          "sha256": "f142acd15d31f155c80205ae9c9361f92b4c9180bae97d7aebd96756cdef22da"
-        },
-        {
-          "file": ".agents/skills/pptx/scripts/pdf2png.swift",
-          "sha256": "feb505d04494420880aabcc1d20c5d9827d431af4dba8a74a87b921a3b1099a3"
-        },
-        {
-          "file": ".agents/skills/pptx/scripts/pptx-screenshot.sh",
-          "sha256": "08ff4197a74322deca802cca75b5a1e4570108b7d57fc7997b6a89f3e65cf360"
-        }
-      ]
-    },
-    {
       "id": "minimax-code pdf skill",
       "referenceRevision": "564e9166d81f87b0b767b005e4779d4697b512be",
       "source": "https://raw.githubusercontent.com/MiniMaxAI/minimax-code/564e9166d81f87b0b767b005e4779d4697b512be/LICENSE",
@@ -33013,6 +33053,10 @@
       ],
       "scope": "Official office plugin (skills + visual-judge agent) shipped inside the desktop bundle; provides document creation workflows complementing the MiniMax-derived ops skills.",
       "files": [
+        {
+          "file": "apps/zcode-cli/packages/pdf-plugin/.turbo/turbo-build.log",
+          "sha256": "1bead86c30b83bf3c52aba934ac990d830fef15c34e842fdacc8b656cdc2ffae"
+        },
         {
           "file": "apps/zcode-cli/packages/pdf-plugin/.zcode-plugin/plugin.json",
           "sha256": "9e709cef6e1f3be6968af208c13b155385e51230f0a7e1bc738c3921c3b2b562"
@@ -34210,6 +34254,10 @@
           "sha256": "824fe4c5608404c9fa88b0aefc1a42521db182276d01c8ba99cd1c59dfc381f7"
         },
         {
+          "file": "apps/zcode-cli/packages/pdf-plugin/node_modules/@zcode/office-runtime/.turbo/turbo-build.log",
+          "sha256": "b14b95be686cf91aeab67a49d5bea5234ad19f832d45cd873e0d8e47f15eb67a"
+        },
+        {
           "file": "apps/zcode-cli/packages/pdf-plugin/node_modules/@zcode/office-runtime/CONTRACT.md",
           "sha256": "fa6270f623a3db9f98a7d420731ede0e2ef5c7d90b8261b80c7b53703396d6b9"
         },
@@ -35274,6 +35322,10 @@
       "scope": "Official office plugin (skills + visual-judge agent) shipped inside the desktop bundle; provides document creation workflows complementing the MiniMax-derived ops skills.",
       "files": [
         {
+          "file": "apps/zcode-cli/packages/documents-plugin/.turbo/turbo-build.log",
+          "sha256": "26d748a11de5129af4f305c746dff77754630b96be3804449999cec909631418"
+        },
+        {
           "file": "apps/zcode-cli/packages/documents-plugin/.zcode-plugin/plugin.json",
           "sha256": "f56766681174c292916d6821f52b72ed39e48c641909f48ba99d639d4ca4a492"
         },
@@ -35287,7 +35339,7 @@
         },
         {
           "file": "apps/zcode-cli/packages/documents-plugin/dist/server.mjs",
-          "sha256": "ce4711fcd4d087f00f95c00caa1e751a527ee8b702969ffe622edab0b167343a"
+          "sha256": "e329bbc66dc27783061d40d6ac6ba4b9821fdb6caa9e27096f6d2b2d026d0c8f"
         },
         {
           "file": "apps/zcode-cli/packages/documents-plugin/dist/ui/assets.json",
@@ -35308,6 +35360,10 @@
         {
           "file": "apps/zcode-cli/packages/documents-plugin/node_modules/@zcode/office-runtime/.gitignore",
           "sha256": "824fe4c5608404c9fa88b0aefc1a42521db182276d01c8ba99cd1c59dfc381f7"
+        },
+        {
+          "file": "apps/zcode-cli/packages/documents-plugin/node_modules/@zcode/office-runtime/.turbo/turbo-build.log",
+          "sha256": "b14b95be686cf91aeab67a49d5bea5234ad19f832d45cd873e0d8e47f15eb67a"
         },
         {
           "file": "apps/zcode-cli/packages/documents-plugin/node_modules/@zcode/office-runtime/CONTRACT.md",
@@ -36378,6 +36434,10 @@
       "scope": "Official office plugin (skills + visual-judge agent) shipped inside the desktop bundle; provides document creation workflows complementing the MiniMax-derived ops skills.",
       "files": [
         {
+          "file": "apps/zcode-cli/packages/spreadsheets-plugin/.turbo/turbo-build.log",
+          "sha256": "5146c426383ef9c62681cc455c9c6d81df03e147ba2d00afb2503cc844d8b668"
+        },
+        {
           "file": "apps/zcode-cli/packages/spreadsheets-plugin/.zcode-plugin/plugin.json",
           "sha256": "2be235ededa5f462b26ea734cbaaa1adac4bc9f50bfcfe946de18047bc033954"
         },
@@ -36391,7 +36451,7 @@
         },
         {
           "file": "apps/zcode-cli/packages/spreadsheets-plugin/dist/server.mjs",
-          "sha256": "f85d596363bdb4131e405f03f89633cfd966607ff0e8eaab9f06c96ebb5909a8"
+          "sha256": "8f51e1807c95cd73888624f768181bbafe11ce661088477cca96e0fcc8eb54e8"
         },
         {
           "file": "apps/zcode-cli/packages/spreadsheets-plugin/dist/ui/assets.json",
@@ -36420,6 +36480,10 @@
         {
           "file": "apps/zcode-cli/packages/spreadsheets-plugin/node_modules/@zcode/office-runtime/.gitignore",
           "sha256": "824fe4c5608404c9fa88b0aefc1a42521db182276d01c8ba99cd1c59dfc381f7"
+        },
+        {
+          "file": "apps/zcode-cli/packages/spreadsheets-plugin/node_modules/@zcode/office-runtime/.turbo/turbo-build.log",
+          "sha256": "b14b95be686cf91aeab67a49d5bea5234ad19f832d45cd873e0d8e47f15eb67a"
         },
         {
           "file": "apps/zcode-cli/packages/spreadsheets-plugin/node_modules/@zcode/office-runtime/CONTRACT.md",
@@ -40026,6 +40090,26 @@
     {
       "package": "@ubjs/node-win32-x64-msvc@0.31.0-3",
       "acceptedMissingNotice": "npm 包内仅有 README 许可标签，无完整 LICENSE 文件；MPL-2.0 标准条款全文随本声明提供"
+    },
+    {
+      "package": "@img/colour@1.1.0",
+      "acceptedMissingNotice": "npm 包内仅有 README/许可标签，无完整 LICENSE 文件；标准条款（Apache-2.0 / LGPL-3.0）随本声明提供"
+    },
+    {
+      "package": "@img/sharp-libvips-darwin-arm64@1.2.4",
+      "acceptedMissingNotice": "npm 包内仅有 README/许可标签，无完整 LICENSE 文件；标准条款（Apache-2.0 / LGPL-3.0）随本声明提供"
+    },
+    {
+      "package": "@img/sharp-libvips-darwin-x64@1.2.4",
+      "acceptedMissingNotice": "npm 包内仅有 README/许可标签，无完整 LICENSE 文件；标准条款（Apache-2.0 / LGPL-3.0）随本声明提供"
+    },
+    {
+      "package": "@img/sharp-libvips-linux-arm64@1.2.4",
+      "acceptedMissingNotice": "npm 包内仅有 README/许可标签，无完整 LICENSE 文件；标准条款（Apache-2.0 / LGPL-3.0）随本声明提供"
+    },
+    {
+      "package": "@img/sharp-libvips-linux-x64@1.2.4",
+      "acceptedMissingNotice": "npm 包内仅有 README/许可标签，无完整 LICENSE 文件；标准条款（Apache-2.0 / LGPL-3.0）随本声明提供"
     }
   ],
   "embedded": [
@@ -40372,6 +40456,26 @@
     },
     {
       "id": "@ubjs/node-win32-x64-msvc@0.31.0-3",
+      "reason": "Original version-specific publisher copyright/license material remains incomplete."
+    },
+    {
+      "id": "@img/colour@1.1.0",
+      "reason": "Original version-specific publisher copyright/license material remains incomplete."
+    },
+    {
+      "id": "@img/sharp-libvips-darwin-arm64@1.2.4",
+      "reason": "Original version-specific publisher copyright/license material remains incomplete."
+    },
+    {
+      "id": "@img/sharp-libvips-darwin-x64@1.2.4",
+      "reason": "Original version-specific publisher copyright/license material remains incomplete."
+    },
+    {
+      "id": "@img/sharp-libvips-linux-arm64@1.2.4",
+      "reason": "Original version-specific publisher copyright/license material remains incomplete."
+    },
+    {
+      "id": "@img/sharp-libvips-linux-x64@1.2.4",
       "reason": "Original version-specific publisher copyright/license material remains incomplete."
     },
     {

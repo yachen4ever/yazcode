@@ -51,7 +51,7 @@ function resolveTelemetryStateFile(env: NodeJS.ProcessEnv): string {
     env[YAZCODE_DATA_BASE_DIR_ENV_KEY]?.trim() ||
     env[ZCODE_DATA_BASE_DIR_ENV_KEY]?.trim() ||
     homedir();
-  return join(dataBaseDir, ".zcode", "v2", "telemetry-state.json");
+  return join(dataBaseDir, ".yazcode", "v2", "telemetry-state.json");
 }
 
 async function readExistingDeviceMid(

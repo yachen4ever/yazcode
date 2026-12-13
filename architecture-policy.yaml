@@ -208,27 +208,6 @@ modules:
       - packages/shared/src/agent-crash-diagnostic/contract.ts
     layers: { app: "." }
     owner: desktop
-  - id: conversation-telemetry-engine
-    roots: [packages/shared/src/conversation-telemetry, packages/shared/vitest.config.ts]
-    managed: true
-    requires: [shared]
-    publicEntrypoints:
-      - packages/shared/src/conversation-telemetry/index.ts
-      - packages/shared/src/conversation-telemetry/contract.ts
-      - packages/shared/src/conversation-telemetry/messageTelemetry.ts
-      - packages/shared/src/conversation-telemetry/providerTelemetryIdentity.ts
-      - packages/shared/src/conversation-telemetry/remoteTelemetryEvent.ts
-    layers: { app: "." }
-    owner: conversation
-  - id: conversation-telemetry-service
-    roots: [packages/services/src/conversation-telemetry]
-    managed: true
-    requires: [shared, services, rpc, conversation-telemetry-engine]
-    publicEntrypoints:
-      - packages/services/src/conversation-telemetry/remoteConversationTelemetry.ts
-      - packages/services/src/conversation-telemetry/contract.ts
-    layers: { app: "." }
-    owner: conversation
   - id: sqlite-migrations
     roots:
       - packages/shared/src/sqlite-migrations
@@ -1404,52 +1383,6 @@ modules:
     owner: request-security
 
   # local-ttft-contract：由 architecture:adopt 登记
-  - id: local-ttft-contract
-    roots:
-      - packages/shared/src/local-ttft
-    managed: true
-    requires: []
-    publicEntrypoints:
-      - packages/shared/src/local-ttft/contract.ts
-    layers:
-      contract: .
-  # local-ttft-renderer：由 architecture:adopt 登记
-  - id: local-ttft-renderer
-    roots:
-      - packages/ui/src/v4/telemetry/local-ttft
-    managed: true
-    requires:
-      - shared
-      - ui
-    publicEntrypoints:
-      - packages/ui/src/v4/telemetry/local-ttft/contract.ts
-    layers:
-      ui: .
-  # local-ttft-desktop：由 architecture:adopt 登记
-  - id: local-ttft-desktop
-    roots:
-      - packages/desktop/src/renderer/src/local-ttft
-    managed: true
-    requires:
-      - shared
-      - ui
-    publicEntrypoints:
-      - packages/desktop/src/renderer/src/local-ttft/contract.ts
-    layers:
-      ui: .
-  # local-ttft-cli：由 architecture:adopt 登记
-  - id: local-ttft-cli
-    roots:
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/local-ttft
-    managed: true
-    requires:
-      - shared
-      - zcode-cli
-    publicEntrypoints:
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/local-ttft/contract.ts
-    layers:
-      adapters: .
-  # cli-official-command-endpoint：由 architecture:adopt 登记
   - id: cli-official-command-endpoint
     roots:
       - apps/zcode-cli/packages/bootstrap/src/official-command-endpoint
@@ -2661,3 +2594,30 @@ exceptions:
     paths:
       - apps/zcode-cli/packages/cli/src/browser-state-option.ts
     reason: --browser-state 与 --no-browser-state 的参数校验与来源解析（docs/browser-use/2026-11-17-cli-browser-state-spec.md §4），只被已有 unmanaged 的 CLI 入口 run.ts 调用。不新增模块边界或状态 owner；接管整个 zcode-cli 不在本次范围内。
+  - id: rebaseline-v4-test-configs
+    rule: unmanaged-new-file
+    paths:
+      - apps/zcode-cli/packages/adapters/vitest.config.ts
+      - apps/zcode-cli/packages/bootstrap/vitest.config.ts
+      - apps/zcode-cli/packages/core/vitest.config.ts
+    reason: 重基线 V4 测试入口只装配 vitest 项目（官方服务测试 setup、超时/串行/retry），不包含运行时逻辑；不新增模块边界，接管 zcode-cli 不在本次范围内。
+  - id: rebaseline-v4-telemetry-skill-name
+    rule: unmanaged-new-file
+    paths: [packages/shared/src/telemetrySkillName.ts]
+    reason: 内部遥测事实入指标前的单一名称清洗函数（有界安全标识，否则 unknown）；只被 conversation-telemetry fact normalizer 调用，不新增 owner 或上报通道。
+  - id: rebaseline-v4-services-telemetry-shim
+    rule: unmanaged-new-file
+    paths: [packages/services/src/telemetryShim.ts]
+    reason: 出站遥测剥离后的类型/上下文 no-op 占位，供插件生命周期与 UI 工具调用观测保留结构；Host 不注入 reporter，无网络出口。
+  - id: rebaseline-v4-ui-local-ttft-observer
+    rule: unmanaged-new-file
+    paths: [packages/ui/src/v4/telemetry/localTtftObserver.ts]
+    reason: 内部本地 turn 时序观测的 no-op 观察器注入点；保留 UI 侧调用结构，不上报、不建网络通道。
+  - id: rebaseline-v4-project-record-compat
+    rule: unmanaged-new-file
+    paths: [packages/ui/src/lib/projectRecordCompat.ts]
+    reason: v4 虚拟项目到既有 UI 读模型 ProjectRecord 的字段适配（id→projectId 等），只被 UI 项目展示层消费；不改变项目数据 owner 或依赖方向。
+  - id: rebaseline-v4-desktop-cua-driver-host
+    rule: unmanaged-new-file
+    paths: [packages/desktop/src/main/desktopCuaDriverHost.ts]
+    reason: macOS Computer Use 嵌入宿主装配（Electron main 起 cua-driver daemon、把 socket 注入 node_repl host），非 macOS fail-closed；只被同目录 desktop main 生命周期调用，不新增模块边界或渲染层依赖。

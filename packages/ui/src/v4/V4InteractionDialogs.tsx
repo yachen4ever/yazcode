@@ -42,7 +42,7 @@ import {
   pendingUserInputToViewModel,
 } from "@/v4/pendingInteractionAdapter.js";
 import { V4UserInputDialog } from "@/v4/V4UserInputDialog.js";
-import { reportAppTelemetryEvent } from "@/lib/appTelemetry.js";
+import { noteAppEvent } from "@/lib/appTelemetry.js";
 
 import { PluginInstallCard } from "@/v4/PluginInstallCard.js";
 import { useV4Conversation } from "@/v4/V4ConversationContext.js";

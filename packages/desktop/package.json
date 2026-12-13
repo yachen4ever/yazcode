@@ -135,5 +135,8 @@
     "wdio-electron-service": "^9.2.1",
     "webdriverio": "^9.27.0"
   },
+  "optionalDependencies": {
+    "sharp": "0.34.5"
+  },
   "productName": "yazcode"
 }

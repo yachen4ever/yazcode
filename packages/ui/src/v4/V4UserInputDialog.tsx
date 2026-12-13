@@ -1,4 +1,4 @@
-import { runUserAction } from "@/lib/userActionTelemetry.js";
+import { runLocalAction } from "@/lib/actionRunner.js";
 import { useCallback, useState } from "react";
 import {
   TID_V4_USER_INPUT_DIALOG,
@@ -23,7 +23,7 @@ export function V4UserInputDialog({ model, onSubmit }: V4UserInputDialogProps) {
 
   const handleOption = useCallback(
     (optionId: string) => {
-      runUserAction({
+      runLocalAction({
         input: {
           featureId: "conversation.blocking.user_input",
           action: "select_option",

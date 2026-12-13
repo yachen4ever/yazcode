@@ -1,7 +1,7 @@
 import { retainPluginUiSession } from "@/plugin-ui/adapters/pluginUiPaneSession.js";
 import { clearPluginUiModelContexts } from "@/plugin-ui/adapters/pluginUiModelContextEvents.js";
 import { pluginUiStateKey } from "@/plugin-ui/adapters/pluginUiStateKey.js";
-import { reportAppTelemetryEvent } from "@/lib/appTelemetry.js";
+import { noteAppEvent } from "@/lib/appTelemetry.js";
 import { getPluginUiSessionActions } from "./pluginUiSessionActions.js";
 import { logger } from "@/logger.js";
 import { createPluginUiMessagePortTransport } from "@/plugin-ui/adapters/messagePortTransport.js";
@@ -53,7 +53,7 @@ export function createPage(
   services: Services,
 ): Page {
   const reportUsage = (action: string, failed = false) => {
-    void reportAppTelemetryEvent(
+    void noteAppEvent(
       platform,
       {
         elementName: failed ? "plugin_runtime_error" : "plugin_usage",

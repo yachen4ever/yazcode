@@ -34,7 +34,7 @@ import {
   TID_COMPOSER_WORK_OUTSIDE_PROJECT,
   TID_COMPOSER_WORKSPACE_TRIGGER,
 } from "@zcode/shared/test-ids";
-import { runUserAction, runUserActionAsync } from "@/lib/userActionTelemetry.js";
+import { runLocalAction, runLocalActionAsync } from "@/lib/actionRunner.js";
 
 import type { ProjectSidebarProps, RemoteProjectHost } from "@/project-sidebar/contract.js";
 import { remoteHostIdFromWorkspaceIdentity } from "@/project-sidebar/contract.js";
@@ -314,7 +314,7 @@ export function ProjectComposerMenu({
             data-testid={TID_COMPOSER_PROJECT_DETACH}
             onClick={(event) => {
               event.stopPropagation();
-              void runUserActionAsync({
+              void runLocalActionAsync({
                 input: {
                   featureId: "workspace.project_binding",
                   action: "detach",
@@ -423,7 +423,7 @@ export function ProjectComposerMenu({
                           projectId: project.id,
                           hostId: project.hostId,
                         });
-                        runUserAction({
+                        runLocalAction({
                           input: {
                             featureId: "workspace.project_binding",
                             action: isConversationWorkspace ? "attach" : "switch",
@@ -502,7 +502,7 @@ export function ProjectComposerMenu({
                     `[ProjectComposerMenu] open remote dialog from workspace menu workspace=${workspacePath}`,
                   );
                   // 连接流程由 Root 唯一持有；聊天只提供有效性检查与完成结果接缝。
-                  runUserAction({
+                  runLocalAction({
                     input: {
                       featureId: "workspace.remote.lifecycle",
                       action: "open_dialog",
@@ -524,7 +524,7 @@ export function ProjectComposerMenu({
                 data-testid={TID_COMPOSER_WORK_OUTSIDE_PROJECT}
                 checked={isConversationWorkspace}
                 onSelect={() =>
-                  void runUserActionAsync({
+                  void runLocalActionAsync({
                     input: {
                       featureId: "workspace.project_binding",
                       action: "work_outside_project",

@@ -324,7 +324,7 @@ import {
   resolveConversationRewindTarget,
   resolveSendAckSettlement,
 } from "@/v4/telemetry/conversationTelemetrySupervisor.js";
-import { reportAppTelemetryEvent } from "@/lib/appTelemetry.js";
+import { noteAppEvent } from "@/lib/appTelemetry.js";
 import { useSessionSubscriptionErrorTelemetry } from "@/v4/telemetry/useSessionSubscriptionErrorTelemetry.js";
 import { useSessionOpenArmsTelemetry } from "@/v4/telemetry/useSessionOpenArmsTelemetry.js";
 import {
@@ -2666,7 +2666,7 @@ export function SessionPane({
         },
       );
       if (platform && commandId) {
-        void reportAppTelemetryEvent(
+        void noteAppEvent(
           platform,
           buildConversationRewindTelemetryEvent({
             action: "file_only",
@@ -4555,7 +4555,7 @@ export function SessionPane({
         },
       );
       if (platform && rewindTarget && editCommandId) {
-        void reportAppTelemetryEvent(
+        void noteAppEvent(
           platform,
           buildConversationRewindTelemetryEvent({
             action: "edit_resend",

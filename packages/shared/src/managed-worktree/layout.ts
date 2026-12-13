@@ -4,7 +4,7 @@
 import { basename, isAbsolute, join, relative, sep } from "node:path";
 
 /** 受管根目录相对数据根目录的路径段：<dataBaseDir>/.yazcode/worktrees。 */
-export const MANAGED_WORKTREE_HOME_SEGMENTS = [".zcode", "worktrees"] as const;
+export const MANAGED_WORKTREE_HOME_SEGMENTS = [".yazcode", "worktrees"] as const;
 
 /** bucket 是 4 位小写 hex；位数同时用来控制 Windows 路径长度。 */
 export const MANAGED_WORKTREE_BUCKET_LENGTH = 4;

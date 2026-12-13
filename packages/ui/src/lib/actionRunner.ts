@@ -1,15 +1,12 @@
-/**
- * 用户操作埋点已剥离：保留原入口签名，调用方只执行本地 operation。
- * 新代码不要依赖本模块上报；需要本地诊断请使用 packages/ui/src/logger.ts。
- */
-export async function runUserActionAsync<T>(input: {
+/** 本地操作执行器：保留原调用结构，只执行 operation，不做任何上报。 */
+export async function runLocalActionAsync<T>(input: {
   operation: () => Promise<T> | T;
   [key: string]: unknown;
 }): Promise<T> {
   return input.operation();
 }
 
-export function runUserAction<T>(input: { operation: () => T; [key: string]: unknown }): T {
+export function runLocalAction<T>(input: { operation: () => T; [key: string]: unknown }): T {
   return input.operation();
 }
 
@@ -21,16 +18,16 @@ export async function runSettingsActionAsync<T>(input: {
   return input.operation();
 }
 
-/** 用户操作结果/触发器的结构类型；上报已剥离，仅保留调用方类型约束。 */
-export type UserActionTrigger = string;
+/** 操作结果/触发器的结构类型；仅保留调用方类型约束。 */
+export type LocalActionTrigger = string;
 
-export interface UserActionResult {
+export interface LocalActionResult {
   resultSource?: string;
   valueAfter?: string;
   [key: string]: unknown;
 }
 
-export interface UserActionHandle {
+export interface LocalActionHandle {
   complete(...args: unknown[]): void;
   fail(...args: unknown[]): void;
   reject(...args: unknown[]): void;
@@ -38,6 +35,6 @@ export interface UserActionHandle {
   cancel(...args: unknown[]): void;
 }
 
-export function startUserAction(..._args: unknown[]): UserActionHandle {
+export function beginLocalAction(..._args: unknown[]): LocalActionHandle {
   return { complete() {}, fail() {}, reject() {}, noop() {}, cancel() {} };
 }

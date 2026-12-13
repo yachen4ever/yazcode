@@ -4,7 +4,7 @@ type SkillSourceType = "glm" | "unknown";
 
 export function resolveSkillSourceType(skillPath: string): SkillSourceType {
   const normalized = skillPath.replaceAll("\\", "/").toLowerCase();
-  if (normalized.includes("/.zcode/skills/")) {
+  if (normalized.includes("/.yazcode/skills/") || normalized.includes("/.zcode/skills/")) {
     return "glm";
   }
   if (normalized.includes("/.yazcode/cli/plugins/cache/")) {

@@ -1,4 +1,4 @@
-import { runUserAction } from "@/lib/userActionTelemetry.js";
+import { runLocalAction } from "@/lib/actionRunner.js";
 import { memo, useCallback, useState, useSyncExternalStore } from "react";
 import type { WorkspaceMcpAdmissionSnapshotState } from "@zcode/shared/zcode-protocol-v4";
 import { getWorkspaceKey } from "@/lib/workspaceKey.js";
@@ -137,7 +137,7 @@ export const WorkspaceHookPendingIndicator = memo(function WorkspaceHookPendingI
 
   const handleDismiss = useCallback(() => {
     if (admission) {
-      runUserAction({
+      runLocalAction({
         input: { featureId: "conversation.blocking.hook", action: "dismiss", trigger: "button" },
         operation: () => {
           setOpen(false);

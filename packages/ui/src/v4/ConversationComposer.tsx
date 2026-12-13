@@ -121,7 +121,7 @@ import { advanceComposerDraftRevision } from "@/v4/composer/composerDraftRevisio
 import type { AppSlashCommand } from "@/slashCommandHelpers.js";
 import { useOptionalServices } from "@/hooks/useServices.js";
 import { logger } from "@/logger.js";
-import { runUserAction, startUserAction } from "@/lib/userActionTelemetry.js";
+import { runLocalAction, beginLocalAction } from "@/lib/actionRunner.js";
 import { useZCodeSessionStore } from "@/store/zcodeSessionStore.js";
 import type { ComposerMentionPrefill } from "@/store/zcodeSessionStoreTypes.js";
 import { FileDisplayIcon, resolveFileDisplayDescriptor } from "@/lib/fileDisplay.js";
@@ -1611,7 +1611,7 @@ function ConversationComposerImpl({
       ) {
         return;
       }
-      const sendAction = startUserAction({
+      const sendAction = beginLocalAction({
         featureId: "conversation.composer.message",
         action: "send",
         trigger: sendTriggerRef.current === "button" ? "button" : "shortcut",
@@ -2100,7 +2100,7 @@ function ConversationComposerImpl({
   }, [heldQueueConfirmation, submit]);
 
   const handleStopClick = useCallback(() => {
-    runUserAction({
+    runLocalAction({
       input: { featureId: "conversation.composer.message", action: "stop", trigger: "button" },
       operation: onStop,
       completed: { resultSource: "optimistic_projection" },
@@ -2209,7 +2209,7 @@ function ConversationComposerImpl({
       label: intl.formatMessage({ id: "chat.composer.attachment" }),
       menuItemTestId: TID_CHAT_ATTACHMENT_MENU_ITEM,
       onSelect: () =>
-        runUserAction({
+        runLocalAction({
           input: {
             featureId: "conversation.composer.attachment",
             action: "add",
@@ -2660,7 +2660,7 @@ function ConversationComposerImpl({
       sourceModel: ModelSelectionSource | null,
       reasoningLevel?: string,
     ) =>
-      runUserAction({
+      runLocalAction({
         input: {
           featureId: "conversation.composer.config",
           action: "change_model",

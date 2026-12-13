@@ -473,5 +473,25 @@
   {
     "package": "@ubjs/node-win32-x64-msvc@0.31.0-3",
     "acceptedMissingNotice": "npm 包内仅有 README 许可标签，无完整 LICENSE 文件；MPL-2.0 标准条款全文随本声明提供"
+  },
+  {
+    "package": "@img/colour@1.1.0",
+    "acceptedMissingNotice": "npm 包内仅有 README/许可标签，无完整 LICENSE 文件；标准条款（Apache-2.0 / LGPL-3.0）随本声明提供"
+  },
+  {
+    "package": "@img/sharp-libvips-darwin-arm64@1.2.4",
+    "acceptedMissingNotice": "npm 包内仅有 README/许可标签，无完整 LICENSE 文件；标准条款（Apache-2.0 / LGPL-3.0）随本声明提供"
+  },
+  {
+    "package": "@img/sharp-libvips-darwin-x64@1.2.4",
+    "acceptedMissingNotice": "npm 包内仅有 README/许可标签，无完整 LICENSE 文件；标准条款（Apache-2.0 / LGPL-3.0）随本声明提供"
+  },
+  {
+    "package": "@img/sharp-libvips-linux-arm64@1.2.4",
+    "acceptedMissingNotice": "npm 包内仅有 README/许可标签，无完整 LICENSE 文件；标准条款（Apache-2.0 / LGPL-3.0）随本声明提供"
+  },
+  {
+    "package": "@img/sharp-libvips-linux-x64@1.2.4",
+    "acceptedMissingNotice": "npm 包内仅有 README/许可标签，无完整 LICENSE 文件；标准条款（Apache-2.0 / LGPL-3.0）随本声明提供"
   }
 ]

@@ -146,22 +146,21 @@ import { AppearanceSectionContent } from "./settingsCodePreview.js";
 import type { SettingsSectionId } from "@/lib/settingsNavigation.js";
 import { requestPluginStoreOpen } from "@/lib/pluginStoreNavigation.js";
 import {
-  runUserAction,
-  runUserActionAsync,
-  type UserActionResult,
-  type UserActionTrigger,
-} from "@/lib/userActionTelemetry.js";
-import type { SettingsUserActionFeatureId } from "@/lib/userActionFeatureCatalog.js";
+  runLocalAction,
+  runLocalActionAsync,
+  type LocalActionResult,
+  type LocalActionTrigger,
+} from "@/lib/actionRunner.js";
 
 function runSettingsActionAsync<T>(options: {
-  featureId: SettingsUserActionFeatureId;
+  featureId: string;
   action: string;
-  trigger: UserActionTrigger;
+  trigger: LocalActionTrigger;
   operation: () => Promise<T>;
-  completed: UserActionResult;
+  completed: LocalActionResult;
   failureStage?: string;
 }): Promise<T> {
-  return runUserActionAsync({
+  return runLocalActionAsync({
     input: {
       featureId: options.featureId,
       action: options.action,
@@ -1422,7 +1421,7 @@ export function SettingsPage({
   const handleFooterLocaleChange = useCallback(
     (value: string) => {
       if (value === "system") {
-        runUserAction({
+        runLocalAction({
           input: { featureId: "settings.locale", action: "change_locale", trigger: "select" },
           operation: () => setLocalePreference("system"),
           completed: { resultSource: "local_commit", valueAfter: "system" },
@@ -1431,7 +1430,7 @@ export function SettingsPage({
         return;
       }
       if (isLocale(value)) {
-        runUserAction({
+        runLocalAction({
           input: { featureId: "settings.locale", action: "change_locale", trigger: "select" },
           operation: () => setLocalePreference(value),
           completed: { resultSource: "local_commit", valueAfter: value },
@@ -1450,7 +1449,7 @@ export function SettingsPage({
         value === "zai-dark" ||
         value === "system"
       ) {
-        runUserAction({
+        runLocalAction({
           input: { featureId: "settings.appearance", action: "change_theme", trigger: "select" },
           operation: () => setTheme(value as Theme),
           completed: { resultSource: "local_commit", valueAfter: value },
@@ -1474,7 +1473,7 @@ export function SettingsPage({
                 ? "toggle_code_line_wrap"
                 : "change_code_font_size";
       const value = Object.values(patch)[0];
-      return runUserAction({
+      return runLocalAction({
         input: { featureId: "settings.appearance", action, trigger: "select" },
         operation: () => setCodePreviewSettings(patch),
         completed: {
@@ -1570,7 +1569,7 @@ export function SettingsPage({
                       })}
                       className="m-1 w-[calc(100%-0.5rem)] justify-start gap-2 rounded-xl bg-surface px-1.5 text-remote-foreground-muted hover:bg-surface-hover hover:text-foreground max-lg:m-1 max-lg:size-10 max-lg:justify-center max-lg:px-0"
                       onClick={() => {
-                        runUserAction({
+                        runLocalAction({
                           input: {
                             featureId: "settings.navigation",
                             action: "back_to_workspace",
@@ -1665,7 +1664,7 @@ export function SettingsPage({
                                 data-testid={testId(TID_SETTINGS_SECTION_NAV, id)}
                                 data-settings-section-nav={id}
                                 onClick={() => {
-                                  runUserAction({
+                                  runLocalAction({
                                     input: {
                                       featureId: "settings.navigation",
                                       action: "open_section",
@@ -1857,7 +1856,7 @@ export function SettingsPage({
                               showIntegratedTerminalShell={hostPlatform === "win32"}
                               setLocalePreference={handleFooterLocaleChange}
                               setNotificationEnabled={(enabled) =>
-                                runUserAction({
+                                runLocalAction({
                                   input: {
                                     featureId: "settings.notification",
                                     action: "toggle_notification",
@@ -1872,7 +1871,7 @@ export function SettingsPage({
                                 })
                               }
                               setNotificationSoundEnabled={(enabled) =>
-                                runUserAction({
+                                runLocalAction({
                                   input: {
                                     featureId: "settings.notification",
                                     action: "toggle_notification_sound",
@@ -1906,7 +1905,7 @@ export function SettingsPage({
                                 handleAutoDownloadAndInstallUpdatesChange
                               }
                               onOpenOnboardingDialog={() =>
-                                runUserAction({
+                                runLocalAction({
                                   input: {
                                     featureId: "settings.navigation",
                                     action: "open_onboarding",
@@ -2079,7 +2078,7 @@ export function SettingsPage({
                               setTheme={(nextTheme) => handleFooterThemeChange(nextTheme)}
                               uiFontSizePx={uiFontSizePx}
                               setUiFontSizePx={(fontSizePx) =>
-                                runUserAction({
+                                runLocalAction({
                                   input: {
                                     featureId: "settings.appearance",
                                     action: "change_ui_font_size",
