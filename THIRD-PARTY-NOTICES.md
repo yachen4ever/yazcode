@@ -2420,11 +2420,11 @@ The original import revisions of copied components are not recorded in the curre
 
 - openviking-client-integration (Apache-2.0): vendor/openviking/zcode, vendor/openviking/memory-plugin-shared. License reference: https://raw.githubusercontent.com/volcengine/OpenViking/f3c0d54902086a38d07e45b0aec04404026c65e4/examples/LICENSE. Original import revision: f3c0d54902086a38d07e45b0aec04404026c65e4.
 
-- zai-pdf-plugin (Apache-2.0): apps/zcode-cli/packages/pdf-plugin. License reference: https://raw.githubusercontent.com/zai-org/ZCode/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/pdf-plugin/skills/pdf/LICENSE.txt. Original import revision: aac4755666d09fdcd70272fcf063c077a639015f.
+- zai-pdf-plugin (Apache-2.0): apps/zcode-cli/packages/pdf-plugin/.zcode-plugin, apps/zcode-cli/packages/pdf-plugin/skills, apps/zcode-cli/packages/pdf-plugin/scripts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/pdf-plugin/skills/pdf/LICENSE.txt. Original import revision: aac4755666d09fdcd70272fcf063c077a639015f.
 
-- zai-documents-plugin (Apache-2.0): apps/zcode-cli/packages/documents-plugin. License reference: https://raw.githubusercontent.com/zai-org/ZCode/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/documents-plugin/skills/docx/LICENSE.txt. Original import revision: aac4755666d09fdcd70272fcf063c077a639015f.
+- zai-documents-plugin (Apache-2.0): apps/zcode-cli/packages/documents-plugin/.zcode-plugin, apps/zcode-cli/packages/documents-plugin/skills, apps/zcode-cli/packages/documents-plugin/scripts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/documents-plugin/skills/docx/LICENSE.txt. Original import revision: aac4755666d09fdcd70272fcf063c077a639015f.
 
-- zai-spreadsheets-plugin (Apache-2.0): apps/zcode-cli/packages/spreadsheets-plugin. License reference: https://raw.githubusercontent.com/zai-org/ZCode/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/spreadsheets-plugin/skills/xlsx/LICENSE.txt. Original import revision: aac4755666d09fdcd70272fcf063c077a639015f.
+- zai-spreadsheets-plugin (Apache-2.0): apps/zcode-cli/packages/spreadsheets-plugin/.zcode-plugin, apps/zcode-cli/packages/spreadsheets-plugin/skills, apps/zcode-cli/packages/spreadsheets-plugin/scripts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/spreadsheets-plugin/skills/xlsx/LICENSE.txt. Original import revision: aac4755666d09fdcd70272fcf063c077a639015f.
 
 - axiom-zcodium-ssh-hostkey-tofu (Apache-2.0): packages/server/src/remote/sshKnownHosts.ts. License reference: not established. Original import revision: not recorded.
 

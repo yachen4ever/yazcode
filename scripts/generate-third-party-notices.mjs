@@ -1,4 +1,4 @@
-import { readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { lstat, readFile, readdir, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { collectNpmNotices, hashBytes } from "./third-party-npm.mjs";
 import {
@@ -54,8 +54,13 @@ export async function generateThirdPartyNotices(root = repositoryRoot) {
       sha256: addText(bytes, `${item.name}@${item.version}`, member),
     })),
   }));
+  const BUILD_OUTPUT_DIRECTORIES = new Set(["dist", "node_modules", ".turbo"]);
   async function copiedFiles(file, files) {
-    if ((await stat(join(root, file))).isDirectory()) {
+    const stats = await lstat(join(root, file));
+    // 不跟随符号链接：workspace 链接可能把 node_modules 依赖树带进许可台账。
+    if (stats.isSymbolicLink()) return;
+    if (stats.isDirectory()) {
+      if (BUILD_OUTPUT_DIRECTORIES.has(file.split("/").at(-1))) return;
       for (const child of (await readdir(join(root, file))).sort())
         await copiedFiles(`${file}/${child}`, files);
     } else {

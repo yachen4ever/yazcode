@@ -23,7 +23,7 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 - **visualize 默认关闭**：跟随上游默认值，用户可在插件设置中显式启用。
 - **#64**：OpenViking 安装写入配置后，hooks 快照要下次启动才生效；设置页会显示重启提示。
 - **#70**：首次启用 OpenViking 先显示连接表单，档位不落盘；点击“保存并启用”成功后落档并显示重启提示。
-- **Computer Use（macOS）**：desktop main 启动 cua-driver 嵌入宿主并注入 `ZCODE_CUA_DRIVER_SOCKET`；Linux/Windows 继续使用随包同进程 SDK。权限状态仍由 Helper 生命周期查询。
+- **Computer Use（macOS）**：desktop main 启动 cua-driver 嵌入宿主并注入 `ZCODE_CUA_DRIVER_SOCKET`；Linux/Windows 继续使用随包同进程 SDK。权限状态仍由 Helper 生命周期查询。macOS 嵌入宿主尚未实机验证。
 - **退役清单补充**：`.agents/skills/electron` 跟随上游 v3.18.0 删除、不恢复；`pptx` 技能退役（由 presentations 插件覆盖）；AstrBot/fa-IR/RTL 已移除。
 - **上游 v4.0.0 摘要**：虚拟项目栈、gen-ui 渲染链、MCP Apps、官方插件与办公插件更新、V4 协议/网关与大量测试/构建链调整；本仓按阶段 A 裁决保留 OV、视觉桥接、TLS/自定义头、CUA 真实现等 delta。
 

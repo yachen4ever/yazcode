@@ -390,7 +390,11 @@
     "importRevision": "aac4755666d09fdcd70272fcf063c077a639015f",
     "license": "Apache-2.0",
     "provenance": "Vendored from zai-org/ZCode v3.15.1 (aac4755666d09fdcd70272fcf063c077a639015f) official plugin: @zcode/pdf-plugin — Z.ai office skills republished under Apache-2.0 (plugin.json, skill LICENSE.txt and repo root LICENSE all Apache-2.0). Files copied verbatim except: SKILL.md frontmatter license line corrected from stale \"Proprietary\" text to Apache-2.0, and one routing cross-reference note added after the H1 (both marked \"Modified by ZCode\"). Introduced in 26.1.0, see docs/specs/office-plugins-introduction.md.",
-    "roots": ["apps/zcode-cli/packages/pdf-plugin"],
+    "roots": [
+      "apps/zcode-cli/packages/pdf-plugin/.zcode-plugin",
+      "apps/zcode-cli/packages/pdf-plugin/skills",
+      "apps/zcode-cli/packages/pdf-plugin/scripts"
+    ],
     "scope": "Official office plugin (skills + visual-judge agent) shipped inside the desktop bundle; provides document creation workflows complementing the MiniMax-derived ops skills."
   },
   {
@@ -402,7 +406,11 @@
     "importRevision": "aac4755666d09fdcd70272fcf063c077a639015f",
     "license": "Apache-2.0",
     "provenance": "Vendored from zai-org/ZCode v3.15.1 (aac4755666d09fdcd70272fcf063c077a639015f) official plugin: @zcode/documents-plugin — Z.ai office skills republished under Apache-2.0 (plugin.json, skill LICENSE.txt and repo root LICENSE all Apache-2.0). Files copied verbatim except: SKILL.md frontmatter license line corrected from stale \"Proprietary\" text to Apache-2.0, and one routing cross-reference note added after the H1 (both marked \"Modified by ZCode\"). Introduced in 26.1.0, see docs/specs/office-plugins-introduction.md.",
-    "roots": ["apps/zcode-cli/packages/documents-plugin"],
+    "roots": [
+      "apps/zcode-cli/packages/documents-plugin/.zcode-plugin",
+      "apps/zcode-cli/packages/documents-plugin/skills",
+      "apps/zcode-cli/packages/documents-plugin/scripts"
+    ],
     "scope": "Official office plugin (skills + visual-judge agent) shipped inside the desktop bundle; provides document creation workflows complementing the MiniMax-derived ops skills."
   },
   {
@@ -414,7 +422,11 @@
     "importRevision": "aac4755666d09fdcd70272fcf063c077a639015f",
     "license": "Apache-2.0",
     "provenance": "Vendored from zai-org/ZCode v3.15.1 (aac4755666d09fdcd70272fcf063c077a639015f) official plugin: @zcode/spreadsheets-plugin — Z.ai office skills republished under Apache-2.0 (plugin.json, skill LICENSE.txt and repo root LICENSE all Apache-2.0). Files copied verbatim except: SKILL.md frontmatter license line corrected from stale \"Proprietary\" text to Apache-2.0, and one routing cross-reference note added after the H1 (both marked \"Modified by ZCode\"). Introduced in 26.1.0, see docs/specs/office-plugins-introduction.md.",
-    "roots": ["apps/zcode-cli/packages/spreadsheets-plugin"],
+    "roots": [
+      "apps/zcode-cli/packages/spreadsheets-plugin/.zcode-plugin",
+      "apps/zcode-cli/packages/spreadsheets-plugin/skills",
+      "apps/zcode-cli/packages/spreadsheets-plugin/scripts"
+    ],
     "scope": "Official office plugin (skills + visual-judge agent) shipped inside the desktop bundle; provides document creation workflows complementing the MiniMax-derived ops skills."
   },
   {
