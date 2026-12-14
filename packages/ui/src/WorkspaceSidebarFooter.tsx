@@ -148,7 +148,8 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
       <div className="flex min-w-0 gap-2">
         <DropdownMenu open={profileMenuOpen} onOpenChange={setProfileMenuOpen}>
           <DropdownMenuTrigger asChild>
-            {/* 身份区是本地偏好菜单入口：本仓无登录动作，头像/应用名不再绑定账号体系。 */}
+            {/* 身份区是本地偏好菜单入口：本仓无登录动作，头像/应用名不再绑定账号体系。
+                testid 沿用既有 login-trigger 命名（既有 e2e 用它打开这份偏好菜单），语义已不是登录触发。 */}
             <Button
               type="button"
               variant="ghost"
@@ -157,8 +158,8 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
               data-testid={TID_LOGIN_TRIGGER}
               aria-label={profileBadge}
             >
-              {/* Bugfix: Button 默认 shrink-0 且带 whitespace-nowrap，超长用户名会把 footer 撑出 sidebar。
-                这里让触发按钮和文本列都允许收缩，并只在用户名自身做单行截断。 */}
+              {/* Bugfix: Button 默认 shrink-0 且带 whitespace-nowrap，超长文本会把 footer 撑出 sidebar。
+                这里让触发按钮和文本列都允许收缩，并只在文本自身做单行截断。 */}
               {profileContent}
             </Button>
           </DropdownMenuTrigger>
