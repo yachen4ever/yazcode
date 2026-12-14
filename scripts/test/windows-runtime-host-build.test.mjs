@@ -3,18 +3,26 @@ import { test } from "node:test";
 import { resolveRuntimeHostBuild, verifyRuntimeHostPe } from "../build-windows-runtime-host.mjs";
 
 test("Windows builds both supported architectures with the matching MSVC target", () => {
-  assert.deepEqual(resolveRuntimeHostBuild("x64", "win32").configureArgs, [
+  assert.deepEqual(resolveRuntimeHostBuild("x64", "win32", undefined, "").configureArgs, [
     "-G",
     "Visual Studio 17 2022",
     "-A",
     "x64",
   ]);
-  assert.deepEqual(resolveRuntimeHostBuild("arm64", "win32").configureArgs, [
+  assert.deepEqual(resolveRuntimeHostBuild("arm64", "win32", undefined, "").configureArgs, [
     "-G",
     "Visual Studio 17 2022",
     "-A",
     "ARM64",
   ]);
+  // CI 镜像升级到 VS18 时，VS17 生成器会找不到实例；回退候选必须不带 -G，
+  // 让 CMake 选已安装的最新 VS 生成器（2026-12-14 windows-latest 实证）。
+  assert.deepEqual(resolveRuntimeHostBuild("x64", "win32").configureFallbacks, [["-A", "x64"]]);
+  assert.deepEqual(resolveRuntimeHostBuild("arm64", "win32").configureFallbacks, [["-A", "ARM64"]]);
+  assert.deepEqual(resolveRuntimeHostBuild("x64", "win32", undefined, "Visual Studio 18 2026"), {
+    configureArgs: ["-G", "Visual Studio 18 2026", "-A", "x64"],
+    configureFallbacks: [],
+  });
   assert.throws(() => resolveRuntimeHostBuild("ia32", "win32"), /architecture/);
 });
 test("cross builds explicitly select a Windows compiler", () => {
