@@ -19,7 +19,6 @@ export function WorkspaceSettingsLayer({
   onOpenRemoteWorkspace,
   allowOpenWorkspace,
   onLogin,
-  onLogout,
   user,
 }: WorkspaceSettingsLayerProps) {
   useEffect(() => {
@@ -47,7 +46,6 @@ export function WorkspaceSettingsLayer({
             onOpenRemoteWorkspace={onOpenRemoteWorkspace}
             allowOpenWorkspace={allowOpenWorkspace}
             onLogin={onLogin}
-            onLogout={onLogout}
             user={user}
           />
         </ServiceProvider>
@@ -66,7 +64,6 @@ export function WorkspaceSettingsLayer({
           onOpenRemoteWorkspace={onOpenRemoteWorkspace}
           allowOpenWorkspace={allowOpenWorkspace}
           onLogin={onLogin}
-          onLogout={onLogout}
           user={user}
         />
       )}

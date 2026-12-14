@@ -119,6 +119,5 @@ export interface WorkspaceSettingsLayerProps {
   onOpenRemoteWorkspace?: () => void;
   allowOpenWorkspace?: RootProps["allowOpenWorkspace"];
   onLogin?: () => void;
-  onLogout?: () => void;
   user?: UserInfo | null;
 }
