@@ -29,6 +29,7 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 - **上游 v4.0.0 摘要**：虚拟项目栈、gen-ui 渲染链、MCP Apps、官方插件与办公插件更新、V4 协议/网关与大量测试/构建链调整；本仓按阶段 A 裁决保留 OV、视觉桥接、TLS/自定义头、CUA 真实现等 delta。
 - **验收 7 回归修复**：恢复重基线丢失的服务商级 TLS 出口与 `api.headers` 的 `{{sessionId}}` 占位符解析；首个 CLI 快照不再把任务预留的项目归属列覆盖为 NULL（多目录冷恢复保留附加目录）。
 - **Windows Computer Use**：随包使用 CLI 插件运行时；本仓保留的是 JS CUA runtime，没有上游 v4 的 `zcodeCuaRuntime` native helper 资产，桌面 Windows helper 不随包（macOS 嵌入宿主接线见上条）。
+- **远端资产发布链**：对齐上游 v4 `source-server-release.json` 契约，release 上传固定名 descriptor + `zz-zcode-server-<target>.tar.gz`；旧 `manifest-<arch>.json` 组件布局退役（无生产消费方，历史 Release 只读兼容保留）。
 
 - **测试与门禁**：CLI 包测试对齐上游 vitest；本地 node:test 只运行显式 `node:test` 文件（`scripts/run-package-node-tests.mjs`，排除 WDIO e2e 与浏览器验收 fixture）；bootstrap/adapters/core 测试入口加官方服务 setup、30s 超时与串行配置；`db:schema:check` 保留 `0004_projects` 历史迁移以满足只增契约。
 

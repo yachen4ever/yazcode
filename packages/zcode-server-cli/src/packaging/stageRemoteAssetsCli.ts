@@ -55,6 +55,14 @@ async function main(): Promise<void> {
   const { version } = JSON.parse(await readFile(join(repoRoot, "package.json"), "utf8")) as {
     version: string;
   };
+  // CI 用 ZCODE_APP_VERSION 对齐 desktop/server bundle；staging 的 appVersion 来自
+  // package.json（上游契约不改）。两者不一致时宁可失败，也不发布客户端版本校验必拒的资产。
+  const envVersion = env.ZCODE_APP_VERSION?.trim();
+  if (envVersion && envVersion !== version) {
+    throw new Error(
+      `ZCODE_APP_VERSION (${envVersion}) must equal package.json version (${version}) for remote assets`,
+    );
+  }
   const versionReleaseDir = join(repoRoot, "packages/desktop/mock-cdn/releases", version);
   await beginSourceServerRemoteReleaseGeneration({ versionReleaseDir });
   await run("pnpm", ["--filter", "@zcode/server-cli", "build"], repoRoot, env);

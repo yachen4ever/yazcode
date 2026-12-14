@@ -21,6 +21,9 @@ const allTargets = ["linux-x64", "linux-arm64", "darwin-x64", "darwin-arm64"];
 beforeEach(() => {
   vi.resetModules();
   vi.clearAllMocks();
+  // 宿主会话可能注入 ZCODE_APP_VERSION（例如 ZCode 自身 4.2.0）；staging 的版本守卫
+  // 只在 CI 显式对齐时生效，单测默认视为未设置。
+  vi.stubEnv("ZCODE_APP_VERSION", undefined);
   begin.mockResolvedValue(undefined);
   collect.mockResolvedValue([]);
   spawn.mockImplementation(() => {
@@ -126,6 +129,16 @@ describe("remote asset staging CLI", () => {
   it("rejects invalid Linux environments before invalidating or building", async () => {
     vi.stubEnv("ZCODE_ENV", "invalid");
     await expect(runCli(["--linux"])).rejects.toThrow(/Invalid ZCODE_ENV/);
+    expect(begin).not.toHaveBeenCalled();
+    expect(spawn).not.toHaveBeenCalled();
+    expect(collect).not.toHaveBeenCalled();
+  });
+
+  it("rejects ZCODE_APP_VERSION mismatch before invalidating or building", async () => {
+    vi.stubEnv("ZCODE_APP_VERSION", "0.0.0-other");
+    await expect(runCli(["--linux"])).rejects.toThrow(
+      /must equal package\.json version .* for remote assets/,
+    );
     expect(begin).not.toHaveBeenCalled();
     expect(spawn).not.toHaveBeenCalled();
     expect(collect).not.toHaveBeenCalled();
