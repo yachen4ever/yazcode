@@ -62,8 +62,13 @@ jobs:
       - name: Build CLI packages
         run: pnpm -r --filter "./apps/zcode-cli/packages/*" build
 
-      # 根 workspace 的 pnpm test 覆盖 9 个测试套件（372 个用例）：
-      # shared / ui / services / desktop / zcode-cua + CLI 的 contracts / core /
-      # adapters / 顶层 tests。任一包失败即整体失败。
+      # 根 workspace 的 pnpm test 覆盖全部包级 node:test 套件与 CLI（vitest）套件；
+      # 其中 packages/desktop/test/security/*.runtime.test.mjs 会启动真实 Electron，
+      # 无桌面环境需要 Xvfb（Electron 进程在 CI 下另加 --no-sandbox，见测试内注释）。
+      - name: Install xvfb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb
+
       - name: Run test suites
-        run: pnpm test
+        run: xvfb-run -a pnpm test
