@@ -1,4 +1,4 @@
-import type { ForceUpdateRequirement, Locale } from "@zcode/shared";
+import type { ForceUpdateRequirement, Locale, ZCodeJwtTokenResolver } from "@zcode/shared";
 import type { ForceAutoUpdateState } from "./autoUpdater.js";
 
 export interface ForceUpdateDialogText {
@@ -15,16 +15,17 @@ export interface ForceUpdateGuardLogger {
   warn: (...args: unknown[]) => void;
 }
 
-interface ForceUpdateGuardResult {
+export interface ForceUpdateGuardResult {
   blocked: boolean;
   requirement?: ForceUpdateRequirement;
 }
 
-interface ForceUpdateGuardOptions {
+export interface ForceUpdateGuardOptions {
   locale: Locale;
   logger: ForceUpdateGuardLogger;
   endpointOrigin?: string;
   fetchRemoteConfig?: () => Promise<unknown>;
+  resolveZcodeJwtToken?: ZCodeJwtTokenResolver;
   requestAutoUpdate?: (
     onStateChange?: (state: ForceAutoUpdateState) => void,
   ) => (() => void) | void;

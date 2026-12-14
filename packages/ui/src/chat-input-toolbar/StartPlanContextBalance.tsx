@@ -1,6 +1,11 @@
-import { Loader2Icon } from "lucide-react";
+import { LoaderCircle, Loader2Icon } from "lucide-react";
 import type { UsageEntitlementSnapshot, UsageQuotaLimit } from "@zcode/shared";
 import { cn } from "@/components/lib/utils.js";
+import {
+  CodingPlanBillingDiscountBadgePill,
+  CodingPlanBillingDiscountInfoDialog,
+  useCodingPlanBillingDiscount,
+} from "@/CodingPlanBillingDiscount.js";
 import type { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { getContextQuotaMeterGridClass } from "@/chat-input-toolbar/contextQuotaMeterGrid.js";
 import { formatStartPlanBucketResetTime } from "@/lib/codingPlanQuotaPresentation.js";
@@ -96,8 +101,8 @@ function ChatStartPlanBalanceMeter({ limit, locale }: { limit: UsageQuotaLimit; 
         </div>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-surface-hover">
-        {/* 与 Coding Plan 额度条对齐，hover 静默刷新返回后宽度平滑过渡到新值，
-            瞬间跳变会让"已刷新"完全无感；同时保留 motion-reduce 无障碍降级。 */}
+        {/* 修复原因：与 Coding Plan 额度条对齐，hover 静默刷新返回后宽度平滑过渡到新值，
+            原先瞬间跳变导致"已刷新"完全无感；同时保留 motion-reduce 无障碍降级。 */}
         <div
           className="h-full rounded-full bg-success transition-[width] duration-500 ease-out motion-reduce:transition-none"
           style={{ width: `${remainingRatio * 100}%` }}
@@ -118,6 +123,8 @@ export function ChatStartPlanBalancePanel({
   locale: string;
   separated?: boolean;
 }) {
+  const billingDiscount = useCodingPlanBillingDiscount();
+  const upgradeButtonHighlighted = billingDiscount.active === true;
   const limits = getVisibleStartPlanLimits(config.snapshot);
 
   if (!config.loading && limits.length === 0) {
@@ -134,7 +141,7 @@ export function ChatStartPlanBalancePanel({
           {config.loading || config.refreshing === true ? (
             // 静默 access 刷新有缓存快照时不会把 entitlement.loading 置 true，
             // spinner 还要跟随 hover 触发的本次 promise（refreshing），与 Coding Plan 段语义一致。
-            <Loader2Icon className="size-3.5 shrink-0 animate-spin text-foreground-subtle" />
+            <LoaderCircle className="size-3.5 shrink-0 animate-spin text-foreground-subtle" />
           ) : null}
         </div>
       </div>

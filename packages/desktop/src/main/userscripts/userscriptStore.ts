@@ -181,7 +181,7 @@ export function createUserscriptStore(options: UserscriptStoreOptions) {
           ? "grant_rejected"
           : "parse_failed";
         logger.warn(`[userscripts] reject ${scriptId}: ${rejectReason}`);
-        findings.push({ scriptId, status, detail: rejectReason });
+        findings.push({ scriptId, status, detail: rejectReason ?? undefined });
         continue;
       }
 

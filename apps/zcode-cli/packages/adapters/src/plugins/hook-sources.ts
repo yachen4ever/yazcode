@@ -1,11 +1,11 @@
 import { readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
-import type { HookEventName, PluginDiagnostic } from "@zcode/contracts";
+import type { HookEventName, HookPluginContext, PluginDiagnostic } from "@zcode/contracts";
 import { HookEventName as HookEventNameValue } from "@zcode/contracts";
 import { fileExists, isRecord, resolveInside } from "./helpers.js";
 import type { LoadedPlugin } from "./types.js";
 
-const STANDARD_HOOKS_PATH = join("hooks", "hooks.json");
+export const STANDARD_HOOKS_PATH = join("hooks", "hooks.json");
 /**
  * Codex 插件规范把 hooks 放在插件根 `hooks.json`；ZCodium 原实现只探测
  * `hooks/hooks.json`，Codex 布局的 hooks 会被静默丢弃。
@@ -192,4 +192,18 @@ function realpathOrSelf(path: string): string {
   } catch {
     return path;
   }
+}
+
+export function createHookPluginContext(
+  loaded: LoadedPlugin,
+  dataPath: string,
+  sourcePath?: string,
+): HookPluginContext {
+  return {
+    dataPath,
+    id: loaded.id,
+    name: loaded.manifest.name,
+    rootPath: loaded.rootPath,
+    ...(sourcePath ? { sourcePath } : {}),
+  };
 }

@@ -32,6 +32,10 @@ export async function getSkillReferenceCatalog(
     logger: context.logger,
     // 引用面板由协议宿主承载：visualize 技能目录在这里可见，普通 CLI 扫描仍过滤。
     includeVisualize: true,
+    pluginPreparation: context.deps?.pluginPreparation,
+    pluginDiscovery: context.deps?.pluginDiscovery,
+    workspaceIdentity: params.workspace.workspaceIdentity,
+    remoteSessionId: params.workspace.remoteSessionId,
     workingDirectory: params.workspace.workspacePath,
   });
   return toResult("workspace", outcome);

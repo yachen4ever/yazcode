@@ -30,7 +30,7 @@ export function useProjects(): {
   const refresh = useProjectStore((state) => state.refresh);
 
   useEffect(() => {
-    void load(projectService);
+    if (projectService) void load(projectService);
   }, [load, projectService]);
 
   return useMemo(
@@ -38,7 +38,7 @@ export function useProjects(): {
       projects,
       status,
       error,
-      reload: () => refresh(projectService),
+      reload: () => (projectService ? refresh(projectService) : Promise.resolve()),
     }),
     [projects, status, error, refresh, projectService],
   );

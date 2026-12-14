@@ -1,10 +1,10 @@
-import { loadEndpointEnv } from "./load-endpoint-env.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parseEnv } from "node:util";
 import { pathToFileURL } from "node:url";
 import { tsImport } from "tsx/esm/api";
 import { isPublishInjectionTrusted, stripHostInjectedEnv } from "./host-env-boundary.mjs";
+import { loadEndpointEnv } from "./load-endpoint-env.mjs";
 
 const repositoryRoot = resolve(import.meta.dirname, "..");
 
@@ -81,10 +81,8 @@ export async function loadBuiltinProviderConfig({
   });
   env = await loadEndpointEnv({ root, env });
   const environment = await resolveBuiltinProviderBuildEnvironment({ root, env });
-  const sourcePath = resolve(
-    root,
-    env.ZCODE_BUILTIN_PROVIDER_CONFIG_FILE?.trim() || "config/provider/zcode-builtin.json",
-  );
+  const filename = environment === "production" ? "zcode-builtin.json" : "zcode-builtin.test.json";
+  const sourcePath = resolve(root, "config/provider", filename);
   try {
     const content = await readFile(sourcePath, "utf8");
     // 构建期复用运行时的完整 Release 校验，避免打包成功后才发现 Schema 不兼容。

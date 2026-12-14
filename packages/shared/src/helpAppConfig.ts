@@ -8,7 +8,6 @@ const helpConfigSchema = z.object({
     .object({
       "zh-CN": z.string().optional().catch(undefined),
       "en-US": z.string().optional().catch(undefined),
-      "fa-IR": z.string().optional().catch(undefined),
     })
     .optional()
     .catch(undefined),
@@ -39,8 +38,6 @@ export function resolveHelpAppConfig(remote: unknown, local: unknown): HelpAppCo
     community_urls: {
       "zh-CN": getCommunityUrlFromConfigs(remoteConfig, localConfig, "zh-CN"),
       "en-US": getCommunityUrlFromConfigs(remoteConfig, localConfig, "en-US"),
-      // fa-IR 暂无独立社区站点，跟随英文入口。
-      "fa-IR": getCommunityUrlFromConfigs(remoteConfig, localConfig, "en-US"),
     },
     feedback_url: getFeedbackUrlFromConfig(remoteConfig) ?? getFeedbackUrlFromConfig(localConfig),
     // false 是远端明确配置，不能按 truthy 判断后回退到本地 true。
@@ -49,7 +46,7 @@ export function resolveHelpAppConfig(remote: unknown, local: unknown): HelpAppCo
   };
 }
 
-/** 公开帮助配置仅做内存缓存，不共享带用户鉴权的灰度响应。 */
+/** 帮助配置仅做内存缓存；可选登录身份不同的响应不能互相复用。 */
 export function createHelpAppConfigReader(options: {
   fetchImpl: typeof fetch;
   now?: () => number;
@@ -66,7 +63,6 @@ export function createHelpAppConfigReader(options: {
         community_urls: {
           "zh-CN": YAZCODE_ISSUES_URL,
           "en-US": YAZCODE_ISSUES_URL,
-          "fa-IR": YAZCODE_ISSUES_URL,
         },
         feedback_url: YAZCODE_ISSUES_URL,
         feedback_use_external_form: true,
@@ -74,18 +70,20 @@ export function createHelpAppConfigReader(options: {
     for (const [key, entry] of entries) {
       if (!entry.pending && entry.expiresAt <= now()) entries.delete(key);
     }
-    const cached = entries.get(url);
+    const key = JSON.stringify([url, new Headers(headers).get("authorization")]);
+    const cached = entries.get(key);
     if (cached?.pending) return cached.pending;
     if (cached?.value && cached.expiresAt > now()) return cached.value;
     const entry: { expiresAt: number; value?: HelpAppConfig; pending?: Promise<HelpAppConfig> } = {
       expiresAt: 0,
     };
-    entries.set(url, entry);
+    entries.set(key, entry);
     entry.pending = (async () => {
       const response = await options.fetchImpl(url, {
         method: "GET",
         cache: "no-store",
         credentials: "omit",
+        redirect: "error",
         headers,
         signal: AbortSignal.timeout(10_000),
       });
@@ -98,7 +96,7 @@ export function createHelpAppConfigReader(options: {
     try {
       return await entry.pending;
     } catch (error) {
-      entries.delete(url);
+      entries.delete(key);
       throw error;
     } finally {
       entry.pending = undefined;

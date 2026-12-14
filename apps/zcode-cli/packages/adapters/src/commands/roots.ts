@@ -1,7 +1,6 @@
 import { stat } from "node:fs/promises";
 import { homedir } from "node:os";
-import { dirname, isAbsolute, join, resolve } from "node:path";
-import { additionalDirectoryNamespace } from "@zcode/contracts";
+import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import type { CustomCommandRoot, CustomCommandSource } from "@zcode/contracts";
 
 const COMMANDS_DIR = "commands";
@@ -61,31 +60,16 @@ export async function resolveDefaultCustomCommandRoots(
     }
   }
 
-  // 多目录项目附加目录（信任边界白名单）：与 cwd 的 project 根同构，namespace 限定来源；
-  // 排在 cwd 链之后，同名命令 cwd 优先（先到先赢不变），重复项落既有 duplicate 诊断。
-  for (const additionalDirectory of options.additionalDirectories ?? []) {
-    const base = resolve(additionalDirectory);
-    if (base === resolvedWorkingDirectory) continue;
-    if (includeZcode) {
-      roots.push(
-        root(
-          join(base, PROJECT_ZCODE_DIR, COMMANDS_DIR),
-          "project",
-          "zcode",
-          nextPriority(),
-          additionalDirectoryNamespace(base),
-        ),
-      );
-      roots.push(
-        root(
-          join(base, AGENTS_DIR, COMMANDS_DIR),
-          "project",
-          "agents",
-          nextPriority(),
-          additionalDirectoryNamespace(base),
-        ),
-      );
-    }
+  for (const directory of new Set(
+    (options.additionalDirectories ?? []).map((path) => resolve(path)),
+  )) {
+    if (directory === resolvedWorkingDirectory) continue;
+    roots.push(
+      ...commandRootsForBase(directory, "project", nextPriority).map((item) => ({
+        ...item,
+        namespace: basename(directory),
+      })),
+    );
   }
 
   roots.push(...(options.extraResolvedRoots ?? []));

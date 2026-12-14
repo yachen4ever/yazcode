@@ -6,6 +6,7 @@ import {
   ZAI_PROVIDER_ID,
   type BuiltinModelProviderId,
   type ProviderFamilyConnectionSelectionSettings,
+  type ProviderFamilyDomain,
   type StartPlanPreviewConfig,
   isStartPlanModelProviderId,
   isIndividualCodingPlanModelProviderId,
@@ -27,7 +28,6 @@ import {
 } from "./constants.js";
 import { InlineEditableProviderCard } from "./InlineEditableProviderCard.js";
 import {
-  ModelProviderEmptyCard,
   ModelProviderLoadingCard,
   PresetProviderPlaceholderCard,
   CodingPlanStatusPanel,
@@ -55,20 +55,25 @@ import { resolveStartPlanEntitlementSummary } from "./StartPlanCard.js";
 import { useCodingPlanProducts } from "./useCodingPlanProducts.js";
 import { useEnterpriseCodingPlanProducts } from "./useEnterpriseCodingPlanProducts.js";
 import { useUsageEntitlement } from "@/hooks/useUsageEntitlement.js";
+import {
+  createCodingPlanFunnelContext,
+  resolveCodingPlanEntryPlanState,
+} from "@/lib/codingPlanFunnelTelemetry.js";
 import { useCodingPlanUpgradeDialog } from "@/settings/CodingPlanUpgradeDialogProvider.js";
 import { useProviderSettingsView } from "@/hooks/useProviderSettingsView.js";
 import type { ProviderSettingsView } from "@zcode/services";
 import type { SavePersonalModelDraftInput } from "@zcode/provider";
-import { ProviderBalanceCard } from "./ProviderBalanceCard.js";
 import { resolveAccountProviderInspectionAccess } from "@/lib/accountProviderAccess.js";
 import { projectProviderSettingsViewToFormProviders } from "@/lib/providerSettingsFormProjection.js";
 
 const START_PLAN_ENTRY_BANNER_CLASS =
-  "min-h-20 w-full overflow-hidden rounded-xl border border-border bg-[radial-gradient(circle_at_14%_12%,color-mix(in_srgb,var(--color-success)_24%,var(--color-background)_76%)_0%,color-mix(in_srgb,var(--color-success)_10%,var(--color-surface)_90%)_64%,var(--color-surface)_300%)] p-4 text-start transition-colors hover:border-border-hover";
+  "min-h-20 w-full overflow-hidden rounded-xl border border-border bg-[radial-gradient(circle_at_14%_12%,color-mix(in_srgb,var(--color-success)_24%,var(--color-background)_76%)_0%,color-mix(in_srgb,var(--color-success)_10%,var(--color-surface)_90%)_64%,var(--color-surface)_300%)] p-4 text-left transition-colors hover:border-border-hover";
 const PERSONAL_PLAN_ENTRY_BANNER_CLASS =
-  "min-h-20 w-full overflow-hidden rounded-xl border border-border bg-[radial-gradient(circle_at_14%_12%,color-mix(in_srgb,#4099ff_24%,var(--color-background)_76%)_0%,color-mix(in_srgb,#4099ff_10%,var(--color-surface)_90%)_64%,var(--color-surface)_300%)] p-4 text-start transition-colors hover:border-border-hover";
+  "min-h-20 w-full overflow-hidden rounded-xl border border-border bg-[radial-gradient(circle_at_14%_12%,color-mix(in_srgb,#4099ff_24%,var(--color-background)_76%)_0%,color-mix(in_srgb,#4099ff_10%,var(--color-surface)_90%)_64%,var(--color-surface)_300%)] p-4 text-left transition-colors hover:border-border-hover";
 const TEAM_PLAN_ENTRY_BANNER_CLASS =
-  "min-h-20 w-full overflow-hidden rounded-xl border border-border bg-[radial-gradient(circle_at_14%_12%,color-mix(in_srgb,#0ea5e9_24%,var(--color-background)_76%)_0%,color-mix(in_srgb,#0ea5e9_10%,var(--color-surface)_90%)_64%,var(--color-surface)_300%)] p-4 text-start transition-colors hover:border-border-hover";
+  "min-h-20 w-full overflow-hidden rounded-xl border border-border bg-[radial-gradient(circle_at_14%_12%,color-mix(in_srgb,#0ea5e9_24%,var(--color-background)_76%)_0%,color-mix(in_srgb,#0ea5e9_10%,var(--color-surface)_90%)_64%,var(--color-surface)_300%)] p-4 text-left transition-colors hover:border-border-hover";
+const TEAM_PLAN_ADVANCED_ENTRY_BANNER_CLASS =
+  "min-h-20 w-full overflow-hidden rounded-xl border border-border bg-[radial-gradient(circle_at_14%_12%,color-mix(in_srgb,#14b8a6_24%,var(--color-background)_76%)_0%,color-mix(in_srgb,#14b8a6_10%,var(--color-surface)_90%)_64%,var(--color-surface)_300%)] p-4 text-left transition-colors hover:border-border-hover";
 
 function isPlanNavItem(
   item: ModelProviderNavItem | null,
@@ -90,7 +95,7 @@ function hasTeamPlanContext(item: ModelProviderNavItem | null): item is Extract<
   );
 }
 
-function resolveTeamScopedPlanNavItem(
+export function resolveTeamScopedPlanNavItem(
   item: Extract<ModelProviderNavItem, { type: "codingPlan" | "teamPlan" }>,
   entitlement: ReturnType<typeof useUsageEntitlement>,
 ): Extract<ModelProviderNavItem, { type: "codingPlan" | "teamPlan" }> {
@@ -184,7 +189,7 @@ function resolveTeamScopedPlanNavItem(
   };
 }
 
-function resolveTeamPlanInspectionAccess(
+export function resolveTeamPlanInspectionAccess(
   item: Extract<ModelProviderNavItem, { type: "teamPlan" }>,
 ) {
   // 不可用套餐仍需查询失效原因；组织/项目身份来自团队导航，不能被执行可用性门禁清空。
@@ -203,7 +208,7 @@ function resolveTeamPlanInspectionAccess(
   };
 }
 
-function resolvePlanSettingsProvider({
+export function resolvePlanSettingsProvider({
   view,
   providerId,
   fallback,
@@ -222,23 +227,12 @@ function resolvePlanSettingsProvider({
   return fallback?.providerId === providerId ? fallback : null;
 }
 
-/**
- * 余额卡重查指纹：API Key 或 baseUrl 保存成功后指纹变化，触发余额重新查询。
- * 指纹只在渲染内比较，不进入日志、快照或持久化。
- * 与 `providerBalanceTargetResolver` 一致，仅普通 `api-key` Provider 参与余额查询。
- */
-function resolveProviderBalanceRecheckKey(provider: ProviderSettingsFormProvider): string {
-  const access = provider.config.access;
-  const apiKey = access?.type === "api-key" ? (access.apiKey ?? "") : "";
-  return `${apiKey}\u0000${provider.config.api?.baseUrl ?? ""}`;
-}
-
 export function ModelProviderSectionDetail({
   selectedNavItem,
   navigationItems = selectedNavItem ? [selectedNavItem] : [],
-  providerListEmpty = false,
   connectionSettingsFailed = false,
   connectionSelections,
+  activeProviderFamily,
   startPlanSubscriptionCount = 0,
   presetLoading,
   codingPlanPurchaseTokenAuthenticatedByProviderId,
@@ -267,6 +261,7 @@ export function ModelProviderSectionDetail({
   navigationItems?: ModelProviderNavItem[];
   connectionSettingsFailed?: boolean;
   connectionSelections?: ProviderFamilyConnectionSelectionSettings;
+  activeProviderFamily?: ProviderFamilyDomain | null;
   startPlanSubscriptionCount?: number;
   presetLoading: boolean;
   codingPlanPurchaseTokenAuthenticatedByProviderId: Partial<
@@ -311,8 +306,6 @@ export function ModelProviderSectionDetail({
   onCodingPlanPurchaseComplete: () => void | Promise<void>;
   onSelectNavItem?: (item: ModelProviderNavItem) => void;
   providerSettingsView?: ProviderSettingsView | null;
-  /** 导航供应商列表为空（拉平后全新安装常见）；用于区分"加载中"与"没有供应商"。 */
-  providerListEmpty?: boolean;
 }) {
   const { intl } = useZCodeIntl();
   const { openCodingPlanUpgrade } = useCodingPlanUpgradeDialog();
@@ -393,6 +386,7 @@ export function ModelProviderSectionDetail({
       navigationItems={navigationItems}
       connectionSettingsFailed={connectionSettingsFailed}
       connectionSelections={connectionSelections}
+      activeProviderFamily={activeProviderFamily}
       startPlanSubscriptionCount={startPlanSubscriptionCount}
       onSelectNavItem={onSelectNavItem}
     />
@@ -403,15 +397,6 @@ export function ModelProviderSectionDetail({
   }, [selectedItemKey]);
 
   if (!selectedNavItem) {
-    // 拉平后全新安装没有任何供应商：显示空态引导而不是永久 loading。
-    if (providerListEmpty) {
-      return (
-        <ModelProviderEmptyCard
-          emptyLabel={intl.formatMessage({ id: "settings.modelProvider.empty" })}
-          hintLabel={intl.formatMessage({ id: "settings.modelProvider.emptyHint" })}
-        />
-      );
-    }
     return <ModelProviderLoadingCard loadingLabel={loadingLabel} />;
   }
 
@@ -453,16 +438,6 @@ export function ModelProviderSectionDetail({
           nameEditable={false}
           headerVisible={!familySpec}
           headerActionsVisible={familySpec ? false : undefined}
-          statusSection={
-            presetProvider.config.access?.type === "api-key" ? (
-              <ProviderBalanceCard
-                providerId={presetProvider.providerId}
-                recheckKey={resolveProviderBalanceRecheckKey(presetProvider)}
-              />
-            ) : undefined
-          }
-          // 余额卡与头部共存：不能用 statusSection 的"替代头部"语义隐藏名称/开关/操作入口。
-          statusSectionSuppressesHeader={false}
         />
       </ProviderFamilyDetailShell>
     );
@@ -501,27 +476,16 @@ export function ModelProviderSectionDetail({
     const visibleStatusLabelId =
       statusPanelViewState.displayStatus === "checking" ? undefined : selectedNavItem.statusLabelId;
     const isStartPlanProvider = isStartPlanModelProviderId(selectedNavItem.presetId);
-    // 明确无权益时隐藏配置入口，但查询/取 Key 失败不能推断无权益，也不删除配置。
-    const hasNoPlanEntitlement =
-      !isStartPlanProvider &&
-      (selectedNavItem.type === "teamPlan"
-        ? selectedNavItem.availabilityReason === "not-allocated" ||
-          selectedNavItem.availabilityReason === "expired"
-        : selectedNavItem.status === "notPurchased");
-    // Start 已由 Account 快照确认可用时，额度查询清空/刷新自己的缓存不能卸载编辑器。
-    // 未取得套餐时不展示可执行模型；配置区不依赖额度请求的临时 loading 状态。
-    const accountAvailable =
-      providerSettingsView?.providers.find(
-        (provider) => provider.providerId === selectedNavItem.presetId,
-      )?.accountState?.availability === "available";
-    const hidePlanModels =
-      hasNoPlanEntitlement ||
-      selectedNavItem.status === "disconnected" ||
-      selectedNavItem.status === "notPurchased";
-    const shouldShowDedicatedProviderDetail =
-      dedicatedProvider !== null &&
-      !hidePlanModels &&
-      (!isStartPlanProvider || accountAvailable || selectedNavItem.status === "purchased");
+    // 模型列表只属于“当前确实可用”的套餐：Coding/Team 要有已解析的 purchased 快照；
+    // Start 还要由 Account 快照确认 available。待生效（pending）时余额快照同样带套餐详情、
+    // status 也会投影成 purchased，只看 status 会把模型区误渲染成“没有配置模型，可手动添加”。
+    // 未登录、未开通、查询中/查询失败、凭据失效同理：只保留状态卡和对应操作，不渲染模型配置。
+    const accountAvailable = dedicatedProvider?.accountState?.availability === "available";
+    const planModelsVisible = isStartPlanProvider
+      ? // Start 可用时余额刷新可能暂时清空自己的快照，此时不能卸载编辑器。
+        accountAvailable
+      : selectedNavItem.status === "purchased";
+    const shouldShowDedicatedProviderDetail = dedicatedProvider !== null && planModelsVisible;
     const reloginOnFailure =
       selectedNavItem.type === "codingPlan" &&
       isIndividualCodingPlanModelProviderId(selectedNavItem.presetId) &&
@@ -573,10 +537,31 @@ export function ModelProviderSectionDetail({
         );
         return;
       }
+      const nextFunnelContext = createCodingPlanFunnelContext({
+        providerId: selectedNavItem.presetId,
+        upgradeSource:
+          audience === "team" ? "setting_team_plan_banner" : "setting_personal_plan_banner",
+        eventRegion: "app.setting",
+        eventText:
+          options.eventText ??
+          intl.formatMessage({
+            id:
+              audience === "team"
+                ? "settings.modelProvider.codingPlan.purchaseBanner.teamTitle"
+                : "settings.modelProvider.codingPlan.purchaseBanner.personalTitle",
+          }),
+        entryPlanState: resolveCodingPlanEntryPlanState({
+          displayStatus: statusPanelViewState.displayStatus,
+          providerId: selectedNavItem.presetId,
+          planLevel: selectedNavItem.planLevel,
+        }),
+        purchaseAudience: audience,
+      });
       openCodingPlanUpgrade({
         providerId: selectedNavItem.presetId,
         initialAudience: audience,
         initialTeamPlanKey: options.initialTeamPlanKey,
+        funnelContext: nextFunnelContext,
       });
     };
     const codingPlanFamilyHeader = (
@@ -820,14 +805,16 @@ export function ModelProviderSectionDetail({
             upgradeActionVisible={!isStartPlanProvider || !hasActivePaidPlan}
             startPlanPreviewVisible={false}
           />
-          {hidePlanModels ? null : providerSettingsView && !dedicatedProvider ? (
-            <PresetProviderPlaceholderCard
-              displayName={selectedNavItem.providerName}
-              messageId="settings.modelProvider.accountProviderConfigMissing"
-            />
-          ) : !selectedNavItem.provider ||
-            selectedNavItem.provider.providerId !== selectedNavItem.presetId ? (
-            <ModelProviderLoadingCard loadingLabel={loadingLabel} />
+          {planModelsVisible ? (
+            providerSettingsView && !dedicatedProvider ? (
+              <PresetProviderPlaceholderCard
+                displayName={selectedNavItem.providerName}
+                messageId="settings.modelProvider.accountProviderConfigMissing"
+              />
+            ) : !selectedNavItem.provider ||
+              selectedNavItem.provider.providerId !== selectedNavItem.presetId ? (
+              <ModelProviderLoadingCard loadingLabel={loadingLabel} />
+            ) : null
           ) : null}
           {planSupplementalContent}
         </div>
@@ -871,21 +858,13 @@ export function ModelProviderSectionDetail({
             }
           : undefined
       }
-      statusSection={
-        customProvider.config.access?.type === "api-key" ? (
-          <ProviderBalanceCard
-            providerId={customProvider.providerId}
-            recheckKey={resolveProviderBalanceRecheckKey(customProvider)}
-          />
-        ) : undefined
-      }
-      // 自定义 Provider 没有外层 family 头部，余额卡必须与卡片头部共存。
-      statusSectionSuppressesHeader={false}
     />
   );
 }
 
-function resolvePurchaseChoiceSelectionIntent(status: CodingPlanStatus): "login" | "purchase" {
+export function resolvePurchaseChoiceSelectionIntent(
+  status: CodingPlanStatus,
+): "login" | "purchase" {
   return status === "disconnected" ? "login" : "purchase";
 }
 
@@ -1078,13 +1057,37 @@ function CodingPlanPurchaseChoiceBanners({
   );
 }
 
-function resolvePurchaseChoiceBannerProductsProviderId(
+export function resolveEnterpriseTeamPlanBannerClass(tierKey: string): string {
+  const normalized = tierKey.trim().toLowerCase();
+  if (normalized === "max" || normalized.includes("advanced")) {
+    return TEAM_PLAN_ADVANCED_ENTRY_BANNER_CLASS;
+  }
+  return TEAM_PLAN_ENTRY_BANNER_CLASS;
+}
+
+export function resolveEnterpriseTeamPlanBannerIconClass(tierKey: string): string {
+  const normalized = tierKey.trim().toLowerCase();
+  if (normalized === "max" || normalized.includes("advanced")) {
+    return "text-[#14b8a6]";
+  }
+  return "text-[#0ea5e9]";
+}
+
+export function resolveEnterpriseTeamPlanBannerDescriptionId(tierKey: string): string {
+  const normalized = tierKey.trim().toLowerCase();
+  if (normalized === "max" || normalized.includes("advanced")) {
+    return "settings.modelProvider.codingPlan.purchaseBanner.teamAdvancedDescription";
+  }
+  return "settings.modelProvider.codingPlan.purchaseBanner.teamStandardDescription";
+}
+
+export function resolvePurchaseChoiceBannerProductsProviderId(
   providerId: CodingPlanProviderId,
 ): CodingPlanProviderId {
   return resolveCodingPlanUpgradeProductsProviderId(providerId) ?? providerId;
 }
 
-function resolvePurchaseChoiceBannerPrice({
+export function resolvePurchaseChoiceBannerPrice({
   providerId,
   audience,
   products,
@@ -1135,7 +1138,7 @@ function resolvePurchaseChoiceBannerPrice({
   return null;
 }
 
-function resolveEnterprisePurchaseChoiceBannerPrice(
+export function resolveEnterprisePurchaseChoiceBannerPrice(
   group: EnterpriseCodingPlanProductGroup,
 ): { kind: "price"; price: number; currency: string } | null {
   const product = group.products

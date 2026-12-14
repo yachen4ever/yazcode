@@ -49,7 +49,7 @@ CREATE TABLE automations (
         last_error TEXT,
         created_at INTEGER NOT NULL,
         updated_at INTEGER NOT NULL
-      );
+      , project_id TEXT, host_id TEXT, additional_directories TEXT);
 
 CREATE TABLE off_peak_tasks (
         off_peak_task_id   TEXT PRIMARY KEY,
@@ -83,7 +83,7 @@ CREATE TABLE off_peak_tasks (
         last_error         TEXT,
         created_at         INTEGER NOT NULL,
         updated_at         INTEGER NOT NULL
-      );
+      , project_id TEXT, host_id TEXT, additional_directories TEXT);
 
 CREATE TABLE project_roots (
         project_id TEXT NOT NULL REFERENCES projects(project_id) ON DELETE CASCADE,
@@ -102,6 +102,15 @@ CREATE TABLE projects (
         created_at INTEGER NOT NULL,
         updated_at INTEGER NOT NULL
       );
+
+CREATE TABLE task_group_admissions (
+  workspace_key TEXT NOT NULL,
+  task_id TEXT NOT NULL,
+  system_kind TEXT,
+  user_organized INTEGER NOT NULL DEFAULT 0,
+  creation_id TEXT,
+  PRIMARY KEY (workspace_key, task_id)
+);
 
 CREATE TABLE task_group_members (
         group_id TEXT NOT NULL,
@@ -141,6 +150,12 @@ CREATE TABLE task_groups (
         updated_at INTEGER NOT NULL
       );
 
+CREATE TABLE task_purge (
+        workspace_key TEXT NOT NULL, task_id TEXT NOT NULL,
+        state TEXT NOT NULL CHECK(state IN ('pending','deleted')),
+        PRIMARY KEY(workspace_key,task_id)
+      );
+
 CREATE TABLE tasks (
         workspace_key TEXT NOT NULL,
         workspace_path TEXT NOT NULL,
@@ -165,9 +180,7 @@ CREATE TABLE tasks (
         PRIMARY KEY (workspace_key, task_id)
       );
 
-CREATE TABLE tasks_schema_migration (
-      id TEXT PRIMARY KEY, checksum TEXT NOT NULL, time_applied INTEGER NOT NULL
-    );
+CREATE TABLE "tasks_schema_migration" (id text primary key, checksum text not null,  "time_applied" integer not null);
 
 CREATE INDEX idx_automation_runs_by_automation
       ON automation_runs (automation_id, created_at DESC);
@@ -213,3 +226,11 @@ CREATE INDEX idx_tasks_workspace_archived_updated
 CREATE INDEX idx_tasks_workspace_pinned_updated
       ON tasks (workspace_key, pinned, updated_at DESC)
       WHERE deleted = 0;
+
+CREATE TRIGGER task_purge_insert_guard BEFORE INSERT ON tasks
+      WHEN EXISTS(SELECT 1 FROM task_purge WHERE workspace_key=new.workspace_key AND task_id=new.task_id AND state='deleted')
+      BEGIN SELECT RAISE(ABORT, 'task.permanently-deleted'); END;
+
+CREATE TRIGGER task_purge_restore_guard BEFORE UPDATE OF archived ON tasks
+      WHEN new.archived=0 AND EXISTS(SELECT 1 FROM task_purge WHERE workspace_key=new.workspace_key AND task_id=new.task_id)
+      BEGIN SELECT RAISE(ABORT, 'task.permanent-deletion-pending'); END;

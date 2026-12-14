@@ -18,8 +18,9 @@ export interface OfficialPluginListingSeed {
   examplePrompts_i18n?: Record<string, string[]>;
 }
 
-const OFFICIAL_BROWSER_USE_PLUGIN_NAME = "browser-use";
+export const OFFICIAL_BROWSER_USE_PLUGIN_NAME = "browser-use";
 export const OFFICIAL_BROWSER_USE_PLUGIN_ID = `${OFFICIAL_BROWSER_USE_PLUGIN_NAME}@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE}`;
+export const OFFICIAL_VISUALIZE_PLUGIN_ID = `visualize@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE}`;
 /**
  * node_repl 宿主。它不是面向用户的插件：没有 skill、没有 listing、不进市场，唯一职责是
  * 携带 `dist/mcp/server.js` 这个 Browser Use 与 Computer Use 共用的运行时产物。
@@ -31,10 +32,15 @@ export const OFFICIAL_BROWSER_USE_PLUGIN_ID = `${OFFICIAL_BROWSER_USE_PLUGIN_NAM
  */
 export const OFFICIAL_NODE_REPL_HOST_PLUGIN_NAME = "node-repl-host";
 export const OFFICIAL_NODE_REPL_HOST_PLUGIN_ID = `${OFFICIAL_NODE_REPL_HOST_PLUGIN_NAME}@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE}`;
-const OFFICIAL_CUA_PLUGIN_NAME = "computer-use";
+export const OFFICIAL_CUA_PLUGIN_NAME = "computer-use";
 export const OFFICIAL_CUA_PLUGIN_ID = `${OFFICIAL_CUA_PLUGIN_NAME}@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE}`;
 
 export interface OfficialPluginDefinition {
+  /**
+   * 卸载（抑制）后的可恢复条目没有运行时信息，商店只能靠这里判断是否归入「UI 插件」。
+   * 插件包 manifest 声明 ui.surfaces 时必须同时声明 "ui"，由 bootstrap 测试校验一致。
+   */
+  componentTypes?: readonly string[];
   // 内容型 plugin (无 MCP server / 无系统依赖) 可以设为 true,
   // 这样用户首次 `/skill <name>` 就能用,不必先 `zcode plugins enable`。
   // 默认 false 保持 ios-simulator / android-emulator 这类重负载 plugin 原来行为。
@@ -45,71 +51,42 @@ export interface OfficialPluginDefinition {
    * 仅用于产品归属和设置页状态展示；运行时仍保留宿主 identity。
    */
   hostMcpServerNames?: readonly string[];
+  /**
+   * 构建产物内嵌每次构建不同、但不改版本号的值时，指向构建脚本写出的身份文件。
+   * seed 把文件内容记入 marker，内容变化按版本变化处理。
+   */
+  buildIdentityPath?: string;
   name: string;
   /** filesystem/SEA seed 缺少任一项时拒绝生成残缺的官方插件缓存。 */
   requiredSeedPaths?: readonly string[];
   rootCandidates: readonly string[];
   /** Extra top-level paths intentionally staged as plugin runtime assets. */
   runtimeTopLevelPaths?: readonly string[];
-  /**
-   * 允许 seed 携带的顶层之下依赖子树（相对插件根）。seed 的目录遍历默认裁掉一切
-   * `node_modules` 目录；node_repl 宿主随包分发的 @trycua/cua-driver 原生运行时
-   * 位于 `dist/mcp/node_modules`，必须显式放行，否则首启 seed 会把它裁掉。
-   */
-  runtimeSubtrees?: readonly string[];
   version: string;
 }
 
 const ZAI_AUTHOR = { name: "Z.ai", url: "https://z.ai" } as const;
-// 审计版不连接官方 CDN；使用内嵌图标，保留本地插件定义。
+// 审计版不连接官方 CDN；官方插件 listing 使用内嵌图标。
 const OFFICIAL_PLUGIN_ICON = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23666%22/%3E%3C/svg%3E";
 
-// ---------------------------------------------------------------------------
-// CUA 原生运行时（@trycua/cua-driver）的 seed 契约。
-// 逻辑与 scripts/cua-driver-runtime-assets.mjs（桌面打包暂存）保持一致；两边必须
-// 同步维护。 来源：axiom-desu/ZCodium@main packages/shared/src/builtinPluginAssets.ts
-// （Apache-2.0）；本仓库 bootstrap 未引入该共享模块，故内联最小子集。
-// ---------------------------------------------------------------------------
+export const OFFICIAL_NODE_REPL_HOST_REQUIRED_SEED_PATHS = ["dist/mcp/server.js"] as const;
+const NODE_REPL_HOST_BUILD_IDENTITY_PATH = "dist/build-identity.json";
 
-/** node_repl 宿主内为 CUA 运行时保留的依赖子树。 */
-const CUA_RUNTIME_MODULES_PATH = "dist/mcp/node_modules";
+/** 文档插件（documents / pdf / presentations / spreadsheets）查看面板的构建产物。 */
+export const OFFICIAL_OFFICE_INVOCATION_PATHS = [
+  "scripts/zcode_libreoffice.py",
+  "scripts/libreoffice-profile/user/registrymodifications.xcu",
+  "scripts/libreoffice-profile/user/basic/script.xlc",
+  "scripts/libreoffice-profile/user/basic/dialog.xlc",
+  "scripts/libreoffice-profile/user/basic/Standard/script.xlb",
+  "scripts/libreoffice-profile/user/basic/Standard/dialog.xlb",
+  "scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
+] as const;
 
-function cuaNativePackage(platform: string, arch: string): string {
-  if (!["linux", "win32", "darwin"].includes(platform) || !["x64", "arm64"].includes(arch)) {
-    throw new Error(`Unsupported CUA target: ${platform}-${arch}`);
-  }
-  const suffix = platform === "linux" ? "-gnu" : platform === "win32" ? "-msvc" : "";
-  return `@trycua/cua-driver-${platform}-${arch}${suffix}`;
-}
-
-function cuaRuntimeRequiredPaths(platform: string, arch: string): string[] {
-  const native = cuaNativePackage(platform, arch);
-  const library =
-    platform === "win32"
-      ? "cua_driver_sdk.dll"
-      : platform === "darwin"
-        ? "libcua_driver_sdk.dylib"
-        : "libcua_driver_sdk.so";
-  return [
-    ...[
-      "@trycua/cua-driver/package.json",
-      "@trycua/cua-driver/dist/index.js",
-      "@trycua/cua-driver/dist/native/node-runtime.js",
-      "@ubjs/core/package.json",
-      "@ubjs/core/dist/esm/index.js",
-      "@ubjs/node/package.json",
-      "@ubjs/node/typescript/dist/resolve-lib.js",
-      `${native}/package.json`,
-      `${native}/${library}`,
-      `${native}/cua_driver_node_runtime.node`,
-      `${native}/node-runtime-NOTICE.md`,
-    ].map((path) => `${CUA_RUNTIME_MODULES_PATH}/${path}`),
-  ];
-}
-
-export const OFFICIAL_NODE_REPL_HOST_REQUIRED_SEED_PATHS = [
-  "dist/mcp/server.js",
-  ...cuaRuntimeRequiredPaths(process.platform, process.arch),
+export const OFFICIAL_OFFICE_VIEWER_RUNTIME_PATHS = [
+  "dist/server.mjs",
+  "dist/ui/assets.json",
+  "dist/ui/panel.html",
 ] as const;
 
 export const OFFICIAL_BROWSER_USE_REQUIRED_SEED_PATHS = [
@@ -124,7 +101,7 @@ export const OFFICIAL_BROWSER_USE_REQUIRED_SEED_PATHS = [
   "skills/web-gui-tester/SKILL.md",
 ] as const;
 
-const OFFICIAL_CUA_REQUIRED_SEED_PATHS = [
+export const OFFICIAL_CUA_REQUIRED_SEED_PATHS = [
   "docs/computer-use.md",
   "scripts/computer-use-client.mjs",
   // client 的 4 个子模块缺任何一个都会装出「看得见 computer-use 却调不到方法」的残缺插件
@@ -136,21 +113,46 @@ const OFFICIAL_CUA_REQUIRED_SEED_PATHS = [
   "skills/computer-use/SKILL.md",
 ] as const;
 
-// zcode-guide 原本没有 requiredSeedPaths，seed 丢文件时会静默装出一个
-// 没有 /workflow 命令的插件——症状是命令不存在，没有任何诊断。commands/ 与技能正文都钉住。
-const OFFICIAL_ZCODE_GUIDE_REQUIRED_SEED_PATHS = [
-  "commands/workflow.md",
-  "skills/dynamic-workflows/SKILL.md",
-  "skills/dynamic-workflows/examples.md",
-  "skills/dynamic-workflows/patterns.md",
+// 修复原因（2026-08-24）：zcode-guide 原本没有 requiredSeedPaths，seed 丢文件时会静默装出一个
+// 残缺插件而没有任何诊断。0.3.0 起 `/workflow` 与 dynamic-workflows 技能不再随本插件发布
+// （命令编进 CLI，技能进 packages/bundled-skills，见 docs/dynamic-workflow/authoring.md），
+// 这里钉住的是配置指南技能正文。
+export const OFFICIAL_ZCODE_GUIDE_REQUIRED_SEED_PATHS = [
+  "skills/zcode-configuration-guide/SKILL.md",
+] as const;
+
+// design 是纯内容型插件（技能 + 设计资源 + SessionStart hook，无 MCP），技能正文按需读取 references/
+// 与 scripts/；hook 只注入一句指针，正文缺失时 hook 静默退出，会话里就再也触发不到技能。
+// 所以这里钉住入口、11 份规则文件、7 个随包脚本和 hook，seed 缺任一项都拒绝生成残缺缓存。
+export const OFFICIAL_DESIGN_REQUIRED_SEED_PATHS = [
+  "skills/design/SKILL.md",
+  "skills/design/references/app.md",
+  "skills/design/references/catalog.md",
+  "skills/design/references/check.md",
+  "skills/design/references/create.md",
+  "skills/design/references/deck.md",
+  "skills/design/references/design-system.md",
+  "skills/design/references/image.md",
+  "skills/design/references/interact.md",
+  "skills/design/references/motion.md",
+  "skills/design/references/page.md",
+  "skills/design/references/redesign.md",
+  "skills/design/scripts/adapt-canvas.mjs",
+  "skills/design/scripts/audit-page.js",
+  "skills/design/scripts/audit.mjs",
+  "skills/design/scripts/design-lint.mjs",
+  "skills/design/scripts/design-tokens.mjs",
+  "skills/design/scripts/import-design-system.mjs",
+  "skills/design/scripts/probe.js",
+  "hooks/hooks.json",
+  "hooks/run-hook.cmd",
+  "hooks/design-rules",
 ] as const;
 
 export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = [
   {
-    // Gen UI P1：会话内联可视化的产出指导技能（vendored 自上游 visualize-plugin 0.1.0，
-    // Apache-2.0，含 d3/lucide/floating-ui vendored 资产与 LICENSE）。普通终端入口由
-    // visualize-skill-gate 过滤（无内联视图宿主），仅 stdio 协议入口加载。
-    defaultEnabled: true,
+    // 交互视图默认关闭，避免默认注入固定上下文；旧开关由配置迁移关闭一次。
+    defaultEnabled: false,
     listing: {
       author: ZAI_AUTHOR,
       category: "productivity",
@@ -191,7 +193,7 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
       "../../visualize-plugin",
       "../../../visualize-plugin",
     ],
-    version: "0.1.0",
+    version: "0.1.2",
   },
   {
     // 无 listing：宿主不进市场、不对用户露出。它必须始终可用，因为 node_repl 的注册门禁
@@ -201,10 +203,9 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
     // 约定要防的是「首启即注入整套工具集并拉起 Helper」，而 seed 宿主两件都不做——工具是否
     // 进模型工具池由两个能力插件的启停决定，Helper 由 SDK 首次调用时才拉起。
     defaultEnabled: true,
+    // server.js 内嵌 CUA Helper build id（每条 CI 流水线不同），由 scripts/build.mjs 同步写出。
+    buildIdentityPath: NODE_REPL_HOST_BUILD_IDENTITY_PATH,
     name: OFFICIAL_NODE_REPL_HOST_PLUGIN_NAME,
-    // 随宿主分发的 @trycua/cua-driver 原生运行时子树；缺了它 Computer Use 在打包态
-    // 只能 fail-closed（真实现经 dist/mcp/node_modules 标准解析加载）。
-    runtimeSubtrees: [CUA_RUNTIME_MODULES_PATH],
     requiredSeedPaths: OFFICIAL_NODE_REPL_HOST_REQUIRED_SEED_PATHS,
     rootCandidates: [
       "packages/node-repl-host",
@@ -212,7 +213,7 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
       "../../node-repl-host",
       "../../../node-repl-host",
     ],
-    version: "0.6.0",
+    version: "0.7.1",
   },
   {
     listing: {
@@ -232,7 +233,7 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
       "../../android-emulator-plugin",
       "../../../android-emulator-plugin",
     ],
-    version: "0.1.0",
+    version: "0.1.3",
   },
   {
     // manifest 只声明 browser-use skill；宿主 node_repl MCP 独立注入，package 另外携带其 server/client
@@ -259,22 +260,21 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
     ],
     // 插件 package/manifest 升版时遗漏官方 seed 版本，会继续加载旧缓存目录。
     // package、manifest、definition 三处版本应保持一致，避免发布内容和安装版本再次分叉。
-    version: "0.5.1",
+    version: "0.5.2",
   },
-  // 26.1.0 引入的上游官方办公插件（Apache-2.0，见 docs/specs/office-plugins-introduction.md）。
-  // 按上游 3.15.1 同款工厂注册；图标用内联 SVG 而非上游 CDN 资源——办公机离线，CDN 图标必然 404。
-  // 注意：这里只保留插件包真实存在的三件（documents/pdf/spreadsheets）。presentations 曾
-  // 在工厂清单里但 packages/presentations-plugin 从未 vendor，定义在 dev/打包态都解析不到
-  // root、被 filesystem seed 静默跳过（26.2.0 排查 gen-ui 时发现，连同重复的第二段工厂展开
-  // 一并清理）；补建插件包时再把这一行加回来，并同步 official-plugin-stage-list.mjs。
   ...(
     [
-      ["documents", "docx", "Documents", "Word文档"],
-      ["pdf", "pdf", "PDF", "PDF"],
-      ["spreadsheets", "xlsx", "Spreadsheets", "电子表格"],
+      // 版本按插件各自升，换新缓存目录：pdf 0.2.1 起面板带中日韩字体回退；0.2.1（pdf 0.2.2）起
+      // server 由工作区内各 session 共享，旧缓存的 server 不区分 session，不能沿用。
+      // 0.2.10（pdf 0.2.11）起不再提供 visual-judge 子代理，换新缓存目录让老用户也不再加载旧 agents/。
+      ["documents", "docx", "Documents", "Word文档", "0.2.10"],
+      ["pdf", "pdf", "PDF", "PDF", "0.2.11"],
+      ["presentations", "pptx", "Presentations", "演示文档", "0.2.10"],
+      ["spreadsheets", "xlsx", "Spreadsheets", "电子表格", "0.2.10"],
     ] as const
   ).map(
-    ([name, skill, displayName, chineseName]): OfficialPluginDefinition => ({
+    ([name, skill, displayName, chineseName, version]): OfficialPluginDefinition => ({
+      componentTypes: ["ui"],
       defaultEnabled: true,
       listing: {
         author: ZAI_AUTHOR,
@@ -286,14 +286,21 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
         description_i18n: { "zh-CN": `创建、编辑与审阅${chineseName}（${skill.toUpperCase()}）。` },
       },
       name,
-      requiredSeedPaths: ["agents/visual-judge.md", `skills/${skill}/SKILL.md`],
+      // 0.2.0 起文档插件同时提供查看面板：MCP server 与面板资源由 office-runtime 构建进 dist/，
+      // 缺任一项都会 seed 出能看到面板入口却无法启动的残缺插件。
+      requiredSeedPaths: [
+        `skills/${skill}/SKILL.md`,
+        `skills/${skill}-viewer/SKILL.md`,
+        ...OFFICIAL_OFFICE_VIEWER_RUNTIME_PATHS,
+        ...OFFICIAL_OFFICE_INVOCATION_PATHS,
+      ],
       rootCandidates: [
         `packages/${name}-plugin`,
         `../${name}-plugin`,
         `../../${name}-plugin`,
         `../../../${name}-plugin`,
       ],
-      version: "0.1.7",
+      version,
     }),
   ),
   {
@@ -435,20 +442,47 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
       "../../zcode-guide-plugin",
       "../../../zcode-guide-plugin",
     ],
-    version: "0.2.0",
+    version: "0.3.0",
   },
   {
-    // 产品决策（YazCode 私有构建，2026-10-06 起默认开启）：@zcode/zcode-cua 已随包携带
-    // 真实现（axiom-desu 移植的 @trycua/cua-driver，v1.0.4 起），不再是 fail-closed 占位，
-    // 上游「默认关闭防占位技能露出」的理由不再成立。上游若也接入真运行时，可同样回到默认开启，
-    // 届时需同步 plugin-marketplaces.ts 的 DEFAULT_ENABLED 名单（与 definitions 的
-    // defaultEnabled 机械对照）与输入框入口 hidden 默认值的联动语义。
-    // 判定式是 enabledPlugins[id] ?? defaultEnabled：曾在设置页手动关过的用户已落盘
-    // 显式 false，不受本次默认值变更影响。
-    defaultEnabled: true,
+    // 设计工作流（HTML 设计稿、交互原型、HTML 演示稿）。纯内容型，默认关闭；用户可启用、可停用、不可卸载。
+    // 版本与 package.json / 两份 plugin.json / sea-official-plugin-assets.mjs 同步 bump。
+    listing: {
+      author: ZAI_AUTHOR,
+      category: "productivity",
+      displayName: "Design",
+      // 英文名与描述回退到 manifest（displayName / description）；这里只放 zh-CN 覆盖。
+      displayName_i18n: { "zh-CN": "设计" },
+      description_i18n: {
+        "zh-CN": "做网页设计稿、原型和演示稿；桌面端本地工作区可在内置浏览器里点选修改。",
+      },
+      examplePrompts: ["Design a landing page for a budgeting app", "Build an 8-page HTML deck"],
+      examplePrompts_i18n: {
+        "zh-CN": ["给记账 App 设计一个落地页", "做一份 8 页的 HTML 演示稿"],
+      },
+    },
+    name: "design",
+    requiredSeedPaths: OFFICIAL_DESIGN_REQUIRED_SEED_PATHS,
+    rootCandidates: [
+      "packages/design-plugin",
+      "../design-plugin",
+      "../../design-plugin",
+      "../../../design-plugin",
+    ],
+    version: "0.8.0",
+  },
+  {
+    // 产品决策：电脑控制回退为默认关闭，需用户在设置页显式开启。
+    // 因此这里不声明 defaultEnabled——computer-use 携带 MCP server 与系统 Helper 依赖，
+    // 默认开启意味着每个新用户首启即注入整套工具集并拉起 Helper。
+    // 「defaultEnabled 仅限内容型插件」的旧约定随之恢复完整。
+    // 判定式是 enabledPlugins[id] ?? defaultEnabled：曾在设置页手动开过的用户已落盘
+    // 显式 true，不受本次默认值变更影响。改回默认开启时，需同步
+    // packages/shared/src/plugin-marketplaces.ts 的名单（bootstrap 单测机械对照两者）、
+    // isZCodeCuaInternalFeatureEnabled（打包层默认 true）与输入框入口 hidden 默认值的联动语义。
     name: "computer-use",
     hostMcpServerNames: ["node_repl"],
-    // 用户露出名统一为「Computer Use / 电脑控制」。包名与 producer 仓库仍保持 zcode-cua，
+    // 用户露出名统一为「Computer Use / 电脑控制」。包名与 producer workspace 包仍保持 zcode-cua，
     // 以兼容原生 Helper identity；EN 描述基线走 manifest
     // description，这里只放 zh-CN 覆盖；resolveLocalizedText 在 en-US 时回退到 manifest。
     listing: {
@@ -469,31 +503,68 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
       "../../../zcode-cua-plugin",
     ],
     requiredSeedPaths: OFFICIAL_CUA_REQUIRED_SEED_PATHS,
-    // 本插件只携带 skill/docs/client script；@trycua/cua-driver 原生运行时由
-    // node-repl-host 的 runtimeSubtrees 承载（两插件共同启用同一个宿主）。
-    runtimeTopLevelPaths: [],
-    // 这里的 version 追踪上游 zcode-cua runtime 版本，使插件 UI 展示、缓存路径、
-    // marketplace 条目都对齐；具体版本由原子 producer bump 工作流维护。
+    // Bug 根因：迁移 node_repl 时把旧 MCP launcher 与 SDK 仍需的 Sharp runtime 一并裁掉了。
+    // Dev/desktop 会把最小 Sharp 闭包 stage 到这里；官方 cache 必须继续携带 node_modules，
+    // 否则 seed 原子替换后首次截图才会报 Cannot find module 'sharp'。
+    runtimeTopLevelPaths: ["node_modules"],
+    // 本仓携带 modularized CUA client（client + errors/envelope/keys/target），
+    // 版本跟本仓插件包 0.6.3 对齐；desktop stage list 同步要求这四个子模块。
     version: "0.6.3",
+  },
+  {
+    // ZCode Sites（技术方案 4）：Skill 指导 Agent 把项目改造并打包成 runner 可直接运行的产物包，
+    // 再用 skills/site-deploy/scripts/zcode-site.mjs（CLI，随 skill 目录分发）上传发布；commands/ 是 /site-* 斜杠命令。
+    // 0.4.0 起自带 Sites 面板（UI plugin）：MCP server 与面板页面构建进 dist/，只给面板用，模型看不到
+    // （docs/site/sites-panel.md）。默认开启，用户不必先去设置里打开就能让 Agent 部署站点。
+    componentTypes: ["ui"],
+    name: "zcode-site",
+    defaultEnabled: true,
+    listing: {
+      author: ZAI_AUTHOR,
+      category: "productivity",
+      displayName: "ZCode Sites",
+      displayName_i18n: { "zh-CN": "ZCode Sites" },
+      description_i18n: {
+        "zh-CN": "把 Web 项目改造为可在云端 Linux 运行的部署包，一个 start.sh 即可启动。",
+      },
+      examplePrompts: ["Deploy this project as a website"],
+      examplePrompts_i18n: { "zh-CN": ["把这个项目部署成网站"] },
+      icon: OFFICIAL_PLUGIN_ICON,
+    },
+    rootCandidates: [
+      "packages/zcode-site-plugin",
+      "../zcode-site-plugin",
+      "../../zcode-site-plugin",
+      "../../../zcode-site-plugin",
+    ],
+    requiredSeedPaths: [
+      "commands/site-deploy.md",
+      "skills/site-deploy/scripts/zcode-site.mjs",
+      "skills/site-deploy/scripts/stage.mjs",
+      "skills/site-deploy/scripts/errors.mjs",
+      "skills/site-deploy/SKILL.md",
+      "skills/site-deploy/templates/static.sh",
+      "skills/site-deploy/templates/static-server.mjs",
+      "skills/site-deploy/templates/node.sh",
+      "skills/site-deploy/templates/python.sh",
+      // 缺了会 seed 出能看到面板入口却启动不了 MCP server 的残缺插件。
+      "dist/server.mjs",
+      "dist/ui/panel.html",
+    ],
+    // 与 package/manifest 和 SEA 的 0.5.1 对齐，避免继续使用旧版本缓存身份。
+    version: "0.5.1",
   },
 ];
 
 // 在 official plugin 定义里标了 defaultEnabled: true 的, 拼成 `<name>@<marketplace>` 形式,
 // 透传给 adapter 让它在用户没显式配置时默认开启 (内容型 plugin 才适用)。
 // 注意: 任何解析 plugin 的入口 (CLI 子命令 resolveZCodePlugins、应用启动 resolveStartupPlugins)
-// 都必须把这个集合传给 discoverNodePluginsSync, 否则 defaultEnabled 不生效。
+// 都必须把这个集合传给 discoverNodePlugins, 否则 defaultEnabled 不生效。
 export const DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS: ReadonlySet<string> = new Set(
   OFFICIAL_PLUGIN_DEFINITIONS.filter((definition) => definition.defaultEnabled).map(
     (definition) => `${definition.name}@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE}`,
   ),
 );
-
-export function resolveOfficialPluginHostMcpServerNames(pluginId: string): string[] {
-  const definition = OFFICIAL_PLUGIN_DEFINITIONS.find(
-    (candidate) => `${candidate.name}@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE}` === pluginId,
-  );
-  return definition?.hostMcpServerNames ? [...definition.hostMcpServerNames] : [];
-}
 
 /**
  * 官方插件由 host CLI 注入的 MCP（如 browser-use 的 `node_repl`）server name 不带 `plugin:` 前缀，

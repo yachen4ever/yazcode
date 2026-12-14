@@ -91,7 +91,17 @@ export function collectBuildMetadata() {
   // tsup/vite/electron-builder 执行，此处的剥离不波及后续构建进程；若
   // build-meta.json 缺席而由 vite/tsup 配置内联触发 collect，剥离同样让宿主注入值
   // 不进构建，方向一致。
+  // ZCODE_ENV / ZCODE_PREVIEW_IDENTITY 是启动脚本与 CI 显式选择的构建输入；
+  // 宿主注入面剥离只针对版本/提交/端点等不可信键，构建环境身份需在剥离后保留，
+  // 否则 vite/tsup 无法区分 test/production 与 preview 身份。
+  const buildIdentityEnv = {
+    ZCODE_ENV: process.env.ZCODE_ENV,
+    ZCODE_PREVIEW_IDENTITY: process.env.ZCODE_PREVIEW_IDENTITY,
+  };
   stripHostInjectedEnvInPlace(process.env);
+  for (const [key, value] of Object.entries(buildIdentityEnv)) {
+    if (value !== undefined) process.env[key] = value;
+  }
   const rootPackageJson = readJson(resolve(workspaceDir, "package.json"));
   const desktopPackageJson = readJson(resolve(desktopDir, "package.json"));
 
@@ -99,6 +109,9 @@ export function collectBuildMetadata() {
     // CI 发布时把完整 tag 版本（如 3.14.0-audit.20260922.6）通过 ZCODE_APP_VERSION 注入，
     // 安装包文件名与应用版本都会带上审计序号；本地构建回退到 package.json 版本。
     appVersion: normalizeVersion(process.env.ZCODE_APP_VERSION?.trim() || rootPackageJson.version),
+    minCompatibleVersion: normalizeVersion(
+      rootPackageJson.zcodeCompatibility?.minCompatibleVersion ?? rootPackageJson.version,
+    ),
     buildCommitId: resolveCommitId(),
     buildTime: new Date().toISOString(),
     electronBuilderVersion: resolveInstalledPackageVersion(
@@ -114,7 +127,15 @@ export function readBuildMetadata() {
   }
 
   try {
-    return readJson(metadataPath);
+    const metadata = readJson(metadataPath);
+    return {
+      ...metadata,
+      minCompatibleVersion:
+        typeof metadata.minCompatibleVersion === "string" &&
+        metadata.minCompatibleVersion.length > 0
+          ? normalizeVersion(metadata.minCompatibleVersion)
+          : normalizeVersion(metadata.appVersion),
+    };
   } catch {
     return null;
   }

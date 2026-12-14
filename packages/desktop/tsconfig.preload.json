@@ -12,5 +12,5 @@
     "src/main/userscripts/userscriptIpcContract.ts",
     "src/main/userscripts/userscriptRules.ts"
   ],
-  "references": [{ "path": "../shared" }]
+  "references": [{ "path": "../shared" }, { "path": "./tsconfig.app-navigation.json" }]
 }

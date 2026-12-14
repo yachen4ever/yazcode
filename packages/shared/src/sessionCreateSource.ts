@@ -1,2 +1,2 @@
-/** Session 首次创建的入口来源：任务分组、项目页或普通会话。 */
+/** 会话创建入口来源；与遥测解耦，UI/store 用它区分 group/project/session 发起。 */
 export type SessionCreateSource = "group" | "project" | "session";

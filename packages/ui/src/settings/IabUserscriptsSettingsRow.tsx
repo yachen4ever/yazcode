@@ -73,7 +73,7 @@ export function IabUserscriptsSettingsRow({
         ? intl.formatMessage({ id: "settings.userscripts.neverInjected" })
         : intl.formatMessage(
             { id: "settings.userscripts.lastInjected" },
-            // 时间格式跟随应用语言（fa-IR 的日期形态与 en/zh 不同），不落系统默认。
+            // 时间格式跟随应用语言（各语言的日期形态不同），不落系统默认。
             { time: new Date(row.lastInjectedAt).toLocaleString(locale) },
           );
 

@@ -1,4 +1,8 @@
 import { assertOfficialPlatformAccessible } from "@zcode/shared";
+import type {
+  ProviderEndpointRoutingDecision,
+  ProviderEndpointRoutingPort,
+} from "@zcode/contracts";
 import type { EnvRecord } from "./model-execution.js";
 
 export interface OfficialCodingPlanGatewayRoute {
@@ -31,5 +35,16 @@ export function createOfficialCodingPlanGatewayFetch(options: {
     // 历史内置配置可能仍指向平台网关；请求前拒绝，保留用户模型的原始参数。
     assertOfficialPlatformAccessible(input instanceof Request ? input.url : input);
     return options.fetch(input, init);
+  };
+}
+
+/** 审计版不连接官方服务：静态路由端口恒返回未路由。 */
+export function createStaticProviderEndpointRoutingPort(
+  _endpointOrigin: string,
+): ProviderEndpointRoutingPort {
+  return {
+    async resolve(requestUrl): Promise<ProviderEndpointRoutingDecision> {
+      return { routed: false, url: requestUrl };
+    },
   };
 }

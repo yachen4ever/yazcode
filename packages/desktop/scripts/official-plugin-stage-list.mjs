@@ -82,7 +82,7 @@ export const OFFICIAL_PLUGIN_STAGE_LIST = [
     relativePath: "apps/zcode-cli/packages/pdf-plugin",
     requiresRuntime: false,
     requiredRuntimePaths: [],
-    requiredSeedPaths: ["agents/visual-judge.md", "skills/pdf/SKILL.md"],
+    requiredSeedPaths: ["skills/pdf/SKILL.md"],
     stagedPath: "packages/pdf-plugin",
   },
   {
@@ -91,7 +91,7 @@ export const OFFICIAL_PLUGIN_STAGE_LIST = [
     relativePath: "apps/zcode-cli/packages/documents-plugin",
     requiresRuntime: false,
     requiredRuntimePaths: [],
-    requiredSeedPaths: ["agents/visual-judge.md", "skills/docx/SKILL.md"],
+    requiredSeedPaths: ["skills/docx/SKILL.md"],
     stagedPath: "packages/documents-plugin",
   },
   {
@@ -100,7 +100,7 @@ export const OFFICIAL_PLUGIN_STAGE_LIST = [
     relativePath: "apps/zcode-cli/packages/spreadsheets-plugin",
     requiresRuntime: false,
     requiredRuntimePaths: [],
-    requiredSeedPaths: ["agents/visual-judge.md", "skills/xlsx/SKILL.md"],
+    requiredSeedPaths: ["skills/xlsx/SKILL.md"],
     stagedPath: "packages/spreadsheets-plugin",
   },
 

@@ -11,8 +11,10 @@ import { afterEach, describe, it } from "node:test";
 // 产出「宿主 schema 内容 + 仓库旧解析器」的包，运行时解码 ZodError，表现为
 // 「Bundled 与 Active ZCode Built-in Release 均不可用」（mint 双盲 F1）。
 // spec 见 docs/specs/builtin-provider-config-packaging.md。
+// V4 仓库只携带 .env.development/.env.production，不再有 .env；未显式注入
+// ZCODE_ENV 时构建环境默认 test，事实源即 test 配置（与 scripts 侧门禁同口径）。
 const repositoryConfigPath = fileURLToPath(
-  new URL("../../../config/provider/zcode-builtin.json", import.meta.url),
+  new URL("../../../config/provider/zcode-builtin.test.json", import.meta.url),
 );
 
 /** 用不兼容 schema 的 fixture 模拟宿主 runtime 副本（decode 必失败）。 */

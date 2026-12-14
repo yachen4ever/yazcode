@@ -1,6 +1,7 @@
 ---
 name: ai-elements
 description: Build AI chat interfaces using ai-elements components — conversations, messages, tool displays, prompt inputs, and more. Use when the user wants to build a chatbot, AI assistant UI, or any AI-powered chat interface.
+disable-model-invocation: true
 ---
 
 <!--
@@ -152,4 +153,4 @@ If none of these answers help, open an [issue on GitHub](https://github.com/verc
 
 ## Available Components
 
-See the `references/` folder for detailed documentation on each component. Paths beginning with `scripts/` in those references are examples relative to this skill directory, not repository-root scripts. They are component examples, not installed application features.
+See the `references/` folder for detailed documentation on each component.

@@ -6,8 +6,8 @@ import { PlatformChannels } from "@zcode/shared";
 import { BrowserWindow, dialog, ipcMain } from "electron";
 import { fetchRemoteWithGuard, RemoteFetchError } from "./remoteFetchGuard.js";
 
-const MAX_SAVE_FILE_BYTES = 50 * 1024 * 1024;
-const REMOTE_DOWNLOAD_TIMEOUT_MS = 30_000;
+export const MAX_SAVE_FILE_BYTES = 50 * 1024 * 1024;
+export const REMOTE_DOWNLOAD_TIMEOUT_MS = 30_000;
 const MAX_REMOTE_REDIRECTS = 5;
 
 class SaveFileError extends Error {
@@ -87,13 +87,12 @@ export function registerDesktopSaveFileIpcHandler(logger: { warn: (...args: unkn
       const suggestedName = basename(payload.suggestedName.trim()).slice(0, 120);
       const sourceUrl = parseRemoteImageUrl(payload.sourceUrl);
       const hasData = payload.data instanceof ArrayBuffer;
+      const data = hasData ? payload.data : undefined;
       if (!suggestedName || (sourceUrl === null && !hasData)) {
         return { success: false, error: "invalid_file_payload" };
       }
-      if (hasData && payload.data.byteLength === 0) {
-        return { success: false, error: "invalid_file_payload" };
-      }
-      if (hasData && payload.data.byteLength > MAX_SAVE_FILE_BYTES) {
+      // 通用“另存为”必须保留零字节原文件；远程下载仍单独拒绝空响应。
+      if (data && data.byteLength > MAX_SAVE_FILE_BYTES) {
         return { success: false, error: "file_too_large" };
       }
 
@@ -109,8 +108,8 @@ export function registerDesktopSaveFileIpcHandler(logger: { warn: (...args: unkn
       try {
         if (sourceUrl) {
           await downloadRemoteFile(sourceUrl, result.filePath);
-        } else if (hasData) {
-          await writeFile(result.filePath, new Uint8Array(payload.data));
+        } else if (data) {
+          await writeFile(result.filePath, new Uint8Array(data));
         }
         return { success: true, path: result.filePath };
       } catch (error) {

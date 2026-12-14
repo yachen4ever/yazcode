@@ -58,6 +58,10 @@
       "types": "./broker-server.d.ts",
       "import": "./broker-server.js"
     },
+    "./broker/in-process": {
+      "types": "./broker-in-process.d.ts",
+      "import": "./broker-in-process.js"
+    },
     "./broker/ports": {
       "types": "./broker-ports.d.ts",
       "import": "./broker-ports.js"

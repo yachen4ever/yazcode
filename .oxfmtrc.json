@@ -1,12 +1,21 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "ignorePatterns": [
+    ".gitlab/**/*.yml",
+    "apps/zcode-cli/tests/gb2312.js",
+    "docs/electron/docs/fiddles/**/*.html",
+    "packages/zcode-cua/**",
+    "packages/desktop/src/renderer/src/plugin-sandbox/genUiTweakRuntime.js",
+    "apps/zcode-cli/packages/visualize-plugin/skills/visualize/assets/**",
+    "apps/zcode-cli/packages/design-plugin/skills/design/design-resources/**",
     "THIRD-PARTY-NOTICES.md",
     "third-party/inventory.json",
     "third-party/upstream/**",
     "third-party/native-search/licenses/**",
-    "vendor/**",
     "third-party/runtime/*.txt",
+    "docs/knip/docs/LICENSE",
+    "docs/knip/docs/licenses/**",
+    "vendor/**",
     ".agents/skills/docx/**",
     ".agents/skills/xlsx/**",
     ".agents/skills/pptx/**",
@@ -14,6 +23,12 @@
     ".agents/skills/docx-redline/**",
     ".agents/skills/xlsx-ops/**",
     ".agents/skills/pdf-ops/**",
-    "apps/zcode-cli/packages/visualize-plugin/**"
+    "apps/zcode-cli/packages/visualize-plugin/**",
+    "docs/testing/conversation-session-decision-answers-status.md",
+    "docs/testing/conversation-session-decision-backfill-plan.md",
+    "docs/testing/conversation-session-decision-review-queue.md",
+    "docs/testing/conversation-session-decision-workflow-board.md",
+    "docs/testing/conversation-session-next-decision-answer-template.md",
+    "docs/testing/conversation-session-next-decision-review.md"
   ]
 }

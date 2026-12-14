@@ -26,10 +26,10 @@ describe("retry-budget 档位判定", () => {
   });
 
   it("single：总尝试数 1，任何失败后不允许再试", () => {
-    assert.equal(retryAttemptLoopContinues(ModelRetryBudget.Single, 1, 11), true);
-    assert.equal(retryAttemptLoopContinues(ModelRetryBudget.Single, 2, 11), false);
-    assert.equal(retryBudgetAllows(ModelRetryBudget.Single, 1, 11), false);
-    assert.equal(retryBudgetMaxAttempts(ModelRetryBudget.Single, 11), 1);
+    assert.equal(retryAttemptLoopContinues(ModelRetryBudget.SingleAttempt, 1, 11), true);
+    assert.equal(retryAttemptLoopContinues(ModelRetryBudget.SingleAttempt, 2, 11), false);
+    assert.equal(retryBudgetAllows(ModelRetryBudget.SingleAttempt, 1, 11), false);
+    assert.equal(retryBudgetMaxAttempts(ModelRetryBudget.SingleAttempt, 11), 1);
   });
 
   it("缺省（无预算）：与 default 同口径", () => {
@@ -49,7 +49,7 @@ describe("retry-budget 档位判定", () => {
     assert.equal(retryAttemptLoopContinues(undefined, 2, 11), true);
     assert.equal(retryAttemptLoopContinues(undefined, 12, 11), false);
     assert.equal(retryBudgetMaxAttempts(undefined, 11), 11);
-    // 陈旧 dist 的等价性说明：调用方按 ModelRetryBudget.Single 传入的预算值在缺键
+    // 陈旧 dist 的等价性说明：调用方按 ModelRetryBudget.SingleAttempt 传入的预算值在缺键
     // 时退化为 undefined，与「未指定预算」不可区分——因此本组 undefined 断言即为
     // 陈旧 dist 场景的回归断言（守卫只认在册档位字面量，undefined 永不命中）。
   });

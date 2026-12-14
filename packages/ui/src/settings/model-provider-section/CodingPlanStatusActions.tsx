@@ -1,6 +1,10 @@
-import { Loader2Icon } from "lucide-react";
+import { LoaderCircle, Loader2Icon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button.js";
+import {
+  CodingPlanBillingDiscountBadgePill,
+  CodingPlanBillingDiscountInfoDialog,
+} from "@/CodingPlanBillingDiscount.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import type { CodingPlanLoginOptions } from "./codingPlanPricingCards.js";
 
@@ -38,7 +42,7 @@ export function CodingPlanStatusActions({
     <div className="flex shrink-0 flex-wrap items-start justify-start gap-2">
       {loginVisible && (isDisconnected || isUnavailable) && onLogin ? (
         <Button type="button" size="lg" onClick={() => onLogin()} disabled={loginLoading}>
-          {loginLoading ? <Loader2Icon className="size-3.5 animate-spin" /> : null}
+          {loginLoading ? <LoaderCircle className="size-3.5 animate-spin" /> : null}
           {intl.formatMessage({ id: loginButtonId }, { provider: providerName })}
         </Button>
       ) : null}
@@ -50,7 +54,7 @@ export function CodingPlanStatusActions({
           disabled={disconnectLoading}
           onClick={onDisconnect}
         >
-          {disconnectLoading ? <Loader2Icon className="size-3.5 animate-spin" /> : null}
+          {disconnectLoading ? <LoaderCircle className="size-3.5 animate-spin" /> : null}
           {intl.formatMessage({
             id: "settings.modelProvider.codingPlan.disconnect",
           })}

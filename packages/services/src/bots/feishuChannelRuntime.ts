@@ -21,6 +21,7 @@ import {
 
 interface FeishuChannelRuntimeDeps {
   runBackgroundTasks?: boolean;
+  onConnectionInvalidated?(botId: string): void;
   credentialService: ICredentialService;
   logger: BotRuntimeLogger;
   statusSink: BotRuntimeStatusSink;
@@ -99,10 +100,12 @@ export function createFeishuChannelRuntime(deps: FeishuChannelRuntimeDeps) {
           messageId: "bots.runtime.feishuWebSocketConnecting",
           message: "Feishu WebSocket is connecting.",
         });
+        deps.onConnectionInvalidated?.(bot.id);
         client = await startFeishuBotWebSocket({
           bot,
           signal,
           onConnectionStateChange: (state) => {
+            if (state === "reconnecting") deps.onConnectionInvalidated?.(bot.id);
             deps.statusSink.setRuntimeStatus({
               botId: bot.id,
               provider: bot.provider,

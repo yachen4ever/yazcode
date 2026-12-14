@@ -7,7 +7,7 @@ import {
 
 export { IAB_INPUT_TARGET_TOKEN_PROPERTY } from "./browserVirtualClipboardPageScript.js";
 
-interface BrowserInputExecutionTarget {
+export interface BrowserInputExecutionTarget {
   contextId?: number;
   sessionId?: string;
 }
@@ -195,6 +195,18 @@ async function resolveFocusedTarget(
   } catch (error) {
     await detachAttachedSessions(view, attachedSessionIds);
     throw error;
+  }
+}
+
+export async function withFocusedFrameSession<T>(
+  view: ControlledView,
+  run: (sessionId: string | undefined) => Promise<T>,
+): Promise<T> {
+  const resolution = await resolveFocusedTarget(view);
+  try {
+    return await run(resolution.target.sessionId);
+  } finally {
+    await detachAttachedSessions(view, resolution.attachedSessionIds);
   }
 }
 

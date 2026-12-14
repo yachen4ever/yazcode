@@ -4,13 +4,12 @@
 // 一个实例对应一条 host 连接；跨 workspace 分屏在 shell 层做
 // Map<workspaceKey, SessionDataLayer>，本层不感知 workspace。
 import { ConversationProjectionStore } from "@/v4/conversationProjectionStore.js";
+import { ConversationRowPool } from "@/v4/conversationRowSharing.js";
 import { shouldExposeE2EStoreBridge } from "@/lib/e2eStoreBridge.js";
+import type { SessionOpenKind } from "@/lib/sessionOpenArmsTelemetry.js";
 import { conversationTopic, type ConversationTransport } from "@/v4/transport.js";
 import { logger } from "@/logger.js";
 import type { CommandsQueryParams, CommandsQueryResult } from "@zcode/shared/zcode-protocol-v4";
-
-/** 本地订阅诊断使用的投影缓存状态。 */
-type SessionOpenKind = "cold" | "warm" | "keep_warm";
 
 /** pane 持有的租约；release 幂等。 */
 export interface SessionLease {
@@ -18,19 +17,21 @@ export interface SessionLease {
   readonly store: ConversationProjectionStore;
   /** 由数据层按 projection 生命周期判定，避免 pane 首次 render 时 snapshot 仍为空。 */
   readonly openKind: SessionOpenKind;
+  /** pane acquire 的 Renderer 单调时钟起点。 */
+  readonly startedAt: number;
   release(): void;
 }
 
-interface SessionDataLayerOptions {
+export interface SessionDataLayerOptions {
   transport: ConversationTransport;
   /** 引用归零后延迟退订窗口（ms），默认 30s。 */
   keepWarmMs?: number;
 }
 
-const SESSION_DATA_LAYER_KEEP_WARM_MS = 30_000;
-const E2E_SESSION_DATA_LAYER_KEEP_WARM_MS = 1_000;
+export const SESSION_DATA_LAYER_KEEP_WARM_MS = 30_000;
+export const E2E_SESSION_DATA_LAYER_KEEP_WARM_MS = 1_000;
 
-function resolveSessionDataLayerKeepWarmMs(
+export function resolveSessionDataLayerKeepWarmMs(
   e2eStoreBridgeEnabled = shouldExposeE2EStoreBridge(),
 ): number {
   return e2eStoreBridgeEnabled
@@ -44,10 +45,17 @@ interface SessionEntry {
   keepWarmTimer: ReturnType<typeof setTimeout> | null;
 }
 
+function monotonicNow(): number {
+  return typeof performance !== "undefined" ? performance.now() : Date.now();
+}
+
 export class SessionDataLayer {
   private readonly transport: ConversationTransport;
   private readonly keepWarmMs: number;
   private readonly entries = new Map<string, SessionEntry>();
+  // 行结构共享池跨 store 生命周期：keep-warm 过期冷打开的新 store 仍能复用被留住的旧行
+  // （docs/performance/conversation-row-structural-sharing.md）。
+  private readonly rowPool = new ConversationRowPool();
   private readonly offFrame: () => void;
   private disposed = false;
 
@@ -70,6 +78,7 @@ export class SessionDataLayer {
       throw new Error("SessionDataLayer 已释放，不能再 acquire");
     }
     const topic = conversationTopic(sessionId);
+    const startedAt = monotonicNow();
     let entry = this.entries.get(topic);
     let openKind: SessionOpenKind;
     if (entry) {
@@ -80,12 +89,12 @@ export class SessionDataLayer {
         entry.keepWarmTimer = null;
       }
     } else {
-      const store = new ConversationProjectionStore(topic, this.transport);
+      const store = new ConversationProjectionStore(topic, this.transport, this.rowPool);
       entry = { store, refCount: 1, keepWarmTimer: null };
       this.entries.set(topic, entry);
       openKind = "cold";
       // 订阅失败落在 store.state（status=error + retry()），不在这里抛。
-      void store.connect();
+      void store.connect({ rendererPrepareStartedAt: startedAt });
     }
     logger.lifecycle.info("v4 session data lease acquired", {
       event: "v4.session_data.acquire",
@@ -103,6 +112,7 @@ export class SessionDataLayer {
       sessionId,
       store: entry.store,
       openKind,
+      startedAt,
       release: () => {
         if (released) return;
         released = true;
@@ -155,6 +165,15 @@ export class SessionDataLayer {
       status: "keep_warm",
       topic,
     });
+  }
+
+  /** 永久删除完成后立即丢弃投影，迟到帧不能重新落入此 entry。 */
+  forget(sessionId: string): void {
+    const topic = conversationTopic(sessionId);
+    const entry = this.entries.get(topic);
+    if (entry?.keepWarmTimer) clearTimeout(entry.keepWarmTimer);
+    this.entries.delete(topic);
+    if (entry) void entry.store.close({ forget: true });
   }
 
   /** 连接销毁时清场（window/workspace 卸载）。 */

@@ -14,8 +14,6 @@ import {
 } from "@zcode/provider";
 import { logger } from "@/logger.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
-import { useOptionalPlatform } from "@/hooks/usePlatform.js";
-import { useServices } from "@/hooks/useServices.js";
 import { Switch } from "@/components/ui/switch.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { isImeComposingKeyEvent } from "@/lib/imeComposition.js";
@@ -28,11 +26,11 @@ import {
 } from "./ProviderCardSections.js";
 import { resolveModelProviderDisplayName } from "./constants.js";
 import { useProviderDetailFeedback } from "./ProviderDetailFeedback.js";
-import { useIdleTrigger } from "./useIdleTrigger.js";
+import { MODEL_PROVIDER_TEXT_IDLE_TRIGGER_MS, useIdleTrigger } from "./useIdleTrigger.js";
 import { useOptimisticReorder } from "./useOptimisticReorder.js";
 
-type ProviderNameEditKeyAction = "commit" | "cancel";
-type ProviderDraftCleanupAction = "commit" | "skip-delete";
+export type ProviderNameEditKeyAction = "commit" | "cancel";
+export type ProviderDraftCleanupAction = "commit" | "skip-delete";
 interface ProviderSaveNotificationTarget {
   modelId?: string;
   operation?: "delete";
@@ -40,14 +38,16 @@ interface ProviderSaveNotificationTarget {
   draftOwnsRetry?: boolean;
 }
 
-function shouldApplyProviderSaveCompletion(
+export const PROVIDER_TEXT_INPUT_IDLE_SAVE_MS = MODEL_PROVIDER_TEXT_IDLE_TRIGGER_MS;
+
+export function shouldApplyProviderSaveCompletion(
   currentRevision: number,
   completedRevision: number,
 ): boolean {
   return currentRevision === completedRevision;
 }
 
-function resolveProviderDraftCleanupAction({
+export function resolveProviderDraftCleanupAction({
   deleteRequested,
 }: {
   deleteRequested: boolean;
@@ -64,7 +64,7 @@ function isPromiseLike(value: unknown): value is PromiseLike<void> {
   );
 }
 
-function runProviderDeleteWithDraftCleanupGuard({
+export function runProviderDeleteWithDraftCleanupGuard({
   deleteRequestedRef,
   onDelete,
 }: {
@@ -94,7 +94,7 @@ function runProviderDeleteWithDraftCleanupGuard({
   deleteRequestedRef.current = false;
 }
 
-function resolveProviderNameEditKeyAction(event: {
+export function resolveProviderNameEditKeyAction(event: {
   key: string;
   compositionActive?: boolean;
   isComposing?: boolean;
@@ -151,7 +151,6 @@ export function InlineEditableProviderCard({
   presetApiKeyUrl,
   onOpenPresetApiKey,
   statusSection,
-  statusSectionSuppressesHeader = true,
   nameEditable,
   headerVisible = true,
   headerActionsVisible,
@@ -179,13 +178,6 @@ export function InlineEditableProviderCard({
   presetApiKeyUrl?: string;
   onOpenPresetApiKey?: () => void;
   statusSection?: ReactNode;
-  /**
-   * `statusSection` 是否替代卡片头部（默认 true，保持既有 plan/账号分支语义：
-   * 外层 ProviderFamilyDetailShell 已提供头部，内层卡片不再重复渲染）。
-   * 余额卡这类需要与头部共存的内联内容必须显式传 false——否则会出现
-   * "传了 statusSection 就丢头部"：即使内容组件自身返回 null，元素本身也非 undefined。
-   */
-  statusSectionSuppressesHeader?: boolean;
   nameEditable?: boolean;
   headerVisible?: boolean;
   headerActionsVisible?: boolean;
@@ -193,19 +185,12 @@ export function InlineEditableProviderCard({
 }) {
   const { intl } = useZCodeIntl();
   const { dismissFeedback, showFeedback } = useProviderDetailFeedback();
-  const { providerSettingsService } = useServices();
   const [editingName, setEditingName] = useState(false);
   const [nameValue, setNameValue] = useState(getProviderFormLabel(provider));
   const [apiFormat, setApiFormat] = useState<ProviderApiType>(
     provider.config.api?.type ?? "anthropic-messages",
   );
   const [baseUrlValue, setBaseUrlValue] = useState(provider.config.api?.baseUrl ?? "");
-  // 互斥在初始化同样强制：历史配置可能两键并存，钉扎优先。
-  const [allowInsecureTlsValue, setAllowInsecureTlsValue] = useState(
-    provider.config.api?.allowInsecureTls === true && !provider.config.api?.tlsCaPath,
-  );
-  const [tlsCaPathValue, setTlsCaPathValue] = useState(provider.config.api?.tlsCaPath ?? "");
-  const platform = useOptionalPlatform();
   const [apiKeyValue, setApiKeyValue] = useState(getProviderFormApiKey(provider));
   const [apiKeyVisible, setApiKeyVisible] = useState(false);
   const [savingEnabled, setSavingEnabled] = useState(false);
@@ -219,7 +204,6 @@ export function InlineEditableProviderCard({
   );
   const reorderModelIdsTargetRef = useRef(onReorderModelIds);
   reorderModelIdsTargetRef.current = onReorderModelIds;
-  const nameInputRef = useRef<HTMLInputElement | null>(null);
   const nameCompositionActiveRef = useRef(false);
   const nameEditProviderIdRef = useRef<string | null>(null);
   const technicalInputCompositionActiveRef = useRef(false);
@@ -248,8 +232,7 @@ export function InlineEditableProviderCard({
     nameValue: getProviderFormLabel(provider),
     apiFormat: provider.config.api?.type ?? "anthropic-messages",
     baseUrlValue: provider.config.api?.baseUrl ?? "",
-    allowInsecureTlsValue:
-      provider.config.api?.allowInsecureTls === true && !provider.config.api?.tlsCaPath,
+    allowInsecureTlsValue: provider.config.api?.allowInsecureTls ?? false,
     tlsCaPathValue: provider.config.api?.tlsCaPath ?? "",
     apiKeyValue: getProviderFormApiKey(provider),
   });
@@ -586,7 +569,6 @@ export function InlineEditableProviderCard({
     nameEditProviderIdRef.current = provider.providerId;
     nameCompositionActiveRef.current = false;
     setEditingName(true);
-    requestAnimationFrame(() => nameInputRef.current?.focus());
   }, [provider.providerId]);
 
   const saveConnection = useCallback(
@@ -768,24 +750,7 @@ export function InlineEditableProviderCard({
   const headerProviderName = providerDisplayName;
   const isAccountProvider = provider.config.access?.type === "zhipu-account";
   const isApiKeyProvider = isApiKeyAccess(provider.config.access);
-  // 检测入口只装配给 standard-personal 的 API Key Provider：套餐账号没有草稿 Key，
-  // zai/bigmodel 家族使用内置模型名单，不需要从远端拉取候选。
-  const detectRemoteModels =
-    isApiKeyProvider && provider.config.group === "standard-personal"
-      ? () =>
-          providerSettingsService.listRemoteModels({
-            apiType: apiFormat,
-            baseUrl: baseUrlValue,
-            apiKey: apiKeyValue,
-            ...(allowInsecureTlsValue ? { allowInsecureTls: true } : {}),
-            ...(tlsCaPathValue ? { tlsCaPath: tlsCaPathValue } : {}),
-            ...(provider.config.api?.headers ? { headers: provider.config.api.headers } : {}),
-          })
-      : undefined;
-  // 修复说明：之前只看 statusSection 是否存在，导致自定义 Provider 传余额卡后头部
-  // （名称/开关/重命名/删除）被整体隐藏。这里把"是否替代头部"变成显式开关，调用方决定。
-  const effectiveHeaderVisible =
-    headerVisible && !(statusSection !== undefined && statusSectionSuppressesHeader);
+  const effectiveHeaderVisible = headerVisible && statusSection === undefined;
 
   return (
     <div className="space-y-3">
@@ -795,7 +760,6 @@ export function InlineEditableProviderCard({
           logo={provider.config.logo}
           editingName={editingName}
           nameValue={nameValue}
-          nameInputRef={nameInputRef}
           nameEditable={nameEditable}
           onNameChange={handleNameValueChange}
           onNameBlur={handleNameBlur}
@@ -825,15 +789,11 @@ export function InlineEditableProviderCard({
                     // 共享开关左右各扩展 12px，会覆盖相邻菜单；本标题栏仅保留 4px 横向热区。
                     className="after:-inset-x-1"
                     data-testid="model-provider-enabled-switch"
-                    // aria 名称必须稳定（ARIA switch 模式）：name 是控件主体、状态由
-                    // aria-checked 表达。此前 name 随状态在「启用/禁用接入端点」间翻转，
-                    // 读屏输出自相矛盾，a11y 快照也把一颗开关呈现为两个（minttest 四轮
-                    // UX 实测）；语义定案见 docs/specs/model-provider-section-a11y.md。
-                    // 视觉 tooltip 保留动作文案：对看得见的用户「点击将发生什么」是有效预告。
-                    aria-label={intl.formatMessage(
-                      { id: "settings.modelProvider.providerToggleAria" },
-                      { name: headerProviderName },
-                    )}
+                    aria-label={intl.formatMessage({
+                      id: provider.enabled
+                        ? "settings.modelProvider.disableProvider"
+                        : "settings.modelProvider.enableProvider",
+                    })}
                     checked={provider.enabled}
                     disabled={savingEnabled}
                     onCheckedChange={(enabled) => {
@@ -856,34 +816,6 @@ export function InlineEditableProviderCard({
             readOnly={readOnlyEndpoints}
             apiFormat={apiFormat}
             baseUrlValue={baseUrlValue}
-            allowInsecureTlsValue={allowInsecureTlsValue}
-            tlsCaPathValue={tlsCaPathValue}
-            onTlsCaPathChange={(value) => {
-              markDraftDirty("tlsCaPathValue");
-              draftRef.current.tlsCaPathValue = value;
-              setTlsCaPathValue(value);
-              saveConnection();
-            }}
-            onCertFilePicked={(file) => {
-              const resolved = platform?.getPathForFile?.(file)?.trim();
-              if (resolved) {
-                markDraftDirty("tlsCaPathValue");
-                draftRef.current.tlsCaPathValue = resolved;
-                setTlsCaPathValue(resolved);
-                saveConnection();
-              }
-            }}
-            onAllowInsecureTlsChange={(checked) => {
-              markDraftDirty("allowInsecureTlsValue");
-              draftRef.current.allowInsecureTlsValue = checked;
-              setAllowInsecureTlsValue(checked);
-              if (checked) {
-                markDraftDirty("tlsCaPathValue");
-                draftRef.current.tlsCaPathValue = "";
-                setTlsCaPathValue("");
-              }
-              saveConnection();
-            }}
             onApiFormatChange={handleApiFormatChange}
             onBaseUrlChange={handleBaseUrlValueChange}
             onBaseUrlBlur={saveConnection}
@@ -923,7 +855,6 @@ export function InlineEditableProviderCard({
           onAddModel={handleAddModel}
           onReorderModelIds={onReorderModelIds ? handleReorderModelIds : undefined}
           settingsRevision={settingsRevision ?? 0}
-          onDetectRemoteModels={detectRemoteModels}
         />
       </div>
     </div>

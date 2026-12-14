@@ -16,7 +16,12 @@ import {
   X,
 } from "lucide-react";
 import {
-  resolveWorkspaceKey,
+  ZCODE_AGENT_PROVIDER,
+  type ZCodeAutomation,
+  type ZCodeAutomationRun,
+  type ZCodeAutomationScheduleRule,
+} from "@zcode/shared";
+import {
   testId,
   TID_AUTOMATION_CUSTOM_CONFIRM,
   TID_AUTOMATION_CUSTOM_INTERVAL_DECREMENT,
@@ -37,11 +42,7 @@ import {
   TID_AUTOMATION_YEAR_DAY_OPTION,
   TID_AUTOMATION_YEAR_MONTH_OPTION,
   TID_AUTOMATION_YEAR_MONTHDAY,
-  ZCODE_AGENT_PROVIDER,
-  type ZCodeAutomation,
-  type ZCodeAutomationRun,
-  type ZCodeAutomationScheduleRule,
-} from "@zcode/shared";
+} from "@zcode/shared/test-ids";
 import {
   AutomationAddScheduleIcon,
   AutomationChevronDownIcon,
@@ -104,7 +105,6 @@ import { resolveLocalizedAutomationCreateTitle } from "@/settings/automationEdit
 import { ModelConfigSelect } from "@/ModelConfigSelect.js";
 import { ThoughtLevelCycleControl } from "@/chat-input-toolbar/ThoughtLevelCycleControl.js";
 import { ConfigSelect } from "@/chat-input-toolbar/display.js";
-import { ChatEmptyWorkspacePreviewMenu, type ChatEmptyWorkspaceMenuTab } from "@/ChatEmptyState.js";
 import {
   AUTOMATION_DEFAULT_MODE,
   buildAutomationModelSelectGroups,
@@ -125,9 +125,10 @@ import {
   type AutomationEditRequiredField,
 } from "@/settings/automationEditValidation.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
-import { useConfirmDialog } from "@/hooks/useConfirmDialog.js";
+import { useConfirmDialog, useYoloModeConfirmation } from "@/hooks/useConfirmDialog.js";
 import { useAutomationProjectOptions } from "@/hooks/useAutomationProjectOptions.js";
-import { useModelSelectionView } from "@/hooks/useModelSelectionView.js";
+import { useWorkspaceServicesResolution } from "@/hooks/useWorkspaceServices.js";
+import { useModelSelectionServiceView } from "@/hooks/useModelSelectionView.js";
 import { resolveModelThoughtOption } from "@/lib/modelThoughtOption.js";
 import { decodeCustomModelValue, encodeCustomModelValue } from "@/lib/zcodeCustomModelValue.js";
 import { parseModelPickerValue } from "@/lib/zcodeSessionProjection.js";
@@ -215,7 +216,7 @@ function pad2(value: number): string {
 const CUSTOM_REPEAT_SELECT_CONTENT_CLASS =
   "w-[var(--radix-select-trigger-width)] px-0 py-1.5 [&_[data-position=popper]]:px-1 [&_[data-slot=select-scroll-up-button]]:hidden [&_[data-slot=select-scroll-down-button]]:hidden";
 const CUSTOM_REPEAT_SELECT_ITEM_CLASS =
-  "min-h-8 rounded-[8px] px-2 py-1.5 pe-8 text-ui-base leading-5 text-foreground-subtle data-[highlighted]:bg-menu-hover data-[highlighted]:text-foreground data-[state=checked]:bg-menu-hover data-[state=checked]:text-foreground";
+  "min-h-8 rounded-[8px] px-2 py-1.5 pr-8 text-ui-base leading-5 text-foreground-subtle data-[highlighted]:bg-menu-hover data-[highlighted]:text-foreground data-[state=checked]:bg-menu-hover data-[state=checked]:text-foreground";
 
 function CustomRepeatSelectIndicator() {
   return (
@@ -293,7 +294,7 @@ function TimeOfDayPicker({
         <button
           type="button"
           aria-label={ariaLabel}
-          className="inline-flex h-auto items-center gap-1 rounded-full bg-hover py-px ps-2 pe-1.5 text-ui-base leading-5 tabular-nums text-foreground transition-colors hover:bg-selected focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-input-border-focused"
+          className="inline-flex h-auto items-center gap-1 rounded-full bg-hover py-px pl-2 pr-1.5 text-ui-base leading-5 tabular-nums text-foreground transition-colors hover:bg-selected focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-input-border-focused"
         >
           {pad2(hour)}:{pad2(minute)}
           <span className="shrink-0 text-foreground-subtle">
@@ -389,7 +390,7 @@ function MonthDayPicker({
           aria-label={intl.formatMessage({
             id: "automations.form.schedule.yearDateLabel",
           })}
-          className="inline-flex h-auto items-center gap-1 rounded-full bg-hover py-px ps-2 pe-1.5 text-ui-base leading-5 tabular-nums text-foreground transition-colors hover:bg-selected focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-input-border-focused"
+          className="inline-flex h-auto items-center gap-1 rounded-full bg-hover py-px pl-2 pr-1.5 text-ui-base leading-5 tabular-nums text-foreground transition-colors hover:bg-selected focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-input-border-focused"
         >
           {intl.formatMessage(
             { id: "automations.form.schedule.monthDayValue" },
@@ -448,7 +449,7 @@ function WeekdayPicker({
             id: "automations.form.schedule.weekdaysLabel",
           })}
           // 星期多选 trigger 与同层频率、时间 tag 使用相同高亮，避免亮度不一致。
-          className="inline-flex h-auto max-w-full items-center gap-0.5 rounded-full bg-hover py-px ps-2 pe-0.5 text-ui-base leading-5 text-foreground transition-colors hover:bg-selected data-[state=open]:bg-selected focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-input-border-focused"
+          className="inline-flex h-auto max-w-full items-center gap-0.5 rounded-full bg-hover py-px pl-2 pr-0.5 text-ui-base leading-5 text-foreground transition-colors hover:bg-selected data-[state=open]:bg-selected focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-input-border-focused"
         >
           <span className="truncate">{label}</span>
           <AutomationChevronDownIcon />
@@ -467,9 +468,9 @@ function WeekdayPicker({
                   active ? weekdays.filter((candidate) => candidate !== day) : [...weekdays, day],
                 );
               }}
-              className="flex h-7 w-full items-center gap-2 rounded-md px-2 text-start text-ui-base text-foreground transition-colors hover:bg-menu-hover"
+              className="flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-ui-base text-foreground transition-colors hover:bg-menu-hover"
             >
-              {/* 勾选位放在行首会让星期菜单偏离标准的尾部状态布局。 */}
+              {/* Bug 原因：勾选位放在行首会让星期菜单偏离标准的尾部状态布局。 */}
               <span className="min-w-0 flex-1 truncate">
                 {intl.formatMessage({ id: `automations.weekday.${day}` })}
               </span>
@@ -541,7 +542,7 @@ function EndDatePicker({
         <button
           type="button"
           disabled={disabled}
-          className="inline-flex h-9 w-[135px] items-center justify-center gap-1.5 rounded-lg border border-input-border bg-input ps-3 pe-3.5 text-ui-base font-normal leading-5 tracking-[-0.18px] text-foreground transition-colors hover:border-input-border-hover hover:bg-input/80 data-[state=open]:border-input-border-hover data-[state=open]:bg-input/80 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-input-border disabled:hover:bg-input"
+          className="inline-flex h-9 w-[135px] items-center justify-center gap-1.5 rounded-lg border border-input-border bg-input pl-3 pr-3.5 text-ui-base font-normal leading-5 tracking-[-0.18px] text-foreground transition-colors hover:border-input-border-hover hover:bg-input/80 data-[state=open]:border-input-border-hover data-[state=open]:bg-input/80 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-input-border disabled:hover:bg-input"
         >
           <CustomRepeatCalendarIcon className="size-5 shrink-0 text-foreground-subtle" />
           <span className="tabular-nums">
@@ -702,7 +703,7 @@ function CustomRepeatDialog({
             <button
               type="button"
               aria-label={intl.formatMessage({ id: "common.close" })}
-              className="absolute end-5 top-5 flex size-6 items-center justify-center rounded-[6px] opacity-80 transition-colors hover:bg-surface-hover hover:opacity-100"
+              className="absolute right-5 top-5 flex size-6 items-center justify-center rounded-[6px] opacity-80 transition-colors hover:bg-surface-hover hover:opacity-100"
             >
               <X className="size-4" strokeWidth={2} aria-hidden="true" />
             </button>
@@ -728,7 +729,7 @@ function CustomRepeatDialog({
                   inputMode="numeric"
                   value={intervalInput}
                   aria-invalid={!isIntervalValid}
-                  className="h-9 rounded-lg px-3 pe-10 text-mobile-input-safe leading-6 tracking-[-0.18px] [appearance:textfield] md:text-ui-base md:leading-5 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  className="h-9 rounded-lg px-3 pr-10 text-mobile-input-safe leading-6 tracking-[-0.18px] [appearance:textfield] md:text-ui-base md:leading-5 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                   data-testid={TID_AUTOMATION_CUSTOM_INTERVAL_SELECT}
                   onChange={(event) => {
                     const value = event.target.value;
@@ -739,7 +740,7 @@ function CustomRepeatDialog({
                 />
                 {/* 原生 number spinner 在系统浏览器与 WebView 的尺寸、主题反馈不一致；
                     使用受控步进按钮，统一桌面与手机 Web 的点击样式。 */}
-                <div className="absolute inset-y-px end-px flex w-8 flex-col overflow-hidden rounded-e-[7px] border-s border-input-border bg-input">
+                <div className="absolute inset-y-px right-px flex w-8 flex-col overflow-hidden rounded-r-[7px] border-l border-input-border bg-input">
                   <button
                     type="button"
                     aria-label="+1"
@@ -1010,7 +1011,7 @@ function CustomRepeatDialog({
                 })}
               </button>
             </div>
-            {/* 原生 date input 会在暗色主题中弹出不可控的系统白色月历。*/}
+            {/* 修复原因：原生 date input 会在暗色主题中弹出不可控的系统白色月历。 */}
             <EndDatePicker
               value={endDate}
               min={toDateInputValue(Date.now())}
@@ -1063,7 +1064,7 @@ export interface AutomationEditSubmit {
   workspaceIdentity?: string;
 }
 
-interface AutomationEditViewProps {
+export interface AutomationEditViewProps {
   /** null = 新建；否则编辑。 */
   editing: ZCodeAutomation | null;
   /** 新建预填(来自 More ideas 模板)。 */
@@ -1086,7 +1087,7 @@ interface AutomationEditViewProps {
   onOpenSession?: (sessionId: string) => void;
 }
 
-async function saveAndRunAutomation(
+export async function saveAndRunAutomation(
   save: () => Promise<boolean>,
   run: () => Promise<void> | void,
 ): Promise<boolean> {
@@ -1254,11 +1255,12 @@ export function AutomationEditView({
   // 目标项目 key(仅新建时可改;编辑锁定为 automation 所属项目)。
   const [workspaceKey, setWorkspaceKey] = useState<string | null>(null);
 
-  const localWorkspaceOptions = useAutomationProjectOptions({
-    includeConversationWorkspace: true,
-  });
+  const localWorkspaceOptions = useAutomationProjectOptions();
   const editingWorkspaceOption = editing
-    ? findAutomationWorkspaceOptionByKey(localWorkspaceOptions, editing.workspaceKey)
+    ? findAutomationWorkspaceOptionByKey(
+        localWorkspaceOptions,
+        resolveAutomationWorkspaceSelectionKey(editing),
+      )
     : undefined;
   const workspaceOptions = useMemo<AutomationWorkspaceOption[]>(
     () =>
@@ -1267,16 +1269,9 @@ export function AutomationEditView({
             {
               workspacePath: editing.workspacePath,
               workspaceIdentity: editing.workspaceIdentity,
-              label: workspaceLabelFromPath(editing.workspacePath),
-              ...(editingWorkspaceOption?.remoteSessionId
-                ? { remoteSessionId: editingWorkspaceOption.remoteSessionId }
-                : {}),
-              ...(editingWorkspaceOption?.remoteTarget
-                ? { remoteTarget: editingWorkspaceOption.remoteTarget }
-                : {}),
-              ...(editingWorkspaceOption?.workspacePurpose
-                ? { workspacePurpose: editingWorkspaceOption.workspacePurpose }
-                : {}),
+              projectId: editing.projectId,
+              hostId: editing.hostId,
+              label: editingWorkspaceOption?.label ?? workspaceLabelFromPath(editing.workspacePath),
             },
           ]
         : localWorkspaceOptions,
@@ -1312,12 +1307,7 @@ export function AutomationEditView({
       setThoughtLevel(editingThoughtLevel);
       setBuilder(initialBuilder(editing, initialDraft));
       setEndAt(editing.endAt);
-      setWorkspaceKey(
-        resolveWorkspaceKey({
-          workspacePath: editing.workspacePath,
-          workspaceIdentity: editing.workspaceIdentity,
-        }),
-      );
+      setWorkspaceKey(resolveAutomationWorkspaceSelectionKey(editing));
     } else {
       setScheduleRemoved(!initialDraft);
       // 新建页的默认标题可随 locale 更新；模板标题仍属于用户明确选择的内容。
@@ -1435,26 +1425,17 @@ export function AutomationEditView({
     () => (cronExpr ? describeCronBuilder(builder, intl) : ""),
     [builder, cronExpr, intl],
   );
-  const selectedWorkspace =
+  const selectedWorkspace: AutomationWorkspaceOption | null =
     findAutomationWorkspaceOptionByKey(workspaceOptions, workspaceKey) ??
     (editing
       ? {
           workspacePath: editing.workspacePath,
           workspaceIdentity: editing.workspaceIdentity,
-          label: workspaceLabelFromPath(editing.workspacePath),
+          projectId: editing.projectId,
+          hostId: editing.hostId,
+          label: editingWorkspaceOption?.label ?? workspaceLabelFromPath(editing.workspacePath),
         }
       : null);
-  // 复用输入框空态的项目选择菜单：把表单的项目候选映射成它的 tab 结构。
-  const workspaceMenuTabs = useMemo<ChatEmptyWorkspaceMenuTab[]>(
-    () =>
-      workspaceOptions.map((option) => ({
-        workspacePath: option.workspacePath,
-        label: option.label,
-        ...(option.workspaceIdentity ? { workspaceIdentity: option.workspaceIdentity } : {}),
-        ...(option.workspacePurpose ? { workspacePurpose: option.workspacePurpose } : {}),
-      })),
-    [workspaceOptions],
-  );
   // 新建态无有效项目时保留空目标，避免模型配置读取悄悄回退到 conversation/default workspace。
   const selectedWorkspacePath = selectedWorkspace?.workspacePath ?? "";
   const selectedWorkspaceIdentity = selectedWorkspace?.workspaceIdentity;
@@ -1466,12 +1447,17 @@ export function AutomationEditView({
       : null;
   }, [model, thoughtLevel]);
   // 模型候选属于当前表单目标 Host。项目切换时立即切换订阅；远程目标未连接时
-  // useModelSelectionView 会保持 unavailable，绝不能退回当前设置页的 Local Host。
-  const modelSelectionRead = useModelSelectionView(
+  // 等待远端时保持 unavailable；本地空项目直接读取同 Host 模型目录，不创建假 cwd。
+  const selectionOwner = useWorkspaceServicesResolution(
     selectedWorkspacePath || null,
     selectedWorkspace?.remoteSessionId,
     selectedWorkspaceIdentity,
     selectedWorkspace?.remoteTarget,
+  );
+  const modelSelectionRead = useModelSelectionServiceView(
+    selectionOwner.services.modelSelectionService,
+    Boolean(selectedWorkspace) && selectionOwner.connectionKind !== "remote-waiting",
+    selectedWorkspace ? "remote-waiting" : "missing-target",
     { selection: originalSelection },
   );
   const modelSelectionView =
@@ -1512,35 +1498,21 @@ export function AutomationEditView({
       registrySelectionView: modelSelectionView,
     });
   }, [intl, modelSelectionView]);
-  const isSelectedConversationWorkspace = selectedWorkspace?.workspacePurpose === "conversation";
-  // automation 数据只持久化 workspaceKey/path，编辑态曾直接把 conversation
+  const isSelectedConversationWorkspace =
+    selectedWorkspace?.projectId === null || selectedWorkspace?.workspacePurpose === "conversation";
+  // Bug 原因：automation 数据只持久化 workspaceKey/path，编辑态曾直接把 conversation
   // backing path 当项目展示成 default。匹配当前 canonical 候选恢复 purpose 后，
   // 继续复用会话侧文案；无法匹配的历史目标仍回退到路径名称。
   const selectedWorkspaceDisplayLabel = isSelectedConversationWorkspace
     ? intl.formatMessage({ id: "chat.empty.workOutsideProject" })
     : (selectedWorkspace?.label ?? workspaceLabelFromPath(defaultWorkspacePath));
-  const conversationWorkspace = workspaceOptions.find(
-    (option) => option.workspacePurpose === "conversation",
-  );
-  const handleSelectWorkspace = (workspace: ChatEmptyWorkspaceMenuTab) => {
+  const handleSelectProject = (key: string) => {
+    if (!findAutomationWorkspaceOptionByKey(workspaceOptions, key)) return;
     modelManuallyChangedRef.current = false;
     thoughtManuallyChangedRef.current = false;
     modelSelection.current = "";
     setModel("");
-    // 远程工作区可以共享同一实际路径；旧回调只传 path 再 find，永远命中第一个
-    // 候选。选择事件必须携带 identity，确保模型预览、保存和派发使用用户点击的 workspaceKey。
-    setWorkspaceKey(resolveAutomationWorkspaceSelectionKey(workspace));
-  };
-  const handleSelectConversationWorkspace = () => {
-    if (!conversationWorkspace) return;
-    modelManuallyChangedRef.current = false;
-    thoughtManuallyChangedRef.current = false;
-    modelSelection.current = "";
-    setModel("");
-    // conversation backing workspace 曾被降格成名为 default 的普通项目，
-    // 导致菜单泄露内部目录名和 Folder 图标。这里按 purpose 选择 canonical backing，
-    // 展示则交给会话侧固定的「不在项目中工作」菜单项。
-    setWorkspaceKey(resolveAutomationWorkspaceSelectionKey(conversationWorkspace));
+    setWorkspaceKey(key);
   };
   const modelTriggerLabel = resolveAutomationModelTriggerLabel({
     modelGroups: modelSelectGroups,
@@ -1568,6 +1540,10 @@ export function AutomationEditView({
   );
   // 定时任务编辑页只维护表单草稿，不能为了读取选项调用 workspace 默认配置接口；
   // 否则用户仅打开后取消，也会改掉当前项目或 draft session 的模型、模式和思考强度。
+  const confirmMode = useYoloModeConfirmation(
+    JSON.stringify([editing?.automationId, workspaceKey, saving, tab]),
+    mode,
+  );
   const modeOption = useMemo(() => buildAutomationModeOption(mode), [mode]);
   const selectedModelItem = useMemo(
     () => resolveAutomationModelItem(modelSelectGroups, effectiveModelValue),
@@ -1615,7 +1591,7 @@ export function AutomationEditView({
     if (!selectedModelItem) return null;
     const decodedModel = decodeCustomModelValue(selectedModelItem.value);
     if (!decodedModel?.modelName) return null;
-    // 与会话 composer 复用同一模型静态事实，避免 workspace runtime catalog 暂未投影
+    // 与会话 composer 复用同一模型静态����，避免 workspace runtime catalog 暂未投影
     // thought_level 时，定时任务把支持推理的模型误显示成无思考档位。
     return modelSelectionView
       ? resolveModelThoughtOption({
@@ -1778,7 +1754,10 @@ export function AutomationEditView({
       if (modelSelection.current !== model || thoughtLevelRef.current !== thoughtLevel)
         return false;
       const input: CreateAutomationInput | UpdateAutomationInput = {
-        // 权限下拉和保存按钮是两个独立控件，快速选择 Plan 后立即保存时，
+        ...(!editing && selectedWorkspace?.projectId
+          ? { projectId: selectedWorkspace.projectId }
+          : {}),
+        // Bugfix: 权限下拉和保存按钮是两个独立控件，快速选择 Plan 后立即保存时，
         // React state 可能还没刷新到 submit 闭包；用 ref 保留最后一次选择，避免落库成默认 build。
         ...buildSubmitInput({
           modeValue: modeRef.current,
@@ -1824,6 +1803,7 @@ export function AutomationEditView({
       thoughtLevel,
       selectedWorkspace?.workspaceIdentity,
       selectedWorkspace?.workspacePath,
+      selectedWorkspace?.projectId,
     ],
   );
 
@@ -2073,8 +2053,8 @@ export function AutomationEditView({
                   {intl.formatMessage({ id: "automations.form.status.label" })}
                 </div>
                 <div className="flex min-h-8 flex-wrap items-center gap-2">
-                  {/* 状态圆点与胶囊沿用了偏大的 8px / 36px 尺寸，未遵循 6px glyph + 20px frame 的规格。 */}
-                  <span className="inline-flex h-8 max-w-full items-center gap-1 rounded-lg bg-card ps-2 pe-4 text-ui-base leading-5 text-foreground">
+                  {/* Bug 原因：状态圆点与胶囊沿用了偏大的 8px / 36px 尺寸，未遵循 6px glyph + 20px frame 的规格。 */}
+                  <span className="inline-flex h-8 max-w-full items-center gap-1 rounded-lg bg-card pl-2 pr-4 text-ui-base leading-5 text-foreground">
                     <span className="flex size-5 shrink-0 items-center justify-center">
                       <span
                         className={cn(
@@ -2102,7 +2082,7 @@ export function AutomationEditView({
               >
                 {intl.formatMessage({ id: "automations.form.title.label" })}
               </label>
-              {/* Task title 是标准 Input，不能局部移除全局描边语义。*/}
+              {/* 修复原因：Task title 是标准 Input，不能局部移除全局描边语义。 */}
               <Input
                 id="automation-title"
                 size="lg"
@@ -2136,7 +2116,7 @@ export function AutomationEditView({
                 </label>
                 <div
                   data-testid={TID_AUTOMATION_SCHEDULE_PREVIEW}
-                  className="relative flex h-9 items-center overflow-hidden rounded-xl border border-input-border bg-input px-2 pe-9 text-ui-base leading-5 text-foreground-subtle transition-colors hover:border-input-border-hover focus-within:border-input-border-focused focus-within:bg-input-focused"
+                  className="relative flex h-9 items-center overflow-hidden rounded-xl border border-input-border bg-input px-2 pr-9 text-ui-base leading-5 text-foreground-subtle transition-colors hover:border-input-border-hover focus-within:border-input-border-focused focus-within:bg-input-focused"
                 >
                   <span className="min-w-0 truncate">
                     {intl.formatMessage({ id: "automations.frequency.custom" })}
@@ -2145,7 +2125,7 @@ export function AutomationEditView({
                     type="button"
                     data-testid={TID_AUTOMATION_SCHEDULE_DELETE}
                     onClick={handleRemoveSchedule}
-                    className="absolute end-2 top-2 flex size-5 items-center justify-center text-foreground-subtle transition-colors hover:text-foreground"
+                    className="absolute right-2 top-2 flex size-5 items-center justify-center text-foreground-subtle transition-colors hover:text-foreground"
                     aria-label={intl.formatMessage({ id: "common.delete" })}
                   >
                     <AutomationTrashIcon />
@@ -2212,10 +2192,10 @@ export function AutomationEditView({
                   </DropdownMenu>
                 ) : (
                   <>
-                    {/* 调度栏不用 min-height、换行布局和全行摘要——那些会在新增 tag 后被第二行撑高。
+                    {/* Bugfix：调度栏原先使用 min-height、换行布局和全行摘要，新增 tag 后会被第二行撑高。
                         恢复全局 Input 的 1px 描边后，用 7px 左内边距抵消边框占位，保持首个 tag
                         距外边缘仍为 8px；tag 增加上下各 1px padding 后仍在 36px input 内垂直居中。 */}
-                    <div className="relative flex h-9 flex-nowrap items-center gap-1 overflow-hidden rounded-xl border border-input-border bg-input py-1 ps-[7px] pe-9 text-ui-base leading-5 text-foreground transition-colors hover:border-input-border-hover focus-within:border-input-border-focused focus-within:bg-input-focused">
+                    <div className="relative flex h-9 flex-nowrap items-center gap-1 overflow-hidden rounded-xl border border-input-border bg-input py-1 pl-[7px] pr-9 text-ui-base leading-5 text-foreground transition-colors hover:border-input-border-hover focus-within:border-input-border-focused focus-within:bg-input-focused">
                       <Select
                         value={builder.frequency}
                         onValueChange={(value) => {
@@ -2240,12 +2220,12 @@ export function AutomationEditView({
                           }));
                         }}
                       >
-                        {/* 频率触发器曾写死深色值，导致浅色主题下对比失真；
+                        {/* 修复原因：频率触发器曾写死深色值，导致浅色主题下对比失真；
                             改用 hover/selected 语义 token，并在 20px 行高外增加上下各 1px padding。 */}
                         <SelectTrigger
                           variant="ghost"
                           data-testid={TID_AUTOMATION_FREQUENCY_SELECT}
-                          className="h-auto min-w-24 rounded-full border-0 bg-hover py-px ps-2 text-ui-base leading-5 text-foreground hover:bg-selected aria-expanded:bg-selected"
+                          className="h-auto min-w-24 rounded-full border-0 bg-hover py-px pl-2 text-ui-base leading-5 text-foreground hover:bg-selected aria-expanded:bg-selected"
                           indicator={<AutomationChevronDownIcon />}
                         >
                           <SelectValue>
@@ -2282,7 +2262,7 @@ export function AutomationEditView({
                         >
                           <SelectTrigger
                             variant="ghost"
-                            className="h-auto w-auto rounded-full border-0 bg-hover py-px ps-2 pe-0.5 text-ui-base leading-5 text-foreground hover:bg-selected aria-expanded:bg-selected"
+                            className="h-auto w-auto rounded-full border-0 bg-hover py-px pl-2 pr-0.5 text-ui-base leading-5 text-foreground hover:bg-selected aria-expanded:bg-selected"
                             indicator={<AutomationChevronDownIcon />}
                           >
                             <SelectValue />
@@ -2311,14 +2291,14 @@ export function AutomationEditView({
                         />
                       ) : null}
 
-                      {/* 重复周期曾写死 #F8F8F8 且三段 tag 圆角不一致；统一语义文字色与 pill 圆角。*/}
+                      {/* Bugfix：重复周期曾写死 #F8F8F8 且三段 tag 圆角不一致；统一语义文字色与 pill 圆角。 */}
                       {builder.frequency === "custom" ? (
                         <button
                           type="button"
                           // 视觉重构误删了 E2E 稳定选择器，导致保存后无法重新打开 Custom Repeat 验证复原值。
                           data-testid={TID_AUTOMATION_CUSTOM_REPEAT_EDIT}
                           onClick={() => setCustomRepeatOpen(true)}
-                          className="inline-flex h-auto items-center gap-0.5 rounded-full bg-hover py-px ps-2 pe-0.5 text-ui-base leading-5 text-foreground hover:bg-selected"
+                          className="inline-flex h-auto items-center gap-0.5 rounded-full bg-hover py-px pl-2 pr-0.5 text-ui-base leading-5 text-foreground hover:bg-selected"
                         >
                           <span>
                             {intl.formatMessage(
@@ -2351,7 +2331,7 @@ export function AutomationEditView({
 
                       {builder.frequency !== "custom" && builder.frequency !== "hourly" ? (
                         <>
-                          {/* 连接词曾单独使用二级色，和相邻 tag 主文字形成错误的高亮断层。*/}
+                          {/* 修复原因：连接词曾单独使用二级色，和相邻 tag 主文字形成错误的高亮断层。 */}
                           <span className="text-foreground">
                             {intl.formatMessage({
                               id: "automations.form.schedule.at",
@@ -2393,7 +2373,7 @@ export function AutomationEditView({
                           >
                             <SelectTrigger
                               variant="ghost"
-                              className="h-auto w-14 rounded-full border-0 bg-hover py-px ps-2 text-ui-base leading-5 tabular-nums hover:bg-selected"
+                              className="h-auto w-14 rounded-full border-0 bg-hover py-px pl-2 text-ui-base leading-5 tabular-nums hover:bg-selected"
                             >
                               <SelectValue>{pad2(builder.minute)}</SelectValue>
                             </SelectTrigger>
@@ -2432,7 +2412,7 @@ export function AutomationEditView({
                           >
                             <SelectTrigger
                               variant="ghost"
-                              className="h-auto w-16 rounded-full border-0 bg-hover py-px ps-2 text-ui-base leading-5 tabular-nums hover:bg-selected"
+                              className="h-auto w-16 rounded-full border-0 bg-hover py-px pl-2 text-ui-base leading-5 tabular-nums hover:bg-selected"
                             >
                               <SelectValue>{pad2(builder.minute)}</SelectValue>
                             </SelectTrigger>
@@ -2492,7 +2472,7 @@ export function AutomationEditView({
                       {schedulePreview ? (
                         <span
                           data-testid={TID_AUTOMATION_SCHEDULE_PREVIEW}
-                          className="min-w-0 flex-1 truncate text-ui-base text-foreground-subtle sm:ms-1"
+                          className="min-w-0 flex-1 truncate text-ui-base text-foreground-subtle sm:ml-1"
                         >
                           {schedulePreview}
                         </span>
@@ -2501,7 +2481,7 @@ export function AutomationEditView({
                         type="button"
                         data-testid={TID_AUTOMATION_SCHEDULE_DELETE}
                         onClick={handleRemoveSchedule}
-                        className="absolute end-2 top-2 flex size-5 items-center justify-center text-foreground-subtle transition-colors hover:text-foreground"
+                        className="absolute right-2 top-2 flex size-5 items-center justify-center text-foreground-subtle transition-colors hover:text-foreground"
                         aria-label={intl.formatMessage({ id: "common.delete" })}
                       >
                         <AutomationTrashIcon />
@@ -2585,29 +2565,29 @@ export function AutomationEditView({
                         )}
                         <span className="max-w-40 truncate">{selectedWorkspaceDisplayLabel}</span>
                       </Button>
-                    ) : workspaceMenuTabs.length > 0 ? (
-                      // Automations 工具条与会话 composer 控件统一使用 rounded-lg，普通会话 chip 不变。
-                      <ChatEmptyWorkspacePreviewMenu
-                        workspacePath={selectedWorkspacePath}
-                        workspaceTabs={workspaceMenuTabs}
-                        // 定时任务允许选择 canonical conversation backing，但不提供 chip 上的快捷 X；
-                        // 菜单展示统一复用会话侧「不在项目中工作」文案和 MessageCircle 图标。
-                        allowConversationWorkspaceSelection={Boolean(conversationWorkspace)}
-                        allowConversationWorkspaceDetach={false}
-                        onSelectWorkspace={handleSelectWorkspace}
-                        onSelectConversationWorkspace={handleSelectConversationWorkspace}
-                        allowOpenWorkspace={false}
-                        allowRemoteWorkspace={false}
-                        onOpenFolder={() => {}}
-                        onConnectRemote={async () => ""}
-                        onSelectRemoteProject={async () => {}}
-                        onCancelRemoteProject={async (_sessionId) => {}}
-                        containerClassName="contents"
-                        triggerClassName={cn(
-                          AUTOMATION_INSTRUCTIONS_TOOLBAR_TRIGGER_CLASSNAME,
-                          "min-w-0 gap-1 px-2",
-                        )}
-                      />
+                    ) : workspaceOptions.length > 0 ? (
+                      <Select value={workspaceKey ?? ""} onValueChange={handleSelectProject}>
+                        <SelectTrigger
+                          data-testid="automation-project-select"
+                          variant="ghost"
+                          className={AUTOMATION_INSTRUCTIONS_TOOLBAR_TRIGGER_CLASSNAME}
+                        >
+                          <FolderOpen className="size-4" aria-hidden="true" />
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {workspaceOptions.map((option) => (
+                            <SelectItem
+                              key={resolveAutomationWorkspaceSelectionKey(option)}
+                              value={resolveAutomationWorkspaceSelectionKey(option)}
+                              data-project-id={option.projectId}
+                              data-project-name={option.label}
+                            >
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     ) : (
                       <Button
                         type="button"
@@ -2623,15 +2603,17 @@ export function AutomationEditView({
                       </Button>
                     )}
 
-                    {/* 自动化曾复制首页权限菜单，导致图标、字号和选中态逐渐分叉。
+                    {/* Bugfix：自动化曾复制首页权限菜单，导致图标、字号和选中态逐渐分叉。
                         直接复用首页 ConfigSelect，只覆盖紧凑 trigger 布局。 */}
                     <ConfigSelect
                       option={modeOption}
-                      onValueChange={(value) => {
-                        markFieldTouched("mode");
-                        modeRef.current = value;
-                        setMode(value);
-                      }}
+                      onValueChange={(value) =>
+                        confirmMode(value, () => {
+                          markFieldTouched("mode");
+                          modeRef.current = value;
+                          setMode(value);
+                        })
+                      }
                       tooltipTitle={intl.formatMessage({
                         id: "chat.toolbar.mode.label",
                       })}
@@ -2641,7 +2623,7 @@ export function AutomationEditView({
                         AUTOMATION_INSTRUCTIONS_TOOLBAR_TRIGGER_CLASSNAME,
                         "w-fit max-w-56 min-w-0 shrink justify-start gap-1 px-2",
                       )}
-                      labelVisibilityClassName="inline-flex min-w-0 truncate text-start"
+                      labelVisibilityClassName="inline-flex min-w-0 truncate text-left"
                       provider={ZCODE_AGENT_PROVIDER}
                       restoreFocusSelector={null}
                     />
@@ -2718,7 +2700,7 @@ export function AutomationEditView({
         ) : (
           // History tab：运行历史内联表
           <div>
-            {/* 运行条件已在设置入口说明，历史页重复提示会挤占表格上方空间。*/}
+            {/* 修复原因：运行条件已在设置入口说明，历史页重复提示会挤占表格上方空间。 */}
             {runsLoading && runs.length === 0 ? (
               <div className="flex h-32 items-center justify-center">
                 <Spinner className="size-5" />
@@ -2734,8 +2716,8 @@ export function AutomationEditView({
               </AutomationHistoryEmptyState>
             ) : (
               <div className="overflow-x-auto rounded-[8px]">
-                {/* 运行历史使用可缩放字号，不能继续绑定固定 18px 行高。*/}
-                <table className="w-full text-start text-ui-base font-normal leading-normal tracking-[-0.08px]">
+                {/* 修复原因：运行历史使用可缩放字号，不能继续绑定固定 18px 行高。 */}
+                <table className="w-full text-left text-ui-base font-normal leading-normal tracking-[-0.08px]">
                   <thead className="bg-surface text-foreground-subtle">
                     <tr className="h-[30px] border-b border-border">
                       <th className="px-4 font-normal">

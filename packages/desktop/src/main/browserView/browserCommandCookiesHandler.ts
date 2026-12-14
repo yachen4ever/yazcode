@@ -58,7 +58,7 @@ export async function handleCookies(
     if (!isCookieParamLike(cookie)) {
       failed.push({
         index,
-        name: String((cookie as { name?: unknown })?.name ?? ""),
+        name: String((cookie as unknown as { name?: unknown })?.name ?? ""),
         error: "invalid cookie param",
       });
       continue;

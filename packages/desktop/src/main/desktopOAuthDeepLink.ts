@@ -150,16 +150,6 @@ export function resolveExternalWorkspaceOpenDialogCopy(
     };
   }
 
-  if (locale === "fa-IR") {
-    return {
-      buttons: ["باز کردن پوشه", "لغو"],
-      title: "باز کردن پیوند خارجی yazcode؟",
-      message: "این پوشه در yazcode باز شود؟",
-      detail: (path) =>
-        `${path}\n\nفقط پوشه‌های منبع‌هایی را باز کنید که به آن‌ها اعتماد دارید. تنظیمات پروژه ممکن است روی runtime ایجنت اثر بگذارد.`,
-    };
-  }
-
   return {
     buttons: ["Open folder", "Cancel"],
     title: "Open external yazcode link?",
@@ -414,9 +404,12 @@ export function registerDeepLinkProtocol(
 ) {
   const scheme = "yazcode";
 
+  // 外部 URL 必须位于 -- 后；否则 Windows 引号拆分可把 URL 内容变成 Electron 启动参数。
+  // Inspector 早于应用 JS 和单实例锁启动，不能依赖后续 handleDeepLink 校验拦截。
   if (process.defaultApp && process.argv.length >= 2) {
     const entry = resolve(process.argv[1]!);
-    const ok = app.setAsDefaultProtocolClient(scheme, process.execPath, [entry]);
+    const args = process.platform === "win32" ? [entry, "--"] : [entry];
+    const ok = app.setAsDefaultProtocolClient(scheme, process.execPath, args);
     if (!ok) {
       logger.warn("[deep-link] 注册协议失败（defaultApp）", {
         scheme,
@@ -433,7 +426,10 @@ export function registerDeepLinkProtocol(
     return;
   }
 
-  const ok = app.setAsDefaultProtocolClient(scheme);
+  const ok =
+    process.platform === "win32"
+      ? app.setAsDefaultProtocolClient(scheme, process.execPath, ["--"])
+      : app.setAsDefaultProtocolClient(scheme);
   if (!ok) {
     logger.warn("[deep-link] 注册协议失败", { scheme });
   } else {

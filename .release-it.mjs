@@ -1,9 +1,3 @@
-import {
-  createReleaseChangelogWriterOpts,
-  RELEASE_CHANGELOG_PARSER_OPTS,
-  RELEASE_CHANGELOG_TYPES,
-} from "./scripts/release-it/changelog-writer.mjs";
-
 export default {
   git: {
     commitMessage: "chore: release v${version}",
@@ -19,16 +13,5 @@ export default {
   },
   npm: {
     publish: false,
-  },
-  plugins: {
-    "@release-it/conventional-changelog": {
-      preset: {
-        name: "conventionalcommits",
-        types: RELEASE_CHANGELOG_TYPES,
-      },
-      parserOpts: RELEASE_CHANGELOG_PARSER_OPTS,
-      writerOpts: createReleaseChangelogWriterOpts(),
-      infile: "CHANGELOG.md",
-    },
   },
 };

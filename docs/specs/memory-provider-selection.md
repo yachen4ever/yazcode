@@ -34,7 +34,7 @@
 4. **状态一致性**：`openviking_*` MCP 工具与集成 hooks 同属 `openviking` 档位，二者必须同进同出，不允许「hooks 装载但工具缺失」这类半开状态。
 5. **连接校验前置**。用户在设置里选定 `openviking` 并提交 url/user key 时，必须先完成连通性与鉴权校验，未通过则当场阻止保存并给出可诊断原因，不允许把失败推迟到开会话时才暴露。
 
-### 首次启用流程（26.5.16，issue #70）
+### 首次启用流程（26.6.0，issue #70）
 
 档位是持久事实；用户从 `disable`/`local` 选择 `openviking` 时，UI 先进入**展示态**，不直接落档位：
 
@@ -111,7 +111,7 @@
 5. **状态所有者不变**：`packages/services` 仍是安装/卸载/校验/对账的唯一 owner；CLI 配置
    是落盘事实，UI 只经服务读状态。
 
-### 生效时机（26.5.16，issue #64）
+### 生效时机（26.6.0，issue #64）
 
 **hooks 在 agent 进程创建时一次性快照，进程生命周期内不热加载**：
 `apps/zcode-cli/packages/bootstrap/src/app/runtime-config.ts` 把 `configResult.config.hooks`

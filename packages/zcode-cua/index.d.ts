@@ -1,3 +1,5 @@
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+
 export interface ComputerUseRuntimeContext {
   sessionId: string;
   runtimeScope: "main" | "subagent";
@@ -19,7 +21,8 @@ export interface ComputerUseRuntimeExecuteInput {
 }
 
 export interface ComputerUseRuntime {
-  execute(input: ComputerUseRuntimeExecuteInput): Promise<unknown>;
+  // 公共 broker 读取 MCP 元数据；占位返回同一结果类型，避免导出后丢失契约。
+  execute(input: ComputerUseRuntimeExecuteInput): Promise<CallToolResult>;
   closeSession(context: ComputerUseRuntimeContext): Promise<void>;
   dispose(): Promise<void>;
 }
@@ -84,6 +87,8 @@ export interface ComputerUseRuntimeOptions {
   brokerSocketPath?: string;
   /** 兼容旧装配点；本次改造后未使用。 */
   refreshMarkerPath?: string;
+  /** 兼容上游 node_repl 独立 CLI 形态；本实现不启动外部 broker。 */
+  ensureBrokerAvailable?: () => Promise<void>;
   env?: Record<string, string | undefined>;
 }
 

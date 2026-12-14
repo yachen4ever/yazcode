@@ -1,4 +1,4 @@
-import type { Locale } from "@zcode/shared";
+import { toZhOrEnLocale, type Locale } from "@zcode/shared";
 
 export type BotMessageLocale = Extract<Locale, "zh-CN" | "en-US">;
 
@@ -9,6 +9,11 @@ const DEFAULT_BOT_MESSAGE_LOCALE: BotMessageLocale = "zh-CN";
 const messages = {
   "zh-CN": {
     botDisabled: "当前 bot 未启用。",
+    groupOwnerOnly: "仅绑定机器人的用户可以执行此操作。",
+    groupNotEnabled: "此群尚未启用，请绑定用户 @机器人 /enable。",
+    groupEnabled:
+      "群聊已启用。话题历史默认开启，同一工作区的文件共享，可能发生并发修改。\n\n使用话题前，请应用管理员确认已开通相关权限：\n1. 打开[开放平台后台]({permissionsUrl})，选择当前机器人应用。\n2. 在权限管理中开通应用身份的消息读取权限，包括 `im:message.group_msg`（获取用户群消息）。接收其他机器人的 @ 还需 `im:message.group_at_msg.include_bot:readonly`；若需接收话题内未 @ 的机器人消息，开通 `im:message.group_msg.include_bot:read`。\n3. 可选：开通 `im:chat.members:read`（查看群成员），用于显示发送者用户名；缺少此权限不影响任务执行。\n4. 发布生效后，在话题内 @机器人提交需求。\n\n群启用不代表应用权限已开通；缺少话题历史读取权限时不会执行话题任务。",
+    groupDisabled: "群聊已停用。已接收的任务保留在 Desktop。",
     privateChatOnly: "Bots 暂不支持群聊，请在私聊中使用。",
     bindPrivateOnly: "Bots 只允许在私聊中绑定。",
     userNotBound: "当前 bot 未绑定。请先在 zcode UI 生成绑定码，然后发送 **/bind <code>**。",
@@ -41,16 +46,10 @@ const messages = {
     attachmentRejected: "附件处理失败：{message}",
     attachmentDownloadUnavailable:
       "无法下载附件。文件可能已过期、已撤回，或机器人没有读取权限。请重新发送附件后再试。",
-    attachmentTooLarge: "附件超过 5MB，请压缩后重新发送。",
     selectionCancelled: "已取消。",
     selectionCancelOption: "取消",
     selectionTextHint: "回复数字选择，0 取消。",
     selectionTextHintNoCancel: "回复数字选择。",
-    // AstrBot 桥接的 canonical 文本提示：纯文本渠道需要把「对应命令」一起告诉用户。
-    selectionCommandHint: "回复 {command} <序号> 进行选择。",
-    permissionSelectionHint: "回复 /permission <序号>，或直接发送上方对应命令。",
-    elicitationReplyHint:
-      "回复 /elicitation {token} <序号> 进行选择；多选完成后回复 /elicitation {token} submit。",
     newTaskDraft: "已进入 {workspacePath} 的新任务草稿。",
     workspaceSelectTitle: "当前 workspace {workspace}\n选择 workspace",
     workspaceMissing: "未找到可用 workspace。",
@@ -58,6 +57,8 @@ const messages = {
     modelProviderSelectTitle: "当前模型 {model}\n选择模型供应商",
     modelModelSelectTitle: "当前模型 {model}\n选择模型",
     modelMissing: "未找到 model。",
+    modelSelectionBasisUnsupported:
+      "目标 CLI 版本过旧，无法安全接纳本次输入。请升级目标 CLI 后手动重试；本次输入未执行。",
     sessionModelUnavailable: "当前会话的模型选择不可用，请使用 /model 重新选择。原选择已保留。",
     modeSelectTitle: "当前模式 {mode}\n选择模式",
     modeMissing: "未找到模式。",
@@ -109,6 +110,10 @@ const messages = {
     stopSubmitted: "已停止当前任务生成。",
     unknownCommand: "未知命令：**/{command}**",
     taskFailed: "任务失败：{message}",
+    groupTaskQueued:
+      "当前任务还有排队输入（可能已暂停）。请在 Desktop 处理或移除队列后再切换任务；/停止 不会清空队列。",
+    groupTaskInteraction: "当前任务正在等待回答或审批。请先处理该交互，或使用 /停止 结束当前任务。",
+    groupTaskDisconnected: "远程工作区已断开，无法确认当前任务状态。请先使用 /reconnect 重连。",
     taskRunning: "当前任务正在运行，稍后再试，或使用 **/停止** 停止当前任务。",
     taskSelectTitle: "当前任务 {task}\n选择任务",
     noHistoryTasks: "当前 workspace 没有历史任务。",
@@ -129,6 +134,12 @@ const messages = {
   },
   "en-US": {
     botDisabled: "This bot is not enabled.",
+    groupOwnerOnly: "Only the bound bot owner can perform this action.",
+    groupNotEnabled:
+      "This group is not enabled. Ask the bound owner to mention the bot with /enable.",
+    groupEnabled:
+      "Group enabled. Topic history defaults on. Workspace files are shared and may be edited concurrently.\n\nBefore using topics, ask the app administrator to confirm the required permissions:\n1. Open the [developer console]({permissionsUrl}) and select this bot app.\n2. In permission management, enable application-identity message read permissions, including `im:message.group_msg` (read user group messages). To receive mentions from other bots, also enable `im:message.group_at_msg.include_bot:readonly`; for bot messages without mentions in topics, enable `im:message.group_msg.include_bot:read`.\n3. Optional: enable `im:chat.members:read` (view group members) to display sender names. Missing this permission does not block task execution.\n4. Publish the changes, then mention the bot in a topic.\n\nEnabling the group does not grant app permissions; topic tasks will not execute without topic history read permissions.",
+    groupDisabled: "Group disabled. Accepted work remains in Desktop.",
     privateChatOnly: "Bots do not support group chats yet. Please use a private chat.",
     bindPrivateOnly: "Bots can only bind in a private chat.",
     userNotBound:
@@ -163,16 +174,10 @@ const messages = {
     attachmentRejected: "Failed to process attachment: {message}",
     attachmentDownloadUnavailable:
       "Could not download the attachment. The file may have expired, been removed, or the bot may not have permission to read it. Please send the attachment again and try once more.",
-    attachmentTooLarge: "The attachment exceeds 5MB. Compress it and send it again.",
     selectionCancelled: "Cancelled.",
     selectionCancelOption: "Cancel",
     selectionTextHint: "Reply with a number to choose, or 0 to cancel.",
     selectionTextHintNoCancel: "Reply with a number to choose.",
-    // Canonical-text hints for the AstrBot bridge: text-only channels must also show the command.
-    selectionCommandHint: "Reply with {command} <number> to choose.",
-    permissionSelectionHint: "Reply with /permission <number>, or send the command above.",
-    elicitationReplyHint:
-      "Reply with /elicitation {token} <number>; send /elicitation {token} submit when a multi-select is done.",
     newTaskDraft: "Entered a new task draft in {workspacePath}.",
     workspaceSelectTitle: "Current workspace {workspace}\nSelect workspace",
     workspaceMissing: "No available workspace found.",
@@ -180,6 +185,8 @@ const messages = {
     modelProviderSelectTitle: "Current model {model}\nSelect model provider",
     modelModelSelectTitle: "Current model {model}\nSelect model",
     modelMissing: "Model not found.",
+    modelSelectionBasisUnsupported:
+      "The target CLI is too old to safely accept this input. Upgrade the target CLI, then retry manually. This input was not executed.",
     sessionModelUnavailable:
       "The session's model selection is unavailable. Use /model to choose again. Your saved selection has been preserved.",
     modeSelectTitle: "Current mode {mode}\nSelect mode",
@@ -233,6 +240,12 @@ const messages = {
     stopSubmitted: "Current task generation stopped.",
     unknownCommand: "Unknown command: **/{command}**",
     taskFailed: "Task failed: {message}",
+    groupTaskQueued:
+      "The current task still has queued inputs, possibly paused. Process or remove them in Desktop before switching tasks; /stop does not clear the queue.",
+    groupTaskInteraction:
+      "The current task is waiting for an answer or approval. Resolve it first, or use /stop to stop the task.",
+    groupTaskDisconnected:
+      "The remote workspace is disconnected. Use /reconnect before checking the current task state.",
     taskRunning:
       "The current task is still running. Try again later, or use **/stop** to stop the current task.",
     taskSelectTitle: "Current task {task}\nSelect task",
@@ -261,9 +274,8 @@ const messages = {
 export type BotMessageId = keyof (typeof messages)[BotMessageLocale];
 
 export function normalizeBotMessageLocale(locale: Locale | undefined): BotMessageLocale {
-  // bot 文案只有 zh/en 两份；fa-IR 等其他界面语言跟随英文，undefined 保持 zh 默认。
-  if (locale === "fa-IR") return "en-US";
-  return locale === "en-US" ? "en-US" : DEFAULT_BOT_MESSAGE_LOCALE;
+  // 未知语言保持中文默认；ja-JP 等其它已知界面语言用英文。
+  return locale === undefined ? DEFAULT_BOT_MESSAGE_LOCALE : toZhOrEnLocale(locale);
 }
 
 export function formatBotMessage(

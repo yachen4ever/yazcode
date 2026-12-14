@@ -6,6 +6,7 @@ import { config as loadDotenv } from "dotenv";
 import {
   ZCODE_RUNTIME_ENV_KEY,
   buildZCodeToolEnvPassthroughEnv,
+  mintStandaloneZCodeCuaBrokerCredentials,
   normalizeZCodeRuntimeEnv,
   sanitizeZCodeRuntimeEnv,
   sanitizeZCodeRuntimeEnvInPlace,
@@ -48,7 +49,20 @@ export function applyCliRuntimeEnvSanitization(
   applyCliRuntimeEnvDefaults(env, argv);
 }
 
-const findDotenv = (startDir: string): string | undefined => {
+const STANDALONE_CUA_PLATFORMS: ReadonlySet<NodeJS.Platform> = new Set(["darwin", "win32"]);
+
+/** 规则见 docs/design/v2/cua-standalone-in-process-broker.md「形态判定」。 */
+export function mintStandaloneCuaCredentialsIfEligible(input: {
+  isProtocol: boolean;
+  isPluginHost: boolean;
+  platform: NodeJS.Platform;
+}): boolean {
+  if (input.isProtocol || input.isPluginHost) return false;
+  if (!STANDALONE_CUA_PLATFORMS.has(input.platform)) return false;
+  return mintStandaloneZCodeCuaBrokerCredentials();
+}
+
+export const findDotenv = (startDir: string): string | undefined => {
   let current = resolve(startDir);
   const root = parse(current).root;
 
@@ -134,10 +148,10 @@ function resolveCliRuntimeEnv(env: CliEnv, argv: readonly string[]): ZCodeRuntim
 function applyBetaStorageDefault(env: CliEnv, argv: readonly string[]): void {
   if (readExternalEnvVar(env, "ZCODE_STORAGE_DIR")) return;
   const explicitBeta = env.ZCODE_BETA === "1" || env.ZCODE_ENV === "beta";
-  const invokedAsBeta = argv.some((arg) => /(^|[/\\])zcode-beta(?:$|\.)/u.test(arg));
+  const invokedAsBeta = argv.some((arg) => /(^|[/\\])yazcode-beta(?:$|\.)/u.test(arg));
   if (!explicitBeta && !invokedAsBeta) return;
   // 写入端：新名 + 旧名双写（beta 存储目录）。
-  const betaStorageDir = join(homedir(), ".zcode-beta");
+  const betaStorageDir = join(homedir(), ".yazcode-beta");
   env.ZCODIUM_STORAGE_DIR = betaStorageDir;
   env.ZCODE_STORAGE_DIR = betaStorageDir;
 }

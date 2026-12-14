@@ -1,8 +1,7 @@
 import { stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
-import { additionalDirectoryNamespace } from "@zcode/contracts";
-import type { SkillRoot, SkillSource } from "@zcode/contracts";
+import { additionalDirectoryNamespace, type SkillRoot, type SkillSource } from "@zcode/contracts";
 
 const GIT_MARKER = ".git";
 const HOME_PREFIX = "~/";
@@ -61,24 +60,16 @@ export async function resolveDefaultSkillRoots(
     }
   }
 
-  // 多目录项目附加目录（信任边界白名单：只进 skills/commands/subagents 发现与 env-info）：
-  // 与 cwd 的 project 根同构（.zcode + .agents 双生态），namespace 限定来源；
-  // 排在 cwd 链之后，同名技能 cwd 优先，附加目录侧以 `<namespace>:<name>` 可辨。
-  for (const additionalDirectory of options.additionalDirectories ?? []) {
-    const base = resolve(additionalDirectory);
-    if (base === resolvedWorkingDirectory) continue;
-    if (includeZcode) {
-      roots.push(
-        root(join(base, PROJECT_ZCODE_DIR, SKILLS_DIR), "project", "zcode", nextPriority(), {
-          namespace: additionalDirectoryNamespace(base),
-        }),
-      );
-      roots.push(
-        root(join(base, AGENTS_DIR, SKILLS_DIR), "project", "agents", nextPriority(), {
-          namespace: additionalDirectoryNamespace(base),
-        }),
-      );
-    }
+  for (const directory of new Set(
+    (options.additionalDirectories ?? []).map((path) => resolve(path)),
+  )) {
+    if (directory === resolvedWorkingDirectory) continue;
+    roots.push(
+      ...skillRootsForBase(directory, "project", nextPriority).map((item) => ({
+        ...item,
+        namespace: additionalDirectoryNamespace(directory),
+      })),
+    );
   }
 
   roots.push(...(options.extraResolvedRoots ?? []));
@@ -100,7 +91,8 @@ async function resolveProjectSkillDirectories(workingDirectory: string): Promise
   return directories;
 }
 
-async function findWorktreeRoot(workingDirectory: string): Promise<string | null> {
+/** 从工作目录向上找最近的 `.git`；项目 skill 根只扫到这一层。 */
+export async function findWorktreeRoot(workingDirectory: string): Promise<string | null> {
   let current = workingDirectory;
   while (true) {
     if (await pathExists(join(current, GIT_MARKER))) return current;

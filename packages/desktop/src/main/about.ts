@@ -84,13 +84,29 @@ const ABOUT_MESSAGES: Record<
     auditNotice: "Community audit build, not affiliated with Z.AI.",
     copyright: (year) => `Copyright © ${year} yazcode.`,
   },
-  "fa-IR": {
-    aboutTitle: "درباره yazcode",
-    versionLabel: "نسخه",
-    okButtonLabel: "تأیید",
-    optimizedForAppleSilicon: "بهینه‌شده برای Apple Silicon.",
-    auditNotice: "نسخه ممیزی مستقل جامعه؛ وابسته به Z.AI نیست.",
-    copyright: (year) => `حق نشر © ${year} yazcode.`,
+  "ja-JP": {
+    aboutTitle: "About yazcode",
+    versionLabel: "version",
+    okButtonLabel: "OK",
+    optimizedForAppleSilicon: "Optimized for Apple Silicon.",
+    auditNotice: "Community audit build, not affiliated with Z.AI.",
+    copyright: (year) => `Copyright © ${year} yazcode.`,
+  },
+  "ru-RU": {
+    aboutTitle: "About yazcode",
+    versionLabel: "version",
+    okButtonLabel: "OK",
+    optimizedForAppleSilicon: "Optimized for Apple Silicon.",
+    auditNotice: "Community audit build, not affiliated with Z.AI.",
+    copyright: (year) => `Copyright © ${year} yazcode.`,
+  },
+  "ko-KR": {
+    aboutTitle: "About yazcode",
+    versionLabel: "version",
+    okButtonLabel: "OK",
+    optimizedForAppleSilicon: "Optimized for Apple Silicon.",
+    auditNotice: "Community audit build, not affiliated with Z.AI.",
+    copyright: (year) => `Copyright © ${year} yazcode.`,
   },
 };
 

@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, type Locale } from "./protocol.js";
+import type { Locale } from "./protocol.js";
 
 export const desktopMenuMessageIds = {
   file: "titleBar.menu.file",
@@ -58,7 +58,12 @@ export type DesktopMenuMessageId =
 
 type DesktopMenuLocaleMessages = Record<DesktopMenuMessageId, string>;
 
-export const desktopMenuMessages: Record<Locale, DesktopMenuLocaleMessages> = {
+/**
+ * 原生菜单只内置中英两套；ja-JP/ru-RU/ko-KR 等其它语言可按需补到这里，缺失时回退英文。
+ * 以前缺失回退 DEFAULT_LOCALE（中文），日/俄/韩用户会看到中文菜单。
+ */
+export const desktopMenuMessages: Record<"zh-CN" | "en-US", DesktopMenuLocaleMessages> &
+  Partial<Record<Locale, DesktopMenuLocaleMessages>> = {
   "zh-CN": {
     "titleBar.menu.file": "文件",
     "titleBar.menu.edit": "编辑",
@@ -163,63 +168,10 @@ export const desktopMenuMessages: Record<Locale, DesktopMenuLocaleMessages> = {
     "tray.menu.openZCode": "Open yazcode",
     "tray.menu.quit": "Quit",
   },
-  "fa-IR": {
-    "titleBar.menu.file": "فایل",
-    "titleBar.menu.edit": "ویرایش",
-    "titleBar.menu.view": "نمایش",
-    "titleBar.menu.window": "پنجره",
-    "titleBar.menu.help": "راهنما",
-    "titleBar.menu.file.newTask": "وظیفه جدید",
-    "titleBar.menu.file.openWorkspace": "باز کردن فضای کاری",
-    "titleBar.menu.file.closeWindow": "بستن پنجره",
-    "titleBar.menu.edit.undo": "واگرد",
-    "titleBar.menu.edit.redo": "ازنو",
-    "titleBar.menu.edit.cut": "برش",
-    "titleBar.menu.edit.copy": "کپی",
-    "titleBar.menu.edit.paste": "چسباندن",
-    "titleBar.menu.edit.delete": "حذف",
-    "titleBar.menu.edit.selectAll": "انتخاب همه",
-    "titleBar.menu.view.toggleFullScreen": "تغییر حالت تمام‌صفحه",
-    "titleBar.menu.view.actualSize": "اندازه واقعی",
-    "titleBar.menu.view.zoomIn": "بزرگ‌نمایی",
-    "titleBar.menu.view.zoomOut": "کوچک‌نمایی",
-    "titleBar.menu.window.minimize": "کوچک کردن",
-    "titleBar.menu.window.zoom": "زوم",
-    "titleBar.menu.window.bringAllToFront": "آوردن همه به جلو",
-    "titleBar.menu.app.services": "خدمات",
-    "titleBar.menu.app.hide": "پنهان کردن {appName}",
-    "titleBar.menu.app.hideOthers": "پنهان کردن بقیه",
-    "titleBar.menu.app.showAll": "نمایش همه",
-    "titleBar.menu.app.quit": "خروج از {appName}",
-    "titleBar.menu.help.about": "درباره yazcode",
-    "titleBar.menu.help.whatsNew": "تازه‌ها",
-    "titleBar.menu.help.checkForUpdates": "بررسی به‌روزرسانی‌ها",
-    "titleBar.menu.help.toggleDevTools": "نمایش/پنهان‌سازی ابزارهای توسعه‌دهنده",
-    "titleBar.menu.help.resourceManager": "مدیر منابع",
-    "titleBar.menu.help.toggleZCodeStdioTap": "ضبط ترافیک stdio ایجنت",
-    "titleBar.menu.help.zcodeEndpoint": "ZCode Endpoint",
-    "titleBar.menu.help.zcodeEndpoint.production": "Production (پیش‌فرض)",
-    "titleBar.menu.help.zcodeEndpoint.test": "Test",
-    "titleBar.menu.help.zcodeEndpoint.custom": "سفارشی...",
-    "titleBar.menu.help.zcodeEndpoint.reset": "بازگردانی به پیش‌فرض",
-    "titleBar.menu.help.feedback": "بازخورد",
-    "titleBar.menu.help.exportLogs": "برون‌برد گزارش‌ها",
-    "titleBar.menu.help.clearAllData": "پاک کردن همه داده‌ها",
-    "desktopMenu.help.checkingForUpdates": "در حال بررسی به‌روزرسانی...",
-    "desktopMenu.help.updateAvailableVersion": "نسخه {version} موجود است",
-    "desktopMenu.help.downloadingUpdateVersion": "در حال دانلود به‌روزرسانی {version}...",
-    "desktopMenu.help.downloadingUpdateProgress": "در حال دانلود به‌روزرسانی... {progress}",
-    "desktopMenu.help.restartToUpdate": "برای به‌روزرسانی، دوباره راه‌اندازی کنید ({version})",
-    "dock.menu.showCurrentWindow": "نمایش پنجره فعلی",
-    "tray.tooltip": "yazcode",
-    "tray.menu.openZCode": "باز کردن yazcode",
-    "tray.menu.quit": "خروج",
-  },
 };
 
 export function getDesktopMenuMessage(locale: Locale, id: DesktopMenuMessageId): string {
-  const messages = desktopMenuMessages[locale] ?? desktopMenuMessages[DEFAULT_LOCALE];
-  return messages[id];
+  return desktopMenuMessages[locale]?.[id] ?? desktopMenuMessages["en-US"][id];
 }
 
 export function formatDesktopMenuMessage(

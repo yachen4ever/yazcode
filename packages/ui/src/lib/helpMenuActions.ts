@@ -2,7 +2,7 @@ import { YAZCODE_ISSUES_URL, type IPlatformService } from "@zcode/shared";
 import type { IntlInstance } from "@/i18n/IntlProvider.js";
 import { runExportLogsAction } from "@/lib/exportLogsAction.js";
 
-interface HelpMenuActionHandlers {
+export interface HelpMenuActionHandlers {
   openIssueReport: () => Promise<void>;
   exportLogs: () => void;
 }

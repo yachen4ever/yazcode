@@ -83,8 +83,12 @@ function createFakeRuntime(input: {
           }
         : {}),
     },
-    createModelStatusSink: () => ({ publish: () => {} }),
+    appendEvent: async () => {},
+    createEvent: () => ({}),
+    createModelStatusSink: () => ({ publish: () => {}, [Symbol.dispose]: () => {} }),
     logContextUsageSnapshot: () => {},
+    logModelNetworkStatus: () => {},
+    now: () => new Date(),
     logger: undefined as unknown as Logger,
     shouldStreamModelText: () => false,
     visionBridgePort: input.port,

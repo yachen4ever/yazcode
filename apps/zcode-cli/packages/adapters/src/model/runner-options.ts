@@ -1,6 +1,7 @@
 import { Output, jsonSchema } from "ai";
 import type { Logger, ModelToolChoice } from "@zcode/contracts";
 import type { EnvRecord } from "./model-execution.js";
+import { toolSearchHeaders } from "./tool-search.js";
 import { toAiSdkMessages } from "./transform.js";
 import { toAiSdkTools } from "./tool-transform.js";
 import type {
@@ -10,6 +11,7 @@ import type {
   ResolvedAiSdkModel,
 } from "./runner-runtime.js";
 import { createModelRequestAttributionHeaders, type ModelStatusContext } from "./runner-status.js";
+import { withoutContextOwnedModelHeaders } from "./model-request-headers.js";
 import { resolveProviderRequestHeaders } from "./provider-request-headers.js";
 import { findMisplacedSystemPositions } from "./system-message-compat.js";
 
@@ -19,7 +21,7 @@ type ExperimentalIncludeWithResponseBody = {
 };
 
 /** zcode-plan 业务码常只出现在 finish chunk 的 response.body，流式路径需显式开启。 */
-function shouldIncludeStreamResponseBody(resolved: ResolvedAiSdkModel): boolean {
+export function shouldIncludeStreamResponseBody(resolved: ResolvedAiSdkModel): boolean {
   return (
     resolved.providerKind === "openai-compatible" && resolved.accountAccess?.mode === "start-plan"
   );
@@ -52,11 +54,18 @@ function mergeRequestHeaders(
   attributionHeaders: Record<string, string>,
   statusContext: ModelStatusContext,
   logger?: Logger,
+  requestAuthHeaders?: Record<string, string>,
 ): Record<string, string> {
-  const resolved = resolveProviderRequestHeaders(providerHeaders, statusContext);
+  // #65 重基线遗漏：只保留了 #36 的注释，丢掉了占位符解析与保护头剔除，
+  // `{{sessionId}}` 被原样发给 provider（验收 7 实证）。先按 spec
+  // provider-custom-headers.md 解析，再沿用 v4 的调用上下文独占头剔除。
+  // 请求期动态鉴权头是 trusted 内部事实，放行同名保护头；用户 api.headers 仍 fail-closed。
+  const resolved = resolveProviderRequestHeaders(providerHeaders, statusContext, {
+    allowProtectedHeaderNames: Object.keys(requestAuthHeaders ?? {}),
+  });
   warnDroppedProtectedProviderHeadersOnce(logger, resolved.droppedProtectedHeaders);
   return {
-    ...resolved.headers,
+    ...withoutContextOwnedModelHeaders(resolved.headers),
     ...attributionHeaders,
   };
 }
@@ -99,9 +108,16 @@ export function createGenerateTextOptions(input: {
   }
   return removeUndefined({
     model: input.resolved.model,
-    messages: generateMessages,
+    messages: toAiSdkMessages(input.request.messages, {
+      toolSearchEnabled: input.request.toolSearchEnabled,
+      apiFormat: resolveProviderApiFormat(providerOptions),
+      providerOptions,
+      providerKind: input.resolved.providerKind,
+      inputFormat: input.resolved.properties?.inputFormat,
+    }),
     tools: toAiSdkTools(input.request.tools, {
-      providerKind: input.resolved.providerKind ?? "(missing)",
+      toolSearchEnabled: input.request.toolSearchEnabled,
+      providerKind: input.resolved.providerKind,
       modelId: input.resolved.modelId,
       requiresMfjsToolSchema: input.resolved.properties.requiresMfjsToolSchema,
       supportsNativeWebSearch: input.resolved.properties.supportsNativeWebSearch,
@@ -120,10 +136,11 @@ export function createGenerateTextOptions(input: {
     providerOptions: requestProviderOptions,
     abortSignal: input.request.abortSignal,
     headers: mergeRequestHeaders(
-      input.resolved.headers,
+      toolSearchHeaders(input.resolved.headers, input.request.toolSearchEnabled),
       createModelRequestAttributionHeaders(input.statusContext),
       input.statusContext,
       input.logger,
+      input.resolved.requestAuthHeaders,
     ),
     // ZCode owns system-message construction in core/context. Keep AI SDK from
     // printing its generic system-message warning to process stderr.
@@ -170,9 +187,16 @@ export function createStreamTextOptions(input: {
   }
   return removeUndefined({
     model: input.resolved.model,
-    messages: streamMessages,
+    messages: toAiSdkMessages(input.request.messages, {
+      toolSearchEnabled: input.request.toolSearchEnabled,
+      apiFormat: resolveProviderApiFormat(providerOptions),
+      providerOptions,
+      providerKind: input.resolved.providerKind,
+      inputFormat: input.resolved.properties?.inputFormat,
+    }),
     tools: toAiSdkTools(input.request.tools, {
-      providerKind: input.resolved.providerKind ?? "(missing)",
+      toolSearchEnabled: input.request.toolSearchEnabled,
+      providerKind: input.resolved.providerKind,
       modelId: input.resolved.modelId,
       requiresMfjsToolSchema: input.resolved.properties.requiresMfjsToolSchema,
       supportsNativeWebSearch: input.resolved.properties.supportsNativeWebSearch,
@@ -188,10 +212,11 @@ export function createStreamTextOptions(input: {
     providerOptions: requestProviderOptions,
     abortSignal: input.request.abortSignal,
     headers: mergeRequestHeaders(
-      input.resolved.headers,
+      toolSearchHeaders(input.resolved.headers, input.request.toolSearchEnabled),
       createModelRequestAttributionHeaders(input.statusContext),
       input.statusContext,
       input.logger,
+      input.resolved.requestAuthHeaders,
     ),
     // ZCode owns system-message construction in core/context. Keep AI SDK from
     // printing its generic system-message warning to process stderr.

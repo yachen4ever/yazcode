@@ -190,3 +190,51 @@ export type LocalTtftBatch = z.infer<typeof localTtftBatchSchema>;
 export function localTtftNow(): number {
   return performance.timeOrigin + performance.now();
 }
+
+/** 有界异步诊断队列；文件 I/O 由宿主 adapter 注入，不参与业务等待。 */
+export function createLocalTtftLogQueue(
+  write: (entries: readonly { path: string; line: string }[], dropped: number) => Promise<void>,
+  maxChars = 262_144,
+) {
+  let entries: { path: string; line: string }[] = [];
+  let chars = 0;
+  let dropped = 0;
+  let draining: Promise<void> | undefined;
+  const drain = async () => {
+    while (entries.length) {
+      const batch = entries;
+      entries = [];
+      chars = 0;
+      try {
+        await write(batch, dropped);
+      } catch {
+        dropped += batch.length;
+      }
+    }
+  };
+  const schedule = () => {
+    draining ??= Promise.resolve()
+      .then(drain)
+      .finally(() => {
+        draining = undefined;
+        if (entries.length) schedule();
+      });
+  };
+  return {
+    enqueue(entry: { path: string; line: string }): void {
+      if (chars + entry.line.length > maxChars) {
+        dropped++;
+        return;
+      }
+      entries.push(entry);
+      chars += entry.line.length;
+      schedule();
+    },
+    async flush(): Promise<void> {
+      while (draining) await draining;
+    },
+    get dropped(): number {
+      return dropped;
+    },
+  };
+}

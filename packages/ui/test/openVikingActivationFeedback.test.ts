@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import enUS from "../src/i18n/locales/en-US.js";
-import faIR from "../src/i18n/locales/fa.js";
 import zhCN from "../src/i18n/locales/zh-CN.js";
 import { resolveOpenVikingFeedbackKind } from "../src/settings/openVikingActivationFeedback.js";
 
@@ -37,7 +36,7 @@ describe("OpenViking activation feedback", () => {
   });
 
   it("restart hint exists in every supported locale", () => {
-    for (const messages of [enUS, zhCN, faIR]) {
+    for (const messages of [enUS, zhCN]) {
       const hint = messages["settings.memory.ov.restartHint"];
       assert.equal(typeof hint, "string");
       assert.ok(hint.length > 0);

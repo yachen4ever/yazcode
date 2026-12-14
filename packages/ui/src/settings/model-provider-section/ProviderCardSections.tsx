@@ -4,7 +4,6 @@ import {
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
-  type RefObject,
   type ReactNode,
 } from "react";
 import type {
@@ -12,7 +11,7 @@ import type {
   ProviderSettingsFormModel,
 } from "@/lib/providerSettingsFormTypes.js";
 import type { ModelConnectivityResult } from "@zcode/shared";
-import type { ProviderApiType, RemoteModelCatalogResult } from "@zcode/provider";
+import type { ProviderApiType } from "@zcode/provider";
 import {
   TID_MODEL_PROVIDER_ADD_MODEL_BUTTON,
   TID_MODEL_PROVIDER_BASE_URL_INPUT,
@@ -21,21 +20,10 @@ import {
   TID_MODEL_PROVIDER_NAME_EDIT_BUTTON,
   TID_MODEL_PROVIDER_NAME_INPUT,
   testId,
-} from "@zcode/shared";
-import {
-  ChevronDownIcon,
-  ChevronUpIcon,
-  ShieldCheckIcon,
-  InfoIcon,
-  LockKeyholeIcon,
-  Plus,
-  Pencil,
-  Trash2,
-  MoreHorizontal,
-} from "lucide-react";
+} from "@zcode/shared/test-ids";
+import { InfoIcon, LockKeyholeIcon, Plus, Pencil, Trash2, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button.js";
 import { Input } from "@/components/ui/input.js";
-import { Checkbox } from "@/components/ui/checkbox.js";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -52,6 +40,7 @@ import { PresetProviderApiKeyBanner } from "./PresetProviderApiKeyBanner.js";
 import { type ProviderModelDraftValues } from "@/settings/model-provider-section/ProviderModelMetadata.js";
 import { ProviderModelMetadataDialog } from "@/settings/model-provider-section/ProviderModelMetadataDialog.js";
 import {
+  PROVIDER_CONNECTION_API_FORMATS,
   ProviderApiFormatSelect,
   resolveProviderConnectionApiFormatDisplayLabel,
 } from "@/settings/model-provider-section/ProviderApiFormatSelect.js";
@@ -60,13 +49,19 @@ import { useProviderModelDraft } from "@/settings/model-provider-section/useProv
 import { ProviderLogo } from "@/settings/model-provider-section/ProviderLogo.js";
 import type { ProviderConfigObject } from "@zcode/provider";
 
-export { formatModelContextWindowLabel } from "@/lib/tokenNumberFormat.js";
 export {
   resolveProviderConnectionApiFormatDisplayLabel,
   resolveProviderConnectionApiFormatOptions,
 } from "@/settings/model-provider-section/ProviderApiFormatSelect.js";
+export { formatModelContextWindowLabel } from "@/lib/tokenNumberFormat.js";
 
-function shouldShowProviderApiFormat(
+export function resolveProviderApiFormatOptions(
+  _provider: Pick<ProviderSettingsFormProvider, "config" | "models">,
+): ProviderApiType[] {
+  return [...PROVIDER_CONNECTION_API_FORMATS];
+}
+
+export function shouldShowProviderApiFormat(
   _provider: Pick<ProviderSettingsFormProvider, "providerId">,
 ): boolean {
   return true;
@@ -77,7 +72,6 @@ export function ProviderCardHeader({
   logo,
   editingName,
   nameValue,
-  nameInputRef,
   nameEditable = true,
   onNameChange,
   onNameBlur,
@@ -93,7 +87,6 @@ export function ProviderCardHeader({
   logo?: ProviderConfigObject["logo"];
   editingName: boolean;
   nameValue: string;
-  nameInputRef: RefObject<HTMLInputElement | null>;
   nameEditable?: boolean;
   onNameChange: (value: string) => void;
   onNameBlur: () => void;
@@ -116,7 +109,7 @@ export function ProviderCardHeader({
         {editingName ? (
           <Input
             {...TECHNICAL_INPUT_ATTRIBUTES}
-            ref={nameInputRef}
+            autoFocus
             data-testid={TID_MODEL_PROVIDER_NAME_INPUT}
             type="text"
             size="lg"
@@ -154,10 +147,11 @@ export function ProviderCardHeader({
             <DropdownMenuContent
               align="end"
               onCloseAutoFocus={(event) => {
-                // 重命名后的焦点交给输入框，不能被菜单关闭时重新抢回触发按钮。
+                // 退场动画中的菜单仍会因鼠标移动抢焦点，必须关闭后再挂载并聚焦输入框。
                 if (renameRequestedRef.current) {
                   event.preventDefault();
                   renameRequestedRef.current = false;
+                  onStartEditName();
                 }
               }}
             >
@@ -166,7 +160,6 @@ export function ProviderCardHeader({
                   data-testid={TID_MODEL_PROVIDER_NAME_EDIT_BUTTON}
                   onSelect={() => {
                     renameRequestedRef.current = true;
-                    onStartEditName();
                   }}
                 >
                   <Pencil className="size-3.5" />
@@ -193,11 +186,6 @@ export function ProviderConnectionSection({
   readOnly,
   apiFormat,
   baseUrlValue,
-  allowInsecureTlsValue,
-  tlsCaPathValue,
-  onTlsCaPathChange,
-  onCertFilePicked,
-  onAllowInsecureTlsChange,
   onApiFormatChange,
   onBaseUrlChange,
   onBaseUrlBlur,
@@ -209,11 +197,6 @@ export function ProviderConnectionSection({
   readOnly?: boolean;
   apiFormat: ProviderApiType;
   baseUrlValue: string;
-  allowInsecureTlsValue: boolean;
-  tlsCaPathValue: string;
-  onTlsCaPathChange: (value: string) => void;
-  onCertFilePicked: (file: File) => void;
-  onAllowInsecureTlsChange: (value: boolean) => void;
   onApiFormatChange: (value: ProviderApiType) => void;
   onBaseUrlChange: (value: string) => void;
   onBaseUrlBlur: () => void;
@@ -222,8 +205,6 @@ export function ProviderConnectionSection({
   onBaseUrlCompositionEnd?: () => void;
 }) {
   const { intl } = useZCodeIntl();
-  const caFileInputRef = useRef<HTMLInputElement>(null);
-  const [tlsAdvancedOpen, setTlsAdvancedOpen] = useState(false);
   const showApiFormat = shouldShowProviderApiFormat(provider);
   const readOnlyBaseUrl = provider.config.api?.baseUrl ?? "";
   const resolvedApiFormat = provider.config.api?.type ?? "anthropic-messages";
@@ -286,114 +267,6 @@ export function ProviderConnectionSection({
           onCompositionEnd={onBaseUrlCompositionEnd}
         />
       </div>
-      {baseUrlValue.trim().toLowerCase().startsWith("https://") ? (
-        <div className="rounded-lg border border-input-border">
-          <button
-            type="button"
-            className="flex w-full items-center justify-between px-3 py-2.5 text-left"
-            onClick={() => setTlsAdvancedOpen((open) => !open)}
-            aria-expanded={tlsAdvancedOpen}
-          >
-            <span className="flex items-center gap-2 text-ui-sm font-medium">
-              <ShieldCheckIcon className="size-4 text-foreground-subtle" />
-              {intl.formatMessage({ id: "settings.modelProvider.sslAdvanced" })}
-              {allowInsecureTlsValue || tlsCaPathValue ? (
-                <span className="rounded bg-warning/15 px-1.5 py-0.5 text-ui-sm text-warning">
-                  {intl.formatMessage({ id: "settings.modelProvider.sslAdvancedActive" })}
-                </span>
-              ) : null}
-            </span>
-            {tlsAdvancedOpen ? (
-              <ChevronUpIcon className="size-4 text-foreground-subtle" />
-            ) : (
-              <ChevronDownIcon className="size-4 text-foreground-subtle" />
-            )}
-          </button>
-          {tlsAdvancedOpen ? (
-            <div className="space-y-3 border-t border-input-border px-3 pb-3 pt-3">
-              <p className="text-ui-sm text-foreground-subtle">
-                {intl.formatMessage({ id: "settings.modelProvider.selfSigned" })}
-              </p>
-              <div className="flex items-start gap-2">
-                <Checkbox
-                  id="provider-allow-insecure-tls"
-                  checked={allowInsecureTlsValue}
-                  onCheckedChange={(checked) => {
-                    onAllowInsecureTlsChange(checked === true);
-                    if (checked) onTlsCaPathChange("");
-                  }}
-                />
-                <div>
-                  <label htmlFor="provider-allow-insecure-tls" className="text-ui-base">
-                    {intl.formatMessage({ id: "settings.modelProvider.allowInsecureTls" })}
-                  </label>
-                  <p className="text-ui-sm text-foreground-subtle">
-                    {intl.formatMessage({
-                      id: "settings.modelProvider.allowInsecureTlsDescription",
-                    })}
-                  </p>
-                </div>
-              </div>
-              <div className="space-y-2">
-                <div className="flex items-start gap-2">
-                  <Checkbox
-                    id="provider-import-cert"
-                    checked={tlsCaPathValue !== ""}
-                    onCheckedChange={(checked) => {
-                      if (!checked) {
-                        onTlsCaPathChange("");
-                        return;
-                      }
-                      caFileInputRef.current?.click();
-                    }}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <label htmlFor="provider-import-cert" className="text-ui-base">
-                      {intl.formatMessage({ id: "settings.modelProvider.importCert" })}
-                    </label>
-                    <p className="text-ui-sm text-foreground-subtle">
-                      {intl.formatMessage({ id: "settings.modelProvider.importCertDescription" })}
-                    </p>
-                  </div>
-                </div>
-                {tlsCaPathValue !== "" ? (
-                  <div className="flex items-center gap-2">
-                    <Input
-                      aria-label={intl.formatMessage({ id: "settings.modelProvider.certPath" })}
-                      value={tlsCaPathValue}
-                      placeholder={intl.formatMessage({
-                        id: "settings.modelProvider.certPathPlaceholder",
-                      })}
-                      className="min-w-0 flex-1"
-                      onChange={(event) => onTlsCaPathChange(event.target.value)}
-                    />
-                    <Button variant="outline" onClick={() => caFileInputRef.current?.click()}>
-                      {intl.formatMessage({ id: "settings.modelProvider.chooseCertFile" })}
-                    </Button>
-                  </div>
-                ) : null}
-                {tlsCaPathValue ? (
-                  <p className="flex items-center gap-1 text-ui-sm text-foreground-subtle">
-                    <ShieldCheckIcon className="size-3.5" />
-                    {intl.formatMessage({ id: "settings.modelProvider.certPinned" })}
-                  </p>
-                ) : null}
-              </div>
-              <input
-                ref={caFileInputRef}
-                type="file"
-                accept=".pem,.crt,.cer,.der"
-                className="hidden"
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  event.target.value = "";
-                  if (file) onCertFilePicked(file);
-                }}
-              />
-            </div>
-          ) : null}
-        </div>
-      ) : null}
       {showApiFormat ? (
         <div>
           <label className="mb-1 block text-ui-base text-foreground-subtle">
@@ -487,7 +360,6 @@ export function ProviderModelsSection({
   onAddModel,
   onReorderModelIds,
   settingsRevision = 0,
-  onDetectRemoteModels,
 }: {
   providerId: string;
   providerName?: string;
@@ -505,8 +377,6 @@ export function ProviderModelsSection({
   onAddModel: (model: ProviderSettingsFormModel) => void | Promise<void>;
   onReorderModelIds?: (modelIds: string[]) => void;
   settingsRevision?: number;
-  /** 装配后对话框内出现"检测可用模型"入口；未装配（账号/套餐 Provider）则保持手输。 */
-  onDetectRemoteModels?: () => Promise<RemoteModelCatalogResult>;
 }) {
   const { intl } = useZCodeIntl();
   const { providerSettingsService } = useServices();
@@ -515,10 +385,6 @@ export function ProviderModelsSection({
   const addSavingRef = useRef(false);
   const [addCommitError, setAddCommitError] = useState<string | null>(null);
   const [addModel] = useState(createEmptyModel);
-  const [detectPending, setDetectPending] = useState(false);
-  const [detectError, setDetectError] = useState<string | null>(null);
-  const [detectModels, setDetectModels] = useState<readonly string[] | null>(null);
-  const latestDetectTokenRef = useRef(0);
   const [addDraftErrorField, setAddDraftErrorField] = useState<
     | "id"
     | "contextWindow"
@@ -544,42 +410,8 @@ export function ProviderModelsSection({
     editor.reset(createEmptyModel());
     setAddDraftErrorField(null);
     setAddCommitError(null);
-    setDetectModels(null);
-    setDetectError(null);
     setAddDialogOpen(true);
   }, [editor.reset]);
-
-  const handleDetectRemoteModels = useCallback(() => {
-    if (!onDetectRemoteModels || detectPending) return;
-    // 连续点击时旧响应可能晚到；token 守卫保证只提交最新一次检测结果。
-    const token = latestDetectTokenRef.current + 1;
-    latestDetectTokenRef.current = token;
-    setDetectPending(true);
-    setDetectError(null);
-    void onDetectRemoteModels()
-      .then((result) => {
-        if (token !== latestDetectTokenRef.current) return;
-        if (result.success) {
-          setDetectModels(result.models);
-          setDetectError(
-            result.models.length === 0
-              ? intl.formatMessage({ id: "settings.modelProvider.detectModelsEmpty" })
-              : null,
-          );
-        } else {
-          setDetectModels(null);
-          setDetectError(result.message);
-        }
-      })
-      .catch((error) => {
-        if (token !== latestDetectTokenRef.current) return;
-        setDetectModels(null);
-        setDetectError(error instanceof Error ? error.message : String(error));
-      })
-      .finally(() => {
-        if (token === latestDetectTokenRef.current) setDetectPending(false);
-      });
-  }, [onDetectRemoteModels, detectPending, intl]);
 
   const updateAddDraft = (patch: Partial<ProviderModelDraftValues>) => {
     editor.change(patch);
@@ -590,9 +422,6 @@ export function ProviderModelsSection({
     setAddDialogOpen(false);
     editor.reset(createEmptyModel());
     setAddDraftErrorField(null);
-    setAddCommitError(null);
-    setDetectModels(null);
-    setDetectError(null);
     editor.cancel();
   };
 
@@ -718,7 +547,7 @@ export function ProviderModelsSection({
           />
         </div>
       ) : (
-        <div className="mt-1 flex h-12 items-center justify-start gap-2 rounded-lg border border-dashed border-border px-4 text-start text-ui-base text-foreground-subtle">
+        <div className="mt-1 flex h-12 items-center justify-start gap-2 rounded-lg border border-dashed border-border px-4 text-left text-ui-base text-foreground-subtle">
           <InfoIcon className="size-4 shrink-0" aria-hidden="true" />
           {intl.formatMessage({ id: "settings.modelProvider.modelsEmpty" })}
         </div>
@@ -747,16 +576,6 @@ export function ProviderModelsSection({
           saving={addSaving}
           modelConfigResolutionPending={editor.pending}
           modelDefaultsLoaded={editor.defaultsLoaded}
-          remoteModelDetection={
-            onDetectRemoteModels
-              ? {
-                  pending: detectPending,
-                  error: detectError,
-                  models: detectModels,
-                  onDetect: handleDetectRemoteModels,
-                }
-              : undefined
-          }
           onModelIdBlur={() => {
             void editor.flush().catch(() => undefined);
           }}

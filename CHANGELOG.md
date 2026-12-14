@@ -11,6 +11,25 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 
 每个版本的完整产物与说明见 [Releases](https://github.com/yachen4ever/yazcode/releases)。
 
+## 26.6.0
+
+- **上游重基线**：整仓一次性重基线到 zai-org/ZCode v4.0.0（`a4b444514`），结果树 = 上游 v4.0.0 树 − 不携带部分 + 本仓 delta；以 `(main, a4b444514)` 双亲 merge 提交落地，此后上游同步为真增量 merge。
+- **采用上游原生实现**：v4 虚拟项目栈（`project-storage` / `project` contract，旧 `projects` / `project_roots` 经一次性迁移并入）、gen-ui 渲染链、官方插件与办公插件清单、3.15.1 系列修复、V4 CLI 测试框架（vitest + `tests/`）。
+- **继续剥离**：出站遥测（ARMS、telemetryCore、conversation telemetry、local TTFT exporter）、购买 UI、对话分享、官方账号入口；官方服务开关默认全部关闭，桌面/CLI 均不发起官方平台请求。
+- **退役**：fa-IR 语言包与 RTL、AstrBot 桥接、旧多目录项目实体与会话上下文登记、visual-judge 子代理、agent-model-inherit 守卫（上游已删除对应资产）。
+- **保留 / 合并本仓 delta**：OpenViking 记忆三态与内置 OV、视觉桥接、system 消息归一、多目录技能限定名（`namespace:name`）、Codex hooks 兼容、探针 10s 上限 / refresh 去重 / 探测 app 缓存、CUA modular client（0.6.3）、host-env 注入边界、用户脚本、SQLite 只增契约。
+- **多目录行为变化**：普通任务不再在任务行固化创建时目录快照，目录由上游虚拟项目当前 roots 派生（需要固定时请用项目/任务显式操作）。
+- **ZCODIUM\_ 过渡层**：保留一版兼容读取；新配置与文档统一 `YAZCODE_*`，下一版移除。
+- **visualize 默认关闭**：跟随上游默认值，用户可在插件设置中显式启用。
+- **#64**：OpenViking 安装写入配置后，hooks 快照要下次启动才生效；设置页会显示重启提示。
+- **#70**：首次启用 OpenViking 先显示连接表单，档位不落盘；点击“保存并启用”成功后落档并显示重启提示。
+- **Computer Use（macOS）**：desktop main 启动 cua-driver 嵌入宿主并注入 `ZCODE_CUA_DRIVER_SOCKET`；Linux/Windows 继续使用随包同进程 SDK。权限状态仍由 Helper 生命周期查询。macOS 嵌入宿主尚未实机验证。
+- **退役清单补充**：`.agents/skills/electron` 跟随上游 v3.18.0 删除、不恢复；`pptx` 技能退役（由 presentations 插件覆盖）；AstrBot/fa-IR/RTL 已移除。
+- **上游 v4.0.0 摘要**：虚拟项目栈、gen-ui 渲染链、MCP Apps、官方插件与办公插件更新、V4 协议/网关与大量测试/构建链调整；本仓按阶段 A 裁决保留 OV、视觉桥接、TLS/自定义头、CUA 真实现等 delta。
+- **验收 7 回归修复**：恢复重基线丢失的服务商级 TLS 出口与 `api.headers` 的 `{{sessionId}}` 占位符解析；首个 CLI 快照不再把任务预留的项目归属列覆盖为 NULL（多目录冷恢复保留附加目录）。
+
+- **测试与门禁**：CLI 包测试对齐上游 vitest；本地 node:test 只运行显式 `node:test` 文件（`scripts/run-package-node-tests.mjs`，排除 WDIO e2e 与浏览器验收 fixture）；bootstrap/adapters/core 测试入口加官方服务 setup、30s 超时与串行配置；`db:schema:check` 保留 `0004_projects` 历史迁移以满足只增契约。
+
 ## 26.5.15 验收结论
 
 - **minttest 双盲轮（issue #63）：V1-V4 全 PASS**。主判据「工具轨迹真的落库」以量级对照成立：服务端

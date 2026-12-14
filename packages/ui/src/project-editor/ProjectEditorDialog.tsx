@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Folder, FolderPlus, LoaderCircle, X } from "lucide-react";
 import { isRemoteProjectHostId, type ProjectRecord } from "@zcode/services";
+import { toProjectRecord } from "@/lib/projectRecordCompat.js";
 import { Button } from "@/components/ui/button.js";
 import {
   Dialog,
@@ -115,7 +116,8 @@ export function ProjectEditorDialog({
     setBusy(true);
     setError(null);
     try {
-      const saved = await projectService.saveProject(input);
+      if (!projectService) throw new Error("project.service-unavailable");
+      const saved = toProjectRecord(await projectService.saveProject(input));
       if (!current(request)) return;
       upsertProject(saved);
       logger.info("[project-editor] 项目已保存", {
@@ -148,6 +150,7 @@ export function ProjectEditorDialog({
     setBusy(true);
     setError(null);
     try {
+      if (!projectService) throw new Error("project.service-unavailable");
       await projectService.deleteProject(project.projectId);
       if (!current(request)) return;
       removeProject(project.projectId);
