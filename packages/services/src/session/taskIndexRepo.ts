@@ -891,9 +891,14 @@ export class TaskIndexRepo {
           forked_from_task_id = excluded.forked_from_task_id,
           cron_automation_id = excluded.cron_automation_id,
           off_peak_task_id = excluded.off_peak_task_id,
-          project_id = excluded.project_id,
-          root_path = excluded.root_path,
-          execution_directories = excluded.execution_directories,
+          -- 项目归属三件套只在创建边界 reserve 一次（docs/specs/multi-root-projects.md）：
+          -- 首次 CLI 快照不带这些字段，曾把预留值覆盖成 NULL，冷恢复随即丢附加目录。
+          project_id = COALESCE(tasks.project_id, excluded.project_id),
+          root_path = COALESCE(tasks.root_path, excluded.root_path),
+          execution_directories = COALESCE(
+            tasks.execution_directories,
+            excluded.execution_directories
+          ),
           created_at = excluded.created_at,
           updated_at = excluded.updated_at,
           unread_at = tasks.unread_at,
@@ -921,6 +926,13 @@ export class TaskIndexRepo {
           cron_automation_id: record.meta.cronAutomationId ?? null,
           // off-peak 身份（D48）同款投影。
           off_peak_task_id: record.meta.offPeakTaskId ?? null,
+          // 项目归属三件套同款投影；附加目录列存 JSON（空数组也是显式事实）。
+          project_id: record.meta.projectId ?? null,
+          root_path: record.meta.rootPath ?? null,
+          execution_directories:
+            record.meta.executionDirectories === undefined
+              ? null
+              : JSON.stringify(record.meta.executionDirectories),
           created_at: record.meta.createdAt,
           updated_at: record.meta.updatedAt,
           unread_at: record.meta.unreadAt ?? null,

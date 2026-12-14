@@ -85,6 +85,8 @@ export interface AiSdkNetworkConfig {
 export interface AiSdkResolvedModel {
   baseURL?: string;
   headers?: Record<string, string>;
+  /** 请求期动态鉴权头（内部 trusted）：供请求层放行，不参与 api.headers 保护头过滤。 */
+  requestAuthHeaders?: Record<string, string>;
   providerId: ModelProviderId;
   modelId: ModelId;
   model: LanguageModel;
@@ -281,6 +283,8 @@ export class AiSdkModelExecution {
     return {
       baseURL: providerConfig.baseURL,
       headers: providerConfig.headers,
+      // 请求期 auth 是 trusted 内部头：与用户 api.headers 分层，后者仍按保护头过滤。
+      ...(requestAuth?.headers ? { requestAuthHeaders: { ...requestAuth.headers } } : {}),
       providerId: snapshot.providerId,
       modelId: snapshot.modelId,
       model: factory(snapshot.modelId.toString()),
@@ -306,7 +310,7 @@ export class AiSdkModelExecution {
     // SDK 会合并 factory 默认 header；必须在这里去掉静态来源，才能保证缺失时真正省略。
     const headers = withoutContextOwnedModelHeaders(providerConfig.headers);
     const networkTransport = observeProviderFetch(
-      this.resolveProviderTransport(providerId),
+      withProviderTlsTransport(this.resolveProviderTransport(providerId), providerConfig),
       this.logger,
       providerId,
     );
@@ -571,6 +575,25 @@ export function createProviderBusinessErrorFetch(
     }
     return response;
   };
+}
+
+/**
+ * 服务商级 TLS 出口（docs/specs/provider-tls-options.md）：钉扎优先于跳过校验。
+ * #65 重基线遗漏：上游 v4 的 createFactory 没包这一层，allowInsecureTls/tlsCaPath
+ * 虽被解析进 AiSdkProviderConfig，却只用于模型检测链；正式对话链仍走默认 fetch，
+ * 自签网关报 TLS validation failed（违反 spec「检测链与执行链 TLS 语义不分叉」）。
+ */
+export function withProviderTlsTransport(
+  transport: ProviderFetch,
+  providerConfig: Pick<AiSdkProviderConfig, "baseURL" | "allowInsecureTls" | "tlsCaPath">,
+): ProviderFetch {
+  if (providerConfig.tlsCaPath) {
+    return createPinnedCertFetch(transport, providerConfig.baseURL, providerConfig.tlsCaPath);
+  }
+  if (providerConfig.allowInsecureTls) {
+    return createInsecureTlsFetch(transport, providerConfig.baseURL);
+  }
+  return transport;
 }
 
 /** 位于请求安全处理以内的网络边界；只读关联头，不记录 URL 或消费响应 body。 */

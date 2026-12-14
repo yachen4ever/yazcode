@@ -1006,7 +1006,7 @@ describe("AiSdkModelAdapter", () => {
       expect((record.request as any).bodyMessageOffset).toBe(0);
       expect((record.request as any).bodyMessageCount).toBe(1);
       expect(record.request.headers).toMatchObject({
-        authorization: "[redacted]",
+        "x-authorization-test": "[redacted]",
         "x-coding-plan-api-key": "[redacted]",
         "x-diagnostic-request": "visible",
         "x-off-peak-ticket-id": "[redacted]",
@@ -1241,7 +1241,7 @@ describe("AiSdkModelAdapter", () => {
       expect((record.request as any).bodyMessageOffset).toBe(0);
       expect((record.request as any).bodyMessageCount).toBe(1);
       expect(record.request.headers).toMatchObject({
-        authorization: "[redacted]",
+        "x-authorization-test": "[redacted]",
         "x-coding-plan-api-key": "[redacted]",
         "x-diagnostic-request": "visible",
         "x-off-peak-ticket-id": "[redacted]",
@@ -7334,7 +7334,7 @@ function modelIODebugRegistry(): TestProviderConfigFixture {
         kind: "custom",
         createLanguageModel: (modelId) => ({ modelId }) as never,
         headers: {
-          Authorization: "Bearer offpeak-jwt-secret",
+          "X-Authorization-Test": "Bearer offpeak-jwt-secret",
           "X-Coding-Plan-Api-Key": "coding-plan-secret",
           "X-Diagnostic-Request": "visible",
           "X-Off-Peak-Ticket-ID": "ticket-secret",

@@ -182,7 +182,6 @@ export {
 } from "./setting/settingService.js";
 export { createCredentialService } from "./credential/credentialService.js";
 export { createBroadcastService } from "./broadcast/broadcastService.js";
-import { createSessionProjectContextRegistry } from "./zcode-agent/sessionProjectContext.js";
 export { createZCodeAgentService } from "./zcode-agent/zcodeAgentService.js";
 export type {
   PluginUserOptionsReader,

@@ -481,6 +481,78 @@ describe("createStreamTextOptions", () => {
     });
   });
 
+  it("resolves provider session placeholder and drops protected headers", () => {
+    const options = createGenerateTextOptions({
+      includeModelIO: false,
+      request: {
+        messages: [{ role: "user", content: "hi" }],
+      },
+      resolved: resolved({
+        headers: {
+          Authorization: "Bearer spoofed",
+          "X-Session-Id": "{{sessionId}}",
+          "X-Custom-Static": "kept",
+          "x-zcode-query-source": "spoofed",
+        },
+        model: {} as ResolvedAiSdkModel["model"],
+        providerId: "test",
+        modelId: "model-a",
+        providerKind: "openai-compatible",
+        baseURL: "https://api.example.test/v1",
+      }),
+      statusContext: {
+        model: { providerId: "test", modelId: "model-a" },
+        modelRequestSessionType: "main",
+        providerKind: "openai-compatible",
+        requestId: "req_provider_headers",
+        sessionId: "sess_abc123",
+        traceId: "trace_provider_headers",
+      } as never,
+    });
+
+    expect(options.headers).toMatchObject({
+      "X-Custom-Static": "kept",
+      "X-Session-Id": "abc123",
+      "x-session-id": "abc123",
+    });
+    expect(options.headers).not.toHaveProperty("Authorization");
+    expect(options.headers).not.toHaveProperty("x-zcode-query-source");
+  });
+
+  it("keeps trusted request-auth authorization while dropping static provider auth", () => {
+    const options = createGenerateTextOptions({
+      includeModelIO: false,
+      request: {
+        messages: [{ role: "user", content: "hi" }],
+      },
+      resolved: resolved({
+        headers: {
+          Authorization: "Bearer dynamic",
+          "X-Static": "kept",
+        },
+        requestAuthHeaders: { Authorization: "Bearer dynamic" },
+        model: {} as ResolvedAiSdkModel["model"],
+        providerId: "test",
+        modelId: "model-a",
+        providerKind: "openai-compatible",
+        baseURL: "https://api.example.test/v1",
+      }),
+      statusContext: {
+        model: { providerId: "test", modelId: "model-a" },
+        modelRequestSessionType: "main",
+        providerKind: "openai-compatible",
+        requestId: "req_request_auth",
+        sessionId: "sess_request_auth",
+        traceId: "trace_request_auth",
+      } as never,
+    });
+
+    expect(options.headers).toMatchObject({
+      Authorization: "Bearer dynamic",
+      "X-Static": "kept",
+    });
+  });
+
   it("strips internal subagent and query prefixes from request attribution headers", () => {
     const queryId = "query_ad8740cd-f843-4235-ba0d-395063e56fda";
     const sessionId = "sess_subagent_agent_b3d813c3-c568-42e9-8f67-eeb814bc8ef2";

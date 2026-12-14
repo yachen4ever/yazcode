@@ -439,7 +439,7 @@ describe("Model", () => {
         providers: {
           personal: {
             kind: "custom",
-            headers: { Authorization: "Bearer personal-key" },
+            headers: { "X-Personal-Key": "Bearer personal-key" },
             createLanguageModel: () =>
               ({ specificationVersion: "v3", provider: "personal", modelId: "a" }) as never,
           },
@@ -461,7 +461,7 @@ describe("Model", () => {
     );
 
     expect(refresh).not.toHaveBeenCalled();
-    expect(receivedHeaders[0]).toMatchObject({ Authorization: "Bearer personal-key" });
+    expect(receivedHeaders[0]).toMatchObject({ "X-Personal-Key": "Bearer personal-key" });
   });
 
   it("resolves Model-bound request auth before every request without exposing it on ModelRequest", async () => {

@@ -7,6 +7,7 @@ import {
   ProviderBusinessError,
   createProviderBusinessErrorFetch,
   observeProviderFetch,
+  withProviderTlsTransport,
 } from "../src/model/model-execution.js";
 import { TestProviderConfigFixture } from "./test-provider-config.js";
 
@@ -1154,6 +1155,38 @@ describe("createAnthropicCompatFetch", () => {
     const response = await fetch("https://example.test/v1/messages");
 
     await expect(response.text()).resolves.toBe("event: comment\ndata: not-json\n\n");
+  });
+
+  // #65 验收 7 实证：重基线后 createFactory 漏包服务商级 TLS 出口，
+  // 自签网关在正式对话链路报 TLS validation failed（模型检测链却正常）。
+  it("applies provider TLS transport before the execution fetch", async () => {
+    const calls: Array<RequestInit & { dispatcher?: unknown }> = [];
+    const base = async (_input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+      calls.push((init ?? {}) as RequestInit & { dispatcher?: unknown });
+      return new Response("ok");
+    };
+    const config = { baseURL: "https://self-signed.test/v1" } as const;
+
+    expect(withProviderTlsTransport(base, config)).toBe(base);
+
+    const insecure = withProviderTlsTransport(base, {
+      ...config,
+      allowInsecureTls: true,
+    });
+    await expect(insecure("https://self-signed.test/v1/chat/completions")).resolves.toBeInstanceOf(
+      Response,
+    );
+    expect(calls[0]?.dispatcher).toBeDefined();
+
+    // 钉扎优先于跳过校验；证书不可读时显式失败，不回退到默认 fetch。
+    const pinned = withProviderTlsTransport(base, {
+      ...config,
+      allowInsecureTls: true,
+      tlsCaPath: "/nonexistent/provider-ca.pem",
+    });
+    await expect(pinned("https://self-signed.test/v1/chat/completions")).rejects.toThrow(
+      "无法读取证书文件",
+    );
   });
 });
 

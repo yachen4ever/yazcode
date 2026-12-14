@@ -36,13 +36,21 @@ export interface ResolvedProviderRequestHeaders {
 export function resolveProviderRequestHeaders(
   providerHeaders: Record<string, string> | undefined,
   statusContext: Pick<ModelStatusContext, "sessionId">,
+  options: { allowProtectedHeaderNames?: Iterable<string> } = {},
 ): ResolvedProviderRequestHeaders {
   if (!providerHeaders) return { headers: {}, droppedProtectedHeaders: [] };
+  const allowedProtectedNames = new Set(
+    [...(options.allowProtectedHeaderNames ?? [])].map((name) => name.trim().toLowerCase()),
+  );
   const sessionId = normalizeModelSessionIdForAttribution(statusContext.sessionId);
   const headers: Record<string, string> = {};
   const droppedProtectedHeaders: string[] = [];
   for (const [name, rawValue] of Object.entries(providerHeaders)) {
-    if (PROTECTED_PROVIDER_HEADER_NAMES.has(name.trim().toLowerCase())) {
+    const normalizedName = name.trim().toLowerCase();
+    if (
+      PROTECTED_PROVIDER_HEADER_NAMES.has(normalizedName) &&
+      !allowedProtectedNames.has(normalizedName)
+    ) {
       droppedProtectedHeaders.push(name);
       continue;
     }

@@ -12,6 +12,7 @@ import type {
 } from "./runner-runtime.js";
 import { createModelRequestAttributionHeaders, type ModelStatusContext } from "./runner-status.js";
 import { withoutContextOwnedModelHeaders } from "./model-request-headers.js";
+import { resolveProviderRequestHeaders } from "./provider-request-headers.js";
 import { findMisplacedSystemPositions } from "./system-message-compat.js";
 
 type ExperimentalIncludeWithResponseBody = {
@@ -53,11 +54,18 @@ function mergeRequestHeaders(
   attributionHeaders: Record<string, string>,
   statusContext: ModelStatusContext,
   logger?: Logger,
+  requestAuthHeaders?: Record<string, string>,
 ): Record<string, string> {
-  // 通用大小写去重会改变旧归因头的 SDK 合并结果；只剔除调用上下文独占的 query-source 与
-  // session-features 静态值。
+  // #65 重基线遗漏：只保留了 #36 的注释，丢掉了占位符解析与保护头剔除，
+  // `{{sessionId}}` 被原样发给 provider（验收 7 实证）。先按 spec
+  // provider-custom-headers.md 解析，再沿用 v4 的调用上下文独占头剔除。
+  // 请求期动态鉴权头是 trusted 内部事实，放行同名保护头；用户 api.headers 仍 fail-closed。
+  const resolved = resolveProviderRequestHeaders(providerHeaders, statusContext, {
+    allowProtectedHeaderNames: Object.keys(requestAuthHeaders ?? {}),
+  });
+  warnDroppedProtectedProviderHeadersOnce(logger, resolved.droppedProtectedHeaders);
   return {
-    ...withoutContextOwnedModelHeaders(providerHeaders),
+    ...withoutContextOwnedModelHeaders(resolved.headers),
     ...attributionHeaders,
   };
 }
@@ -132,6 +140,7 @@ export function createGenerateTextOptions(input: {
       createModelRequestAttributionHeaders(input.statusContext),
       input.statusContext,
       input.logger,
+      input.resolved.requestAuthHeaders,
     ),
     // ZCode owns system-message construction in core/context. Keep AI SDK from
     // printing its generic system-message warning to process stderr.
@@ -207,6 +216,7 @@ export function createStreamTextOptions(input: {
       createModelRequestAttributionHeaders(input.statusContext),
       input.statusContext,
       input.logger,
+      input.resolved.requestAuthHeaders,
     ),
     // ZCode owns system-message construction in core/context. Keep AI SDK from
     // printing its generic system-message warning to process stderr.
