@@ -33,8 +33,10 @@ test("构建入口在污染 env 与洁净 env 下读到同一事实源", async (
   const { loadBuiltinProviderConfig } = await import("../builtin-provider-config.mjs");
   const polluted = { ...HOST_INJECTED };
   const clean = { PATH: "/usr/bin", HOME: "/home/dev" };
-  const fromPolluted = await loadBuiltinProviderConfig({ env: polluted });
-  const fromClean = await loadBuiltinProviderConfig({ env: clean });
+  // CI runner 会注入 CI=true，构建语境默认翻到 production（2026-12-14 CI 实证）；
+  // 本用例断言的是「未显式注入 ZCODE_ENV 时的洁净 checkout 事实源」，必须把语境显式钉死。
+  const fromPolluted = await loadBuiltinProviderConfig({ env: polluted, ciContext: false });
+  const fromClean = await loadBuiltinProviderConfig({ env: clean, ciContext: false });
   assert.equal(fromPolluted.sourcePath, fromClean.sourcePath);
   // 修复原因：V4 仓库只携带 .env.development / .env.production，不再有 .env；
   // 未显式注入 ZCODE_ENV 时构建环境默认 test，事实源即 test 配置（此前断言依赖

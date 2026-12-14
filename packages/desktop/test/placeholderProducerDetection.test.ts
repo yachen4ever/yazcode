@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
+  hasWindowsComputerUseHelperContract,
   isRealComputerUseProducerInstalled,
   readComputerUseProducer,
 } from "../scripts/computer-use-producer.mjs";
@@ -45,6 +46,35 @@ describe("Computer Use producer detection", () => {
       placeholder: true,
     });
     expect(isRealComputerUseProducerInstalled({ desktopPackageRoot: desktopRoot })).toBe(false);
+  });
+
+  it("Windows helper 只认 zcodeCuaRuntime 契约：真实 producer 无契约时跳过（本仓 JS runtime）", () => {
+    const desktopRoot = createWorkspace({ name: "@zcode/zcode-cua", version: "0.6.3" });
+    expect(isRealComputerUseProducerInstalled({ desktopPackageRoot: desktopRoot })).toBe(true);
+    expect(hasWindowsComputerUseHelperContract({ desktopPackageRoot: desktopRoot })).toBe(false);
+  });
+
+  it("声明合法 zcodeCuaRuntime 契约时 Windows helper 才准备", () => {
+    const desktopRoot = createWorkspace({
+      name: "@zcode/zcode-cua",
+      version: "0.6.6",
+      zcodeCuaRuntime: {
+        schema: 1,
+        windows: { entry: "windows/entry.mjs", nativeAddon: "windows/helper.node" },
+      },
+    });
+    expect(hasWindowsComputerUseHelperContract({ desktopPackageRoot: desktopRoot })).toBe(true);
+    const placeholderRoot = createWorkspace({
+      name: "@zcode/zcode-cua",
+      zcodeCuaPlaceholder: true,
+      zcodeCuaRuntime: {
+        schema: 1,
+        windows: { entry: "windows/entry.mjs", nativeAddon: "windows/helper.node" },
+      },
+    });
+    expect(hasWindowsComputerUseHelperContract({ desktopPackageRoot: placeholderRoot })).toBe(
+      false,
+    );
   });
 
   it("未安装任何 producer 时不算真实 producer", () => {
