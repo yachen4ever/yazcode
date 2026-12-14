@@ -20,10 +20,6 @@ interface ProviderStartupSyncState {
   modelSelectionViewHydrated: boolean;
 }
 
-interface ProviderAvailabilityLoginEntryGuardState {
-  isWebRemoteControlRoot: boolean;
-}
-
 interface ProviderStartupResolutionState {
   isWebRemoteControlRoot: boolean;
   providerStartupSyncPending: boolean;
@@ -45,12 +41,13 @@ export function shouldShowRootStartupLoading(state: RootStartupLoadingVisibility
   return Boolean(state.isDesktop) && !state.welcomeScreenOpen && shouldBlockRootRender(state);
 }
 
-export function shouldEnableProviderAvailabilityLoginEntryGuard(
-  state: ProviderAvailabilityLoginEntryGuardState,
-): boolean {
-  // 修复原因：手机 Web 远控只 attachment 到桌面已有 host，不能用本地空 provider
-  // 快照触发登录页，否则断连/home-only 首页会被 WelcomeScreen 覆盖。
-  return !state.isWebRemoteControlRoot;
+export function shouldEnableProviderAvailabilityLoginEntryGuard(): boolean {
+  // 本仓已移除智谱账号体系（26.5.x fork 补丁）：「未登录且无可用模型则强制欢迎屏」
+  // 的启动门禁失去前提，无 Provider 时应用直接可用，用户从模型设置自行添加。
+  // 回归（2026-12-14 26.6.0 workwin 一等验收）：v4.0.0 重基线把本函数恢复成上游实现
+  // （桌面端 !isWebRemoteControlRoot），仅内网自定义 provider 的 workwin 启动即被
+  // 「配置 API / 当前没有可用的登录提供方」欢迎屏拦截，进入不了工作区。保持关闭。
+  return false;
 }
 
 export function shouldResolveProviderStartupState(state: ProviderStartupResolutionState): boolean {
