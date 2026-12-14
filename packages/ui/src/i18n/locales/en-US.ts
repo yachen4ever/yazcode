@@ -2937,6 +2937,10 @@ const enUS: Record<string, string> = {
   "workspaceSidebar.organizeByProject": "Project",
   "workspaceSidebar.conversationsSection": "Tasks",
   "workspaceSidebar.projectsSection": "Projects",
+  "workspaceSidebar.sshConnectionTitle": "SSH connection",
+  "workspaceSidebar.sshConnectionAlias": "Alias",
+  "workspaceSidebar.sshConnectionHost": "Host",
+  "workspaceSidebar.sshConnectionPath": "Path",
   "workspaceSidebar.newConversation": "New task",
   "workspaceSidebar.reorderSection": "Move {section} section",
   "workspaceSidebar.addProject": "Add project",
@@ -3963,6 +3967,25 @@ const enUS: Record<string, string> = {
   "settings.appearance.codeTitle": "Code settings",
   "settings.appearance.codeDescription":
     "Choose code themes, font size, and display options independently from the interface font size.",
+  "settings.lightTheme": "Light code theme",
+  "settings.lightThemeDescription": "Highlighting theme used for code in the light interface.",
+  "settings.darkTheme": "Dark code theme",
+  "settings.darkThemeDescription": "Highlighting theme used for code in the dark interface.",
+  "settings.showLineNumbers": "Show line numbers",
+  "settings.showLineNumbersDescription": "Show line numbers in code content and diff views.",
+  "settings.wrapLongLines": "Wrap long lines",
+  "settings.wrapLongLinesDescription": "Wrap long lines in code content.",
+  "settings.fontSize": "Code font size",
+  "settings.fontSizeDescription":
+    "Adjust the default font size for code blocks, file previews, and diff views.",
+  "settings.previewSectionTitle": "Code preview",
+  "settings.previewLight": "Light preview",
+  "settings.previewDark": "Dark preview",
+  "settings.previewDescription":
+    "Preview both light and dark code themes; the theme currently in use is marked as active.",
+  "settings.previewBadge.active": "Active",
+  "settings.previewBadge.light": "Light",
+  "settings.previewBadge.dark": "Dark",
   "settings.fontSmoothing": "Font smoothing",
   "settings.fontSmoothingDescription":
     "Use grayscale smoothing. Text may look thinner; results vary by display.",
@@ -4267,27 +4290,6 @@ const enUS: Record<string, string> = {
   "settings.migration.failedTitle": "Failures",
   "settings.migration.reason.session_not_found_or_workspace_mismatch":
     "The source session was not found, or it no longer matches the current workspace filter.",
-  "settings.officialServicesTitle": "Z.AI services",
-  "settings.officialServices.title": "Z.AI service connections",
-  "settings.officialServices.description":
-    "These are Z.AI (ZCode) services. Turning one on connects to Z.AI servers — keep them off unless you need them. Some features load at startup; restart the app after changing these switches.",
-  "settings.officialServices.account.title": "Z.AI API configuration",
-  "settings.officialServices.account.desc": "Configure a Z.AI API key to use related capabilities.",
-  "settings.officialServices.codingPlan.title": "Plan and quota",
-  "settings.officialServices.codingPlan.desc": "Check the Z.AI plan, quota and usage.",
-  "settings.officialServices.feedback.title": "Z.AI feedback channel",
-  "settings.officialServices.feedback.desc":
-    "Send feedback through the Z.AI API; when off, use GitHub Issues.",
-  "settings.officialServices.officialMcp.title": "Z.AI MCP",
-  "settings.officialServices.officialMcp.desc": "Use the Z.AI MCP credential service.",
-  "settings.officialServices.offPeak.title": "Off-peak tasks",
-  "settings.officialServices.offPeak.desc": "Use the Z.AI off-peak task gateway.",
-  "settings.officialServices.marketplace.title": "Z.AI marketplace and CDN",
-  "settings.officialServices.marketplace.desc":
-    "Download plugins and assets from the Z.AI marketplace and CDN.",
-  "settings.officialServices.clientConfig.title": "Z.AI client config",
-  "settings.officialServices.clientConfig.desc":
-    "Fetch the Z.AI client configuration and startup warmup data.",
   "settings.usageTitle": "Usage stats",
   "settings.usageDescription":
     "Review rough activity and model usage aggregated from local sessions.",
@@ -4488,6 +4490,67 @@ const enUS: Record<string, string> = {
     "Target address is not allowed (public addresses only)",
   "settings.userscripts.url.error.download_failed": "Download failed",
   "settings.browser.data.section": "Browser data",
+  "settings.browser.desktopOnly": "Browser data can only be managed in the yazcode desktop app.",
+  "settings.browser.import.title": "Import Chrome sign-in state",
+  "settings.browser.import.description":
+    "Copy your Chrome sign-in state to the built-in browser once, so the AI can open sites you are already signed in to.",
+  "settings.browser.import.action": "Import browser data",
+  "settings.browser.import.notFound":
+    "No importable Chrome profile found. Open Chrome and make sure it has browsing data first.",
+  "settings.browser.import.ambiguous":
+    "Multiple Chrome profiles found, but the most recently used one could not be determined. Open the profile you want to import and try again.",
+  "settings.browser.import.executableNotFound":
+    "Chrome was not found. Install Chrome and try again.",
+  "settings.browser.import.accessDenied":
+    "Import cancelled: you did not allow access to Chrome's secure storage in the macOS Keychain, so no Chrome data was imported.",
+  "settings.browser.import.elevationRequired":
+    "Administrator approval is required to import Chrome cookies protected by App-Bound encryption.",
+  "settings.browser.import.elevationCancelled":
+    "Windows administrator approval was cancelled; cookies were not imported.",
+  "settings.browser.import.helperVerificationFailed":
+    "Verification of the yazcode Windows secure import component failed; cookies were not imported. Reinstall or update yazcode.",
+  "settings.browser.import.appBoundFailed":
+    "Windows could not decrypt Chrome's App-Bound cookies; cookies were not imported.",
+  "settings.browser.import.adminConfirmTitle":
+    "Allow administrator access to import Chrome cookies?",
+  "settings.browser.import.adminConfirmDescription":
+    "On Windows, Chrome protects cookies with App-Bound encryption. yazcode will request administrator access for this import, temporarily start a system service, and remove it immediately afterwards. Chrome passwords are never read or imported.",
+  "settings.browser.import.adminConsent":
+    "I confirm granting administrator access only for this cookie import",
+  "settings.browser.import.adminConfirmAction": "Continue and request access",
+  "settings.browser.import.cookieProtected":
+    "Chrome cookies are protected by the system's app binding and cannot be imported safely. No importable LocalStorage data was found.",
+  "settings.browser.import.profileLocked":
+    "The Chrome profile is in use, so a consistent snapshot could not be created. Close Chrome and try again.",
+  "settings.browser.import.localStorageFailed":
+    "Failed to read the Chrome LocalStorage snapshot. Close Chrome and try again.",
+  "settings.browser.import.failed": "Failed to import Chrome browser data.",
+  "settings.browser.import.success":
+    "Imported {cookies} cookies and {entries} LocalStorage entries from {origins} sites.",
+  "settings.browser.import.successWithSkipped":
+    "Imported {cookies} cookies and {entries} LocalStorage entries from {origins} sites; {skipped} cookies were skipped.",
+  "settings.browser.import.partialCookieProtected":
+    "Imported {cookies} cookies and {entries} LocalStorage entries from {origins} sites; {skipped} cookies were protected by Chrome's system protection and were not imported.",
+  "settings.browser.import.partialAppBound":
+    "Imported {entries} LocalStorage entries from {origins} sites, but Windows App-Bound cookies were not imported.",
+  "settings.browser.import.partialLocalStorage":
+    "Imported {cookies} cookies, but some LocalStorage data was not imported. Closing Chrome and retrying may improve the result.",
+  "settings.browser.clearCache.title": "Clear built-in browser cache",
+  "settings.browser.clearCache.description":
+    "Clears the HTTP cache, Cache Storage, and Service Workers while keeping cookies, local site data, and recent visits.",
+  "settings.browser.clearCache.action": "Clear cache",
+  "settings.browser.clearCache.success": "Built-in browser cache cleared",
+  "settings.browser.clearAll.title": "Clear all browser data",
+  "settings.browser.clearAll.description":
+    "Deletes cookies, site data, cache, and recent visits in the built-in browser. This cannot be undone.",
+  "settings.browser.clearAll.action": "Clear all",
+  "settings.browser.clearAll.success": "All built-in browser data cleared",
+  "settings.browser.clear.failed": "Failed to clear built-in browser data.",
+  "settings.browser.clearAll.confirmTitle": "Clear all built-in browser data?",
+  "settings.browser.clearAll.confirmDescription":
+    "This signs you out of sites in the built-in browser and deletes cookies, site data, cache, and recent visits. This cannot be undone.",
+  "settings.browser.clearAll.confirmAction": "Clear",
+  "settings.mcpTitle": "MCP servers",
   "settings.mcp.trust.action": "Trust",
   "settings.mcp.trust.revoke": "Revoke trust",
   "settings.mcp.trust.title": "Trust workspace MCP: {name}",
@@ -4703,6 +4766,7 @@ const enUS: Record<string, string> = {
   "settings.plugins.toggle.workspaceDisabled":
     "Disabled {plugin} in this workspace (overriding User default)",
   "settings.plugins.toggle.failed": "Couldn't update {plugin}. Try again.",
+  "settings.modelProviderTitle": "Model settings",
   "settings.modelProviderDescription":
     "Manage access endpoints. Once configured, they can be selected during chat.",
   "settings.modelProvider.add": "Add endpoint",
