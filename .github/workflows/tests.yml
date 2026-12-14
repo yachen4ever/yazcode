@@ -71,4 +71,9 @@ jobs:
           sudo apt-get install -y xvfb
 
       - name: Run test suites
+        env:
+          # 凭据安全用例在无 Secret Service 的 headless runner 上会报
+          # CREDENTIAL_SECURE_STORAGE_UNAVAILABLE；该错误自带 headless 专用后门说明，
+          # 这里用 CI 专用随机串（非真实凭据）满足 ZCODE_CREDENTIAL_SECRET 的 32–4096 字节要求。
+          ZCODE_CREDENTIAL_SECRET: ci-headless-test-secret-do-not-use-outside-ci
         run: xvfb-run -a pnpm test
