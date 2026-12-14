@@ -285,6 +285,15 @@ describe("SendMessage after a cold resume", () => {
     const [agentId] = Object.keys(
       (first as unknown as { runtimeTaskRegistry: { all(): object } }).runtimeTaskRegistry.all(),
     );
+    // 回归（2026-12-14 GitHub CI 实证）：后台子代理在父 turn 结束后才自行结算，close() 与它并发。
+    // close 中止运行后 metadata.json 的终态由结算异步写入；紧接着的冷恢复可能读到 running，
+    // 并按「child 在本进程启动后仍有写入 = 可能别处还在跑」拒绝恢复（同一测试进程里两代 runtime
+    // 共用 timeOrigin，无法像真实重启那样事后判定上一代已退出）。先等上一代运行写下终态再关闭，
+    // 使恢复条件与真实重启一致，而不是依赖 close 与结算的调度先后。
+    const firstPort = (
+      first as unknown as { subagentPort: { waitForTask(id: string): Promise<unknown> } }
+    ).subagentPort;
+    await firstPort.waitForTask(agentId!);
     await first.close();
 
     const resumedChildMessages: string[] = [];
