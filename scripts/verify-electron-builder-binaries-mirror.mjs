@@ -161,12 +161,14 @@ export async function verifyElectronBuilderBinariesMirror({
 } = {}) {
   const resolvedManifest =
     manifest ?? require(require.resolve("./electron-builder-binaries-macos.json", import.meta.url));
+  // 参数校验先于镜像/内网源解析：非法 --host-arch 必须在缺少 .env 的干净 checkout（CI）上
+  // 直接以架构错误失败，而不是先撞 intranetDefaults 的配置错误（2026-12-14 CI 实证）。
+  const resolvedToolchain = toolchain ?? assertToolchain(resolvedManifest, workspaceRoot);
+  const assets = selectHostAssets(resolvedManifest, hostArch);
   const resolvedMirror = (mirror ?? resolveVerifyMirror()).trim();
   if (!resolvedMirror) {
     throw new Error("缺少 Builder 工具镜像地址（--mirror 或 ELECTRON_BUILDER_BINARIES_MIRROR）");
   }
-  const resolvedToolchain = toolchain ?? assertToolchain(resolvedManifest, workspaceRoot);
-  const assets = selectHostAssets(resolvedManifest, hostArch);
   const verified = [];
   for (const asset of assets) {
     verified.push(await verifyAsset(resolvedMirror, asset, timeoutMs));

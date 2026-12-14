@@ -28,7 +28,10 @@ import {
   isSharpRequiredByComputerUse,
   verifyStagedSharp,
 } from "./scripts/sharp-package-assets.mjs";
-import { isRealComputerUseProducerInstalled } from "./scripts/computer-use-producer.mjs";
+import {
+  isRealComputerUseProducerInstalled,
+  hasWindowsComputerUseHelperContract,
+} from "./scripts/computer-use-producer.mjs";
 import {
   MAC_ELECTRON_LANGUAGES,
   findMissingMacElectronLocales,
@@ -86,6 +89,9 @@ const workspaceRoot = resolve(import.meta.dirname, "../..");
 const desktopPackageRoot = import.meta.dirname;
 // Computer Use Helper（macOS .app、Windows runtime）只随真实 producer 打包；开源占位包下跳过随包资源与校验。
 const shouldPackageComputerUseHelper = isRealComputerUseProducerInstalled({ desktopPackageRoot });
+// Windows runtime helper 额外要求上游 v4 的 zcodeCuaRuntime 资产契约；本仓 JS CUA runtime
+// 没有这套 native helper 资产（见 computer-use-producer.mjs），Windows 分支以契约为门。
+const shouldPackageWindowsCuaHelper = hasWindowsComputerUseHelperContract({ desktopPackageRoot });
 const HELPER_FILENAME = "zcode-browser-import-helper.exe";
 // 预装工具的 Windows 入口 shim 会被复制到用户的预装 bin 目录，由 Agent 直接运行，必须与 App 同一签名。
 const PREINSTALLED_ENTRY_SHIM = "preinstalled-entry-shim/zcode-preinstalled-entry-shim.exe";
@@ -775,7 +781,7 @@ export default {
     runTimedSync("afterPack:assertPackagedMacElectronLocales", () =>
       assertPackagedMacElectronLocales(context),
     );
-    if (actualWindowsTarget && shouldPackageComputerUseHelper) {
+    if (actualWindowsTarget && shouldPackageWindowsCuaHelper) {
       await runTimedAsync("afterPack:finalizePackagedWindowsCuaHelper", () =>
         finalizePackagedWindowsCuaHelper({
           resourcesDir: resolvePackagedResourcesDir(context),
@@ -929,7 +935,7 @@ export default {
           },
         ]
       : []),
-    ...(targetPlatform.os === "win32" && shouldPackageComputerUseHelper
+    ...(targetPlatform.os === "win32" && shouldPackageWindowsCuaHelper
       ? [
           {
             // 根因：electron-builder 会跳过 from 根目录下的 node_modules；主树与依赖树必须分开映射，

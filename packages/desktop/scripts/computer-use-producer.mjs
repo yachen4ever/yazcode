@@ -33,3 +33,25 @@ export function isRealComputerUseProducerInstalled({ desktopPackageRoot }) {
   const producer = readComputerUseProducer({ desktopPackageRoot });
   return producer.installed && !producer.placeholder;
 }
+
+/**
+ * Windows Computer Use Helper 资产契约（上游 v4 真实 producer 在 package.json 声明
+ * `zcodeCuaRuntime: {schema:1, windows:{entry, nativeAddon}}`）。本仓保留的是 JS CUA runtime
+ * （Windows 走 CLI 插件的原生绑定），没有这套 native helper 资产，因此 Windows Helper 的
+ * 构建/打包必须以该契约是否存在为门；缺失时跳过，不能因缺少私有产物让发布构建失败。
+ * 与 `isRealComputerUseProducerInstalled` 分开：后者仍用于 macOS Helper（本仓真实提供）。
+ */
+export function hasWindowsComputerUseHelperContract({ desktopPackageRoot }) {
+  const producer = readComputerUseProducer({ desktopPackageRoot });
+  if (!producer.installed || producer.placeholder) return false;
+  const contract = producer.manifest?.zcodeCuaRuntime;
+  if (!contract || typeof contract !== "object") return false;
+  const windows = contract.windows;
+  return (
+    contract.schema === 1 &&
+    !!windows &&
+    typeof windows === "object" &&
+    typeof windows.entry === "string" &&
+    typeof windows.nativeAddon === "string"
+  );
+}

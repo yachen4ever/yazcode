@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { resolveNativeSearchReleasePlan } from "../../../scripts/native-search-tools-config.mjs";
 import { runCommand } from "../../../scripts/spawn-command.mjs";
 import { getTargetPlatform } from "./target-platform.mjs";
-import { isRealComputerUseProducerInstalled } from "./computer-use-producer.mjs";
+import { hasWindowsComputerUseHelperContract } from "./computer-use-producer.mjs";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const desktopRoot = resolve(scriptDir, "..");
@@ -23,8 +23,10 @@ const nativeSearchReleasePlan = resolveNativeSearchReleasePlan({
 const shouldPrepareWindowsBrowserImportHelper =
   target.os === "win32" && process.env.ZCODE_ENABLE_WINDOWS_BROWSER_IMPORT === "1";
 // Windows Computer Use Helper 由真实 producer 提供；开源占位包没有 Helper runtime，跳过准备。
+// 本仓的真实 CUA runtime 是 JS 实现（Windows 走 CLI 插件的原生绑定），没有上游 v4 的
+// zcodeCuaRuntime native helper 资产 → 契约缺失时同样跳过，避免缺少私有产物阻断发布构建。
 const shouldPrepareWindowsCuaHelper =
-  target.os === "win32" && isRealComputerUseProducerInstalled({ desktopPackageRoot: desktopRoot });
+  target.os === "win32" && hasWindowsComputerUseHelperContract({ desktopPackageRoot: desktopRoot });
 // CUA 权限浮窗的吸附数据源。仅 macOS；缺 swiftc 时脚本内部自行降级为跳过（浮窗 fail-open
 // 到屏幕底部，仍可用），所以无条件挂在 darwin 上不会让构建变脆。
 const shouldPrepareMacosWindowBounds = target.os === "darwin";
