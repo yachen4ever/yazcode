@@ -12,17 +12,32 @@ export function resolveRuntimeHostBuild(
   arch,
   hostPlatform = process.platform,
   compiler = process.env.ZCODE_WINDOWS_CXX,
+  generator = process.env.ZCODE_WINDOWS_CMAKE_GENERATOR,
 ) {
   if (arch !== "x64" && arch !== "arm64")
     throw new Error(`Unsupported runtime host architecture: ${arch}`);
+  const msvcArch = arch === "arm64" ? "ARM64" : "x64";
+  if (hostPlatform === "win32") {
+    const explicit = generator?.trim();
+    if (explicit) {
+      // 显式指定的生成器优先，例如新版 VS 的 "Visual Studio 18 2026"。
+      return { configureArgs: ["-G", explicit, "-A", msvcArch], configureFallbacks: [] };
+    }
+    return {
+      configureArgs: ["-G", "Visual Studio 17 2022", "-A", msvcArch],
+      // 回归（2026-12-14 CI 实证）：GitHub windows-latest 镜像已切到 Visual Studio 18
+      // （"C:\Program Files\Microsoft Visual Studio\18\Enterprise"），VS17 生成器找不到实例。
+      // 首选 VS17（本地/旧镜像不变），失败后回退到“不指定 -G”：CMake 在 Windows 上默认选
+      // 已安装的最新 VS 生成器（17/18 均可），-A 仍显式指定目标架构。
+      configureFallbacks: [["-A", msvcArch]],
+    };
+  }
   return {
-    configureArgs:
-      hostPlatform === "win32"
-        ? ["-G", "Visual Studio 17 2022", "-A", arch === "arm64" ? "ARM64" : "x64"]
-        : [
-            "-DCMAKE_SYSTEM_NAME=Windows",
-            `-DCMAKE_CXX_COMPILER=${compiler || (arch === "arm64" ? "aarch64-w64-mingw32-clang++" : "x86_64-w64-mingw32-g++")}`,
-          ],
+    configureArgs: [
+      "-DCMAKE_SYSTEM_NAME=Windows",
+      `-DCMAKE_CXX_COMPILER=${compiler || (arch === "arm64" ? "aarch64-w64-mingw32-clang++" : "x86_64-w64-mingw32-g++")}`,
+    ],
+    configureFallbacks: [],
   };
 }
 
@@ -76,9 +91,27 @@ export async function isRuntimeHostReady(outputDir, arch) {
 
 export async function buildRuntimeHost({ arch, outputDir }) {
   const plan = resolveRuntimeHostBuild(arch);
-  const work = await mkdtemp(join(tmpdir(), "zcode-runtime-host-"));
+  const attempts = [plan.configureArgs, ...(plan.configureFallbacks ?? [])];
+  let work = await mkdtemp(join(tmpdir(), "zcode-runtime-host-"));
   try {
-    await run(["-S", source, "-B", work, ...plan.configureArgs, "-DCMAKE_BUILD_TYPE=Release"]);
+    let configured = false;
+    for (const [index, configureArgs] of attempts.entries()) {
+      try {
+        await run(["-S", source, "-B", work, ...configureArgs, "-DCMAKE_BUILD_TYPE=Release"]);
+        configured = true;
+        break;
+      } catch (error) {
+        if (index === attempts.length - 1) throw error;
+        // 生成器不可用（例如 CI 镜像升级到 VS18）时清空配置目录再换下一个候选，
+        // 避免 CMakeCache.txt 里的旧生成器把重试也带偏。
+        console.warn(
+          `[runtime-host] configure failed with ${configureArgs.join(" ")}; retrying with fallback`,
+        );
+        await rm(work, { recursive: true, force: true });
+        work = await mkdtemp(join(tmpdir(), "zcode-runtime-host-"));
+      }
+    }
+    if (!configured) throw new Error("Runtime host configure attempts exhausted");
     await run([
       "--build",
       work,
