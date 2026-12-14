@@ -105,6 +105,17 @@ const WEAK_ALLOW = [
     /react-doctor$/,
     "仅开发态 react-scan 诊断工具；Modified MIT 的用途限制不影响内部使用，不随产品分发",
   ],
+  // 平台变体复核（与 PROD_REVIEWED 同一人工结论）：licenses-notices 工作流为覆盖 musl 等
+  // 平台变体会临时安装这些可选包，它们不在当前生产图里（isProd=false），但许可类别与生产图
+  // 同名包一致；生产图仍由 PROD_REVIEWED 按许可类别复核，许可变化会重新阻断。
+  [
+    /^@img\/sharp-(libvips-|win32-)/,
+    "sharp 的平台变体 libvips（LGPL-3.0-or-later，独立可替换共享库）；构建/可选平台变体，生产图同 PROD_REVIEWED 口径，声明附 LGPL 全文",
+  ],
+  [
+    /^@(ubjs\/|trycua\/cua-driver-)/,
+    "CUA 驱动预编译绑定层平台变体（@ubjs MPL-2.0 / @trycua MIT AND MPL-2.0）；未修改再分发 + 许可快照 + 上游公开源码",
+  ],
 ];
 // ---------- 生产依赖的逐项复核结论：按包名登记并绑定许可类别，许可变化后重新阻断 ----------
 const PROD_REVIEWED = [

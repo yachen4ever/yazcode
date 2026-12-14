@@ -128,8 +128,14 @@ test(
     const env = { ...process.env };
     delete env.ELECTRON_RENDERER_URL;
     delete env.ELECTRON_RUN_AS_NODE;
+    // CI（Ubuntu 无桌面）需要 --no-sandbox：AppArmor 限制非特权 userns，Electron 主进程会直接退出；
+    // 本地保留完整沙箱语义（webPreferences.sandbox 仍为 true）。
+    const electronArgs =
+      process.env.CI === "true"
+        ? ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage", harnessPath]
+        : [harnessPath];
     const output = await new Promise((resolveRun, rejectRun) => {
-      const child = spawn(electronBinary, [harnessPath], {
+      const child = spawn(electronBinary, electronArgs, {
         env,
         stdio: ["ignore", "pipe", "pipe"],
       });
