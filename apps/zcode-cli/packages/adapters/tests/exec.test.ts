@@ -426,11 +426,17 @@ describe("NodeExecutionAdapter", () => {
         });
 
         let runningSnapshot = await adapter.getBackgroundTask(started.taskId);
-        for (let attempt = 0; attempt < 100; attempt += 1) {
+        // stdoutTail 由 progress 事件刷新：默认 2s 阈值 + 1s 间隔才第一次上报，
+        // 原等待窗口（100 × 20ms）与这个节奏重合，慢 runner 上 worker 行恰好落在
+        // 最后一次刷新之后会被漏掉（2026-12-14 GitHub ubuntu runner 实证，重试仍失败）。
+        // 等待窗口覆盖进度节奏，并在每次刷新之后解析，而不是解析后只刷新不再看。
+        const deadline = Date.now() + 10_000;
+        for (;;) {
           workerPid = Number(/worker:(\d+)/u.exec(runningSnapshot?.stdoutTail ?? "")?.[1]);
           if (Number.isInteger(workerPid) && workerPid > 0) break;
+          if (Date.now() >= deadline) break;
           await sleep(20);
-          runningSnapshot = await adapter.getBackgroundTask(started.taskId);
+          runningSnapshot = (await adapter.getBackgroundTask(started.taskId)) ?? runningSnapshot;
         }
 
         expect(Number.isInteger(workerPid), JSON.stringify(runningSnapshot)).toBe(true);
