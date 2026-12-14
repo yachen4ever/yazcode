@@ -17,6 +17,11 @@ on:
         required: false
         type: boolean
         default: true
+      legacy_platforms:
+        description: "同时构建 macOS/Linux 桌面安装包（仅特定版本按需；默认只构建 Windows——Windows 是发布与验收的一等平台）"
+        required: false
+        type: boolean
+        default: false
       keep_draft:
         description: "保持 draft 不公开（用于上游审计自动构建的测试版本；勾选后即使全部成功也不发布）"
         required: false
@@ -110,20 +115,13 @@ jobs:
           cat > /tmp/release-notes.md <<'NOTES'
           # yazcode <VERSION>
 
+          **发布平台 / Platforms**：默认只发布 Windows（`.exe`，一等平台）；macOS / Linux 安装包仅特定版本按需构建，是否提供以下载资产为准。 / Windows is the default release platform; macOS/Linux installers are built only for versions that opt in.
+
           ## English
 
           ### Install
 
-          - **macOS (.dmg)**: download `yazcode-<VERSION>-mac-arm64.dmg` (Apple Silicon) or `yazcode-<VERSION>-mac-x64.dmg` (Intel), open it, drag yazcode into Applications. The app is not signed by ZCode, so Gatekeeper blocks the first launch - this system block is macOS only. Allow it once with the command below (enter your login password when asked; nothing is shown while typing; the command launches the app and exits immediately):
-
-            ```bash
-            sudo /usr/bin/xattr -rd com.apple.quarantine "/Applications/yazcode.app" && open -a "yazcode"
-            ```
-
-            The absolute `/usr/bin/xattr` path avoids shadowing by other tools with the same name. You can also right-click (Control-click) the app in Finder -> Open -> Open.
           - **Windows (.exe)**: run `yazcode-<VERSION>-win-x64.exe`. The installer is not signed by ZCode, so SmartScreen shows a warning - a warning, not a system block; click **More info** -> **Run anyway**. This is expected, not a corrupted file.
-          - **Linux x64 (.AppImage)**: `chmod +x yazcode-<VERSION>-linux-x86_64.AppImage && ./yazcode-<VERSION>-linux-x86_64.AppImage`.
-          - **Linux arm64 (.AppImage)**: `chmod +x yazcode-<VERSION>-linux-arm64.AppImage && ./yazcode-<VERSION>-linux-arm64.AppImage`.
           - **CLI (.tar.gz)**: requires Node.js 24. Extract and run:
 
             ```bash
@@ -133,20 +131,23 @@ jobs:
             yazcode --help      # or run: node bin/zcode.mjs --help
             ```
 
-          ## 中文
+          ### macOS / Linux (on-demand builds only)
 
-          ### 安装说明
-
-          - **macOS（.dmg）**：按机型下载 `yazcode-<VERSION>-mac-arm64.dmg`（Apple Silicon）或 `yazcode-<VERSION>-mac-x64.dmg`（Intel），打开后把 yazcode 拖进“应用程序”。没有 ZCode 官方签名，Gatekeeper 会拦截首次打开——这是 macOS 独有的系统拦截。用下面命令放行一次（输入密码时不显示字符；命令会自动启动应用并立即退出）：
+          - **macOS (.dmg)**: download `yazcode-<VERSION>-mac-arm64.dmg` (Apple Silicon) or `yazcode-<VERSION>-mac-x64.dmg` (Intel), open it, drag yazcode into Applications. The app is not signed by ZCode, so Gatekeeper blocks the first launch - this system block is macOS only. Allow it once with the command below (enter your login password when asked; nothing is shown while typing; the command launches the app and exits immediately):
 
             ```bash
             sudo /usr/bin/xattr -rd com.apple.quarantine "/Applications/yazcode.app" && open -a "yazcode"
             ```
 
-            使用 `/usr/bin/xattr` 绝对路径，避免 PATH 中同名工具干扰。也可以在“访达”里右键（Control-点击）应用 -> 打开 -> 弹窗里再点“打开”。
+            The absolute `/usr/bin/xattr` path avoids shadowing by other tools with the same name. You can also right-click (Control-click) the app in Finder -> Open -> Open.
+          - **Linux x64 (.AppImage)**: `chmod +x yazcode-<VERSION>-linux-x86_64.AppImage && ./yazcode-<VERSION>-linux-x86_64.AppImage`.
+          - **Linux arm64 (.AppImage)**: `chmod +x yazcode-<VERSION>-linux-arm64.AppImage && ./yazcode-<VERSION>-linux-arm64.AppImage`.
+
+          ## 中文
+
+          ### 安装说明
+
           - **Windows（.exe）**：运行 `yazcode-<VERSION>-win-x64.exe`。没有 ZCode 官方签名，SmartScreen 会显示警告——只是警告，不是系统拦截；点“**更多信息**” -> “**仍要运行**”。这是预期提示，不是文件损坏。
-          - **Linux x64（.AppImage）**：`chmod +x yazcode-<VERSION>-linux-x86_64.AppImage && ./yazcode-<VERSION>-linux-x86_64.AppImage`。
-          - **Linux arm64（.AppImage）**：`chmod +x yazcode-<VERSION>-linux-arm64.AppImage && ./yazcode-<VERSION>-linux-arm64.AppImage`。
           - **CLI（.tar.gz）**：需要 Node.js 24。解压后运行：
 
             ```bash
@@ -156,15 +157,27 @@ jobs:
             yazcode --help      # 或直接运行：node bin/zcode.mjs --help
             ```
 
+          ### macOS / Linux（仅按需构建的版本）
+
+          - **macOS（.dmg）**：按机型下载 `yazcode-<VERSION>-mac-arm64.dmg`（Apple Silicon）或 `yazcode-<VERSION>-mac-x64.dmg`（Intel），打开后把 yazcode 拖进“应用程序”。没有 ZCode 官方签名，Gatekeeper 会拦截首次打开——这是 macOS 独有的系统拦截。用下面命令放行一次（输入密码时不显示字符；命令会自动启动应用并立即退出）：
+
+            ```bash
+            sudo /usr/bin/xattr -rd com.apple.quarantine "/Applications/yazcode.app" && open -a "yazcode"
+            ```
+
+            使用 `/usr/bin/xattr` 绝对路径，避免 PATH 中同名工具干扰。也可以在“访达”里右键（Control-点击）应用 -> 打开 -> 弹窗里再点“打开”。
+          - **Linux x64（.AppImage）**：`chmod +x yazcode-<VERSION>-linux-x86_64.AppImage && ./yazcode-<VERSION>-linux-x86_64.AppImage`。
+          - **Linux arm64（.AppImage）**：`chmod +x yazcode-<VERSION>-linux-arm64.AppImage && ./yazcode-<VERSION>-linux-arm64.AppImage`。
+
           ## Downloads / 产物
 
-          - macOS Apple Silicon: `yazcode-<VERSION>-mac-arm64.dmg` / `.zip`
-          - macOS Intel: `yazcode-<VERSION>-mac-x64.dmg` / `.zip`
           - Windows x64: `yazcode-<VERSION>-win-x64.exe`
-          - Linux x64: `yazcode-<VERSION>-linux-x86_64.AppImage`
-          - Linux arm64: `yazcode-<VERSION>-linux-arm64.AppImage`
           - CLI: `yazcode-<VERSION>.tar.gz`
-          - Checksums: `sha256.txt`（覆盖上方安装包与 CLI 包 / covers the installers and CLI package above）
+          - macOS Apple Silicon（仅按需版本 / on-demand only）: `yazcode-<VERSION>-mac-arm64.dmg` / `.zip`
+          - macOS Intel（仅按需版本 / on-demand only）: `yazcode-<VERSION>-mac-x64.dmg` / `.zip`
+          - Linux x64（仅按需版本 / on-demand only）: `yazcode-<VERSION>-linux-x86_64.AppImage`
+          - Linux arm64（仅按需版本 / on-demand only）: `yazcode-<VERSION>-linux-arm64.AppImage`
+          - Checksums: `sha256.txt`（覆盖本次构建的安装包与 CLI 包 / covers the installers and CLI package built for this release）
           - Update metadata: `latest*.yml`, `latest.json`
           NOTES
           sed -i "s/<VERSION>/${TAG#v}/g" /tmp/release-notes.md
@@ -267,7 +280,8 @@ jobs:
 
   desktop:
     needs: release
-    if: ${{ inputs.build_artifacts }}
+    # 默认只构建 Windows（一等平台）；macOS/Linux 仅 legacy_platforms=true 的特定版本构建。
+    if: ${{ inputs.build_artifacts && (matrix.target == 'win' || inputs.legacy_platforms) }}
     strategy:
       fail-fast: false
       matrix:
@@ -459,6 +473,8 @@ jobs:
           path: release-checksums
 
       - name: Merge checksum fragments
+        env:
+          LEGACY_PLATFORMS: ${{ inputs.legacy_platforms }}
         run: |
           set -euo pipefail
           shopt -s nullglob
@@ -477,15 +493,22 @@ jobs:
           fi
           mv sha256-merged.txt sha256.txt
           cat sha256.txt
-          # 回归保护：清单必须覆盖每个平台的安装包与 CLI 侧文件；缺任一类都说明
+          # 回归保护：清单必须覆盖本次构建的平台安装包与 CLI 侧文件；缺任一类都说明
           # 上传或片段生成出了问题，阻止发布而不是发布不完整的清单。
-          for pattern in \
-            '^[0-9a-f]{64}  yazcode-[^ ]+\.tar\.gz$' \
-            '^[0-9a-f]{64}  install\.sh$' \
-            '^[0-9a-f]{64}  yazcode-[^ ]+\.dmg$' \
-            '^[0-9a-f]{64}  yazcode-[^ ]+\.zip$' \
-            '^[0-9a-f]{64}  yazcode-[^ ]+\.exe$' \
-            '^[0-9a-f]{64}  yazcode-[^ ]+\.AppImage$'; do
+          # Windows 是默认发布平台；macOS/Linux 只在 legacy_platforms=true 时构建与校验。
+          required_patterns=(
+            '^[0-9a-f]{64}  yazcode-[^ ]+\.tar\.gz$'
+            '^[0-9a-f]{64}  install\.sh$'
+            '^[0-9a-f]{64}  yazcode-[^ ]+\.exe$'
+          )
+          if [ "${LEGACY_PLATFORMS}" = "true" ]; then
+            required_patterns+=(
+              '^[0-9a-f]{64}  yazcode-[^ ]+\.dmg$'
+              '^[0-9a-f]{64}  yazcode-[^ ]+\.zip$'
+              '^[0-9a-f]{64}  yazcode-[^ ]+\.AppImage$'
+            )
+          fi
+          for pattern in "${required_patterns[@]}"; do
             if ! grep -Eq "$pattern" sha256.txt; then
               echo "::error::sha256.txt is missing an entry matching $pattern"
               exit 1
@@ -510,8 +533,9 @@ jobs:
           echo "::error::gh release upload failed after 3 attempts"
           exit 1
 
-  # 只有 CLI、全部桌面平台产物与完整校验清单都成功才公开 release；任一构建失败则保持 draft，
+  # 只有 CLI、本次构建的桌面平台产物与完整校验清单都成功才公开 release；任一构建失败则保持 draft，
   # 由人工排查后重跑或删除，避免不完整的版本出现在 Releases 与官网下载页。
+  # 默认只构建 Windows；macOS/Linux 由 legacy_platforms=true 的特定版本按需构建。
   # keep_draft=true（上游审计自动构建的测试版）：即使全部成功也保持 draft，不公开、不进入自动更新。
   publish:
     needs: [release, build, desktop, remote-assets, checksums]

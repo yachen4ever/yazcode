@@ -10,6 +10,18 @@
 2. **tag 与 release 语义混淆**。远端 tag 存在不等于 release 已发布——26.1.2 就是
    tag 已推送、但因 linux-arm64 产物缺失导致 release 停在 draft，从未公开发布。
 
+## 发布平台口径（2026-12-14 user 定）
+
+- **Windows（workwin）是一等公民**：自 26.6.0 起默认只发布 Windows 桌面安装包
+  （`.exe`，x64）；macOS / Linux 安装包从默认发布中移除，仅在明确按需的特定版本
+  构建（`release.yml` 的 `legacy_platforms` 开关，默认关）。
+- **一等实机验收在 workwin**：draft release 的 Windows 安装包在 workwin 上完成部署
+  验收，才是「该版本可用」的前提；Linux/开发机构的 dev 构建检查只是合入前冒烟，
+  不承担发布验收。
+- **minttest 双盲仅在包含 Linux 产物的版本执行**（即 `legacy_platforms=true` 的
+  批次）；仅 Windows 的版本跳过双盲，其验收由 workwin 实机验收承担。
+- **CLI 分发包**（跨平台 agent 运行时）不随此口径变化，仍随版本构建。
+
 ## 行为规则
 
 1. **实机验收先于打 tag**。需要实机验收的版本，先在验收机装出安装包并按验收清单
@@ -19,7 +31,8 @@
    严重/一般/建议分级）→ workwin 实机部署验收（A/B/C 分组）→ 全部通过后转
    official**。双盲在低成本环境先暴露产品面缺陷，其发现转修复批（修复合 main 后
    重新构建 draft 进入下一轮双盲，如 26.5.2 的 S1 → F1-F7 两轮）；双盲不替代
-   实机验收，两者都通过才允许公开发布。
+   实机验收，两者都通过才允许公开发布。**例外（2026-12-14 平台口径）**：仅包含
+   Windows 产物的版本跳过 mint 双盲（无 Linux 产物可测），由 workwin 实机验收单独承担。
 3. **tag 与 release 是两个独立状态**，任何一个都不代表另一个：
    - tag 已推送、release 处于 draft = **未发布**，不得对外宣称该版本可用。
    - release 已发布 = 产物已公开可下载，验收必须已完成。
@@ -34,8 +47,9 @@
 ## 不变式
 
 - 「release 已发布」与「该版本已验收」必须同时为真，才可以说「该版本可用」。
-- 任一平台产物缺失 → release 保持 draft（由 `.github/workflows/release.yml` 的
-  `publish` job 依赖关系保证，不额外加门禁）。此时该版本按「未发布」处理。
+- 本次声明构建的平台产物缺失 → release 保持 draft（由 `.github/workflows/release.yml`
+  的 `publish` job 依赖关系保证，不额外加门禁）。默认声明 Windows；按需版本声明
+  macOS / Linux。此时该版本按「未发布」处理。
 
 ## 与既有门禁的关系
 
@@ -50,8 +64,9 @@
   闭环）；**GitHub `yachen4ever/yazcode` = 发版镜像**——仅在发版时由 leader 推送
   main + tag，用于触发 Actions 构建（`workflow_dispatch`）与承载 release 资产。
 - 发版推送顺序：内网 main 合入全部批次 → `git push github main --follow-tags` →
-  `gh workflow run release.yml -f version=<x> -f keep_draft=true`（双盲测试期产物
-  不公开）→ 双盲+实机验收全 PASS 后转 official。
+  `gh workflow run release.yml -f version=<x> -f keep_draft=true`（验收期产物
+  不公开）→ 按「发布平台口径」完成验收（含 Linux 产物的版本先 mint 双盲；仅
+  Windows 的版本为 workwin 实机验收）后转 official。
 - **tag 回推内网（2026-12-12 补，转 official 之后最后一步）**：
   `git push origin refs/tags/v<版本>`。原因：release.yml 由 GitHub 侧 tag 触发，
   `--follow-tags` 只把 tag 送到 GitHub，内网真相源不会自动收到。2026-12-12 审计实测

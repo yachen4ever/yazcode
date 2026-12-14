@@ -55,11 +55,13 @@ yazcode 在底座之上做了两类变动：**从其他开源仓库引入**（�
 
 ## 安装
 
-[Releases](https://github.com/yachen4ever/yazcode/releases) 页面提供桌面客户端（macOS / Windows / Linux）与 CLI 发行包。
+[Releases](https://github.com/yachen4ever/yazcode/releases) 页面提供桌面客户端（Windows 为默认发布平台；macOS / Linux 仅特定版本按需构建）与 CLI 发行包。
+
+**发布平台口径（2026-12-14）**：默认只发布 Windows 安装包；macOS / Linux 安装包从默认发布中移除，仅特定版本按需构建。下面 macOS / Linux 两节只适用于按需构建的版本（以资产列表为准）。
 
 **关于签名**：构建产物**未经 Z.ai 签名**，操作系统会阻止首次启动——这是预期行为。建议先对照 release 页的 `sha256.txt` 校验下载文件（`shasum -a 256` / `sha256sum` / `certutil -hashfile <file> SHA256`）。
 
-### macOS（.dmg）
+### macOS（.dmg，仅按需构建的版本）
 
 1. 下载 `yazcode-*-mac-arm64.dmg`（Apple Silicon）或 `yazcode-*-mac-x64.dmg`（Intel），打开后把 yazcode 拖入「应用程序」。
 2. Gatekeeper 会提示开发者无法验证。**拖入应用程序后**执行：
@@ -76,7 +78,7 @@ yazcode 在底座之上做了两类变动：**从其他开源仓库引入**（�
 1. 下载 `yazcode-*-win-x64.exe` 双击安装。
 2. SmartScreen 会提示「Windows 已保护你的电脑」——点「更多信息」→「仍要运行」，完成安装。
 
-### Linux（.AppImage）
+### Linux（.AppImage，仅按需构建的版本）
 
 ```bash
 chmod +x yazcode-*-linux-x86_64.AppImage   # arm64 构建对应 -arm64 包

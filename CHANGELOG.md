@@ -24,6 +24,7 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 - **#64**：OpenViking 安装写入配置后，hooks 快照要下次启动才生效；设置页会显示重启提示。
 - **#70**：首次启用 OpenViking 先显示连接表单，档位不落盘；点击“保存并启用”成功后落档并显示重启提示。
 - **Computer Use（macOS）**：desktop main 启动 cua-driver 嵌入宿主并注入 `ZCODE_CUA_DRIVER_SOCKET`；Linux/Windows 继续使用随包同进程 SDK。权限状态仍由 Helper 生命周期查询。macOS 嵌入宿主尚未实机验证。
+- **发布平台口径（2026-12-14）**：默认只发布 Windows 安装包（一等平台，验收在 workwin）；macOS / Linux 安装包不再随默认版本发布，仅特定版本按需构建（`release.yml` 的 `legacy_platforms` 开关）；CLI 分发包不变。
 - **退役清单补充**：`.agents/skills/electron` 跟随上游 v3.18.0 删除、不恢复；`pptx` 技能退役（由 presentations 插件覆盖）；AstrBot/fa-IR/RTL 已移除。
 - **上游 v4.0.0 摘要**：虚拟项目栈、gen-ui 渲染链、MCP Apps、官方插件与办公插件更新、V4 协议/网关与大量测试/构建链调整；本仓按阶段 A 裁决保留 OV、视觉桥接、TLS/自定义头、CUA 真实现等 delta。
 - **验收 7 回归修复**：恢复重基线丢失的服务商级 TLS 出口与 `api.headers` 的 `{{sessionId}}` 占位符解析；首个 CLI 快照不再把任务预留的项目归属列覆盖为 NULL（多目录冷恢复保留附加目录）。
