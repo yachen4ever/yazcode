@@ -33,6 +33,15 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 
 - **测试与门禁**：CLI 包测试对齐上游 vitest；本地 node:test 只运行显式 `node:test` 文件（`scripts/run-package-node-tests.mjs`，排除 WDIO e2e 与浏览器验收 fixture）；bootstrap/adapters/core 测试入口加官方服务 setup、30s 超时与串行配置；`db:schema:check` 保留 `0004_projects` 历史迁移以满足只增契约。
 
+## 26.6.0 验收结论
+
+- **workwin 一等实机验收（Windows-only，2026-12-14）**：三端哈希一致（`ff0b416c…`，265,309,371 字节）→ 静默安装 39s → `DisplayVersion=26.6.0` / `ProductVersion=26.6.0.0` → 启动直接进入工作区（重基线回归 #82 已修复，不再出现欢迎屏登录墙）→ 无调试端口干净重启（15 进程、9229 不监听）。
+- **功能验收**：CLI 运行时 warmup、Provider 真实回合（回复「收到」，new-api consume log 记录 `og-session-fallback` effects=1，`{{sessionId}}` 链路生效）、OpenViking 连接测试 0.5.8 正常（内置记忆层关闭、全部由 OV 承担）、SessionStart hook context 写入、OV 会话捕获 `messages.jsonl`、#64 重启提示、#70 首次启用表单、保留基线（`hide-ai-copilot` 哈希 `0a538a70…`、insecureCerts、locale、provider_config）。
+- **用户脚本（产品能力）PASS**：runtime preload 注册、脚本 serving/锚定、match 域注入（top/子 frame 均有 `data-hide-ai-copilot="applied"`）；具体用户脚本的站点/动态 iframe 覆盖属用户侧配置，不计入本版验收。
+- **已知限制/部分项**：多目录加第二个 root 因原生文件夹选择器无法自动化，仅验证虚拟项目 roots 模型在位（PARTIAL）；Windows CUA native helper 未随包为既定限制（启动 warn 为预期降级）。
+- **CI 与发布链**：tests/全部 job 绿；#77 修复后 `remote-assets` job 绿，Release 含 `source-server-release.json` + `zz-zcode-server-{darwin-arm64,darwin-x64,linux-arm64,linux-x64}.tar.gz`；Windows 安装包与 CLI 分发包齐全，无 dmg/AppImage。
+- **转 official**：`v26.6.0` 已发布为 Latest（2026-12-14T12:31:17Z），tag 指向 `5ade62d28`；tag 已回推内网 origin。
+
 ## 26.5.15 验收结论
 
 - **minttest 双盲轮（issue #63）：V1-V4 全 PASS**。主判据「工具轨迹真的落库」以量级对照成立：服务端
