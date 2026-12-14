@@ -1,6 +1,6 @@
 {
   "name": "zcode",
-  "version": "26.5.15",
+  "version": "26.6.0",
   "private": true,
   "license": "MIT AND Apache-2.0",
   "type": "module",
