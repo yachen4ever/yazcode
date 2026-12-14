@@ -45,6 +45,8 @@ jobs:
     outputs:
       tag: ${{ steps.validate.outputs.tag }}
       version: ${{ steps.validate.outputs.version }}
+      # 桌面构建矩阵：默认只有 Windows；legacy_platforms=true 时才加入 macOS/Linux（job 级 if 不能引用 matrix，故用动态矩阵）
+      desktop_matrix: ${{ steps.validate.outputs.desktop_matrix }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,6 +58,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
           PRERELEASE: ${{ inputs.prerelease }}
+          LEGACY_PLATFORMS: ${{ inputs.legacy_platforms }}
         run: |
           set -euo pipefail
           # 版本命名：
@@ -96,6 +99,25 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           # 桌面构建用完整版本（不带 v 前缀）注入 ZCODE_APP_VERSION，让安装包文件名带审计序号。
           echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          # 桌面构建矩阵：默认只构建 Windows（一等平台，发布与验收都看它）；macOS/Linux 仅在
+          # legacy_platforms=true 的特定版本按需加入。job 级 if 不能引用 matrix，所以在这里
+          # 直接生成矩阵 JSON 供 desktop 作业消费。
+          #   macos-14 已于 2026-11-02 退役（actions/runner-images#13518，上游 ZCodium #108 同款迁移）。
+          #   macos-15 是 ARM64 原生 runner；本仓已移除 Intel mac 构建，无需 macos-15-intel。
+          #   linux arm64 用 GitHub 公开仓库免费的 ubuntu-24.04-arm 原生 arm64 runner，
+          #   无需 QEMU 交叉仿真；latest-linux-arm64.yml 与 x64 的 latest-linux.yml 不冲突。
+          WIN_ENTRY='{"runner":"windows-latest","target":"win","arch":"x64","glob":"*.exe"}'
+          MAC_ENTRY='{"runner":"macos-15","target":"mac","arch":"arm64","glob":"*.dmg"}'
+          LINUX_X64_ENTRY='{"runner":"ubuntu-latest","target":"linux","arch":"x64","glob":"*.AppImage"}'
+          LINUX_ARM_ENTRY='{"runner":"ubuntu-24.04-arm","target":"linux","arch":"arm64","glob":"*.AppImage"}'
+          if [ "$LEGACY_PLATFORMS" = "true" ]; then
+            DESKTOP_MATRIX="{\"include\":[$MAC_ENTRY,$WIN_ENTRY,$LINUX_X64_ENTRY,$LINUX_ARM_ENTRY]}"
+          else
+            DESKTOP_MATRIX="{\"include\":[$WIN_ENTRY]}"
+          fi
+          python3 -c 'import json,sys; m=json.loads(sys.argv[1]); assert isinstance(m.get("include"), list) and m["include"]' "$DESKTOP_MATRIX" \
+            || { echo "::error::desktop_matrix JSON invalid: $DESKTOP_MATRIX"; exit 1; }
+          echo "desktop_matrix=$DESKTOP_MATRIX" >> "$GITHUB_OUTPUT"
 
       # tag 在构建前就推送，但 release 先建为 draft：
       # 官网/下载页只解析已发布且带产物列表的 release，draft 不会露出，
@@ -280,36 +302,12 @@ jobs:
 
   desktop:
     needs: release
-    # 默认只构建 Windows（一等平台）；macOS/Linux 仅 legacy_platforms=true 的特定版本构建。
-    if: ${{ inputs.build_artifacts && (matrix.target == 'win' || inputs.legacy_platforms) }}
+    # 默认只构建 Windows（一等平台）；macOS/Linux 仅在 legacy_platforms=true 时由 release 作业
+    # 输出的动态矩阵加入（job 级 if 不能引用 matrix 上下文，不能用逐项 if 过滤）。
+    if: ${{ inputs.build_artifacts }}
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          # macos-14 已于 2026-11-02 退役（actions/runner-images#13518，上游 ZCodium #108 同款迁移）。
-          # macos-15 是 ARM64 原生 runner；本仓已移除 Intel mac 构建，无需 macos-15-intel。
-          - runner: macos-15
-            target: mac
-            arch: arm64
-            glob: "*.dmg"
-          # mac x64（Intel）构建移除：GitHub 的 macos-15-intel runner 明显拖慢整条
-          # release 流水线（2026-10-07 v1.0.8 其余平台全绿后它独自多跑半小时），
-          # Intel Mac 用户占比趋零，不再为其单独出包（用户拍板）。
-          - runner: windows-latest
-            target: win
-            arch: x64
-            glob: "*.exe"
-          - runner: ubuntu-latest
-            target: linux
-            arch: x64
-            glob: "*.AppImage"
-          # GitHub 公开仓库免费的 ARM64 runner（ubuntu-24.04-arm）；electron-builder 在原生 arm64 上
-          # 打包 linux arm64 的 AppImage/deb，无需 QEMU 交叉仿真。
-          # 更新元数据生成 latest-linux-arm64.yml，与 x64 的 latest-linux.yml 不冲突，可并行上传。
-          - runner: ubuntu-24.04-arm
-            target: linux
-            arch: arm64
-            glob: "*.AppImage"
+      matrix: ${{ fromJSON(needs.release.outputs.desktop_matrix) }}
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
