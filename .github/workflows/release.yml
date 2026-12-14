@@ -400,8 +400,9 @@ jobs:
           path: dist/release-checksums/desktop-${{ matrix.target }}-${{ matrix.arch }}.txt
           retention-days: 1
 
-  # remote runtime 资产（WSL/SSH/Docker 远端连接用）：本仓库构建后以 GitHub Release
-  # 扁平布局上传，客户端用显式自建源（ZCODE_REMOTE_ASSET_CDN_BASE_URL）加载。
+  # remote runtime 资产（WSL/SSH 远端连接用）：本仓库构建后以 GitHub Release 扁平布局上传。
+  # 上游 v4 staging 产出 `source-server-release.json` + `zcode-server-<target>.tar.gz`；
+  # 发布脚本输出固定名 descriptor 与 `zz-` 前缀归档，客户端用显式自建源加载。
   # 与其他产物一致：上传失败则 release 保持 draft，避免出现半套资产。
   remote-assets:
     needs: release
@@ -422,8 +423,8 @@ jobs:
 
       - name: Prepare remote assets
         env:
-          # 与 desktop job 相同：server bundle 与 manifest.appVersion 必须等于 app 版本，
-          # 否则客户端 appVersion 校验拒绝、远端部署版本检查反复不匹配。
+          # 与 desktop job 相同：descriptor/archive version 必须等于 app 版本，
+          # 否则客户端版本校验拒绝、远端部署版本检查反复不匹配。
           ZCODE_APP_VERSION: ${{ needs.release.outputs.version }}
         run: pnpm prepare:remote-assets
 
@@ -431,6 +432,17 @@ jobs:
         env:
           ZCODE_APP_VERSION: ${{ needs.release.outputs.version }}
         run: node scripts/publish-remote-assets.mjs --out dist/remote-assets-github
+
+      - name: Verify Source Server release layout
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          test -f dist/remote-assets-github/source-server-release.json
+          archives=(dist/remote-assets-github/zz-zcode-server-*.tar.gz)
+          if [ ${#archives[@]} -eq 0 ]; then
+            echo "::error::no Source Server archives produced"
+            exit 1
+          fi
 
       - name: Upload remote assets to release
         env:

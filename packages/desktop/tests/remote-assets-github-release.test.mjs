@@ -1,7 +1,8 @@
 /**
- * 远程资源 GitHub Release 发布链路回归：
- * 1) 发布脚本把 mock-cdn 目录式布局转成扁平资产（asset 名无 "/"、无 "+"）；
- * 2) 加载器（ensureRemoteReleaseDirFromCdn）能按扁平 manifest 下载、校验并物化。
+ * 远程资源 GitHub Release 发布链路回归（上游 v4 Source Server 契约）：
+ * 1) 发布脚本把 mock-cdn 的 `source-server-release.json` + `zcode-server-<target>.tar.gz`
+ *    转成 GitHub Release 扁平资产（descriptor 固定名、归档 `zz-` 前缀、urls 重写）；
+ * 2) 客户端 `resolveSourceServerReleaseAsset` 能按发布后的 descriptor 下载、校验并命中 `zz-` 归档。
  *
  * 运行：node --import tsx --test packages/desktop/tests/remote-assets-github-release.test.mjs
  * 契约见 packages/desktop/specs/remote-assets-github-release.md。
@@ -25,159 +26,188 @@ import { join } from "node:path";
 
 import {
   buildGithubAssetLayout,
-  toGithubArtifactName,
+  toGithubArchiveName,
 } from "../../../scripts/publish-remote-assets.mjs";
-import { packSourceAsDeterministicTarGzip } from "../../../scripts/deterministic-tar-archive.mjs";
+import { ZCODE_VERSION } from "../../shared/src/version.ts";
+import { sourceServerReleaseDescriptorSchema } from "../../shared/src/source-server/release.ts";
+import { resolveSourceServerReleaseAsset } from "../src/host/sourceServerReleaseResolver.ts";
 
-const VERSION = "9.9.9";
+const VERSION = ZCODE_VERSION;
+const TARGETS = ["darwin-arm64", "linux-x64"];
 
 function sha256File(filePath) {
   return createHash("sha256").update(readFileSync(filePath)).digest("hex");
 }
 
-function addPlatformFixture(sourceDir, platform, { componentVersion, binaryContent }) {
-  const contentDir = join(sourceDir, "..", "fixture-content", platform);
-  mkdirSync(contentDir, { recursive: true });
-  writeFileSync(join(contentDir, "rg"), binaryContent);
-
-  const componentDir = join(sourceDir, "components", platform, "ripgrep");
-  mkdirSync(componentDir, { recursive: true });
-  const archivePath = join(componentDir, `${componentVersion}.tar.gz`);
-  packSourceAsDeterministicTarGzip(contentDir, archivePath);
-
+function addArchiveFixture(sourceDir, target, content) {
   const releaseDir = join(sourceDir, "releases", VERSION);
   mkdirSync(releaseDir, { recursive: true });
-  const manifestPath = join(releaseDir, `manifest-${platform}.json`);
-  const manifest = existsSync(manifestPath)
-    ? JSON.parse(readFileSync(manifestPath, "utf8"))
-    : { schemaVersion: 1, appVersion: VERSION, platformArch: platform, components: [] };
-  manifest.components.push({
-    id: "ripgrep",
-    version: componentVersion,
+  const fileName = `zcode-server-${target}.tar.gz`;
+  const archivePath = join(releaseDir, fileName);
+  writeFileSync(archivePath, content);
+  return {
+    target,
+    version: VERSION,
+    fileName,
     sha256: sha256File(archivePath),
-    artifactPath: `components/${platform}/ripgrep/${componentVersion}.tar.gz`,
-    mount: `tools/${platform}/ripgrep`,
-  });
-  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+    sizeBytes: statSync(archivePath).size,
+    urls: [fileName],
+  };
+}
 
-  return { archivePath, componentVersion };
+function writeDescriptor(sourceDir, archives) {
+  const releaseDir = join(sourceDir, "releases", VERSION);
+  mkdirSync(releaseDir, { recursive: true });
+  writeFileSync(
+    join(releaseDir, "source-server-release.json"),
+    `${JSON.stringify({ schemaVersion: 1, version: VERSION, archives }, null, 2)}\n`,
+  );
 }
 
 function createFixture() {
   const root = mkdtempSync(join(tmpdir(), "zcode-remote-assets-"));
   const sourceDir = join(root, "mock-cdn");
-  addPlatformFixture(sourceDir, "linux-x64", {
-    componentVersion: "v9.9.9+aaa111bbb222",
-    binaryContent: "linux-x64 binary\n",
-  });
-  addPlatformFixture(sourceDir, "darwin-arm64", {
-    componentVersion: "v9.9.9+ccc333ddd444",
-    binaryContent: "darwin-arm64 binary\n",
-  });
-  return { root, sourceDir };
+  const archives = [
+    addArchiveFixture(sourceDir, "linux-x64", "linux-x64 archive\n"),
+    addArchiveFixture(sourceDir, "darwin-arm64", "darwin-arm64 archive\n"),
+  ];
+  writeDescriptor(sourceDir, archives);
+  return { root, sourceDir, archives };
 }
 
-test("publish script converts mock-cdn into flat GitHub release layout", () => {
+test("publish script converts Source Server descriptor into flat GitHub release layout", () => {
   const { root, sourceDir } = createFixture();
   const outDir = join(root, "out");
   const result = buildGithubAssetLayout({ sourceDir, outDir, expectedVersion: VERSION });
 
-  assert.deepEqual(result.platforms, ["darwin-arm64", "linux-x64"]);
-  const manifest = JSON.parse(readFileSync(join(outDir, "zz-manifest-linux-x64.json"), "utf8"));
-  const expectedArtifactName = toGithubArtifactName("linux-x64", "ripgrep", "v9.9.9+aaa111bbb222");
-  assert.equal(expectedArtifactName, "zz-linux-x64__ripgrep__v9.9.9-aaa111bbb222.tar.gz");
-  assert.equal(
-    manifest.components[0].artifactPath,
-    expectedArtifactName,
-    "artifactPath 必须重写为扁平名",
+  assert.deepEqual(result.targets, TARGETS);
+  const descriptor = sourceServerReleaseDescriptorSchema.parse(
+    JSON.parse(readFileSync(join(outDir, "source-server-release.json"), "utf8")),
   );
-  assert.equal(
-    manifest.components[0].version,
-    "v9.9.9+aaa111bbb222",
-    "version 字段保持原值供身份判断",
-  );
-  assert.equal(
-    sha256File(join(outDir, manifest.components[0].artifactPath)),
-    manifest.components[0].sha256,
-    "扁平化不得改变文件内容与 sha256",
-  );
+  assert.equal(descriptor.version, VERSION);
+  assert.equal(descriptor.archives.length, 2);
+
+  for (const archive of descriptor.archives) {
+    const expectedName = `zz-zcode-server-${archive.target}.tar.gz`;
+    assert.equal(toGithubArchiveName(archive.fileName), expectedName);
+    assert.deepEqual(archive.urls, [expectedName], "descriptor.urls 必须指向扁平资产名");
+    assert.equal(archive.fileName, `zcode-server-${archive.target}.tar.gz`);
+    const published = join(outDir, expectedName);
+    assert.ok(existsSync(published), `发布资产必须存在: ${expectedName}`);
+    assert.equal(sha256File(published), archive.sha256, "扁平化不得改变文件内容与 sha256");
+    assert.equal(statSync(published).size, archive.sizeBytes);
+  }
 
   for (const name of readdirSync(outDir)) {
-    assert.ok(name.startsWith("zz-"), `发布资产必须带 zz- 排序前缀: ${name}`);
     assert.ok(!name.includes("/"), `asset 名不得含 /: ${name}`);
     assert.ok(!name.includes("+"), `asset 名不得含 +: ${name}`);
-  }
-  for (const manifestName of readdirSync(outDir).filter((name) =>
-    name.startsWith("zz-manifest-"),
-  )) {
-    const current = JSON.parse(readFileSync(join(outDir, manifestName), "utf8"));
-    for (const component of current.components) {
-      assert.ok(
-        existsSync(join(outDir, component.artifactPath)),
-        `manifest 引用的资产必须存在: ${component.artifactPath}`,
-      );
+    if (name !== "source-server-release.json") {
+      assert.ok(name.startsWith("zz-"), `归档资产必须带 zz- 排序前缀: ${name}`);
     }
   }
 });
 
-test("publish script supports platform filtering", () => {
+test("publish script supports target filtering", () => {
   const { root, sourceDir } = createFixture();
   const outDir = join(root, "out");
   const result = buildGithubAssetLayout({
     sourceDir,
     outDir,
     expectedVersion: VERSION,
-    platforms: ["linux-x64"],
+    targets: ["linux-x64"],
   });
 
-  assert.deepEqual(result.platforms, ["linux-x64"]);
-  assert.ok(existsSync(join(outDir, "zz-manifest-linux-x64.json")));
-  assert.ok(!existsSync(join(outDir, "zz-manifest-darwin-arm64.json")));
+  assert.deepEqual(result.targets, ["linux-x64"]);
+  const descriptor = JSON.parse(readFileSync(join(outDir, "source-server-release.json"), "utf8"));
+  assert.deepEqual(
+    descriptor.archives.map((archive) => archive.target),
+    ["linux-x64"],
+  );
+  assert.ok(existsSync(join(outDir, "zz-zcode-server-linux-x64.tar.gz")));
+  assert.ok(!existsSync(join(outDir, "zz-zcode-server-darwin-arm64.tar.gz")));
 });
 
-test("publish script rejects missing component artifacts", () => {
-  const { root, sourceDir } = createFixture();
-  rmSync(join(sourceDir, "components", "linux-x64", "ripgrep", "v9.9.9+aaa111bbb222.tar.gz"));
-
+test("publish script rejects missing descriptor and missing archives", () => {
+  const { root, sourceDir, archives } = createFixture();
+  rmSync(join(sourceDir, "releases", VERSION, "source-server-release.json"));
   assert.throws(
     () =>
       buildGithubAssetLayout({ sourceDir, outDir: join(root, "out"), expectedVersion: VERSION }),
-    /component artifact missing/u,
+    /Source Server descriptor not found/u,
   );
-});
 
-test("publish script rejects component sha256 mismatch", () => {
-  const { root, sourceDir } = createFixture();
-  const manifestPath = join(sourceDir, "releases", VERSION, "manifest-linux-x64.json");
-  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  manifest.components[0].sha256 = "0".repeat(64);
-  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
-
+  writeDescriptor(sourceDir, archives);
+  rmSync(join(sourceDir, "releases", VERSION, archives[0].fileName));
   assert.throws(
     () =>
       buildGithubAssetLayout({ sourceDir, outDir: join(root, "out"), expectedVersion: VERSION }),
-    /sha256 mismatch/u,
+    /archive missing/u,
   );
 });
 
-test("client manifest candidates prefer the zz- layout and keep the legacy fallback", async () => {
-  const { buildRemoteAssetManifestFileCandidates } =
-    await import("../../server/src/remote/remoteAssetCache.ts");
-  assert.deepEqual(buildRemoteAssetManifestFileCandidates("linux-x64"), [
-    "zz-manifest-linux-x64.json",
-    "manifest-linux-x64.json",
-  ]);
+test("publish script rejects descriptor/archive version, size and sha256 mismatches", () => {
+  const { root, sourceDir, archives } = createFixture();
+  const descriptorPath = join(sourceDir, "releases", VERSION, "source-server-release.json");
+
+  writeFileSync(
+    descriptorPath,
+    `${JSON.stringify(
+      {
+        schemaVersion: 1,
+        version: VERSION,
+        archives: [{ ...archives[0], version: "0.0.0-other" }],
+      },
+      null,
+      2,
+    )}\n`,
+  );
+  assert.throws(
+    () =>
+      buildGithubAssetLayout({ sourceDir, outDir: join(root, "out"), expectedVersion: VERSION }),
+    /version mismatch/u,
+  );
+
+  writeFileSync(
+    descriptorPath,
+    `${JSON.stringify(
+      {
+        schemaVersion: 1,
+        version: VERSION,
+        archives: [{ ...archives[0], sizeBytes: archives[0].sizeBytes + 1 }],
+      },
+      null,
+      2,
+    )}\n`,
+  );
+  assert.throws(
+    () =>
+      buildGithubAssetLayout({ sourceDir, outDir: join(root, "out"), expectedVersion: VERSION }),
+    /archive size mismatch/u,
+  );
+
+  writeFileSync(
+    descriptorPath,
+    `${JSON.stringify(
+      {
+        schemaVersion: 1,
+        version: VERSION,
+        archives: [{ ...archives[0], sha256: "0".repeat(64) }],
+      },
+      null,
+      2,
+    )}\n`,
+  );
+  assert.throws(
+    () =>
+      buildGithubAssetLayout({ sourceDir, outDir: join(root, "out"), expectedVersion: VERSION }),
+    /archive sha256 mismatch/u,
+  );
 });
 
-test("flat layout downloads and materializes through the remote asset loader", async () => {
+test("published descriptor is consumed by the Source Server resolver", async () => {
   const { root, sourceDir } = createFixture();
   const outDir = join(root, "out");
-  buildGithubAssetLayout({
-    sourceDir,
-    outDir,
-    expectedVersion: VERSION,
-    platforms: ["linux-x64"],
-  });
+  buildGithubAssetLayout({ sourceDir, outDir, expectedVersion: VERSION });
 
   const server = createServer((request, response) => {
     const pathname = decodeURIComponent(new URL(request.url ?? "/", "http://127.0.0.1").pathname);
@@ -195,26 +225,23 @@ test("flat layout downloads and materializes through the remote asset loader", a
   assert.ok(address && typeof address === "object");
 
   try {
-    const { ensureRemoteReleaseDirFromCdn } =
-      await import("../../server/src/remote/remoteAssetCache.ts");
-    const cacheDir = join(root, "cache");
-    const releaseDir = await ensureRemoteReleaseDirFromCdn(
+    const asset = await resolveSourceServerReleaseAsset(
+      { platform: "linux", arch: "x64", installed: false },
       {
         remoteCdnBaseUrls: [`http://127.0.0.1:${address.port}`],
-        remoteCacheDir: cacheDir,
-        version: VERSION,
-        platformArch: "linux-x64",
-        componentIds: ["ripgrep"],
-        manifestRequestTimeoutMs: 10_000,
+        remoteCacheDir: join(root, "cache"),
       },
-      { log() {}, logWarn() {} },
+      { kind: "ssh", host: "example.test", username: "tester" },
+      undefined,
     );
 
-    assert.equal(releaseDir, join(cacheDir, "releases", VERSION, "linux-x64"));
+    assert.equal(asset.target, "linux-x64");
+    assert.equal(asset.version, VERSION);
+    assert.ok(asset.urls.some((url) => url.endsWith("zz-zcode-server-linux-x64.tar.gz")));
     assert.equal(
-      readFileSync(join(releaseDir, "tools", "linux-x64", "ripgrep", "rg"), "utf8"),
-      "linux-x64 binary\n",
-      "组件必须按 mount 物化到 release 目录",
+      readFileSync(asset.localArchivePath, "utf8"),
+      "linux-x64 archive\n",
+      "客户端必须按 descriptor 命中并下载 zz- 归档",
     );
   } finally {
     await new Promise((resolveClose, rejectClose) =>
