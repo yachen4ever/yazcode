@@ -92,9 +92,11 @@ async function open(params = {}, clipboard = "ok", width = 960) {
   await trigger.click();
   return page;
 }
+// 本仓已剥离官方账号体系（#87 移除 footer 账号菜单/user ID 入口，见 docs/specs/account-system-residue-cleanup.md）：
+// 本手工验收用例依赖已移除的 profile-menu / copy-user-id，退役跳过。
 for (const theme of ["light", "dark"])
   for (const mobile of ["0", "1"]) {
-    test(`展示、复制与主题 ${theme} mobile=${mobile}`, async () => {
+    test.skip(`展示、复制与主题 ${theme} mobile=${mobile}`, async () => {
       const page = await open({ theme, mobile }, "ok", mobile === "1" ? 390 : 960);
       try {
         const item = page.getByTestId("copy-user-id");
@@ -161,7 +163,7 @@ for (const theme of ["light", "dark"])
       }
     });
   }
-test("长 ID 截断、英文和键盘复制", async () => {
+test.skip("长 ID 截断、英文和键盘复制", async () => {
   const id = "user-" + "1234567890".repeat(10);
   const page = await open({ id, locale: "en-US", mobile: "1" }, "ok", 390);
   try {
@@ -181,7 +183,7 @@ test("长 ID 截断、英文和键盘复制", async () => {
   }
 });
 for (const params of [{ guest: "1" }, { id: "" }])
-  test(`无 ID 隐藏 ${JSON.stringify(params)}`, async () => {
+  test.skip(`无 ID 隐藏 ${JSON.stringify(params)}`, async () => {
     const page = await open(params);
     try {
       assert.equal(await page.getByTestId("copy-user-id").count(), 0);
@@ -190,7 +192,7 @@ for (const params of [{ guest: "1" }, { id: "" }])
     }
   });
 for (const mode of ["reject", "missing"])
-  test(`复制失败 ${mode}`, async () => {
+  test.skip(`复制失败 ${mode}`, async () => {
     const page = await open({}, mode);
     try {
       await page.getByTestId("copy-user-id").click();

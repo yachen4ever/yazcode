@@ -37,7 +37,9 @@ async function expectAnonymous() {
   expect(Boolean(credentials.zcodejwttoken)).toBe(false);
 }
 
-describe("Marketing Touch anonymous boundaries", () => {
+// 本仓已剥离官方账号体系（#87 移除 footer 登录/退出/奖励入口，见 docs/specs/account-system-residue-cleanup.md）：
+// 匿名营销场景依赖已移除的登录/退出入口，退役跳过。
+describe.skip("Marketing Touch anonymous boundaries", () => {
   before(async () => {
     await waitForDefaultWorkspaceReady();
     const popup = byId("cloud-content-dialog");

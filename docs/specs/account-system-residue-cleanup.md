@@ -34,6 +34,14 @@
 - `ja-JP` / `ko-KR` / `ru-RU` 允许不完整，运行时回退到 `en-US`；本 spec 不要求它们与
   `en-US` 等长。
 
+## 4. E2E 维护
+
+- 依赖已移除登录/退出/升级/奖励菜单入口的账号类 WDIO 用例以 `describe.skip` 退役，并在文件内注明原因与复用本 spec；
+  保留源码供上游账号体系回归时参考，不保留可误跑的 `describe`。
+- 与账号无关的重挂载场景（`conversation-session-side-pane-late-close`）改用 renderer `window.location.reload()`
+  - `waitForWorkspaceApp` + 原任务选择，保留 Electron main / host / CLI 进程与 PTY，不依赖登录菜单。
+- `pages/app.page.ts` 等页面对象同步删除已不存在的 `logoutButton` 等账号入口 getter。
+
 ## 验收
 
 1. workwin 实机截图：左下角显示 `yazcode 26.6.0`（或当前版本），无“连接使用”。

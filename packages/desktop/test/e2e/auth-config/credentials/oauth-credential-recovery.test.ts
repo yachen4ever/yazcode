@@ -28,7 +28,9 @@ const OAUTH_CREDENTIAL_KEYS = [
   "zcodejwttoken",
 ] as const;
 
-describe("OAuth 凭据损坏恢复", () => {
+// 本仓已剥离官方账号体系（#87 移除 footer 账号菜单入口，见 docs/specs/account-system-residue-cleanup.md）：
+// 本用例依赖已移除的登录菜单入口，退役跳过。
+describe.skip("OAuth 凭据损坏恢复", () => {
   after(async () => {
     await browser.electron.restoreAllMocks();
     await clearAppData();

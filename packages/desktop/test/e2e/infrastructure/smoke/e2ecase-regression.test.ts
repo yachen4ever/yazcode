@@ -62,7 +62,8 @@ describe("e2ecase.md 回归", () => {
     await waitForWorkspaceApp(DEFAULT_WORKSPACE, 30000);
   });
 
-  it("工作区头像菜单点击使用统计应打开设置页用量分区", async () => {
+  // #87 移除 footer 账号/用量菜单入口（本仓无账号体系）：头像菜单已无“使用统计”项，退役跳过。
+  it.skip("工作区头像菜单点击使用统计应打开设置页用量分区", async () => {
     await waitForDefaultWorkspaceReady(30000);
 
     await openUsageStatsFromProfileMenu();
@@ -76,7 +77,8 @@ describe("e2ecase.md 回归", () => {
     await waitForWorkspaceApp(DEFAULT_WORKSPACE, 30000);
   });
 
-  it("设置页头像菜单点击使用统计应停留设置页用量分区", async () => {
+  // 同上：footer 菜单不再提供“使用统计”入口。
+  it.skip("设置页头像菜单点击使用统计应停留设置页用量分区", async () => {
     await waitForDefaultWorkspaceReady(30000);
     await openSettingsPage();
     await selectSettingsSection("general");

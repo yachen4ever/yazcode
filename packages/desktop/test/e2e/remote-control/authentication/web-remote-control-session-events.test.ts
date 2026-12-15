@@ -29,7 +29,9 @@ async function remoteStatus() {
   return JSON.parse(serialized) as WebRemoteControlStatus;
 }
 
-describe("桌面 OAuth 凭据完成事件", () => {
+// 本仓已剥离官方账号体系（#87 移除 footer 账号菜单/退出入口，见 docs/specs/account-system-residue-cleanup.md）：
+// 本用例依赖已移除的登录态与退出入口，退役跳过。
+describe.skip("桌面 OAuth 凭据完成事件", () => {
   it("AUTH-08: 新设备身份保存失败终止启动并清理设备，恢复设置后可手动重启", async function () {
     this.timeout(120_000);
     const origin = process.env.ZCODE_E2E_REMOTE_AUTH_GATE_URL;

@@ -28,7 +28,9 @@ const TID_SIDEBAR_CODING_PLAN_UPGRADE_BUTTON = "sidebar-coding-plan-upgrade-butt
  * 根因：登录/启动恢复沿用账号用不了的 providerFamilyDomain=zai，账号套餐都不是当前连接，
  * 升级入口按 zai 回退打开 Z.ai 购买页；官网对 zai 页 + active_provider=zai_cn 固定判为缺少登录信息。
  */
-describe("AUTH-CN-STALE-DOMAIN: 国内关联账号纠正登录前跳过写入的 Z.ai 运行域", () => {
+// 本仓已剥离官方账号体系（#87 移除 footer 账号菜单/升级入口，见 docs/specs/account-system-residue-cleanup.md）：
+// 本用例依赖已移除的登录与升级入口，退役跳过。
+describe.skip("AUTH-CN-STALE-DOMAIN: 国内关联账号纠正登录前跳过写入的 Z.ai 运行域", () => {
   after(async () => {
     await browser.electron.restoreAllMocks();
     await clearAppData();

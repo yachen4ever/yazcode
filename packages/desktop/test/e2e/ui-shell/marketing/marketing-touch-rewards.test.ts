@@ -89,7 +89,9 @@ async function assertAppReportHeaders(authenticated: boolean) {
   });
 }
 
-describe("Rewards website embedded integration", () => {
+// 本仓已剥离官方账号体系（#87 移除 footer 登录/退出/奖励入口，见 docs/specs/account-system-residue-cleanup.md）：
+// 奖励页依赖已移除的账号与 rewards 菜单入口，退役跳过。
+describe.skip("Rewards website embedded integration", () => {
   it("REF-11: Banner 和独立弹窗 navigate rewards 打开邀请页并各上报一次", async () => {
     const origin = process.env.ZCODE_CODING_PLAN_UPGRADE_MOCK_BASE_URL;
     if (!origin) throw new Error("Missing isolated App fixture");

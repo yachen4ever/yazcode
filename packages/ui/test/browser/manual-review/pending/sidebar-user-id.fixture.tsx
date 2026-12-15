@@ -4,6 +4,8 @@ import { ZCodeIntlProvider } from "@/i18n/IntlProvider.js";
 import { TooltipProvider } from "@/components/ui/tooltip.js";
 import "@/styles.css";
 
+// 本仓无账号体系（#87）：footer 身份区已固定为 yazcode + 版本号，不再有 user/onLogout 或账号菜单。
+// 对应手工验收用例已退役跳过，本 fixture 仅保留当前 footer 的最小渲染面。
 const params = new URLSearchParams(location.search);
 const theme = params.get("theme") === "dark" ? "dark" : "light";
 const locale = params.get("locale") === "en-US" ? "en-US" : "zh-CN";
@@ -17,17 +19,7 @@ createRoot(document.getElementById("root")!).render(
           localeMenuValue={locale}
           onLocaleChange={() => {}}
           onThemeChange={() => {}}
-          onLogout={() => {}}
           isDesktop={params.get("mobile") !== "1"}
-          user={
-            params.get("guest") === "1"
-              ? null
-              : {
-                  id: params.get("id") ?? "12345678901234567890",
-                  username: "Alex",
-                  displayName: "Alex",
-                }
-          }
         />
       </div>
     </TooltipProvider>
