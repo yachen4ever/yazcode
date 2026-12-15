@@ -11,6 +11,10 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 
 每个版本的完整产物与说明见 [Releases](https://github.com/yachen4ever/yazcode/releases)。
 
+## 26.6.3
+
+- **OpenViking 客户端集成 1.0.1 → 1.0.4（上游 v0.5.9）**：同步 `examples/agent-hook-plugin` 与 `examples/memory-plugin-shared/lib`（commit `bcb3127477e645ac2d3198b7ece9f1f28a9520b2`）到 `vendor/openviking`：原生 Windows 支持（`lib/home.mjs` 按 `USERPROFILE` 解析用户目录、`win-path.mjs`、`atomic-write.mjs`、`hook-io.mjs`、`plugin-tags.mjs`、`cli-launch.mjs`、`flow/entry.mjs`）、OpenClaw/Hermes/Magpie 共享 flow 收敛与 install 辅助更新；`INTEGRATION_VERSION` 与 hooks 版本对账同步 1.0.4（旧版本存量配置启动时自动重写）；保留本 fork `hosts/zcode/host.mjs` 的 `locate()` 数据根适配（`OPENVIKING_TRANSCRIPT_ROOT` → `~/.yazcode` → `~/.zcode`，复用上游 `userHome()`）。
+
 ## 26.6.2
 
 - **Windows Computer Use**：修复 26.6.0 桌面 Windows CUA 不可用——恢复 node_repl-host 的 trycua 运行时捕获接线（`ZCODE_CUA_DRIVER_SOCKET` → 连接嵌入 daemon；`ZCODE_CUA_DRIVER_EMBEDDED=1` / `ZCODE_CUA_PERMISSION_BROKER_SOCKET=in-process` → 同进程 `CuaDriver.create`，同时修复独立 CLI in-process 与 macOS 嵌入宿主回归）；桌面 Windows 注入 in-process sentinel + authority，不再创建/解析 Windows helper recipe，启动不再出现 `[stable-cua-transport] Windows CUA helper recipe unavailable`，也不再注入 `ZCODE_CUA_PERMISSION_BROKER_UNAVAILABLE`。上游 v4 `zcodeCuaRuntime` helper 路径保留为契约门后的休眠路径；打包新增 trycua 运行时资产（含 `node-runtime-NOTICE.md`）、PE 架构与许可台账/`THIRD-PARTY-NOTICES` 校验。该实现替代 26.6.0 的「Windows CUA helper 不随包」限制。
