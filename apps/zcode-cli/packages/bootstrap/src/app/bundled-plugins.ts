@@ -345,6 +345,7 @@ async function prepareBundledOfficialPlugins(
                       ...(plugin.definition.runtimeTopLevelPaths ?? []),
                     ]),
                     signal,
+                    plugin.definition.runtimeSubtrees,
                   )
                 : plugin.files;
             for (const file of files) {

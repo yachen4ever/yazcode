@@ -163,14 +163,30 @@ export async function collectOfficialPluginSourceFiles(
   rootPath: string,
   allowedTopLevelPaths: ReadonlySet<string>,
   signal?: AbortSignal,
+  runtimeSubtrees: readonly string[] = [],
 ): Promise<Array<{ mode: number; path: string; sourcePath: string }>> {
+  const normalizedRuntimeSubtrees = runtimeSubtrees
+    .map((path) => path.split("\\").join("/").replace(/^\/+|\/+$/gu, ""))
+    .filter(Boolean);
+  const allowedPaths = new Set(allowedTopLevelPaths);
+  for (const subtree of normalizedRuntimeSubtrees) {
+    const [topLevel] = subtree.split("/");
+    if (topLevel) allowedPaths.add(topLevel);
+  }
   const files = [];
-  for await (const sourcePath of walkFiles(rootPath, allowedTopLevelPaths, 0, signal)) {
+  for await (const sourcePath of walkFiles(
+    rootPath,
+    allowedPaths,
+    0,
+    signal,
+    normalizedRuntimeSubtrees,
+    "",
+  )) {
     const relativePath = sourcePath
       .slice(rootPath.length + 1)
       .split(sep)
       .join("/");
-    if (!shouldIncludePluginFile(relativePath, allowedTopLevelPaths)) continue;
+    if (!shouldIncludePluginFile(relativePath, allowedPaths)) continue;
     signal?.throwIfAborted();
     const { mode } = await stat(sourcePath);
     signal?.throwIfAborted();
@@ -184,14 +200,30 @@ async function* walkFiles(
   allowedTopLevelPaths: ReadonlySet<string>,
   depth = 0,
   signal?: AbortSignal,
+  runtimeSubtrees: readonly string[] = [],
+  relativeDirectory = "",
 ): AsyncGenerator<string> {
   signal?.throwIfAborted();
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     signal?.throwIfAborted();
-    if (shouldSkipDirectory(entry.name, depth, allowedTopLevelPaths)) continue;
+    const relativePath = relativeDirectory
+      ? `${relativeDirectory}/${entry.name}`
+      : entry.name;
+    if (
+      shouldSkipDirectory(entry.name, depth, allowedTopLevelPaths, relativePath, runtimeSubtrees)
+    ) {
+      continue;
+    }
     const fullPath = join(directory, entry.name);
     if (entry.isDirectory()) {
-      yield* walkFiles(fullPath, allowedTopLevelPaths, depth + 1, signal);
+      yield* walkFiles(
+        fullPath,
+        allowedTopLevelPaths,
+        depth + 1,
+        signal,
+        runtimeSubtrees,
+        relativePath,
+      );
       continue;
     }
     if (entry.isFile()) yield fullPath;
@@ -202,11 +234,17 @@ function shouldSkipDirectory(
   name: string,
   depth: number,
   allowedTopLevelPaths: ReadonlySet<string>,
+  relativePath: string,
+  runtimeSubtrees: readonly string[],
 ): boolean {
   if (name === ".turbo" || name === "coverage" || name === ".venv" || name === "__pycache__") {
     return true;
   }
-  return name === "node_modules" && !(depth === 0 && allowedTopLevelPaths.has(name));
+  if (name !== "node_modules") return false;
+  if (depth === 0 && allowedTopLevelPaths.has(name)) return false;
+  return !runtimeSubtrees.some(
+    (subtree) => relativePath === subtree || relativePath.startsWith(`${subtree}/`),
+  );
 }
 
 function shouldIncludePluginFile(

@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 
 import {
+  createNodeReplHostBuildIdentity,
   cuaNativePackage,
   cuaRuntimeRequiredPaths,
   verifyPackagedCuaDriverRuntime,
@@ -246,5 +247,30 @@ test("rejects missing, symlinked, wrong-architecture, and unregistered runtime a
     );
   } finally {
     await missingNoticeEntry.cleanup();
+  }
+});
+
+test("build identity changes when server or staged runtime content changes", async () => {
+  const fixture = await createFixture({ platform: "win32", arch: "x64" });
+  try {
+    const mcpDirectory = join(fixture.pluginRoot, "dist", "mcp");
+    await writeFile(join(mcpDirectory, "server.js"), "bundle-v1");
+
+    const first = JSON.parse(await createNodeReplHostBuildIdentity({ mcpDirectory }));
+    assert.equal(first.cuaHelperBuildId, "");
+    assert.match(first.serverSha256, /^[a-f0-9]{64}$/u);
+    assert.match(first.runtimeSha256, /^[a-f0-9]{64}$/u);
+
+    await writeFile(join(mcpDirectory, "server.js"), "bundle-v2");
+    const changedServer = JSON.parse(await createNodeReplHostBuildIdentity({ mcpDirectory }));
+    assert.notEqual(changedServer.serverSha256, first.serverSha256);
+    assert.equal(changedServer.runtimeSha256, first.runtimeSha256);
+
+    await writeFile(join(fixture.pluginRoot, fixture.base, "extra-runtime.txt"), "extra\n");
+    const changedRuntime = JSON.parse(await createNodeReplHostBuildIdentity({ mcpDirectory }));
+    assert.equal(changedRuntime.serverSha256, changedServer.serverSha256);
+    assert.notEqual(changedRuntime.runtimeSha256, first.runtimeSha256);
+  } finally {
+    await fixture.cleanup();
   }
 });

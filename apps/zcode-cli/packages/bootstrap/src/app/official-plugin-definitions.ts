@@ -32,6 +32,7 @@ export const OFFICIAL_VISUALIZE_PLUGIN_ID = `visualize@${ZCODE_OFFICIAL_PLUGIN_M
  */
 export const OFFICIAL_NODE_REPL_HOST_PLUGIN_NAME = "node-repl-host";
 export const OFFICIAL_NODE_REPL_HOST_PLUGIN_ID = `${OFFICIAL_NODE_REPL_HOST_PLUGIN_NAME}@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE}`;
+export const OFFICIAL_NODE_REPL_HOST_RUNTIME_SUBTREES = ["dist/mcp/node_modules"] as const;
 export const OFFICIAL_CUA_PLUGIN_NAME = "computer-use";
 export const OFFICIAL_CUA_PLUGIN_ID = `${OFFICIAL_CUA_PLUGIN_NAME}@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE}`;
 
@@ -62,6 +63,8 @@ export interface OfficialPluginDefinition {
   rootCandidates: readonly string[];
   /** Extra top-level paths intentionally staged as plugin runtime assets. */
   runtimeTopLevelPaths?: readonly string[];
+  /** Extra relative subtrees staged as runtime assets (may contain nested node_modules). */
+  runtimeSubtrees?: readonly string[];
   version: string;
 }
 
@@ -69,7 +72,13 @@ const ZAI_AUTHOR = { name: "Z.ai", url: "https://z.ai" } as const;
 // 审计版不连接官方 CDN；官方插件 listing 使用内嵌图标。
 const OFFICIAL_PLUGIN_ICON = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23666%22/%3E%3C/svg%3E";
 
-export const OFFICIAL_NODE_REPL_HOST_REQUIRED_SEED_PATHS = ["dist/mcp/server.js"] as const;
+export const OFFICIAL_NODE_REPL_HOST_REQUIRED_SEED_PATHS = [
+  "dist/mcp/server.js",
+  "dist/mcp/node_modules/@trycua/cua-driver/package.json",
+  "dist/mcp/node_modules/@trycua/cua-driver/dist/index.js",
+  "dist/mcp/node_modules/@ubjs/core/package.json",
+  "dist/mcp/node_modules/@ubjs/node/package.json",
+] as const;
 const NODE_REPL_HOST_BUILD_IDENTITY_PATH = "dist/build-identity.json";
 
 /** 文档插件（documents / pdf / presentations / spreadsheets）查看面板的构建产物。 */
@@ -207,6 +216,7 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
     buildIdentityPath: NODE_REPL_HOST_BUILD_IDENTITY_PATH,
     name: OFFICIAL_NODE_REPL_HOST_PLUGIN_NAME,
     requiredSeedPaths: OFFICIAL_NODE_REPL_HOST_REQUIRED_SEED_PATHS,
+    runtimeSubtrees: OFFICIAL_NODE_REPL_HOST_RUNTIME_SUBTREES,
     rootCandidates: [
       "packages/node-repl-host",
       "../node-repl-host",

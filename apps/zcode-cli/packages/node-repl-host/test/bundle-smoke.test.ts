@@ -277,4 +277,13 @@ describe("node_repl host and browser-use runtime bundles", () => {
     },
     buildTimeoutMs,
   );
+
+  it("writes a content-based build identity for same-version cache invalidation", async () => {
+    const identity = JSON.parse(
+      await readFile(join(outputDirectory, "build-identity.json"), "utf8"),
+    ) as { cuaHelperBuildId?: string; serverSha256?: string; runtimeSha256?: string };
+    expect(identity.cuaHelperBuildId).toBe("");
+    expect(identity.serverSha256).toMatch(/^[a-f0-9]{64}$/u);
+    expect(identity.runtimeSha256).toMatch(/^[a-f0-9]{64}$/u);
+  });
 });

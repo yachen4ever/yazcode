@@ -11,7 +11,7 @@
 //   在打包后校验哈希与台账一致。
 
 import { createHash } from "node:crypto";
-import { cp, lstat, readFile, rm } from "node:fs/promises";
+import { cp, lstat, readdir, readFile, rm } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 const repositoryRoot = resolve(import.meta.dirname, "..");
@@ -58,6 +58,54 @@ export function cuaRuntimeRequiredPaths(platform, arch) {
 }
 
 const readJson = async (path) => JSON.parse(await readFile(path, "utf8"));
+
+async function listRegularFiles(directory, relativeDirectory = "") {
+  const entries = await readdir(directory, { withFileTypes: true });
+  entries.sort((left, right) => left.name.localeCompare(right.name));
+  const files = [];
+  for (const entry of entries) {
+    const fullPath = join(directory, entry.name);
+    const relativePath = relativeDirectory ? `${relativeDirectory}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      files.push(...(await listRegularFiles(fullPath, relativePath)));
+    } else if (entry.isFile()) {
+      files.push({ path: relativePath, fullPath });
+    }
+  }
+  return files;
+}
+
+export async function hashCuaDriverRuntimeFiles(mcpDirectory) {
+  const modulesRoot = join(mcpDirectory, "node_modules");
+  const files = await listRegularFiles(modulesRoot);
+  if (files.length === 0) {
+    throw new Error(`Missing CUA runtime assets: ${modulesRoot}`);
+  }
+  const hash = createHash("sha256");
+  for (const file of files) {
+    hash.update(file.path);
+    hash.update("\0");
+    hash.update(sha256(await readFile(file.fullPath)));
+    hash.update("\n");
+  }
+  return hash.digest("hex");
+}
+
+/**
+ * 写出/读取用于官方插件缓存失效判断的构建身份：
+ * - cuaHelperBuildId 仅上游闭源 Helper 构建有值，本仓为空串；
+ * - serverSha256 + runtimeSha256 覆盖 server.js 与暂存 trycua 运行时内容，
+ *   同版本升级只要任一字节变化就触发重新 seed（见 docs/specs/computer-use-runtime.md）。
+ */
+export async function createNodeReplHostBuildIdentity({
+  mcpDirectory,
+  serverPath = join(mcpDirectory, "server.js"),
+  cuaHelperBuildId = "",
+}) {
+  const serverSha256 = sha256(await readFile(serverPath));
+  const runtimeSha256 = await hashCuaDriverRuntimeFiles(mcpDirectory);
+  return `${JSON.stringify({ cuaHelperBuildId, serverSha256, runtimeSha256 })}\n`;
+}
 
 /** 构建期专用：保持 SDK 的原生 loader 与标准 npm 解析，不做任何打包内联。 */
 export async function stageCuaDriverRuntime(pluginRoot, options = {}) {

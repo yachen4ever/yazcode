@@ -97,6 +97,17 @@ Main 启动 EmbeddedCuaDriverHost -> 得到 driver socket
 - 许可：`@trycua/cua-driver` MIT；平台原生包 `MIT AND MPL-2.0`（`cua_driver_node_runtime.node` 为 MPL-2.0）；
   `@ubjs/*` MPL-2.0；`@zcode/zcode-cua` Apache-2.0。台账与 `THIRD-PARTY-NOTICES.md` 已有条目，不引入私有凭据。
 
+## 官方插件缓存（seed）
+
+- 官方 `node-repl-host` 缓存 seed 必须原样携带 `dist/mcp/node_modules` 下的 trycua 运行时子树（嵌套在
+  `dist` 下，不在顶层 `node_modules` 白名单内）：`official-plugin-definitions.ts` 的 `runtimeSubtrees`
+  允许采集该子树，`OFFICIAL_NODE_REPL_HOST_REQUIRED_SEED_PATHS` 校验 SDK 入口齐备；SEA 清单同步收集该子树。
+  缺该子树时缓存 server.js 的 `import("@trycua/cua-driver")` 失败，CUA 退化为 unavailable。
+- `dist/build-identity.json` 记录 `{cuaHelperBuildId, serverSha256, runtimeSha256}`，必须随 `server.js`
+  和暂存运行时资产内容变化；桌面打包在 `stageCuaDriverRuntime` 替换为目标平台资产后重算该文件。
+  本仓没有上游闭源 Helper，`cuaHelperBuildId` 为空串，不能仅靠它判断构建身份；否则同版本升级（如
+  26.6.0→26.6.1 的 node-repl-host 0.7.1）会命中旧缓存继续加载旧 server.js。
+
 ## 验收场景
 
 1. node-repl-host 捕获矩阵：`ZCODE_CUA_DRIVER_SOCKET` → `connect`；`ZCODE_CUA_DRIVER_EMBEDDED=1` / sentinel
@@ -108,3 +119,5 @@ Main 启动 EmbeddedCuaDriverHost -> 得到 driver socket
 4. workwin 实机：安装新包后能完成一次真实 CUA 动作（打开应用/截屏/点击），无孤儿 helper 进程；
    Windows 权限流按「无 TCC、不弹框」。
 5. macOS 嵌入宿主与独立 CLI in-process 仍走同一捕获函数并保持可用（回归由环境矩阵 + fake driver 测试覆盖）。
+6. 插件缓存升级回归：旧缓存与当前安装包同为 `node-repl-host@0.7.1` 但缺 `dist/mcp/node_modules` 或
+   `build-identity.json` 内容不同时，启动后重新 seed，新缓存含 trycua 运行时且 CUA 真实动作可用。

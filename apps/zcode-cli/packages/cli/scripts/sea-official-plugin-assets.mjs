@@ -2,7 +2,11 @@ import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
-import { CUA_SEA_TARGETS, collectCuaRuntimeFiles } from "./sea-cua-runtime-assets.mjs";
+import {
+  CUA_SEA_TARGETS,
+  collectCuaRuntimeFiles,
+  collectNodeReplHostCuaRuntimeFiles,
+} from "./sea-cua-runtime-assets.mjs";
 
 export const seaOfficialPluginAssetPrefix = "zcode-official-plugins/";
 export const seaOfficialPluginManifestAssetKey = `${seaOfficialPluginAssetPrefix}manifest.json`;
@@ -69,11 +73,19 @@ export const officialSeaPlugins = [
   {
     // node_repl 宿主：Browser Use 与 Computer Use 共用的运行时产物，自己不是面向用户的插件
     // （无 skill、无市场 listing）。它必须始终随发布物嵌入，否则任一能力启用时都没有宿主可跑。
+    collectRuntimeFiles: collectNodeReplHostCuaRuntimeFiles,
     marketplace: "zcode-plugins-official",
     name: "node-repl-host",
     packageName: "@zcode/node-repl-host",
     requiresRuntime: true,
     requiredRuntimePaths: ["dist/mcp/server.js"],
+    requiredSeedPaths: [
+      "dist/mcp/server.js",
+      "dist/mcp/node_modules/@trycua/cua-driver/package.json",
+      "dist/mcp/node_modules/@trycua/cua-driver/dist/index.js",
+      "dist/mcp/node_modules/@ubjs/core/package.json",
+      "dist/mcp/node_modules/@ubjs/node/package.json",
+    ],
     rootPath: join("packages", "node-repl-host"),
     version: "0.7.1",
   },
