@@ -44,6 +44,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # i18n 完备性（docs/specs/account-system-residue-cleanup.md）：zh-CN 必须覆盖
+      # en-US 的全部键，且代码字面量引用的 key 必须有定义；与本地 verify:pre-push 同口径。
+      - name: Check i18n locale completeness
+        run: pnpm run i18n:check
+
       # sqlite schema 只增契约（docs/specs/sqlite-schema-contract.md）：与本地
       # verify:pre-push 同口径。驱动经 tsx 源码级加载（workspace exports 指向 src），
       # 不依赖 CLI dist 产物，先于构建执行以尽早失败。

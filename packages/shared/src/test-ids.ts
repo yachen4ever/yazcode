@@ -5,9 +5,9 @@
  */
 
 // Login entry
-/** 右上角登录触发按钮 */
+/** 侧栏底部偏好菜单触发按钮（testid 沿用历史命名；#87 起不再打开登录页） */
 export const TID_LOGIN_TRIGGER = "login-trigger";
-/** 用户菜单中的登录操作 */
+/** 用户菜单中的登录操作（#87 已从 footer 移除；仅退役账号 e2e 保留引用） */
 export const TID_LOGIN_MENU_ITEM = "login-menu-item";
 /** 登录页切换到 API Key 登录方式按钮 */
 export const TID_LOGIN_USE_API_KEY_BUTTON = "login-use-api-key-button";
@@ -43,7 +43,7 @@ export const TID_APP_HEADER = "app-header";
 export const TID_LOCALE_TOGGLE = "locale-toggle";
 /** 主题切换按钮 */
 export const TID_THEME_TOGGLE = "theme-toggle";
-/** 退出登录按钮 */
+/** 退出登录按钮（#87 已从 footer 移除；仅退役账号 e2e 保留引用） */
 export const TID_LOGOUT_BUTTON = "logout-button";
 /** 终端显隐切换按钮 */
 export const TID_TERMINAL_TOGGLE = "terminal-toggle";

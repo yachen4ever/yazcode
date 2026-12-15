@@ -206,7 +206,6 @@ export function RootWorkspaceContent({
             onOpenRemoteWorkspace={handleOpenRemoteWorkspace}
             allowOpenWorkspace={allowOpenWorkspace}
             onLogin={onLogin}
-            onLogout={handleLogout}
             user={user}
           />
         </ScopedErrorBoundary>

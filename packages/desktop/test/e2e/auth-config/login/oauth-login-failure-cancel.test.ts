@@ -20,7 +20,9 @@ const OAUTH_CALLBACK_CHANNEL = "zcode:oauth-callback";
 const TAMPERED_OAUTH_CALLBACK_URL =
   "yazcode://oauth/callback?state=e2e-tampered-state&code=e2e-code";
 
-describe("OAuth 登录失败态的取消交互", () => {
+// 本仓已剥离官方账号体系（#87 移除 footer 账号菜单入口，见 docs/specs/account-system-residue-cleanup.md）：
+// 本用例依赖已移除的登录菜单入口，退役跳过。
+describe.skip("OAuth 登录失败态的取消交互", () => {
   after(async () => {
     await browser.electron.restoreAllMocks();
     await clearAppData();

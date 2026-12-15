@@ -17,7 +17,9 @@ const viewports = [
   [640, 400],
 ] as const;
 
-describe("Login page layout", () => {
+// 本仓已剥离官方账号体系（#87 移除 footer 账号菜单入口，见 docs/specs/account-system-residue-cleanup.md）：
+// 登录页入口已移除，本用例退役跳过。
+describe.skip("Login page layout", () => {
   after(async () => {
     await clearRendererViewport();
     await clearAppData();

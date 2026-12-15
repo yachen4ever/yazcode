@@ -26,7 +26,9 @@ import {
   waitForHostBoundary,
 } from "#e2e/helpers/subagent-host-window";
 
-describe("OAuth 双路径完成竞态", () => {
+// 本仓已剥离官方账号体系（#87 移除 footer 账号菜单入口，见 docs/specs/account-system-residue-cleanup.md）：
+// 本用例依赖已移除的登录菜单入口，退役跳过。
+describe.skip("OAuth 双路径完成竞态", () => {
   let credentialWatcher: ReturnType<typeof watch> | undefined;
   after(async () => {
     credentialWatcher?.close();
@@ -929,7 +931,8 @@ describe("OAuth 双路径完成竞态", () => {
   });
 });
 
-describe("Global 主体恢复边界", () => {
+// 同上：OAuth 登录/账号主体恢复流程，随本仓账号体系剥离退役跳过。
+describe.skip("Global 主体恢复边界", () => {
   it("Global显式恢复只补展示，不把上游sub写成ZCode主ID", async function () {
     this.timeout(90_000);
     const baseUrl = process.env.ZCODE_E2E_OAUTH_RACE_URL!;

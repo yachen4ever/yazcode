@@ -79,7 +79,9 @@ type CodingPlanResetScenario =
   | "urgentOpportunity"
   | "weekToggle";
 
-describe("Team Plan 设置与使用统计 E2E", () => {
+// 本仓已剥离官方账号体系（#87 移除 footer 用量/套餐徽标入口，见 docs/specs/account-system-residue-cleanup.md）：
+// 本审计版无官方账号与 Team Plan 入口，依赖已移除菜单项的用例退役跳过。
+describe.skip("Team Plan 设置与使用统计 E2E", () => {
   after(async () => {
     await browser.electron.restoreAllMocks();
     await clearAppData();

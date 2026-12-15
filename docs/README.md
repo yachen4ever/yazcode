@@ -68,16 +68,17 @@ spec 记录的是**契约与不变量**——「必须被记住的规则」，�
 
 ### 遥测与官方平台（产品立场类）
 
-| spec                                                    | 回答什么                          |
-| ------------------------------------------------------- | --------------------------------- |
-| `packages/desktop/specs/no-telemetry.md`                | 桌面端无遥测的边界                |
-| `packages/desktop/specs/telemetry-removal-report.md`    | 桌面遥测移除报告                  |
-| `packages/ui/specs/no-telemetry.md`                     | UI、平台与 Server 移除遥测        |
-| `packages/ui/specs/telemetry-removal-report.md`         | UI / Shared / Server 遥测清理报告 |
-| `apps/zcode-cli/specs/no-telemetry.md`                  | Open Audit CLI 遥测删除边界       |
-| `apps/zcode-cli/specs/telemetry-removal-report.md`      | CLI 与共享层遥测移除报告          |
-| `packages/desktop/specs/no-official-platform.md`        | 官方平台断连                      |
-| `packages/desktop/specs/no-official-platform-report.md` | 官方平台断连报告                  |
+| spec                                                    | 回答什么                               |
+| ------------------------------------------------------- | -------------------------------------- |
+| `packages/desktop/specs/no-telemetry.md`                | 桌面端无遥测的边界                     |
+| `packages/desktop/specs/telemetry-removal-report.md`    | 桌面遥测移除报告                       |
+| `packages/ui/specs/no-telemetry.md`                     | UI、平台与 Server 移除遥测             |
+| `packages/ui/specs/telemetry-removal-report.md`         | UI / Shared / Server 遥测清理报告      |
+| `apps/zcode-cli/specs/no-telemetry.md`                  | Open Audit CLI 遥测删除边界            |
+| `apps/zcode-cli/specs/telemetry-removal-report.md`      | CLI 与共享层遥测移除报告               |
+| `packages/desktop/specs/no-official-platform.md`        | 官方平台断连                           |
+| `packages/desktop/specs/no-official-platform-report.md` | 官方平台断连报告                       |
+| `docs/specs/account-system-residue-cleanup.md`          | 账号体系 UI 残留清理与 i18n 完备性门禁 |
 
 ### 命名与数据根（改名前必读）
 
@@ -140,6 +141,7 @@ spec 记录的是**契约与不变量**——「必须被记住的规则」，�
 | `tests`                   | `.github/workflows/tests.yml`                                                           | push / PR 时跑根 `pnpm test`，与本地门禁同口径                                                                                                                          |
 | `licenses-notices`        | `.github/workflows/licenses-notices.yml`                                                | 许可台账与实际依赖树漂移；许可标识越界                                                                                                                                  |
 | `check-skill-residue`     | `scripts/check-skill-residue.mjs` + licenses-notices 工作流步骤                         | 拦 vendored skill 的宿主品牌/端口残留回流                                                                                                                               |
+| `i18n:check`              | `scripts/check-i18n-locales.mjs` + tests 工作流步骤                                     | zh-CN 缺失 en-US 键、代码字面量引用未定义 key                                                                                                                           |
 | `release`                 | `.github/workflows/release.yml`                                                         | 任一平台产物缺失则 release 保持 draft                                                                                                                                   |
 | `upstream-audit`          | `.github/workflows/upstream-audit.yml`                                                  | 上游同步的增量审计                                                                                                                                                      |
 | `vendor-openviking-check` | `.github/workflows/vendor-openviking-check.yml` + `scripts/check-vendor-openviking.mjs` | `vendor/openviking` 与 volcengine/OpenViking latest release 的 examples 目录漂移（blob sha 比对；有漂移即红叉并列 M/A/D 明细）                                          |
