@@ -12,6 +12,9 @@ export const ZCODE_CUA_PRODUCT_HELPER_ENV_KEY = "ZCODE_CUA_PRODUCT_HELPER";
 export const ZCODE_CUA_BROKER_SOCKET_ENV_KEY = "ZCODE_CUA_PERMISSION_BROKER_SOCKET";
 /** 独立 CLI 自签凭据组时的 socket 哨兵值：node_repl 见到它就在本进程内运行 broker。 */
 export const ZCODE_CUA_IN_PROCESS_BROKER_SOCKET = "in-process";
+/** macOS 桌面 Main 启动的 cua-driver 嵌入 daemon socket；只定向注入官方 node_repl。 */
+export const ZCODE_CUA_DRIVER_SOCKET_ENV_KEY = "ZCODE_CUA_DRIVER_SOCKET";
+export const ZCODE_CUA_DRIVER_EMBEDDED_ENV_KEY = "ZCODE_CUA_DRIVER_EMBEDDED";
 // 官方命令端点（agent 侧代理，技术方案 5.8）：地址与 session token 只由 agent 按 session 注入
 // Bash/tool 子进程，不随 agent 全局 env 继承。
 export const ZCODE_OFFICIAL_ENDPOINT_ENV_KEY = "ZCODE_OFFICIAL_ENDPOINT";
@@ -70,6 +73,9 @@ const SANITIZED_RUNTIME_ENV_KEYS = [
   // 已授权 Helper（confused-deputy）。这里统一从所有子进程 env 剔除；zcode-cua server 的定向
   // env 注入在 buildMcpStdioEnv 之后 spread，因此仍能拿到（见 adapters/mcp StdioClientTransport）。
   ZCODE_CUA_BROKER_SOCKET_ENV_KEY,
+  // macOS 嵌入 cua-driver daemon socket 是桌面控制能力凭据；只在官方 node_repl 启动配置里
+  // 定向注入，绝不随 agent 全局 env 泄漏给其它 MCP/Bash/tool 子进程。
+  ZCODE_CUA_DRIVER_SOCKET_ENV_KEY,
   // 遗留 bearer token：当前 broker 是 identity 模式（socket + authority，无口令，见
   // captureZCodeCuaBrokerCredentials），本进程不再产生也不再消费它。仍然剔除，因为用户机上
   // 可能装着旧版 Helper —— 那些版本认 bearer token，一旦这个变量随 agent 全局 env 漏给别的
@@ -105,6 +111,7 @@ const NON_TOOL_PASSTHROUGH_RUNTIME_ENV_KEYS = [
   "NODE_NO_WARNINGS",
   // CUA broker 凭据不得经 tool-env-passthrough 恢复到 Bash/tool 子进程（否则等于绕过上面的剔除）。
   ZCODE_CUA_BROKER_SOCKET_ENV_KEY,
+  ZCODE_CUA_DRIVER_SOCKET_ENV_KEY,
   "ZCODE_CUA_PERMISSION_BROKER_REFRESH_MARKER",
   "ZCODE_CUA_PLUGIN_AUTHORITY",
   ZCODE_OFFICIAL_ENDPOINT_ENV_KEY,
@@ -143,6 +150,7 @@ interface CapturedCuaBrokerCredentials {
 }
 
 let capturedCuaBrokerCredentials: Readonly<CapturedCuaBrokerCredentials> | undefined;
+let capturedCuaDriverSocket: string | undefined;
 
 // CUA broker socket 会被上面的 sanitize 从子进程 env 中剔除（confused-deputy 防护 —— 不能让
 // 其它 MCP server / Bash / tool 子进程直接驱动已授权 Helper）。但 CLI 入口在 bootstrap
@@ -151,7 +159,11 @@ let capturedCuaBrokerCredentials: Readonly<CapturedCuaBrokerCredentials> | undef
 // （fail-open，违反 "Python/uvx must never become the implicit permission owner"）。因此在剔除前把
 // 凭据捕获进本进程私有存储，只经 getCapturedZCodeCuaBrokerCredentials() 暴露给 bootstrap 的定向
 // 注入路径，绝不写回任何子进程 env。
+// macOS 嵌入宿主 driver socket 走同一捕获边界：sanitize 后由 bootstrap 写进官方 node_repl 配置，
+// plugin-host 启动可信 node_repl 时恢复给 server 模块；其它子进程始终看不到。
 function captureZCodeCuaBrokerCredentials(env: Record<string, string | undefined>): void {
+  const driverSocket = env[ZCODE_CUA_DRIVER_SOCKET_ENV_KEY]?.trim();
+  if (driverSocket) capturedCuaDriverSocket = driverSocket;
   const socket = env[ZCODE_CUA_BROKER_SOCKET_ENV_KEY]?.trim();
   const pluginAuthority = env[ZCODE_CUA_PLUGIN_AUTHORITY_ENV_KEY]?.trim();
   const refreshMarker = env["ZCODE_CUA_PERMISSION_BROKER_REFRESH_MARKER"]?.trim();
@@ -190,9 +202,14 @@ export function getCapturedZCodeCuaBrokerCredentials(): {
     : { socket: undefined, pluginAuthority: undefined };
 }
 
+export function getCapturedZCodeCuaDriverSocket(): string | undefined {
+  return capturedCuaDriverSocket;
+}
+
 // 仅供测试重置进程内捕获状态。
 export function resetCapturedZCodeCuaBrokerCredentialsForTest(): void {
   capturedCuaBrokerCredentials = undefined;
+  capturedCuaDriverSocket = undefined;
 }
 
 export function sanitizeZCodeRuntimeEnv<T extends Record<string, string | undefined>>(

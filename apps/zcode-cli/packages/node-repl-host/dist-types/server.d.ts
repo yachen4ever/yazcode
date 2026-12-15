@@ -1,7 +1,6 @@
 import { Server } from "@modelcontextprotocol/server";
 import { type NodeReplRequestMeta, type NodeReplRunResult } from "@zcode/core/repl";
 import { type ComputerUseRuntime } from "@zcode/zcode-cua";
-import { type InProcessComputerUseBroker } from "@zcode/zcode-cua/broker/in-process";
 import { type NodeReplBrowserBrokerConnection } from "./browser-bridge.js";
 import { type NodeReplBrowserBrokerUpstream } from "./call-ledger/contract.js";
 import { type NodeReplCuaBrokerConnection } from "./cua-bridge.js";
@@ -36,13 +35,17 @@ export declare function createNodeReplMcpRuntime(input?: {
 }): NodeReplMcpRuntime;
 export { installNodeReplProcessGuards, installNodeReplShutdownTriggers };
 export declare function main(): Promise<void>;
-export declare function captureComputerUseRuntimeFromEnvironment(env?: NodeJS.ProcessEnv): ComputerUseRuntime | undefined;
+export interface CaptureComputerUseRuntimeOptions {
+    /** 测试注入的 driver 模块；生产从 node_modules 解析 @trycua/cua-driver。 */
+    driverModule?: unknown;
+    platform?: NodeJS.Platform;
+}
 /**
- * 独立 CLI 形态：broker 跑在本进程，首次 CUA 调用才加载 native addon 并监听。
- * 启动失败直接抛给本次调用（模型能看到真实原因），不缓存失败，下次调用重试。
- * ensureBrokerAvailable 置空，避免 SDK 默认的 standalone 懒启动去 open 外部 Helper。
+ * 按平台装配 Computer Use 运行时（docs/specs/computer-use-runtime.md「运行时判定」）：
+ * 1. `ZCODE_CUA_DRIVER_SOCKET`（macOS 嵌入 daemon）→ `CuaDriver.connect(socketPath)`；
+ * 2. `ZCODE_CUA_DRIVER_EMBEDDED=1` 或 `ZCODE_CUA_PERMISSION_BROKER_SOCKET=in-process`
+ *    → 同进程 `CuaDriver.create(undefined)`（Windows/Linux/独立 CLI）；
+ * 3. 无相关 env 或仅旧 broker socket → undefined（fail-closed，不注册 CUA bridge）。
  */
-export declare function createInProcessComputerUseRuntime(env: NodeJS.ProcessEnv, start?: (socketPath: string, env: NodeJS.ProcessEnv) => Promise<InProcessComputerUseBroker>): ComputerUseRuntime;
-/** SEA 发布物把 addon seed 到插件根。源码运行没有这份文件，需要用 ZCODE_CUA_HELPER_ADDON 指定。 */
-export declare function findSeededCuaAddon(pluginRoot: string | undefined): Promise<string | undefined>;
+export declare function captureComputerUseRuntimeFromEnvironment(env?: NodeJS.ProcessEnv, options?: CaptureComputerUseRuntimeOptions): Promise<ComputerUseRuntime | undefined>;
 //# sourceMappingURL=server.d.ts.map

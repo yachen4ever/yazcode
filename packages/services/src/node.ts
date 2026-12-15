@@ -639,7 +639,6 @@ import {
 } from "@zcode/shared";
 import {
   BROKER_SOCKET_ENV,
-  BROKER_UNAVAILABLE_ENV,
   createCuaPipSessionService,
   createCuaProductMcpServerResolver,
   createProductCuaHelperHost,
@@ -671,12 +670,12 @@ import {
 } from "#src/cua-permission-broker/windowsCuaDevRuntime.js";
 import { createCanonicalCuaHelperInstaller } from "./cua-permission-broker/cuaHelperInstaller.js";
 import { WindowsCuaHelperHost } from "#src/cua-permission-broker/windowsCuaDevHelperHost.js";
-import {
-  getStableCuaPipeName,
-  resolveStableCuaWinRecipe,
-} from "#src/cua-permission-broker/stableCuaTransport.js";
+import { getStableCuaPipeName } from "#src/cua-permission-broker/stableCuaTransport.js";
 import { HELPER_APP_NAME } from "@zcode/zcode-cua/broker/helperConstants";
-import { resolveBrokerSocketPath } from "@zcode/zcode-cua/broker/socketPath";
+import {
+  IN_PROCESS_BROKER_SOCKET,
+  resolveBrokerSocketPath,
+} from "@zcode/zcode-cua/broker/socketPath";
 import {
   DEFAULT_ZCODE_MODEL_CONTEXT_BUDGET_STRATEGY,
   ZCODE_JWT_INVALID_BROADCAST_CHANNEL,
@@ -696,6 +695,7 @@ import {
   isZCodeCuaMcpCommand,
   isZCodeCuaMcpPackageArg,
   isZCodeCuaInternalFeatureEnabled,
+  ZCODE_CUA_DRIVER_SOCKET_ENV_KEY,
   ZCODE_CUA_PLUGIN_AUTHORITY_ENV_KEY,
   type ZCodeAutomation,
   type ZCodeAutomationRun,
@@ -841,12 +841,13 @@ export function shouldEnableDefaultCuaProductHelper(
     env?: NodeJS.ProcessEnv;
   } = {},
 ): boolean {
-  // CUA 已随正式版默认开启（isZCodeCuaInternalFeatureEnabled 默认 ON，仅显式 0/false/off 关闭；2026-08 注释更正——旧注释称默认关闭已过期）。显式开启后 macOS 使用既有产品 Helper，Windows 使用安装包内 runtime；
-  // 两端都保持按需启动。关闭时不创建 host、不探测资源、不产生子进程或权限提示。
+  // CUA 已随正式版默认开启（isZCodeCuaInternalFeatureEnabled 默认 ON，仅显式 0/false/off 关闭）。
+  // macOS 使用既有产品 Helper（嵌入 daemon 宿主）；Windows 走随包 trycua 进程内运行时
+  // （node_repl host，不创建/解析外部 Helper），上游 zcodeCuaRuntime helper 仅保留休眠契约门。
   const env = options.env ?? process.env;
   if (!isZCodeCuaInternalFeatureEnabled(env)) return false;
   const platform = options.platform ?? process.platform;
-  return platform === "darwin" || platform === "win32";
+  return platform === "darwin";
 }
 
 /**
@@ -875,7 +876,8 @@ export function shouldUseCuaPermissionService(opts: {
   cuaEnabled: boolean;
 }): boolean {
   const platform = opts.platform ?? process.platform;
-  return (platform === "darwin" || platform === "win32") && opts.cuaEnabled;
+  // 仅 macOS 有 TCC/辅助功能/屏幕录制授权；Windows 无权限门槛（插件开关 + UAC/UIPI 边界）。
+  return platform === "darwin" && opts.cuaEnabled;
 }
 
 export function shouldRetainDefaultCuaProductHelper(): boolean {
@@ -2093,10 +2095,16 @@ export function createLocalServices(options: {
       workspaceIdentity?: string,
       queryOptions?: CuaPermissionStatusQueryOptions,
     ): Promise<CuaPermissionStatusResult> {
-      if (process.platform !== "darwin" && process.platform !== "win32") {
+      if (process.platform === "win32") {
         return {
           available: false,
-          reason: "CUA permissions are only available on macOS and Windows.",
+          reason: "Computer Use permissions are not required on Windows.",
+        };
+      }
+      if (process.platform !== "darwin") {
+        return {
+          available: false,
+          reason: "CUA permissions are only available on macOS.",
         };
       }
       const context = workspacePath ? { workspacePath, workspaceIdentity } : undefined;
@@ -2225,7 +2233,10 @@ export function createLocalServices(options: {
       if (process.platform !== "darwin") {
         return {
           ok: false,
-          reason: "CUA permissions are only available on macOS.",
+          reason:
+            process.platform === "win32"
+              ? "Computer Use permissions are not required on Windows."
+              : "CUA permissions are only available on macOS.",
         };
       }
       const context = workspacePath ? { workspacePath, workspaceIdentity } : undefined;
@@ -2568,27 +2579,20 @@ export function createLocalServices(options: {
       const cuaPluginEnabled = isCuaEnabledForContext(context);
       let cuaProductHelperEnv: Record<string, string> = {};
       if (cuaPluginEnabled && (process.platform === "darwin" || process.platform === "win32")) {
+        // Windows 不再解析外部 helper recipe：sentinel 由 bootstrap 恢复进官方 node_repl 配置，
+        // node_repl host 按 sentinel/embedded 走随包 trycua 同进程运行时（docs/specs/computer-use-runtime.md）。
+        // macOS 继续使用产品 Helper pipe + 嵌入 driver daemon socket。
         const brokerSocket =
-          process.platform === "win32" ? getStableCuaPipeName() : resolveBrokerSocketPath();
+          process.platform === "win32" ? IN_PROCESS_BROKER_SOCKET : resolveBrokerSocketPath();
         cuaProductHelperEnv = {
           [BROKER_SOCKET_ENV]: brokerSocket,
           [ZCODE_CUA_PLUGIN_AUTHORITY_ENV_KEY]: randomBytes(16).toString("hex"),
         };
-        if (process.platform === "win32") {
-          const recipe = await resolveStableCuaWinRecipe();
-          if (recipe) {
-            cuaProductHelperEnv["ZCODE_CUA_WIN_HELPER_RECIPE"] = JSON.stringify({
-              ...recipe,
-              hostPid: process.pid,
-            });
-          } else {
-            cuaProductHelperEnv = {
-              [BROKER_UNAVAILABLE_ENV]:
-                "broker_unavailable: windows helper recipe could not be resolved",
-            };
-          }
-        }
       }
+      const cuaDriverSocket =
+        cuaPluginEnabled && process.platform === "darwin"
+          ? process.env[ZCODE_CUA_DRIVER_SOCKET_ENV_KEY]?.trim()
+          : undefined;
       // Host 是旧配置迁移的唯一写入者。Agent spawn 前等待初始化完成，避免 Worker
       // 先拿到尚不存在的 provider_config.json 并发布短暂空 Registry。
       await providerConfigRuntime.start();
@@ -2613,9 +2617,10 @@ export function createLocalServices(options: {
         // 跟界面语言无关；这里把 Host 的实时界面语言按 spawn 时下发，切换语言后下一次启动 Agent 生效。
         // 远端 Host 不注入 resolveClientLanguage，保持远端 Intl 行为。
         ...buildAgentClientLanguageEnv(options?.resolveClientLanguage?.()),
-        // broker 凭据（socket/token）注入 agent spawn env，让内置 zcode-cua plugin 的
-        // computer-use MCP server 经 __zcode-plugin-host 恢复 token 后连上 broker。
+        // CUA 凭据组注入 agent spawn env；bootstrap 经 __zcode-plugin-host 恢复进官方
+        // node_repl 配置（Windows sentinel=in-process；macOS 另带嵌入 driver socket）。
         ...cuaProductHelperEnv,
+        ...(cuaDriverSocket ? { [ZCODE_CUA_DRIVER_SOCKET_ENV_KEY]: cuaDriverSocket } : {}),
         ...createNodeProviderRuntimePathEnv({
           // Built-in Active 路径按当前 Endpoint 隔离，不能通过同步的固定路径
           // getter 读取；Agent spawn 必须等待本轮 Endpoint Source 完成解析和物化。

@@ -4,7 +4,9 @@ import { pathToFileURL } from "node:url";
 import { ZCODE_PLUGIN_HOST_COMMAND } from "@zcode/contracts/plugins";
 import {
   getCapturedZCodeCuaBrokerCredentials,
+  getCapturedZCodeCuaDriverSocket,
   ZCODE_CUA_BROKER_SOCKET_ENV_KEY,
+  ZCODE_CUA_DRIVER_SOCKET_ENV_KEY,
   ZCODE_CUA_NODE_REPL_HOST_ENV_KEY,
 } from "@zcode/shared/runtime-env";
 import { ZCODE_CUA_OFFICIAL_PLUGIN_ID, ZCODE_PLUGIN_ID_ENV_KEY } from "@zcode/shared/mcp";
@@ -53,11 +55,19 @@ export async function runPluginHostCommand(ctx: RunContext, argv: string[]): Pro
 
     const originalArgv = process.argv;
     const originalBrokerSocket = process.env[ZCODE_CUA_BROKER_SOCKET_ENV_KEY];
-    // shared node_repl 把同一凭据组恢复到环境，由 broker bridge 读取；旧的独立 CUA
-    // MCP 不再拥有执行入口。
+    const originalDriverSocket = process.env[ZCODE_CUA_DRIVER_SOCKET_ENV_KEY];
+    const capturedDriverSocket = getCapturedZCodeCuaDriverSocket();
+    const trustedSharedNodeReplHost =
+      process.env[ZCODE_CUA_NODE_REPL_HOST_ENV_KEY] === "1" &&
+      process.env[ZCODE_PLUGIN_ID_ENV_KEY]?.trim().toLowerCase() === ZCODE_CUA_OFFICIAL_PLUGIN_ID;
+    // shared node_repl 把同一凭据组（及 macOS 嵌入 driver socket）恢复到环境，由 broker
+    // bridge / cua-driver connect 读取；旧的独立 CUA MCP 不再拥有执行入口。
     process.argv = [process.execPath, serverPath, ...serverArgs];
-    if (capturedBrokerCredentials.socket && process.env[ZCODE_CUA_NODE_REPL_HOST_ENV_KEY] === "1") {
+    if (trustedSharedNodeReplHost && capturedBrokerCredentials.socket) {
       process.env[ZCODE_CUA_BROKER_SOCKET_ENV_KEY] = capturedBrokerCredentials.socket;
+    }
+    if (trustedSharedNodeReplHost && capturedDriverSocket) {
+      process.env[ZCODE_CUA_DRIVER_SOCKET_ENV_KEY] = capturedDriverSocket;
     }
     try {
       await module.main();
@@ -67,6 +77,11 @@ export async function runPluginHostCommand(ctx: RunContext, argv: string[]): Pro
         delete process.env[ZCODE_CUA_BROKER_SOCKET_ENV_KEY];
       } else {
         process.env[ZCODE_CUA_BROKER_SOCKET_ENV_KEY] = originalBrokerSocket;
+      }
+      if (originalDriverSocket === undefined) {
+        delete process.env[ZCODE_CUA_DRIVER_SOCKET_ENV_KEY];
+      } else {
+        process.env[ZCODE_CUA_DRIVER_SOCKET_ENV_KEY] = originalDriverSocket;
       }
     }
 

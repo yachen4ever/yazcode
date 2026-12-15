@@ -7,6 +7,7 @@ import { createRequire } from "node:module";
 import { HELPER_APP_NAME } from "@zcode/zcode-cua/broker/helperConstants";
 import { runCommand, runCommandAndReadStdout } from "../../scripts/spawn-command.mjs";
 import { loadBuiltinProviderConfig } from "../../scripts/builtin-provider-config.mjs";
+import { verifyPackagedCuaDriverRuntime } from "../../scripts/cua-driver-runtime-assets.mjs";
 import { noticesFileName, stageElectronNotices } from "../../scripts/third-party-notices.mjs";
 import { resolveNativeSearchReleasePlan } from "../../scripts/native-search-tools-config.mjs";
 import { getBuildMetadata } from "./scripts/build-metadata.mjs";
@@ -778,6 +779,16 @@ export default {
     runTimedSync("afterPack:assertPackagedCuaSharp", () => assertPackagedCuaSharp(context));
     runTimedSync("afterPack:assertPackagedCuaKoffi", () => assertPackagedCuaKoffi(context));
     runTimedSync("afterPack:assertPackagedCuaHelper", () => assertPackagedCuaHelper(context));
+    {
+      const packagedTarget = actualWindowsTarget ?? targetPlatform;
+      await runTimedAsync("afterPack:verifyPackagedCuaDriverRuntime", () =>
+        verifyPackagedCuaDriverRuntime({
+          resourcesDir: resolvePackagedResourcesDir(context),
+          platform: packagedTarget.os,
+          arch: packagedTarget.arch,
+        }),
+      );
+    }
     runTimedSync("afterPack:assertPackagedMacElectronLocales", () =>
       assertPackagedMacElectronLocales(context),
     );

@@ -1,7 +1,7 @@
 /**
  * 平台运行时装配：把平台判定结果变成 `createComputerUseRuntime` 的选项。
  *
- * 契约见 `.agents/specs/computer-use-platform-architecture.md` §4、§6。
+ * 契约见 `docs/specs/computer-use-runtime.md` 与 `computer-use-platform-architecture`。
  *
  * - Linux：老 GNOME → 组装 compat（helper + backend + executor）；其余走 cua-driver 原生。
  * - macOS：走 cua-driver 原生；TCC（辅助功能 + 屏幕录制）由嵌入宿主 ZCode.app 持有，

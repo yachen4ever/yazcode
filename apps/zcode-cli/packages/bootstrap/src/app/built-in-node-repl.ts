@@ -1,4 +1,9 @@
 import type { McpServerConfig, PluginLoadOutcome } from "@zcode/contracts";
+import {
+  getCapturedZCodeCuaDriverSocket,
+  ZCODE_CUA_DRIVER_EMBEDDED_ENV_KEY,
+  ZCODE_CUA_DRIVER_SOCKET_ENV_KEY,
+} from "@zcode/shared";
 import { createBundledMcpRuntimeConfig } from "./official-plugin-runtime.js";
 import {
   OFFICIAL_BROWSER_USE_PLUGIN_ID,
@@ -31,6 +36,19 @@ export function resolveBuiltInNodeReplMcpServers(input: {
   );
   if (!hostPackage) return {};
 
+  // cua-driver 运行时开关（定向给官方 node_repl server，不进其它子进程）：
+  // YazCode 私有构建随包携带 @trycua/cua-driver 真实现。Windows/Linux 使用随包的同进程
+  // SDK；macOS 由嵌入宿主铸造 socket，经 ZCODE_CUA_DRIVER_SOCKET 注入（CLI 入口 sanitize
+  // 时已转入进程内快照，这里优先读快照）。
+  const driverEnv: Record<string, string> = {};
+  if (process.platform === "linux" || process.platform === "win32") {
+    driverEnv[ZCODE_CUA_DRIVER_EMBEDDED_ENV_KEY] = "1";
+  } else if (process.platform === "darwin") {
+    const driverSocket =
+      process.env[ZCODE_CUA_DRIVER_SOCKET_ENV_KEY]?.trim() ||
+      getCapturedZCodeCuaDriverSocket();
+    if (driverSocket) driverEnv[ZCODE_CUA_DRIVER_SOCKET_ENV_KEY] = driverSocket;
+  }
   const nodeRepl = createBundledMcpRuntimeConfig({
     cwd: input.workingDirectory,
     env: {
@@ -39,15 +57,7 @@ export function resolveBuiltInNodeReplMcpServers(input: {
       ...(cuaPackage
         ? {
             ZCODE_CUA_PLUGIN_ROOT: cuaPackage.rootPath,
-            // cua-driver 运行时开关（定向给官方 node_repl server，不进其它子进程）：
-            // YazCode 私有构建随包携带 @trycua/cua-driver 真实现。Windows 没有另一条
-            // 装配路径，和 Linux 一样使用随包的同进程 SDK；macOS 仍由嵌入宿主铸造
-            // socket，经 ZCODE_CUA_DRIVER_SOCKET 注入。
-            ...(process.platform === "linux" || process.platform === "win32"
-              ? { ZCODE_CUA_DRIVER_EMBEDDED: "1" }
-              : process.platform === "darwin" && process.env.ZCODE_CUA_DRIVER_SOCKET?.trim()
-                ? { ZCODE_CUA_DRIVER_SOCKET: process.env.ZCODE_CUA_DRIVER_SOCKET.trim() }
-                : {}),
+            ...driverEnv,
           }
         : {}),
     },
