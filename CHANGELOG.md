@@ -11,9 +11,10 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 
 每个版本的完整产物与说明见 [Releases](https://github.com/yachen4ever/yazcode/releases)。
 
-## 26.6.1
+## 26.6.2
 
 - **Windows Computer Use**：修复 26.6.0 桌面 Windows CUA 不可用——恢复 node_repl-host 的 trycua 运行时捕获接线（`ZCODE_CUA_DRIVER_SOCKET` → 连接嵌入 daemon；`ZCODE_CUA_DRIVER_EMBEDDED=1` / `ZCODE_CUA_PERMISSION_BROKER_SOCKET=in-process` → 同进程 `CuaDriver.create`，同时修复独立 CLI in-process 与 macOS 嵌入宿主回归）；桌面 Windows 注入 in-process sentinel + authority，不再创建/解析 Windows helper recipe，启动不再出现 `[stable-cua-transport] Windows CUA helper recipe unavailable`，也不再注入 `ZCODE_CUA_PERMISSION_BROKER_UNAVAILABLE`。上游 v4 `zcodeCuaRuntime` helper 路径保留为契约门后的休眠路径；打包新增 trycua 运行时资产（含 `node-runtime-NOTICE.md`）、PE 架构与许可台账/`THIRD-PARTY-NOTICES` 校验。该实现替代 26.6.0 的「Windows CUA helper 不随包」限制。
+- **Computer Use 插件缓存修复**：`node-repl-host@0.7.1` 的官方插件 seed 补录嵌套运行时 `dist/mcp/node_modules`（`runtimeSubtrees` + `requiredSeedPaths` fail-closed，SEA 清单同源收集），并把 `dist/build-identity.json` 改为 `{cuaHelperBuildId, serverSha256, runtimeSha256}` 内容摘要（桌面打包替换目标平台运行时后重算）；修复 26.6.0→26.6.2 同版本升级命中旧 server.js 缓存与缓存缺 trycua 客户端导致 Windows CUA 仍不可用的问题。
 - **账号体系 UI 残留清理（#87/#88/#89）**：底部身份区固定显示 `yazcode` + 版本号（`ZCODE_VERSION`），移除「连接使用」/登录/退出/OAuth 恢复/套餐/奖励等账号入口，菜单只保留语言/主题/界面模式/缩放；设置侧栏删除「Z.AI 服务」死页（导航、路由、死组件与文案移除，服务层 schema 保留）；zh-CN 补齐相对 en-US 的 139 个缺失键并新增 `i18n:check` 键完备性门禁（接入 pre-push 与 CI tests）。依赖已移除账号入口的账号/套餐/营销类 WDIO e2e 以 skip 退役，非账号的重挂载场景改用 renderer reload。
 
 ## 26.6.0
