@@ -100,8 +100,8 @@
    `OPENVIKING_INTEGRATION_VERSION` 必须与包内版本一致（缺失或新旧混杂都判未对齐），
    否则视为未安装并触发重写——只校验路径会让标记冻结在首次安装值（workwin 实证
    0.5.31 vs 包内 0.5.36），`getStatus` 的 installed 判定同步收紧为「路径+版本都对齐」。
-   26.5.14 同步到 integration 1.0.1 后机制不变；0.5.36 → 1.0.1 的存量配置由同一
-   版本对账在启动时重写。
+   26.5.14 同步到 integration 1.0.1、26.6.3 同步到 1.0.4 后机制不变；旧版本
+   存量配置由同一版本对账在启动时重写。
 3. **`uninstall()` 仅移除 CLI 配置段**（hooks 事件组 + MCP 条目），不删除任何目录：
    `OPENVIKING_HOME/agent-integrations/` 归官方安装器域，yazcode 不写不删；`ovcli.conf`
    等凭据文件保留原位。
@@ -144,11 +144,12 @@
    其他 `OPENVIKING_*` 变量一起按平台渲染（#53 形态）。
 2. **解析**：vendored `hosts/zcode/host.mjs` 的 `locate()` 按
    `OPENVIKING_TRANSCRIPT_ROOT` → `{HOME}/.yazcode/cli/rollout` →
-   `{HOME}/.zcode/cli/rollout` 顺序取**存在**的文件；都不存在时返回首选候选路径，
+   `{HOME}/.zcode/cli/rollout` 顺序取**存在**的文件（`HOME` 经上游 `userHome()`：Windows
+   为 `USERPROFILE`，其余为 `HOME`）；都不存在时返回首选候选路径，
    由 `facts.transcript = "optional"` 的读取侧按「无 transcript」处理。`~/.zcode`
    回退保留给同时运行官方客户端的用户。
 3. **对账**：`OPENVIKING_TRANSCRIPT_ROOT` 参与 `configPointsAt()`——缺失或值不是当前
-   数据根即判未对齐，启动时重写；1.0.1 存量配置无需重装即自愈。
+   数据根即判未对齐，启动时重写；旧版本存量配置无需重装即自愈。
 4. **vendored 修改纪律**：该文件是本 fork 唯一的上游修改，行内带
    `Modified by ZCode:` 声明，登记在 `copied-components.modifiedFiles`；漂移门禁对
    登记项豁免 M、仍校验上游存在（D 照报），licenses 重生成保留修改声明。

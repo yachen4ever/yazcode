@@ -10,13 +10,22 @@ OpenViking」档位使用。
 - 许可：**Apache License 2.0**（OpenViking 官方 README 的分组件许可声明：
   Main Project = AGPLv3，而 `examples/` = Apache 2.0）
 - 来源仓库：https://github.com/volcengine/OpenViking
-- 当前同步基线：**release tag `v0.5.8`**（integration **1.0.1**，commit
-  `f3c0d54902086a38d07e45b0aec04404026c65e4`）
+- 当前同步基线：**release tag `v0.5.9`**（integration **1.0.4**，commit
+  `bcb3127477e645ac2d3198b7ece9f1f28a9520b2`）
 - 同步自：`examples/agent-hook-plugin`（裁剪为 zcode host）+
   `examples/memory-plugin-shared/lib/install`
 
 **AGPL-3.0 不适用于本目录**：主项目的 AGPL 只覆盖 server 端，本目录是 Apache-2.0
 的客户端集成代码，可随本项目闭源分发，只需保留版权与许可声明。
+
+## 1.0.4 变化（相对 1.0.1）
+
+- 原生 Windows 支持：`lib/home.mjs`（Windows 用 `USERPROFILE`、其余 `HOME`）、`win-path.mjs`、
+  `atomic-write.mjs`、`hook-io.mjs`、`plugin-tags.mjs`、`cli-launch.mjs` 与统一入口
+  `lib/flow/entry.mjs`；`scripts/hook.mjs` 缩减为薄入口，`host.mjs` 的 rollout 路径改用
+  `userHome()`（本 fork 仍保留 `locate()` 的 `OPENVIKING_TRANSCRIPT_ROOT` / `~/.yazcode` 覆盖）。
+- OpenClaw / Hermes / Magpie 收敛到共享 flow；`memory-plugin-shared/lib/install` 新增
+  `registrations.mjs`。
 
 ## 1.0.1 架构变化（issue #58）
 
@@ -30,7 +39,7 @@ OpenViking」档位使用。
 
 ## 同步方式
 
-1. 取上游 **`v0.5.8` tag**（不要取 main HEAD：1.0.2 未发 release）。
+1. 取上游 **`v0.5.9` tag**（release 对应的 integration 为 1.0.4；同步时以 release tag 为基线）。
 2. 按目录映射复制：
    - `examples/agent-hook-plugin/hosts/zcode/` → `zcode/hosts/zcode/`
      （`.mcp.json` / `hooks.json` / `openviking.integration.json` / `host.mjs` /
@@ -58,12 +67,13 @@ OpenViking」档位使用。
    `MANIFEST`（1.0.1 只剩 `install/`）。
 4. `openviking.integration.json` 上游已是纯模板（无机器信息），原样保留；
    安装服务以 `openvikingService.ts` 的 `INTEGRATION_VERSION` 常量保持版本对齐
-   （当前 `1.0.1`）。
+   （当前 `1.0.4`）。
 5. 同步后更新 `third-party/copied-components.json` 的 referenceRevision/importRevision
    与 provenance（release / integration 版本）。
 6. **重新应用本 fork 修改**：`zcode/hosts/zcode/host.mjs` 的 `locate()` 带
    `Modified by ZCode:` 段落（yazcode 数据根 `~/.yazcode` + `OPENVIKING_TRANSCRIPT_ROOT`
-   注入 + `~/.zcode` 回退，issue #61）。整体覆盖上游文件后必须补回，并保持
+   注入 + `~/.zcode` 回退，issue #61；home 解析复用上游 `userHome()`，Windows 走 `USERPROFILE`）。
+   整体覆盖上游文件后必须补回，并保持
    `copied-components.modifiedFiles` 登记一致；否则工具轨迹会再次丢失。
 7. 校验无本机绝对路径、地址与凭据残留；`node scripts/check-vendor-openviking.mjs`
    先跑**入口闭包结构守卫**（从 `zcode/scripts/hook.mjs`、`zcode/scripts/uri-guard.mjs`、
@@ -85,7 +95,7 @@ OpenViking」档位使用。
 
 ```
 zcode/                      → <OPENVIKING_HOME>/agent-integrations/zcode/
-  plugin.json               upstream 插件清单（1.0.1）
+  plugin.json               upstream 插件清单（1.0.4）
   scripts/hook.mjs          4 个事件的统一入口
   scripts/uri-guard.mjs     viking:// 路径守卫
   scripts/ov-memory-doctor.mjs  运行时体检

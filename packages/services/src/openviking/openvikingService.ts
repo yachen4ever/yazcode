@@ -84,7 +84,7 @@ function packagedHostRootOrThrow(): string {
   return path.join(root, "zcode");
 }
 
-/** 包内 integration.json 的版本锚点（与 vendored 版本一致，当前 1.0.1）。 */
+/** 包内 integration.json 的版本锚点（与 vendored 版本一致，当前 1.0.4）。 */
 function readPackagedIntegrationVersion(runtimeRoot: string): string | undefined {
   const integration = readJsonFile(
     path.join(runtimeRoot, "zcode", "hosts", "zcode", "openviking.integration.json"),
@@ -152,7 +152,7 @@ function mergeCliConfig(hooks: Record<string, unknown>, hostRoot: string): void 
  * 0.5.31 vs 包内 0.5.36，升级永不重写）。兼容 POSIX（`='0.5.36'`）与 win32（`set "…=0.5.36"`）
  * 两种命令形态；标记缺失（旧版生成）或同文本内值不一致（半新半旧）都判未对齐。
  * transcript 根也参与对账（#61）：`OPENVIKING_TRANSCRIPT_ROOT` 缺失或仍指向旧数据根时
- * 重写——仅在版本匹配时返回，否则 1.0.1 存量配置永远不会拿到工具轨迹修复。
+ * 重写——仅在版本匹配时返回，否则旧版本存量配置永远不会拿到工具轨迹修复。
  */
 function configPointsAt(hostRoot: string): boolean {
   const normalizedRoot = hostRoot.replace(/\\/gu, "/");

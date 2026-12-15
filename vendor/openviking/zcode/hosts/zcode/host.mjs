@@ -9,6 +9,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import { sanitizeCapturedText } from "../../lib/capture-utils.mjs";
+import { userHome } from "../../lib/home.mjs";
 import { denyHookSpecificOutput, noticeHookSpecificOutput, readToolEvent } from "../../lib/uri-guard.mjs";
 import { decode } from "./decode.mjs";
 
@@ -41,12 +42,13 @@ export default {
     };
   },
   locate(sessionId) {
-    if (!sessionId) return null;
-    const home = process.env.HOME || process.env.USERPROFILE || "";
     // Modified by ZCode: yazcode keeps CLI data under ~/.yazcode (official ZCode
     // uses ~/.zcode). OPENVIKING_TRANSCRIPT_ROOT is injected by yazcode's hook
     // renderer from getZCodeDataRootDir()/cli/rollout; the official path stays as
-    // a fallback for users who also run the upstream client.
+    // a fallback for users who also run the upstream client. userHome() resolves
+    // USERPROFILE on Windows and HOME elsewhere.
+    if (!sessionId) return null;
+    const home = userHome();
     const candidates = [
       process.env.OPENVIKING_TRANSCRIPT_ROOT || "",
       home ? join(home, ".yazcode", "cli", "rollout") : "",
