@@ -1,5 +1,9 @@
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
+  collectOfficialPluginSourceFiles,
   createOfficialPluginCacheRetryBudget,
   getOfficialPluginCacheRetryAttempts,
   isTransientOfficialPluginCacheFsError,
@@ -180,6 +184,33 @@ describe("official plugin cache fs helpers", () => {
       "invalid manifest",
     );
     expect(operation).toHaveBeenCalledTimes(1);
+  });
+
+  it("collects nested runtime subtrees that the top-level allowlist skips", async () => {
+    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-runtime-subtree-"));
+    try {
+      const serverPath = join(root, "dist", "mcp", "server.js");
+      const driverDir = join(root, "dist", "mcp", "node_modules", "@trycua", "cua-driver");
+      await mkdir(driverDir, { recursive: true });
+      await writeFile(serverPath, "server");
+      await writeFile(join(driverDir, "package.json"), "{}");
+
+      const withoutSubtree = await collectOfficialPluginSourceFiles(root, new Set(["dist"]));
+      expect(withoutSubtree.map((file) => file.path)).toEqual(["dist/mcp/server.js"]);
+
+      const withSubtree = await collectOfficialPluginSourceFiles(
+        root,
+        new Set(["dist"]),
+        undefined,
+        ["dist/mcp/node_modules"],
+      );
+      expect(withSubtree.map((file) => file.path)).toEqual([
+        "dist/mcp/node_modules/@trycua/cua-driver/package.json",
+        "dist/mcp/server.js",
+      ]);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
   });
 });
 

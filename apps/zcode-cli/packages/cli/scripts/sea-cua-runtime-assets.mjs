@@ -4,9 +4,10 @@ import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { readMachOArchs, readPeArchs } from "../../../../../scripts/native-binary-archs.mjs";
+import { stageCuaDriverRuntimeFiles } from "../../../../../scripts/cua-driver-runtime-assets.mjs";
 import { isRealComputerUseProducerInstalled } from "../../../../../packages/desktop/scripts/computer-use-producer.mjs";
 import { stageSharpIntoBundledAgents } from "../../../../../packages/desktop/scripts/sharp-package-assets.mjs";
-import { targetParts } from "./sea-targets.mjs";
+import { hostTarget, targetParts } from "./sea-targets.mjs";
 
 export const CUA_SEA_TARGETS = Object.freeze(["darwin-arm64", "darwin-x64", "win-arm64", "win-x64"]);
 export const CUA_SEA_ADDON_SEED_PATH = "native/ax_native.node";
@@ -112,6 +113,32 @@ function defaultStageSharp({ desktopPackageRoot, stagingDirectory, os, arch }) {
     glmDir: stagingDirectory,
     targetPlatform: { os, arch, key: `${os}-${arch}` },
   });
+}
+
+/**
+ * node-repl-host 的 trycua 运行时子树（dist/mcp/node_modules）不在顶层 seed 白名单里，
+ * SEA 构建必须显式按目标平台暂存并收集，否则 SEA 版 CLI 的 node_repl 无法 import cua-driver。
+ */
+export async function collectNodeReplHostCuaRuntimeFiles({ root, stagingDirectory, target }) {
+  const { arch, releasePlatform } = targetParts(target ?? hostTarget());
+  const platform = releasePlatform === "win" ? "win32" : releasePlatform;
+  const repositoryRoot = resolveRepositoryRoot(root);
+  const hasRepositoryModules = existsSync(
+    join(repositoryRoot, "node_modules", "@trycua", "cua-driver", "package.json"),
+  );
+  const sourceModules = join(
+    hasRepositoryModules ? repositoryRoot : resolve(import.meta.dirname, "../../../../.."),
+    "node_modules",
+  );
+  const mcpDirectory = join(stagingDirectory, "mcp");
+  await stageCuaDriverRuntimeFiles(mcpDirectory, { platform, arch, sourceModules });
+  const modulesRoot = join(mcpDirectory, "node_modules");
+  const files = [];
+  for await (const sourcePath of walkFiles(modulesRoot)) {
+    const relativePath = relative(modulesRoot, sourcePath).split(sep).join("/");
+    files.push({ path: `dist/mcp/node_modules/${relativePath}`, sourcePath });
+  }
+  return files;
 }
 
 async function* walkFiles(directory) {

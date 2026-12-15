@@ -12,12 +12,15 @@
 // 远端（SSH/WSL/Docker）没有 Electron，由 Source Server archive 自带目标 Node，互不影响。
 
 // 修复原因：bootstrap 清理旧插件 dist 时使用 rmSync，漏导入会在构建前抛出 ReferenceError。
-import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { runCommand } from "../../../scripts/spawn-command.mjs";
-import { stageCuaDriverRuntime } from "../../../scripts/cua-driver-runtime-assets.mjs";
+import {
+  createNodeReplHostBuildIdentity,
+  stageCuaDriverRuntime,
+} from "../../../scripts/cua-driver-runtime-assets.mjs";
 import { stageAgentBundle } from "./stage-agent-bundle.mjs";
 import {
   BROWSER_USE_PLUGIN_PACKAGE_NAME,
@@ -203,6 +206,25 @@ async function stageOfficialPlugins() {
     // node_modules 目录名的过滤。
     if (plugin.packageName === "@zcode/node-repl-host") {
       await stageCuaDriverRuntime(targetRoot, { platform, arch });
+      // stageCuaDriverRuntime 会把 dist/mcp/node_modules 换成本次目标的原生资产；
+      // 构建身份必须按最终随包内容重算，避免与缓存 seed 的摘要不一致或漏掉资产变化。
+      const identityPath = resolve(targetRoot, "dist", "build-identity.json");
+      let cuaHelperBuildId = "";
+      try {
+        const previous = JSON.parse(readFileSync(identityPath, "utf8"));
+        if (typeof previous?.cuaHelperBuildId === "string") {
+          cuaHelperBuildId = previous.cuaHelperBuildId;
+        }
+      } catch {
+        // 旧构建或开发产物没有身份文件：按空 build id 继续，由内容摘要提供失效依据。
+      }
+      writeFileSync(
+        identityPath,
+        await createNodeReplHostBuildIdentity({
+          mcpDirectory: resolve(targetRoot, "dist", "mcp"),
+          cuaHelperBuildId,
+        }),
+      );
     }
     for (const relativePath of plugin.requiredSeedPaths ?? []) {
       const stagedAssetPath = resolve(targetRoot, ...relativePath.split("/"));

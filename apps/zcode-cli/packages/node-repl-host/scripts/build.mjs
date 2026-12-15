@@ -2,7 +2,10 @@ import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
-import { stageCuaDriverRuntimeFiles } from "../../../../../scripts/cua-driver-runtime-assets.mjs";
+import {
+  createNodeReplHostBuildIdentity,
+  stageCuaDriverRuntimeFiles,
+} from "../../../../../scripts/cua-driver-runtime-assets.mjs";
 
 const packageRoot = resolve(import.meta.dirname, "..");
 
@@ -89,11 +92,16 @@ export const buildNodeReplHostBundle = async ({
   // 缺文件或版本错配在这里直接失败，不留给首启 seed。
   await stageCuaDriverRuntimeFiles(dirname(outfile));
   // 修复原因：官方插件 seed 按版本复用缓存，而 server.js 的 build id 每条流水线都变、版本号不变。
-  // 写出构建身份文件，供 bootstrap 的 buildIdentityPath 比较，桌面升级后才会重新 seed。
+  // 本仓无上游闭源 Helper，cuaHelperBuildId 恒为空串；必须叠加 server/runtime 内容摘要，
+  // 否则同版本升级会继续加载旧缓存 server.js（26.6.0→26.6.1 实测）。
   // 写在 outfile 所在 dist 根目录（默认 dist/build-identity.json），测试的临时输出不会改写真实 dist。
   await writeFile(
     resolve(dirname(outfile), "..", "build-identity.json"),
-    `${JSON.stringify({ cuaHelperBuildId })}\n`,
+    await createNodeReplHostBuildIdentity({
+      mcpDirectory: dirname(outfile),
+      serverPath: outfile,
+      cuaHelperBuildId,
+    }),
   );
   return { outfile, cuaHelperBuildId };
 };
