@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "inputHashEncoding": "UTF-8 with CRLF normalized to LF; notice and source snapshot hashes remain byte-exact",
   "scope": "Production dependency union across current workspace projects, copied source/assets and native tools; not a per-installer SBOM or a certification of all licensing obligations.",
-  "noticesSha256": "95ecfe8b9dce7d8421220e51f5e35d7e24eea77bc9406279e8ca331cfb6b6b1e",
+  "noticesSha256": "951a32dbab0e384d67cd8c2f5df0d1e9729e924a733f91ba6d300219d4d90fa9",
   "inputs": {
     ".agents/skills/agent-browser/references/authentication.md": "e2c3b0f4a1dc1368dee821f03c000d818a48421d09f3872525dddffe73f2112b",
     ".agents/skills/agent-browser/references/commands.md": "17522fc56d742663f47231ff06c4811abc87e12c7f78e11f94d253ddd540a909",
@@ -3483,7 +3483,7 @@
     "scripts/license-texts/MPL-2.0.txt": "5eba353fe5076ac3432177f8ab1cf75e3afcd0584251e37c3bfead5f447d040e",
     "scripts/native-search-tools-config.mjs": "7cadab538877a3f64a3161f1c64ec50fe06c83aa32dbebef3553941c314a689a",
     "scripts/remote-native-search-tools-config.mjs": "2ddb7054e219ea487596cbdcb83d5c7eac9f239cfe169cfac22e3759d95d7c35",
-    "third-party/copied-components.json": "1daa08262e71f4da4e6f4ad732c7a7de73a44dc68da9c49aef33fd518cab8d1d",
+    "third-party/copied-components.json": "85e67e908c464f8860cad030d0e33cbc6690c50a5334ca055cd60e4bcaa6c590",
     "third-party/embedded-components.json": "9586ccca15897f56d4ca1d703dffe9e02880fedd766c1dff93f7ac1f52ea891a",
     "third-party/native-search/licenses/00373c9bf56a894b2ed67586596bc1e8b0630cabbaf1ab46c75fc754b6bcd1ce.txt": "00373c9bf56a894b2ed67586596bc1e8b0630cabbaf1ab46c75fc754b6bcd1ce",
     "third-party/native-search/licenses/01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f.txt": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f",
@@ -3690,12 +3690,13 @@
     "third-party/upstream/f29b60ea39a2132e3baa98927c2d473b349a54143da44a0c6762b243e6459452.txt": "f29b60ea39a2132e3baa98927c2d473b349a54143da44a0c6762b243e6459452",
     "third-party/upstream/f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af.txt": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
     "third-party/upstream/fc7d762e0ebf8720d0a03cf00058aaa3a198347e9651be2f50a25e3b3ec13985.txt": "fc7d762e0ebf8720d0a03cf00058aaa3a198347e9651be2f50a25e3b3ec13985",
-    "vendor/openviking/memory-plugin-shared/lib/install/host-json-config.mjs": "79d319607e69a6a47d4230ead238863101f6e1c13a5ace4b6a04e58eb17e56f2",
-    "vendor/openviking/memory-plugin-shared/lib/install/jsonc-edit.mjs": "b899177bd19fb023f9c2deebdeb3d003a4ed686e9052e170af47fc7216203c97",
-    "vendor/openviking/memory-plugin-shared/lib/install/kimicode-plugin.mjs": "134c6c88b1475ff0be0d298ae7635b4d42a389fcb8b2445e0f3fcd52e80a1869",
-    "vendor/openviking/memory-plugin-shared/lib/install/kimicode-plugin.test.mjs": "1a4ac6512581b9acf27f8f106adb775287edfef553681ab92bf301c7abd0b2ce",
-    "vendor/openviking/memory-plugin-shared/lib/install/owned-skill.mjs": "3cfc4c13a7fb5c4e1d8764b1a6e0bda07e11278eba489e3598d457839d45f9d8",
+    "vendor/openviking/memory-plugin-shared/lib/install/host-json-config.mjs": "443b68c4a457ada6a554908c8e1d7682f78146377da8def9492674fdb4280524",
+    "vendor/openviking/memory-plugin-shared/lib/install/jsonc-edit.mjs": "d2012c1e3abc6892f0045c9bfce9f203f65d1a155dcc0ed6ec5ea4aed8f0a85d",
+    "vendor/openviking/memory-plugin-shared/lib/install/kimicode-plugin.mjs": "d3f6761aa0d49e1bd98a6721ab7e6ac65976eee0a830e42c10ef4e142c4d2b04",
+    "vendor/openviking/memory-plugin-shared/lib/install/kimicode-plugin.test.mjs": "7569f68efe4777c15afe1cb6be2f1b7ba2554915edf4d567483fd4a62589cb5e",
+    "vendor/openviking/memory-plugin-shared/lib/install/owned-skill.mjs": "74eae24bdef9622b0672f58aa95f06903905515de8a6849ab8d8b73315ee9e56",
     "vendor/openviking/memory-plugin-shared/lib/install/owned-skill.test.mjs": "642b494b9ea3aa3ebe3a39f478250f2115fa0049a6bc5059426c2a30d91f2c9a",
+    "vendor/openviking/memory-plugin-shared/lib/install/registrations.mjs": "8f096fe1f1c9506271fcade7350177aeba59470028d40214f5cabbcc40d29700",
     "vendor/openviking/zcode/hosts/index.mjs": "c05bbc3532dbde1baa34642dedc4f6047d1246eedc999fb7499d723df54ee5b5",
     "vendor/openviking/zcode/hosts/zcode/.mcp.json": "13157f7faf76430a04bf17c8e6c5ea987d7794b7e30e3c500368d84a13cd3238",
     "vendor/openviking/zcode/hosts/zcode/decode.mjs": "d98f4277bae78f8509a795505a82a601897b84d7b07c31c7844e43d3aa827280",
@@ -3712,49 +3713,56 @@
     "vendor/openviking/zcode/hosts/zcode/fixtures/tool-notice.json": "51ae22885f2394afe902a1ddc4846f7f33597254136806bc21319516d7f48215",
     "vendor/openviking/zcode/hosts/zcode/fixtures/tool-pass.json": "2dcf730f22c880d34b19d5e4e70f6726799ba261d6fe4427cd7a79a5dffaf70c",
     "vendor/openviking/zcode/hosts/zcode/hooks.json": "260335b0e520324458371902c48866719dd337ddf0ab4eaab5952ea5e3b489aa",
-    "vendor/openviking/zcode/hosts/zcode/host.mjs": "3c7aede326cd3020000f977a43230de3bc51eaa6a0080df38933b0b236563536",
-    "vendor/openviking/zcode/hosts/zcode/openviking.integration.json": "1ea85becdf552192d4aabc3a350d3d06d51e5f1f03d92a85183377d514e3141a",
-    "vendor/openviking/zcode/lib/agent-hook-runtime.mjs": "b7e7501a1238ef535e745eef0ca46de11596032f7b3d47460fb60ec6d45e482b",
-    "vendor/openviking/zcode/lib/async-writer.mjs": "2e5415193020cd4ea8b23f820acf0063d5393289b4f06b582205153888fffda6",
-    "vendor/openviking/zcode/lib/batch-send.mjs": "41eb51b932e3bad55b23be03a5ddab846a99bccb85dd2af14428e4cf3ae7a8a1",
-    "vendor/openviking/zcode/lib/capture-utils.mjs": "eb4a4159a0ee513f7f8df1a35a74fc0a447a97b598d7b8e4c12a8243b3964382",
+    "vendor/openviking/zcode/hosts/zcode/host.mjs": "b45f4c8abd657b1200041faff149d87728bb530b759362683dcd73278759d1eb",
+    "vendor/openviking/zcode/hosts/zcode/openviking.integration.json": "ef4e6e638d50d909f1f2dd63fbef4b23f3e0d01736439fbf010e3a307d775026",
+    "vendor/openviking/zcode/lib/agent-hook-runtime.mjs": "1865e5b6c5f2153fc9632be1d81ef9a63c2662990c3b8a3d4832b7582e135c9d",
+    "vendor/openviking/zcode/lib/async-writer.mjs": "de29f4291dfe21852a7da3f7cdfe4fa65161f0fb2d9e11d12f643c12442c0c05",
+    "vendor/openviking/zcode/lib/atomic-write.mjs": "57af02dcd37c0d067f5c01a74a8dfdb8af26b100111465ab72c45168cd207a2d",
+    "vendor/openviking/zcode/lib/batch-send.mjs": "dee6644933fa3daa8df58efeaecff3a0b565cc26bdda7e6a98c7c024e03d5b71",
+    "vendor/openviking/zcode/lib/capture-utils.mjs": "94ee03efed994677314847104922a729afef65da899f749f7a29d2192a16234b",
+    "vendor/openviking/zcode/lib/cli-launch.mjs": "51cc28e6be3e7cfc772099d9f3aa5ed0b118c7853957e0175feada6f2bbb843a",
     "vendor/openviking/zcode/lib/config-schema.mjs": "fd66bfb8aa55e2c7141aeb1eb9f17841cbe5f981de7bbc97eb78213dcf9e2ac9",
-    "vendor/openviking/zcode/lib/credentials.mjs": "a1a269319fc3d6b8a6079f05b9df4befce3c882ffcc2336814c5e567e768788f",
+    "vendor/openviking/zcode/lib/credentials.mjs": "40188cd1d46769835776ce363fb99068d15fa79782a0704c06d1b5428465bfbe",
     "vendor/openviking/zcode/lib/debug-log.mjs": "dddcccd257f46f39fe2197890957ae6d69f0f4436a902fd03c2153db6a48d91d",
-    "vendor/openviking/zcode/lib/doctor-core.mjs": "dd7f0aaed8f59460d8d4ee12019c5fd2823d0dda024f88d732affda77555ea6c",
-    "vendor/openviking/zcode/lib/flow/capture.mjs": "2c6c9cc624ca910c76f74564ce92615bf1812236164427b278cde34f0e2d63de",
-    "vendor/openviking/zcode/lib/flow/commit.mjs": "f9037e5a5257ad0ee2676163dfa4b7ff27dabbaccb3280ef133e8bc36d7be4d5",
-    "vendor/openviking/zcode/lib/flow/index.mjs": "1d3c74892e6653e6b1324067d27c6b5bf878fa6d59050529a23f176755cb3b3b",
+    "vendor/openviking/zcode/lib/doctor-core.mjs": "8178d73aa78fcb7b2603d75d3a220223747b908d8ec4142c51f8cffaaa41c2c2",
+    "vendor/openviking/zcode/lib/flow/capture.mjs": "17cc0a18af1dd4e56d76fc3032d036b28a3e8e5b211908b6f823ca082681065d",
+    "vendor/openviking/zcode/lib/flow/commit.mjs": "9923feac87e64d15d5fa11f120c360ffd2e19f6cbaeba0f0b269bd8438ebdf6a",
+    "vendor/openviking/zcode/lib/flow/entry.mjs": "fc46826304df7e05b12b0708bd5116ad8d407a6261fa20ca328a55a4de2cb406",
+    "vendor/openviking/zcode/lib/flow/index.mjs": "65ad98d7965dbb4a31c0e97782e4d87b4cac828758c73878787ce37af8747e5e",
     "vendor/openviking/zcode/lib/flow/notes.mjs": "a4a57e35d0aa0db04d539ec30d3fe7f7d6a3c4e0993becc3a1f06d26bca5427f",
-    "vendor/openviking/zcode/lib/flow/pointer.mjs": "5c5bb5ad72f0a454f9db9416365733f778f8f604fd30df234b9d429c7bba2479",
-    "vendor/openviking/zcode/lib/flow/prompt.mjs": "d3d25823bc6636ada65a875fa462552bc9a80feb20d763e8ec9ffd74631df126",
-    "vendor/openviking/zcode/lib/flow/start.mjs": "4b033b0e0ffe9e32ee9f2864248bfaefa1420bfab41f631d9d8a5d2555ee0a43",
+    "vendor/openviking/zcode/lib/flow/pointer.mjs": "bba90a2e9698b89f8314eb20baef81467b2f835492019b994bc1b5c44bcf2f76",
+    "vendor/openviking/zcode/lib/flow/prompt.mjs": "ab1df93f003f095d816aa9aa0f82170c167b7d7dbd201efd5141f3b45a3136e8",
+    "vendor/openviking/zcode/lib/flow/start.mjs": "99ef893cf66430e70728d8560e653384442f366a4f26b295ec7a5adcb3ee5e90",
     "vendor/openviking/zcode/lib/flow/tool.mjs": "0ce6ccc4fe779063a5a9efad4c0d0cd0dcdbad40950382c05c5713cb562d1ee3",
     "vendor/openviking/zcode/lib/flow/turns.mjs": "5a051ac74c95cc7763032941cd41595a0e0054d36d89bc3817d0ea82bc0bc503",
+    "vendor/openviking/zcode/lib/home.mjs": "7492169f285eb107934f8b3e6d4ab6de6605c8cce7edbeb9ec054dde0745c645",
+    "vendor/openviking/zcode/lib/hook-io.mjs": "e7b466d57dc378a615b4f307f70b593c004075a3b454ab2156192d62b8351f5a",
     "vendor/openviking/zcode/lib/input-filters.mjs": "0d6eb1ebbb4bac21970d2eb9afd6b23f4167ade4d979c984be64927d480c619a",
-    "vendor/openviking/zcode/lib/mcp-proxy-config.mjs": "1896a9998b9b884896a6d5b8e4fd2eb76a7ff90dbdea280942f3f6ea2b9516c4",
+    "vendor/openviking/zcode/lib/mcp-proxy-config.mjs": "dc4a81d3d59936cceeca867bfc995c1400f817aad1c53c461d2133cab2bb7fef",
     "vendor/openviking/zcode/lib/mcp-proxy-core.mjs": "d5c5fe31d36803d632ec4a9f120e2591871ac2198d28a5004d189a33b8cce354",
-    "vendor/openviking/zcode/lib/ov-http.mjs": "dd9b62c2fc1b54c9bccad5c496589b0f1a932cdd6303f695ff3f5d3b4c1ee341",
-    "vendor/openviking/zcode/lib/pending-queue.mjs": "fc4fc93b86be521edceb3a0478a10f5fe7d8b772be3434d2d91bbe0f6db5ef76",
-    "vendor/openviking/zcode/lib/plugin-config.mjs": "ce1f48a474de3566daf902bcd08e09b343e8def92eeed8aec523f926c5af63c6",
-    "vendor/openviking/zcode/lib/profile-inject.mjs": "432385d31c8d8f5232ca0ba5b2a505df289ad27943be0fb3b587dff78395e396",
-    "vendor/openviking/zcode/lib/recall-compress-core.mjs": "13d5a6a71119a9e79cb5cc6d340946f352b1884546af14c0c013691ac90639af",
-    "vendor/openviking/zcode/lib/recall-core.mjs": "6038866634a4df209317eed41e4086ac8cccac429de7a606eb6d82937af6ee36",
+    "vendor/openviking/zcode/lib/ov-http.mjs": "c59738c2a6e685746d6838a1521c6cb3108e81f35224e107bd743b065373c51e",
+    "vendor/openviking/zcode/lib/pending-queue.mjs": "82b01cb6668dd3d839e111f6b94052519d95a4d9d9d3ce4dbe7ebc49dfcdb55f",
+    "vendor/openviking/zcode/lib/plugin-config.mjs": "7b1febc4d5bc6c39587bdeca2d9059a0a4d9feba6c2f48c30938b9a2435b4523",
+    "vendor/openviking/zcode/lib/plugin-tags.mjs": "42328213bbd2744a8eebc02b817ef5072bc0fa032f96a9be5858f2eae2e5c4fa",
+    "vendor/openviking/zcode/lib/profile-inject.mjs": "c7d1dd4590f7a1ed29c36c716e81c1b0dcbddfac310a9f576629fe1837ed2420",
+    "vendor/openviking/zcode/lib/recall-compress-core.mjs": "3096034f4f78509cc2792dd234dfd0b603d16f3ed3331f5277dee8c8c44599c8",
+    "vendor/openviking/zcode/lib/recall-core.mjs": "993d9d7bc43c32273156121df1f176ea776c4c1758813780bf6597bb4379346e",
     "vendor/openviking/zcode/lib/retryable.mjs": "062e9965a10c03e9de14f18099aeb4506bfa6f034d07a6f2ee40861a6fd99f23",
     "vendor/openviking/zcode/lib/seal-core.mjs": "b8cb3db64e5eeaa6995943257346312332359aa14c45979135c7be64f4dc0566",
     "vendor/openviking/zcode/lib/server-features.json": "313064a9f07bedab287873d5103f4b4a694cb6c13c6995a2405a0e45b96cf1d3",
     "vendor/openviking/zcode/lib/server-features.mjs": "6e209e416bd731064174fe0f8d696a38ea3084c8e52daf79bb50e8f1da6c5e86",
     "vendor/openviking/zcode/lib/session-history-pointer.mjs": "d001c3ec80b4ecfc5b4e6611a64e5b4f0bfaa4f36a581720e75c725f5cd8dcde",
-    "vendor/openviking/zcode/lib/session-model.mjs": "4a1f5951662e4a6df70d659e77e0de784882059b28db549b87bb3941e3001660",
-    "vendor/openviking/zcode/lib/uri-guard.mjs": "4d29ec621f005ce0e0445f7ba71a92fc2822107d66404492243c68b63c6e28d9",
+    "vendor/openviking/zcode/lib/session-model.mjs": "033a1164c46bf23c7f04eb2cb82e116df795f95a7c1b28683fea78e3477004c6",
+    "vendor/openviking/zcode/lib/uri-guard.mjs": "58e6b17e6faa8dfc72208d47d4147c60cfee027e5210bbe73c3a0b8a0b5d4969",
+    "vendor/openviking/zcode/lib/win-path.mjs": "f3578c77ece8d39a3c60df48f098d234a44cb65979311886fbbd0cf8db395a5b",
     "vendor/openviking/zcode/lib/workspace-config.mjs": "afaaa9cdf715d51ccb78b2d0bd384ac71e0710ae36ad3ceb5e715477fc703c0a",
-    "vendor/openviking/zcode/lib/workspace-identity.mjs": "8b4c2be78201300bd978c88c27f78d21dd982aae95331d78ceb20e7d80bd81b6",
-    "vendor/openviking/zcode/lib/workspace-peer.mjs": "45e61fe33a4e3117130379fb0c2466f0a99e22f3d4c30debb118cd2504d9d1fd",
-    "vendor/openviking/zcode/lib/workspace-registry.mjs": "6733e8dfebae4792bde7921e3db90bcf5f7a5b2b5a7b564d7f30f3ce0cebca70",
-    "vendor/openviking/zcode/plugin.json": "4f391d5afe5887e96b5c7ca71c1ac8e04103909b72ed562f3006eef2c15754d1",
-    "vendor/openviking/zcode/scripts/hook.mjs": "401c8e57b027cf754a430e89ad20f77325cb591edcf164958b4c4298222b2270",
-    "vendor/openviking/zcode/scripts/ov-memory-doctor.mjs": "26efa1431fd9f173bf49e843d0d9e1070a4b8be03c2a926a87239c1c9d6f5a71",
-    "vendor/openviking/zcode/scripts/uri-guard.mjs": "7a832c9eeb5e9cd06040b63e83937f8b9b072205081b1b2343e2522da25eb0da",
+    "vendor/openviking/zcode/lib/workspace-identity.mjs": "59a5c322a147663fa606ba7f05d32d054268d684f86cf4c4f96b577d433b60b3",
+    "vendor/openviking/zcode/lib/workspace-peer.mjs": "2be530de71177e8d515eb2dbf98166384bb98c358cde1450e5e4ebe9e753df4b",
+    "vendor/openviking/zcode/lib/workspace-registry.mjs": "e0ef736a2691a2a0bd9ae8ed1554852c18d02ee2c06a7bab51fb10987dcb9e27",
+    "vendor/openviking/zcode/plugin.json": "54cdc882896037646c2330e5d9a6293f0204b0b7ddff5168a863702c4bb54573",
+    "vendor/openviking/zcode/scripts/hook.mjs": "3bda41934fe4ff4d18832628d880350cbbe3b602e8396e2c1364c5e53de511a8",
+    "vendor/openviking/zcode/scripts/ov-memory-doctor.mjs": "983bccbab48d9ccb69ee39cc9f678d07bc291c880112115d473c542bb5cdc0c4",
+    "vendor/openviking/zcode/scripts/uri-guard.mjs": "03c9a7e1793a05c6e7f0d6d5b5a4f6fb03446ba2ddb8db20565f45a5f8431486",
     "vendor/openviking/zcode/servers/mcp-proxy.mjs": "b533d7bdd61fbb807abb5c619e651ae8497d060994caa88c4cb54ceeaf30b37a"
   },
   "packages": [
@@ -31807,13 +31815,13 @@
     },
     {
       "id": "openviking-client-integration",
-      "referenceRevision": "f3c0d54902086a38d07e45b0aec04404026c65e4",
-      "source": "https://raw.githubusercontent.com/volcengine/OpenViking/f3c0d54902086a38d07e45b0aec04404026c65e4/examples/LICENSE",
+      "referenceRevision": "bcb3127477e645ac2d3198b7ece9f1f28a9520b2",
+      "source": "https://raw.githubusercontent.com/volcengine/OpenViking/bcb3127477e645ac2d3198b7ece9f1f28a9520b2/examples/LICENSE",
       "file": "third-party/upstream/081a54b68d890cdbcfdfb97b79f32504b4ed320f52d5f8abdae806e5cbee2ad6.txt",
       "sha256": "081a54b68d890cdbcfdfb97b79f32504b4ed320f52d5f8abdae806e5cbee2ad6",
-      "importRevision": "f3c0d54902086a38d07e45b0aec04404026c65e4",
+      "importRevision": "bcb3127477e645ac2d3198b7ece9f1f28a9520b2",
       "license": "Apache-2.0",
-      "provenance": "Vendored from OpenViking examples/ at revision f3c0d54902086a38d07e45b0aec04404026c65e4 (release tag v0.5.8, 2026-12-07; integration version 1.0.1): agent-hook-plugin plus memory-plugin-shared/lib/install. OpenViking is dual-licensed: the server is AGPLv3, while examples/ is Apache-2.0 (stated in the upstream README component licence table), so this client integration is redistributable under Apache-2.0. 1.0.1 is an upstream architecture refactor: each harness is a hosts/<client>/ directory loaded dynamically and the shared runtime moved into the plugin's own lib/ (flow/ pipeline); zcode/scripts and zcode/servers now reference ../lib inside the same plugin root. Files are copied verbatim except the intentional trims documented in vendor/openviking/README.md (non-zcode host directories, skills/, *.d.mts, scripts/statusline.mjs, lib/setup-wizard.mjs, upstream README/DESIGN/tests and installer assets) and the modifiedFiles entry (hosts/zcode/host.mjs locate(): yazcode data root ~/.yazcode plus OPENVIKING_TRANSCRIPT_ROOT injection, legacy ~/.zcode fallback; issue #61, inline Modified by ZCode notice); integration.json ships the upstream 1.0.1 template and is rewritten by the install service at deploy time.",
+      "provenance": "Vendored from OpenViking examples/ at revision bcb3127477e645ac2d3198b7ece9f1f28a9520b2 (release tag v0.5.9, 2026-12-14; integration version 1.0.4): agent-hook-plugin plus memory-plugin-shared/lib/install. OpenViking is dual-licensed: the server is AGPLv3, while examples/ is Apache-2.0 (stated in the upstream README component licence table), so this client integration is redistributable under Apache-2.0. 1.0.4 adds native Windows support and convergence on the shared flow (lib/home.mjs USERPROFILE resolution, win-path/atomic-write/hook-io/plugin-tags/cli-launch/flow entry modules, OpenClaw/Hermes/Magpie alignment, host.mjs rollout path via userHome()). Each harness remains a hosts/<client>/ directory loaded dynamically and the shared runtime lives in the plugin's own lib/ (flow/ pipeline); zcode/scripts and zcode/servers reference ../lib inside the same plugin root. Files are copied verbatim except the intentional trims documented in vendor/openviking/README.md (non-zcode host directories, skills/, *.d.mts, scripts/statusline.mjs, lib/setup-wizard.mjs, upstream README/DESIGN/tests and installer assets) and the modifiedFiles entry (hosts/zcode/host.mjs locate(): yazcode data root ~/.yazcode plus OPENVIKING_TRANSCRIPT_ROOT injection, legacy ~/.zcode fallback, using upstream userHome(); issue #61, inline Modified by ZCode notice); integration.json ships the upstream 1.0.4 template and is rewritten by the install service at deploy time.",
       "roots": [
         "vendor/openviking/zcode",
         "vendor/openviking/memory-plugin-shared"
@@ -31889,27 +31897,35 @@
         },
         {
           "file": "vendor/openviking/zcode/hosts/zcode/host.mjs",
-          "sha256": "3c7aede326cd3020000f977a43230de3bc51eaa6a0080df38933b0b236563536"
+          "sha256": "b45f4c8abd657b1200041faff149d87728bb530b759362683dcd73278759d1eb"
         },
         {
           "file": "vendor/openviking/zcode/hosts/zcode/openviking.integration.json",
-          "sha256": "1ea85becdf552192d4aabc3a350d3d06d51e5f1f03d92a85183377d514e3141a"
+          "sha256": "ef4e6e638d50d909f1f2dd63fbef4b23f3e0d01736439fbf010e3a307d775026"
         },
         {
           "file": "vendor/openviking/zcode/lib/agent-hook-runtime.mjs",
-          "sha256": "b7e7501a1238ef535e745eef0ca46de11596032f7b3d47460fb60ec6d45e482b"
+          "sha256": "1865e5b6c5f2153fc9632be1d81ef9a63c2662990c3b8a3d4832b7582e135c9d"
         },
         {
           "file": "vendor/openviking/zcode/lib/async-writer.mjs",
-          "sha256": "2e5415193020cd4ea8b23f820acf0063d5393289b4f06b582205153888fffda6"
+          "sha256": "de29f4291dfe21852a7da3f7cdfe4fa65161f0fb2d9e11d12f643c12442c0c05"
+        },
+        {
+          "file": "vendor/openviking/zcode/lib/atomic-write.mjs",
+          "sha256": "57af02dcd37c0d067f5c01a74a8dfdb8af26b100111465ab72c45168cd207a2d"
         },
         {
           "file": "vendor/openviking/zcode/lib/batch-send.mjs",
-          "sha256": "41eb51b932e3bad55b23be03a5ddab846a99bccb85dd2af14428e4cf3ae7a8a1"
+          "sha256": "dee6644933fa3daa8df58efeaecff3a0b565cc26bdda7e6a98c7c024e03d5b71"
         },
         {
           "file": "vendor/openviking/zcode/lib/capture-utils.mjs",
-          "sha256": "eb4a4159a0ee513f7f8df1a35a74fc0a447a97b598d7b8e4c12a8243b3964382"
+          "sha256": "94ee03efed994677314847104922a729afef65da899f749f7a29d2192a16234b"
+        },
+        {
+          "file": "vendor/openviking/zcode/lib/cli-launch.mjs",
+          "sha256": "51cc28e6be3e7cfc772099d9f3aa5ed0b118c7853957e0175feada6f2bbb843a"
         },
         {
           "file": "vendor/openviking/zcode/lib/config-schema.mjs",
@@ -31917,7 +31933,7 @@
         },
         {
           "file": "vendor/openviking/zcode/lib/credentials.mjs",
-          "sha256": "a1a269319fc3d6b8a6079f05b9df4befce3c882ffcc2336814c5e567e768788f"
+          "sha256": "40188cd1d46769835776ce363fb99068d15fa79782a0704c06d1b5428465bfbe"
         },
         {
           "file": "vendor/openviking/zcode/lib/debug-log.mjs",
@@ -31925,19 +31941,23 @@
         },
         {
           "file": "vendor/openviking/zcode/lib/doctor-core.mjs",
-          "sha256": "dd7f0aaed8f59460d8d4ee12019c5fd2823d0dda024f88d732affda77555ea6c"
+          "sha256": "8178d73aa78fcb7b2603d75d3a220223747b908d8ec4142c51f8cffaaa41c2c2"
         },
         {
           "file": "vendor/openviking/zcode/lib/flow/capture.mjs",
-          "sha256": "2c6c9cc624ca910c76f74564ce92615bf1812236164427b278cde34f0e2d63de"
+          "sha256": "17cc0a18af1dd4e56d76fc3032d036b28a3e8e5b211908b6f823ca082681065d"
         },
         {
           "file": "vendor/openviking/zcode/lib/flow/commit.mjs",
-          "sha256": "f9037e5a5257ad0ee2676163dfa4b7ff27dabbaccb3280ef133e8bc36d7be4d5"
+          "sha256": "9923feac87e64d15d5fa11f120c360ffd2e19f6cbaeba0f0b269bd8438ebdf6a"
+        },
+        {
+          "file": "vendor/openviking/zcode/lib/flow/entry.mjs",
+          "sha256": "fc46826304df7e05b12b0708bd5116ad8d407a6261fa20ca328a55a4de2cb406"
         },
         {
           "file": "vendor/openviking/zcode/lib/flow/index.mjs",
-          "sha256": "1d3c74892e6653e6b1324067d27c6b5bf878fa6d59050529a23f176755cb3b3b"
+          "sha256": "65ad98d7965dbb4a31c0e97782e4d87b4cac828758c73878787ce37af8747e5e"
         },
         {
           "file": "vendor/openviking/zcode/lib/flow/notes.mjs",
@@ -31945,15 +31965,15 @@
         },
         {
           "file": "vendor/openviking/zcode/lib/flow/pointer.mjs",
-          "sha256": "5c5bb5ad72f0a454f9db9416365733f778f8f604fd30df234b9d429c7bba2479"
+          "sha256": "bba90a2e9698b89f8314eb20baef81467b2f835492019b994bc1b5c44bcf2f76"
         },
         {
           "file": "vendor/openviking/zcode/lib/flow/prompt.mjs",
-          "sha256": "d3d25823bc6636ada65a875fa462552bc9a80feb20d763e8ec9ffd74631df126"
+          "sha256": "ab1df93f003f095d816aa9aa0f82170c167b7d7dbd201efd5141f3b45a3136e8"
         },
         {
           "file": "vendor/openviking/zcode/lib/flow/start.mjs",
-          "sha256": "4b033b0e0ffe9e32ee9f2864248bfaefa1420bfab41f631d9d8a5d2555ee0a43"
+          "sha256": "99ef893cf66430e70728d8560e653384442f366a4f26b295ec7a5adcb3ee5e90"
         },
         {
           "file": "vendor/openviking/zcode/lib/flow/tool.mjs",
@@ -31964,12 +31984,20 @@
           "sha256": "5a051ac74c95cc7763032941cd41595a0e0054d36d89bc3817d0ea82bc0bc503"
         },
         {
+          "file": "vendor/openviking/zcode/lib/home.mjs",
+          "sha256": "7492169f285eb107934f8b3e6d4ab6de6605c8cce7edbeb9ec054dde0745c645"
+        },
+        {
+          "file": "vendor/openviking/zcode/lib/hook-io.mjs",
+          "sha256": "e7b466d57dc378a615b4f307f70b593c004075a3b454ab2156192d62b8351f5a"
+        },
+        {
           "file": "vendor/openviking/zcode/lib/input-filters.mjs",
           "sha256": "0d6eb1ebbb4bac21970d2eb9afd6b23f4167ade4d979c984be64927d480c619a"
         },
         {
           "file": "vendor/openviking/zcode/lib/mcp-proxy-config.mjs",
-          "sha256": "1896a9998b9b884896a6d5b8e4fd2eb76a7ff90dbdea280942f3f6ea2b9516c4"
+          "sha256": "dc4a81d3d59936cceeca867bfc995c1400f817aad1c53c461d2133cab2bb7fef"
         },
         {
           "file": "vendor/openviking/zcode/lib/mcp-proxy-core.mjs",
@@ -31977,27 +32005,31 @@
         },
         {
           "file": "vendor/openviking/zcode/lib/ov-http.mjs",
-          "sha256": "dd9b62c2fc1b54c9bccad5c496589b0f1a932cdd6303f695ff3f5d3b4c1ee341"
+          "sha256": "c59738c2a6e685746d6838a1521c6cb3108e81f35224e107bd743b065373c51e"
         },
         {
           "file": "vendor/openviking/zcode/lib/pending-queue.mjs",
-          "sha256": "fc4fc93b86be521edceb3a0478a10f5fe7d8b772be3434d2d91bbe0f6db5ef76"
+          "sha256": "82b01cb6668dd3d839e111f6b94052519d95a4d9d9d3ce4dbe7ebc49dfcdb55f"
         },
         {
           "file": "vendor/openviking/zcode/lib/plugin-config.mjs",
-          "sha256": "ce1f48a474de3566daf902bcd08e09b343e8def92eeed8aec523f926c5af63c6"
+          "sha256": "7b1febc4d5bc6c39587bdeca2d9059a0a4d9feba6c2f48c30938b9a2435b4523"
+        },
+        {
+          "file": "vendor/openviking/zcode/lib/plugin-tags.mjs",
+          "sha256": "42328213bbd2744a8eebc02b817ef5072bc0fa032f96a9be5858f2eae2e5c4fa"
         },
         {
           "file": "vendor/openviking/zcode/lib/profile-inject.mjs",
-          "sha256": "432385d31c8d8f5232ca0ba5b2a505df289ad27943be0fb3b587dff78395e396"
+          "sha256": "c7d1dd4590f7a1ed29c36c716e81c1b0dcbddfac310a9f576629fe1837ed2420"
         },
         {
           "file": "vendor/openviking/zcode/lib/recall-compress-core.mjs",
-          "sha256": "13d5a6a71119a9e79cb5cc6d340946f352b1884546af14c0c013691ac90639af"
+          "sha256": "3096034f4f78509cc2792dd234dfd0b603d16f3ed3331f5277dee8c8c44599c8"
         },
         {
           "file": "vendor/openviking/zcode/lib/recall-core.mjs",
-          "sha256": "6038866634a4df209317eed41e4086ac8cccac429de7a606eb6d82937af6ee36"
+          "sha256": "993d9d7bc43c32273156121df1f176ea776c4c1758813780bf6597bb4379346e"
         },
         {
           "file": "vendor/openviking/zcode/lib/retryable.mjs",
@@ -32021,11 +32053,15 @@
         },
         {
           "file": "vendor/openviking/zcode/lib/session-model.mjs",
-          "sha256": "4a1f5951662e4a6df70d659e77e0de784882059b28db549b87bb3941e3001660"
+          "sha256": "033a1164c46bf23c7f04eb2cb82e116df795f95a7c1b28683fea78e3477004c6"
         },
         {
           "file": "vendor/openviking/zcode/lib/uri-guard.mjs",
-          "sha256": "4d29ec621f005ce0e0445f7ba71a92fc2822107d66404492243c68b63c6e28d9"
+          "sha256": "58e6b17e6faa8dfc72208d47d4147c60cfee027e5210bbe73c3a0b8a0b5d4969"
+        },
+        {
+          "file": "vendor/openviking/zcode/lib/win-path.mjs",
+          "sha256": "f3578c77ece8d39a3c60df48f098d234a44cb65979311886fbbd0cf8db395a5b"
         },
         {
           "file": "vendor/openviking/zcode/lib/workspace-config.mjs",
@@ -32033,31 +32069,31 @@
         },
         {
           "file": "vendor/openviking/zcode/lib/workspace-identity.mjs",
-          "sha256": "8b4c2be78201300bd978c88c27f78d21dd982aae95331d78ceb20e7d80bd81b6"
+          "sha256": "59a5c322a147663fa606ba7f05d32d054268d684f86cf4c4f96b577d433b60b3"
         },
         {
           "file": "vendor/openviking/zcode/lib/workspace-peer.mjs",
-          "sha256": "45e61fe33a4e3117130379fb0c2466f0a99e22f3d4c30debb118cd2504d9d1fd"
+          "sha256": "2be530de71177e8d515eb2dbf98166384bb98c358cde1450e5e4ebe9e753df4b"
         },
         {
           "file": "vendor/openviking/zcode/lib/workspace-registry.mjs",
-          "sha256": "6733e8dfebae4792bde7921e3db90bcf5f7a5b2b5a7b564d7f30f3ce0cebca70"
+          "sha256": "e0ef736a2691a2a0bd9ae8ed1554852c18d02ee2c06a7bab51fb10987dcb9e27"
         },
         {
           "file": "vendor/openviking/zcode/plugin.json",
-          "sha256": "4f391d5afe5887e96b5c7ca71c1ac8e04103909b72ed562f3006eef2c15754d1"
+          "sha256": "54cdc882896037646c2330e5d9a6293f0204b0b7ddff5168a863702c4bb54573"
         },
         {
           "file": "vendor/openviking/zcode/scripts/hook.mjs",
-          "sha256": "401c8e57b027cf754a430e89ad20f77325cb591edcf164958b4c4298222b2270"
+          "sha256": "3bda41934fe4ff4d18832628d880350cbbe3b602e8396e2c1364c5e53de511a8"
         },
         {
           "file": "vendor/openviking/zcode/scripts/ov-memory-doctor.mjs",
-          "sha256": "26efa1431fd9f173bf49e843d0d9e1070a4b8be03c2a926a87239c1c9d6f5a71"
+          "sha256": "983bccbab48d9ccb69ee39cc9f678d07bc291c880112115d473c542bb5cdc0c4"
         },
         {
           "file": "vendor/openviking/zcode/scripts/uri-guard.mjs",
-          "sha256": "7a832c9eeb5e9cd06040b63e83937f8b9b072205081b1b2343e2522da25eb0da"
+          "sha256": "03c9a7e1793a05c6e7f0d6d5b5a4f6fb03446ba2ddb8db20565f45a5f8431486"
         },
         {
           "file": "vendor/openviking/zcode/servers/mcp-proxy.mjs",
@@ -32065,27 +32101,31 @@
         },
         {
           "file": "vendor/openviking/memory-plugin-shared/lib/install/host-json-config.mjs",
-          "sha256": "79d319607e69a6a47d4230ead238863101f6e1c13a5ace4b6a04e58eb17e56f2"
+          "sha256": "443b68c4a457ada6a554908c8e1d7682f78146377da8def9492674fdb4280524"
         },
         {
           "file": "vendor/openviking/memory-plugin-shared/lib/install/jsonc-edit.mjs",
-          "sha256": "b899177bd19fb023f9c2deebdeb3d003a4ed686e9052e170af47fc7216203c97"
+          "sha256": "d2012c1e3abc6892f0045c9bfce9f203f65d1a155dcc0ed6ec5ea4aed8f0a85d"
         },
         {
           "file": "vendor/openviking/memory-plugin-shared/lib/install/kimicode-plugin.mjs",
-          "sha256": "134c6c88b1475ff0be0d298ae7635b4d42a389fcb8b2445e0f3fcd52e80a1869"
+          "sha256": "d3f6761aa0d49e1bd98a6721ab7e6ac65976eee0a830e42c10ef4e142c4d2b04"
         },
         {
           "file": "vendor/openviking/memory-plugin-shared/lib/install/kimicode-plugin.test.mjs",
-          "sha256": "1a4ac6512581b9acf27f8f106adb775287edfef553681ab92bf301c7abd0b2ce"
+          "sha256": "7569f68efe4777c15afe1cb6be2f1b7ba2554915edf4d567483fd4a62589cb5e"
         },
         {
           "file": "vendor/openviking/memory-plugin-shared/lib/install/owned-skill.mjs",
-          "sha256": "3cfc4c13a7fb5c4e1d8764b1a6e0bda07e11278eba489e3598d457839d45f9d8"
+          "sha256": "74eae24bdef9622b0672f58aa95f06903905515de8a6849ab8d8b73315ee9e56"
         },
         {
           "file": "vendor/openviking/memory-plugin-shared/lib/install/owned-skill.test.mjs",
           "sha256": "642b494b9ea3aa3ebe3a39f478250f2115fa0049a6bc5059426c2a30d91f2c9a"
+        },
+        {
+          "file": "vendor/openviking/memory-plugin-shared/lib/install/registrations.mjs",
+          "sha256": "8f096fe1f1c9506271fcade7350177aeba59470028d40214f5cabbcc40d29700"
         }
       ]
     },
