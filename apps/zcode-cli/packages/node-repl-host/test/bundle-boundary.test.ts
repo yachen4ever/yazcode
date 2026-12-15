@@ -26,6 +26,8 @@ describe("node_repl MCP bundle boundary", () => {
       platform: "node",
       target: "node24",
       write: false,
+      // 与 scripts/build.mjs 同一产物边界：原生驱动由 dist/mcp/node_modules 解析，不内联进 bundle。
+      external: ["@trycua/cua-driver", "sharp"],
     });
     const inputs = Object.keys(result.metafile.inputs).map((path) =>
       normalizePath(resolve(packageRoot, path)),

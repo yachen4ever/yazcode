@@ -11,6 +11,10 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 
 每个版本的完整产物与说明见 [Releases](https://github.com/yachen4ever/yazcode/releases)。
 
+## 26.6.1
+
+- **Windows Computer Use**：修复 26.6.0 桌面 Windows CUA 不可用——恢复 node_repl-host 的 trycua 运行时捕获接线（`ZCODE_CUA_DRIVER_SOCKET` → 连接嵌入 daemon；`ZCODE_CUA_DRIVER_EMBEDDED=1` / `ZCODE_CUA_PERMISSION_BROKER_SOCKET=in-process` → 同进程 `CuaDriver.create`，同时修复独立 CLI in-process 与 macOS 嵌入宿主回归）；桌面 Windows 注入 in-process sentinel + authority，不再创建/解析 Windows helper recipe，启动不再出现 `[stable-cua-transport] Windows CUA helper recipe unavailable`，也不再注入 `ZCODE_CUA_PERMISSION_BROKER_UNAVAILABLE`。上游 v4 `zcodeCuaRuntime` helper 路径保留为契约门后的休眠路径；打包新增 trycua 运行时资产（含 `node-runtime-NOTICE.md`）、PE 架构与许可台账/`THIRD-PARTY-NOTICES` 校验。该实现替代 26.6.0 的「Windows CUA helper 不随包」限制。
+
 ## 26.6.0
 
 - **上游重基线**：整仓一次性重基线到 zai-org/ZCode v4.0.0（`a4b444514`），结果树 = 上游 v4.0.0 树 − 不携带部分 + 本仓 delta；以 `(main, a4b444514)` 双亲 merge 提交落地，此后上游同步为真增量 merge。

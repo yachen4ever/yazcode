@@ -4306,6 +4306,7 @@ test("shared node_repl host restores the captured CUA broker credentials", async
   const keys = [
     "ZCODE_CUA_PERMISSION_BROKER_SOCKET",
     "ZCODE_CUA_PERMISSION_BROKER_TOKEN",
+    "ZCODE_CUA_DRIVER_SOCKET",
     "ZCODE_PLUGIN_HOST_TEST_OUTPUT",
     ZCODE_PLUGIN_ID_ENV_KEY,
     ZCODE_CUA_PLUGIN_AUTHORITY_ENV_KEY,
@@ -4322,6 +4323,7 @@ export async function main() {
   await writeFile(process.env.ZCODE_PLUGIN_HOST_TEST_OUTPUT, JSON.stringify({
     socket: process.env.ZCODE_CUA_PERMISSION_BROKER_SOCKET,
     token: process.env.ZCODE_CUA_PERMISSION_BROKER_TOKEN,
+    driverSocket: process.env.ZCODE_CUA_DRIVER_SOCKET,
   }));
 }
 `,
@@ -4331,9 +4333,11 @@ export async function main() {
     process.env[ZCODE_CUA_NODE_REPL_HOST_ENV_KEY] = "1";
     process.env.ZCODE_CUA_PERMISSION_BROKER_SOCKET = "/tmp/cua-broker.sock";
     process.env.ZCODE_CUA_PERMISSION_BROKER_TOKEN = "scoped-secret-token";
+    process.env.ZCODE_CUA_DRIVER_SOCKET = "/tmp/cua-driver.sock";
     process.env[ZCODE_CUA_PLUGIN_AUTHORITY_ENV_KEY] = "official-authority";
     resetCapturedZCodeCuaBrokerCredentialsForTest();
     sanitizeZCodeRuntimeEnvInPlace(process.env);
+    assert.equal(process.env.ZCODE_CUA_DRIVER_SOCKET, undefined);
 
     const ctx = createContext([ZCODE_PLUGIN_HOST_COMMAND, serverPath]);
     assert.equal(await runPluginHostCommand(ctx, [serverPath]), 0);
@@ -4344,12 +4348,15 @@ export async function main() {
     const hostEnv = JSON.parse(await readFile(outputPath, "utf8")) as {
       socket?: string;
       token?: string;
+      driverSocket?: string;
     };
     assert.equal(hostEnv.socket, "/tmp/cua-broker.sock");
     assert.equal(hostEnv.token, undefined);
+    assert.equal(hostEnv.driverSocket, "/tmp/cua-driver.sock");
     // 宿主只在运行期间短暂恢复，跑完父进程 env 必须回到已剔除状态。
     assert.equal(process.env.ZCODE_CUA_PERMISSION_BROKER_SOCKET, undefined);
     assert.equal(process.env.ZCODE_CUA_PERMISSION_BROKER_TOKEN, undefined);
+    assert.equal(process.env.ZCODE_CUA_DRIVER_SOCKET, undefined);
   } finally {
     resetCapturedZCodeCuaBrokerCredentialsForTest();
     for (const key of keys) {

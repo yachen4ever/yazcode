@@ -2,7 +2,7 @@
  * Computer Use 运行时适配器：把 `@trycua/cua-driver` 接到 ZCode 的
  * `ComputerUseRuntime` 端口上。
  *
- * 决策与背景见 `.agents/specs/computer-use-runtime.md`。
+ * 决策与背景见 `docs/specs/computer-use-runtime.md`。
  *
  * 三条约束：
  *  1. 原生执行只有一个所有者——cua-driver。本文件不缓存窗口、坐标、剪贴板，

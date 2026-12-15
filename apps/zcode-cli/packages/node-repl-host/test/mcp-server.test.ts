@@ -76,10 +76,22 @@ describe("node_repl MCP server", () => {
   });
 
   it("captures Computer Use credentials before the plugin host restores its environment", async () => {
-    const capturedRuntime = captureComputerUseRuntimeFromEnvironment({
-      ZCODE_CUA_PERMISSION_BROKER_SOCKET: "/tmp/deferred-cua.sock",
-      ZCODE_CUA_PERMISSION_BROKER_TOKEN: "deferred-cua-token",
-    });
+    const capturedRuntime = await captureComputerUseRuntimeFromEnvironment(
+      { ZCODE_CUA_PERMISSION_BROKER_SOCKET: "in-process" },
+      {
+        platform: "win32",
+        driverModule: {
+          create: () => ({
+            callTool: async () => ({
+              text: "ok",
+              isError: false,
+              structuredJson: "{}",
+              rawJson: "{}",
+            }),
+          }),
+        },
+      },
+    );
     expect(capturedRuntime).toBeDefined();
 
     let forwardedBroker: unknown;

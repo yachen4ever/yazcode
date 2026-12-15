@@ -1,103 +1,122 @@
-import { describe, expect, it } from "vitest";
-import type { InProcessComputerUseBroker } from "@zcode/zcode-cua/broker/in-process";
+import { describe, expect, it, vi } from "vitest";
 import { BROKER_SOCKET_ENV, IN_PROCESS_BROKER_SOCKET } from "@zcode/zcode-cua/broker/socketPath";
 import {
   ZCODE_CUA_BROKER_SOCKET_ENV_KEY,
+  ZCODE_CUA_DRIVER_EMBEDDED_ENV_KEY,
+  ZCODE_CUA_DRIVER_SOCKET_ENV_KEY,
   ZCODE_CUA_IN_PROCESS_BROKER_SOCKET,
 } from "@zcode/shared/runtime-env";
-import {
-  captureComputerUseRuntimeFromEnvironment,
-  createInProcessComputerUseRuntime,
-  findSeededCuaAddon,
-} from "../src/server.js";
+import { captureComputerUseRuntimeFromEnvironment } from "../src/server.js";
 
-const CONTEXT = { sessionId: "in-process-test", workspacePath: "/tmp" };
+const CONTEXT = {
+  sessionId: "in-process-test",
+  runtimeScope: "main" as const,
+  workspaceKey: "/tmp",
+};
 
-function abortedSignal(): AbortSignal {
-  const controller = new AbortController();
-  controller.abort();
-  return controller.signal;
+function createFakeDriverModule() {
+  const calls = {
+    create: [] as unknown[],
+    connect: [] as unknown[],
+    tools: [] as Array<{ name: string; argsJson: string }>,
+  };
+  const client = {
+    callTool: vi.fn(async (name: string, argsJson: string) => {
+      calls.tools.push({ name, argsJson });
+      return {
+        text: `ok:${name}`,
+        isError: false,
+        structuredJson: "{}",
+        rawJson: "{}",
+      };
+    }),
+  };
+  const driverModule = {
+    create: (options?: unknown) => {
+      calls.create.push(options);
+      return client;
+    },
+    connect: (path?: string) => {
+      calls.connect.push(path);
+      return client;
+    },
+  };
+  return { calls, driverModule, client };
 }
 
-describe("in-process Computer Use runtime", () => {
-  it("agrees with the CLI on the sentinel the CLI mints", () => {
+describe("Computer Use runtime capture", () => {
+  it("agrees with the CLI on the in-process sentinel and shared env keys", () => {
     expect(IN_PROCESS_BROKER_SOCKET).toBe(ZCODE_CUA_IN_PROCESS_BROKER_SOCKET);
     expect(BROKER_SOCKET_ENV).toBe(ZCODE_CUA_BROKER_SOCKET_ENV_KEY);
+    expect(ZCODE_CUA_DRIVER_SOCKET_ENV_KEY).toBe("ZCODE_CUA_DRIVER_SOCKET");
+    expect(ZCODE_CUA_DRIVER_EMBEDDED_ENV_KEY).toBe("ZCODE_CUA_DRIVER_EMBEDDED");
   });
 
-  it("uses the in-process path only for the sentinel socket", () => {
-    expect(captureComputerUseRuntimeFromEnvironment({})).toBeUndefined();
+  it("fails closed without a trycua driver signal (including legacy broker sockets)", async () => {
+    const { driverModule } = createFakeDriverModule();
+    const options = { driverModule, platform: "win32" as const };
+    expect(await captureComputerUseRuntimeFromEnvironment({}, options)).toBeUndefined();
     expect(
-      captureComputerUseRuntimeFromEnvironment({ ZCODE_CUA_PERMISSION_BROKER_SOCKET: "in-process" }),
-    ).toBeDefined();
+      await captureComputerUseRuntimeFromEnvironment(
+        { [BROKER_SOCKET_ENV]: "/tmp/legacy-broker.sock" },
+        options,
+      ),
+    ).toBeUndefined();
+    expect(
+      await captureComputerUseRuntimeFromEnvironment(
+        { [ZCODE_CUA_DRIVER_SOCKET_ENV_KEY]: "   " },
+        options,
+      ),
+    ).toBeUndefined();
   });
 
-  it("starts the broker on the first execute, not on construction or closeSession", async () => {
-    const sockets: string[] = [];
-    const runtime = createInProcessComputerUseRuntime(
-      { ZCODE_CUA_PERMISSION_BROKER_SOCKET: "in-process" },
-      async (socketPath, env) => {
-        sockets.push(socketPath);
-        expect(env.ZCODE_CUA_PERMISSION_BROKER_SOCKET).toBeUndefined();
-        throw new Error("CUA native addon (ax_native.node) not found");
-      },
+  it("uses the same-process CuaDriver.create for the embedded flag", async () => {
+    const { calls, driverModule } = createFakeDriverModule();
+    const runtime = await captureComputerUseRuntimeFromEnvironment(
+      { [ZCODE_CUA_DRIVER_EMBEDDED_ENV_KEY]: "1" },
+      { driverModule, platform: "win32" },
     );
-    await runtime.closeSession(CONTEXT);
-    expect(sockets).toHaveLength(0);
+    expect(runtime).toBeDefined();
+    expect(calls.create).toHaveLength(1);
+    expect(calls.connect).toHaveLength(0);
 
-    const call = () =>
-      runtime.execute({ toolName: "list_apps", arguments: {}, context: CONTEXT, signal: abortedSignal() });
-    await expect(call()).rejects.toThrow("(ax_native.node) not found");
-    await expect(call()).rejects.toThrow("(ax_native.node) not found");
-    expect(sockets).toHaveLength(2);
-    expect(sockets[0]).toBe(sockets[1]);
-    expect(sockets[0]).not.toBe("in-process");
-    await runtime.dispose();
+    const result = await runtime!.execute({
+      toolName: "list_applications",
+      arguments: {},
+      context: CONTEXT,
+    });
+    expect(result).toMatchObject({
+      isError: false,
+      content: [{ type: "text", text: "ok:list_applications" }],
+    });
+    expect(calls.tools).toEqual([{ name: "list_applications", argsJson: "{}" }]);
+    await runtime!.dispose();
   });
 
-  it("shares one start across concurrent calls and stops it on dispose", async () => {
-    let starts = 0;
-    let stops = 0;
-    let resolveStart: (broker: InProcessComputerUseBroker) => void = () => undefined;
-    const runtime = createInProcessComputerUseRuntime({}, () => {
-      starts += 1;
-      return new Promise((resolve) => {
-        resolveStart = resolve;
-      });
-    });
-    const call = () =>
-      runtime
-        .execute({ toolName: "list_apps", arguments: {}, context: CONTEXT, signal: abortedSignal() })
-        .catch(() => undefined);
-    void call();
-    void call();
-    const disposed = runtime.dispose();
-    resolveStart({
-      socketPath: "unused",
-      stop: async () => {
-        stops += 1;
+  it("uses the same-process CuaDriver.create for the in-process broker sentinel", async () => {
+    const { calls, driverModule } = createFakeDriverModule();
+    const runtime = await captureComputerUseRuntimeFromEnvironment(
+      { [BROKER_SOCKET_ENV]: IN_PROCESS_BROKER_SOCKET },
+      { driverModule, platform: "win32" },
+    );
+    expect(runtime).toBeDefined();
+    expect(calls.create).toHaveLength(1);
+    expect(calls.connect).toHaveLength(0);
+    await runtime!.dispose();
+  });
+
+  it("connects to the macOS embedded daemon when ZCODE_CUA_DRIVER_SOCKET is present", async () => {
+    const { calls, driverModule } = createFakeDriverModule();
+    const runtime = await captureComputerUseRuntimeFromEnvironment(
+      {
+        [ZCODE_CUA_DRIVER_SOCKET_ENV_KEY]: "/tmp/zcode-cua-driver.sock",
+        [ZCODE_CUA_DRIVER_EMBEDDED_ENV_KEY]: "1",
       },
-    });
-    await disposed;
-    expect(starts).toBe(1);
-    expect(stops).toBe(1);
-  });
-});
-
-describe("seeded Computer Use addon lookup", () => {
-  it("returns the plugin-root addon only when it exists", async () => {
-    const { mkdtemp, mkdir, writeFile, rm } = await import("node:fs/promises");
-    const { tmpdir } = await import("node:os");
-    const { join } = await import("node:path");
-    const root = await mkdtemp(join(tmpdir(), "zcode-cua-seed-"));
-    try {
-      expect(await findSeededCuaAddon(undefined)).toBeUndefined();
-      expect(await findSeededCuaAddon(root)).toBeUndefined();
-      await mkdir(join(root, "native"));
-      await writeFile(join(root, "native", "ax_native.node"), "addon");
-      expect(await findSeededCuaAddon(root)).toBe(join(root, "native", "ax_native.node"));
-    } finally {
-      await rm(root, { force: true, recursive: true });
-    }
+      { driverModule, platform: "darwin" },
+    );
+    expect(runtime).toBeDefined();
+    expect(calls.connect).toEqual(["/tmp/zcode-cua-driver.sock"]);
+    expect(calls.create).toHaveLength(0);
+    await runtime!.dispose();
   });
 });

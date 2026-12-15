@@ -13,7 +13,7 @@ ZCode 侧的 Computer Use 运行时适配器。原生执行层复用唯一一个
 绝不伪造成功。broker RPC、Helper install/launch/verify、PiP session 等旧
 接口仍为 API-compatible 占位，权限端口保持 fail-closed 语义。
 
-设计与迁移边界见 [`.agents/specs/computer-use-runtime.md`](../../.agents/specs/computer-use-runtime.md)。
+设计与迁移边界见 [`docs/specs/computer-use-runtime.md`](../../docs/specs/computer-use-runtime.md)。
 
 ## 兼容层（老 GNOME / Wayland）
 

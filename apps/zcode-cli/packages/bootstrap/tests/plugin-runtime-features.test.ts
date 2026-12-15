@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { PluginLoadOutcome, PluginMetadata } from "@zcode/contracts";
+import {
+  resetCapturedZCodeCuaBrokerCredentialsForTest,
+  sanitizeZCodeRuntimeEnvInPlace,
+} from "@zcode/shared";
 import { resolvePluginRuntimeFeatures } from "../src/app/plugin-runtime-features.js";
 import { resolveBuiltInNodeReplMcpServers } from "../src/app/built-in-node-repl.js";
 
@@ -117,6 +121,32 @@ describe("resolvePluginRuntimeFeatures", () => {
         workingDirectory: "/workspace",
       }),
     ).toEqual({});
+  });
+
+  it("injects the captured macOS driver socket only into the shared node_repl env", () => {
+    const platformSpy = vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
+    const previousSocket = process.env.ZCODE_CUA_DRIVER_SOCKET;
+    resetCapturedZCodeCuaBrokerCredentialsForTest();
+    try {
+      process.env.ZCODE_CUA_DRIVER_SOCKET = "/tmp/zcode-cua-driver.sock";
+      sanitizeZCodeRuntimeEnvInPlace(process.env);
+      expect(process.env.ZCODE_CUA_DRIVER_SOCKET).toBeUndefined();
+      const servers = resolveBuiltInNodeReplMcpServers({
+        pluginOutcome: outcome([
+          plugin("node-repl-host@zcode-plugins-official", true, "/tmp/host"),
+          plugin("computer-use@zcode-plugins-official", true, "/tmp/cua-plugin"),
+        ]),
+        workingDirectory: "/workspace",
+      });
+      expect(servers.node_repl).toMatchObject({
+        env: { ZCODE_CUA_DRIVER_SOCKET: "/tmp/zcode-cua-driver.sock" },
+      });
+    } finally {
+      resetCapturedZCodeCuaBrokerCredentialsForTest();
+      platformSpy.mockRestore();
+      if (previousSocket === undefined) delete process.env.ZCODE_CUA_DRIVER_SOCKET;
+      else process.env.ZCODE_CUA_DRIVER_SOCKET = previousSocket;
+    }
   });
 
   it("keeps the shared host and CUA runtime roots separate", () => {
