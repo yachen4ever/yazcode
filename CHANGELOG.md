@@ -21,6 +21,13 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 - **Computer Use 插件缓存修复**：`node-repl-host@0.7.1` 的官方插件 seed 补录嵌套运行时 `dist/mcp/node_modules`（`runtimeSubtrees` + `requiredSeedPaths` fail-closed，SEA 清单同源收集），并把 `dist/build-identity.json` 改为 `{cuaHelperBuildId, serverSha256, runtimeSha256}` 内容摘要（桌面打包替换目标平台运行时后重算）；修复 26.6.0→26.6.2 同版本升级命中旧 server.js 缓存与缓存缺 trycua 客户端导致 Windows CUA 仍不可用的问题。
 - **账号体系 UI 残留清理（#87/#88/#89）**：底部身份区固定显示 `yazcode` + 版本号（`ZCODE_VERSION`），移除「连接使用」/登录/退出/OAuth 恢复/套餐/奖励等账号入口，菜单只保留语言/主题/界面模式/缩放；设置侧栏删除「Z.AI 服务」死页（导航、路由、死组件与文案移除，服务层 schema 保留）；zh-CN 补齐相对 en-US 的 139 个缺失键并新增 `i18n:check` 键完备性门禁（接入 pre-push 与 CI tests）。依赖已移除账号入口的账号/套餐/营销类 WDIO e2e 以 skip 退役，非账号的重挂载场景改用 renderer reload。
 
+## 26.6.3 验收结论
+
+- **workwin 一等实机验收（Windows-only，2026-12-16）**：CI tests run `49613779060` 全绿、licenses-notices run `49613778474` success、Release run `49613802328` 全绿（keep_draft 构建后人工转 official）；tag `v26.6.3` @ `94c450cfb`。安装包 `yazcode-26.6.3-win-x64.exe` 265,353,950 B，sha256 `3a192b9c53d1040e2c7fa650a459979cd92f938d5c869f47620b4fdbe83960f5`（GitHub `sha256.txt` = 本机复算 = workwin 暂存哈希三端一致）。
+- **部署**：用户放行后停进程门禁 0 进程 → 备份配置 `*-pre-2663-20261216-082310` → 静默安装 38.7s（exit 0）→ `DisplayVersion=26.6.3` / `ProductVersion=26.6.3.0`；随包 `resources/openviking` 的 `openviking.integration.json` / `plugin.json` 均为 1.0.4，`lib/home.mjs`、`lib/flow/entry.mjs`、`lib/hook-io.mjs`、`lib/win-path.mjs`、`install/registrations.mjs` 在位。
+- **OpenViking 1.0.4 行为验证**：应用启动后 CLI config 自动从旧 1.0.1×4 迁移为 `OPENVIKING_INTEGRATION_VERSION=1.0.4` ×4（0 处 1.0.1 残留），hooks/MCP 指向包内 `resources/openviking/zcode`，`OPENVIKING_TRANSCRIPT_ROOT` 保留；Windows 探针 `userHome()` 使用 `USERPROFILE`（true）、`host.locate()` 命中 `~/.yazcode/cli/rollout/model-io-*.jsonl`；真实 MCP 握手（initialize → tools/list）返回 28 工具；UI 底部显示 `yazcode` + `v26.6.3`、无登录墙/旧账号残留。
+- **收尾**：无调试端口干净重启（15 进程、9229 不监听）；workwin 暂存安装包/脚本清理，配置备份保留；`v26.6.3` 已转 official Latest（2026-12-16T00:26:37Z），tag 已回推内网 origin。
+
 ## 26.6.2 验收结论
 
 - **workwin 一等实机验收（Windows-only，2026-12-16）**：CI tests run `49601928347` 全绿；Release run `49601984396` 全绿（tag `v26.6.2` @ `0634b40d9`，Windows-only，keep draft 构建后人工转 official）。安装包 `yazcode-26.6.2-win-x64.exe` 265,331,453 B，sha256 `66430bdd68233b8d8af566527b3009f4dd48b94aeef6c9ceac73e542b05eaca7`，GitHub `sha256.txt` 与 workwin 本地哈希一致。
