@@ -12,6 +12,7 @@ export * from "./tool-result.js";
 export * from "./model-errors.js";
 export * from "./vision-fallback.js";
 export * from "./model-anomaly.js";
+export * from "./repetition-loop.js";
 export * from "./turn-errors.js";
 export * from "./project.js";
 export * from "./attachments.js";
