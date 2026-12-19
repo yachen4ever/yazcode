@@ -1,3 +1,6 @@
+import { redactPrivateKeyBlocks } from "./logRedaction.js";
+import { isTokenCountKeyName } from "./tokenCountKey.js";
+
 /** 仅用于用户反馈的排障材料；不得应用到模型请求或认证载荷。 */
 const REDACTED = "[REDACTED]";
 const sensitiveKey =
@@ -10,8 +13,18 @@ function normalizeKey(key: string): string {
 }
 
 function shouldRedactKey(key: string, diagnostic: boolean): boolean {
+  // 计数键名含 token 子串；与手动导出、CLI 写盘共用逐个列出的白名单，不放行任意 *tokens。
+  if (isTokenCountKeyName(key)) return false;
   const normalized = normalizeKey(key);
   return sensitiveKey.test(normalized) || (diagnostic && diagnosticBodyKey.test(normalized));
+}
+
+// ZCT-2124401327008817152：只按键名判断时，hasAccessToken 这类开关全被删掉，诊断包看不出状态。
+// 布尔和 null 承载不了凭据，在已解析的 JSON 里保留。文本里看不出值在哪里结束
+// （`password=true}sk-…`），按值放行会把后面的凭据一起留下，所以文本只按键名判断。
+function shouldRedactField(key: string, value: unknown, diagnostic: boolean): boolean {
+  if (typeof value === "boolean" || value === null) return false;
+  return shouldRedactKey(key, diagnostic);
 }
 
 // 与 JSON 对象共用键名判定；带引号、转义和分隔符的字段不能走另一份精简名单。
@@ -60,12 +73,15 @@ function shouldRedactUrlPath(url: URL, diagnostic: boolean): boolean {
 }
 
 function redactValues(text: string, diagnostic: boolean): string {
-  let result = text
-    .replace(/\b((?:Proxy-)?Authorization|Cookie|Set-Cookie)\s*:\s*[^\r\n]+/gi, `$1: ${REDACTED}`)
-    .replace(
-      /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z0-9 ]*PRIVATE KEY-----|$)/g,
-      REDACTED,
-    )
+  // ZCT-2127738000349102080：原私钥规则缺 END 时 `$` 匹配整段文本末尾，从 BEGIN 起把后文全部删掉；
+  // 改用与日志脱敏共用的有界写法，缺 END 只删到本行末尾。
+  let result = redactPrivateKeyBlocks(
+    text.replace(
+      /\b((?:Proxy-)?Authorization|Cookie|Set-Cookie)\s*:\s*[^\r\n]+/gi,
+      `$1: ${REDACTED}`,
+    ),
+    REDACTED,
+  )
     .replace(/\bBearer\s+[^\s"'\\,;]+/gi, `Bearer ${REDACTED}`)
     .replace(
       /([\w.-]+)(\s*[=:]\s*)(?:"(?:\\.|[^"\\])*"|'[^']*'|[^\s,;"'<>]+)/g,
@@ -106,7 +122,9 @@ function scrubValue(value: unknown, diagnostic: boolean, depth = 0): unknown {
     return Object.fromEntries(
       Object.entries(value).map(([key, item]) => [
         key,
-        shouldRedactKey(key, diagnostic) ? REDACTED : scrubValue(item, diagnostic, depth + 1),
+        shouldRedactField(key, item, diagnostic)
+          ? REDACTED
+          : scrubValue(item, diagnostic, depth + 1),
       ]),
     );
   }

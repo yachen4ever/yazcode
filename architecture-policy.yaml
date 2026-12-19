@@ -208,6 +208,16 @@ modules:
       - packages/shared/src/agent-crash-diagnostic/contract.ts
     layers: { app: "." }
     owner: desktop
+  # 反馈排障材料脱敏：工单正文与诊断 ZIP 共用的纯函数规则。
+  - id: feedback-privacy
+    roots: [packages/shared/src/feedback-privacy]
+    managed: true
+    requires: []
+    publicEntrypoints:
+      - packages/shared/src/feedback-privacy/index.ts
+      - packages/shared/src/feedback-privacy/contract.ts
+    layers: { app: "." }
+    owner: desktop
   - id: sqlite-migrations
     roots:
       - packages/shared/src/sqlite-migrations
