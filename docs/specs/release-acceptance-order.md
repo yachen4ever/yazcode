@@ -14,12 +14,14 @@
 
 - **Windows（workwin）是一等公民**：自 26.6.0 起默认只发布 Windows 桌面安装包
   （`.exe`，x64）；macOS / Linux 安装包从默认发布中移除，仅在明确按需的特定版本
-  构建（`release.yml` 的 `legacy_platforms` 开关，默认关）。
+  构建（`release.yml` 的 `legacy_platforms` 开关构建 macOS + Linux 全矩阵，默认关；
+  `linux_amd64` 开关仅在 Windows 之外补充 Linux x64 AppImage，不含 macOS，供
+  minttest 双盲等 Linux amd64 验证场景按需使用，默认关）。
 - **一等实机验收在 workwin**：draft release 的 Windows 安装包在 workwin 上完成部署
   验收，才是「该版本可用」的前提；Linux/开发机构的 dev 构建检查只是合入前冒烟，
   不承担发布验收。
-- **minttest 双盲仅在包含 Linux 产物的版本执行**（即 `legacy_platforms=true` 的
-  批次）；仅 Windows 的版本跳过双盲，其验收由 workwin 实机验收承担。
+- **minttest 双盲仅在包含 Linux 产物的版本执行**（即 `legacy_platforms=true` 或
+  `linux_amd64=true` 的批次）；仅 Windows 的版本跳过双盲，其验收由 workwin 实机验收承担。
 - **CLI 分发包**（跨平台 agent 运行时）不随此口径变化，仍随版本构建。
 
 ## 行为规则
