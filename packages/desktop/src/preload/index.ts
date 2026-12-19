@@ -342,6 +342,8 @@ contextBridge.exposeInMainWorld("zcode", {
   /** 打开系统目录选择框，返回选中路径或 null */
   selectDirectory: (): Promise<string | null> =>
     ipcRenderer.invoke(PlatformChannels.SelectDirectory),
+  updateDataBaseDir: (dataBaseDir: string | undefined): Promise<void> =>
+    ipcRenderer.invoke(PlatformChannels.UpdateDataBaseDir, dataBaseDir),
   /** 打开系统多目录选择框；取消时返回空数组 */
   selectDirectories: (): Promise<string[]> =>
     ipcRenderer.invoke(PlatformChannels.SelectDirectories),

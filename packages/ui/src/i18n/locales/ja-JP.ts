@@ -3784,6 +3784,12 @@ const jaJP: Record<string, string> = {
   "settings.dataBaseDirSave": "保存",
   "settings.dataBaseDirCopying": "データをコピー中です。アプリを閉じないでください...",
   "settings.dataBaseDirCopyFailed": "データのコピーに失敗しました。パスは変更されていません。",
+  "settings.dataBaseDirMigrationCorrupt":
+    "データベースの整合性チェックに失敗しました。パスは変更されておらず、元のファイルは保持されています。",
+  "settings.dataBaseDirMigrationSymlink":
+    "元のデータディレクトリにシンボリックリンクが含まれています。パスは変更されていません。移行するリンクを実際のファイルまたはフォルダーに置き換えてから再試行してください。",
+  "settings.dataBaseDirMigrationUnverified":
+    "移行データの完全性を確認できませんでした。パスは変更されていません。元のファイルを保持したまま、確認後に再試行するか、別のフォルダーを選択してください。",
   "settings.dataBaseDirForbiddenInstallDir":
     "Windows では、データディレクトリを yazcode のインストールフォルダにすることはできません。アプリのインストール先以外のフォルダを選択してください。",
   "settings.dataBaseDirRestartRequired":

@@ -1,6 +1,7 @@
 import { decorateRequestSecurityLogArgs } from "./request-security-edition/index.js";
 /* eslint-disable max-lines -- 桌面平台 IPC 集中装配，拆散会让权限边界更难审计；行数随平台能力增长。 */
 import { BrowserWindow, dialog, ipcMain, nativeTheme } from "electron";
+import { isAbsolute } from "node:path";
 import { readZCodeStdioTapDevState } from "@zcode/services/node";
 import {
   DesktopCommandIds,
@@ -9,6 +10,7 @@ import {
   localeSchema,
   nonEmptyStringSchema,
   PlatformChannels,
+  updateDataBaseDirPathSchema,
   rendererLogPayloadSchema,
   stringArraySchema,
   webRemoteControlWorkspaceTargetsSchema,
@@ -77,6 +79,7 @@ export function registerPlatformIpcHandlers(options: {
     warn: (...args: unknown[]) => void;
   };
   applyApplicationLocale: (locale: Locale) => Promise<void>;
+  updateDataBaseDir: (win: BrowserWindow, dataBaseDir: string | undefined) => Promise<void>;
   /** 系统关联应用打开可执行类文件前的用户确认（见 file-open-apps/executableOpenGuard）。 */
   confirmExecutableFileOpen: ConfirmExecutableFileOpen;
   /** 保存 Agent 回复语言并推送给各窗口 Host；写盘失败时抛出。 */
@@ -125,6 +128,18 @@ export function registerPlatformIpcHandlers(options: {
   /** Browser tab 关闭、挂起、恢复与跨重启 shell IPC。 */
   browserViewResidencyHandlers?: BrowserViewResidencyIpcHandlers;
 }) {
+  ipcMain.handle(PlatformChannels.UpdateDataBaseDir, (event, payload: unknown) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win || win.webContents !== event.sender || event.senderFrame !== event.sender.mainFrame) {
+      throw new Error("Data directory migration requires a desktop window");
+    }
+    const parsed = updateDataBaseDirPathSchema.safeParse(payload);
+    if (!parsed.success || (parsed.data !== undefined && !isAbsolute(parsed.data))) {
+      throw new Error("Invalid data directory");
+    }
+    return options.updateDataBaseDir(win, parsed.data);
+  });
+
   ipcMain.handle(PlatformChannels.SelectDirectory, async () => {
     const result = await dialog.showOpenDialog({
       properties: ["openDirectory", "createDirectory"],

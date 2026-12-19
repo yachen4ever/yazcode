@@ -3922,6 +3922,11 @@ const zhCN: Record<string, string> = {
   "settings.dataBaseDirSave": "保存",
   "settings.dataBaseDirCopying": "正在复制数据，请勿关闭应用…",
   "settings.dataBaseDirCopyFailed": "数据复制失败，路径未更改。",
+  "settings.dataBaseDirMigrationCorrupt": "数据库完整性检查失败。路径未更改，原有文件已保留。",
+  "settings.dataBaseDirMigrationSymlink":
+    "源数据目录含有符号链接，路径未更改。请将要迁移的链接替换为实际文件或文件夹后重试。",
+  "settings.dataBaseDirMigrationUnverified":
+    "无法确认迁移数据完整，路径未更改。请保留原有文件，检查后重试或选择其他目录。",
   "settings.dataBaseDirForbiddenInstallDir":
     "不能选择 yazcode 安装目录作为数据存储路径。请选择安装目录之外的文件夹。",
   "settings.dataBaseDirRestartRequired": "数据已保存，重启应用后生效。",

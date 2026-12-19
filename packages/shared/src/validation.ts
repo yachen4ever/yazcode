@@ -1,5 +1,11 @@
 import { databaseStartupControlSchema, databaseStartupStateSchema } from "./database-startup.js";
 import { mcpAppInstanceSchema } from "./mcp-apps/instance.js";
+import {
+  DATA_BASE_DIR_FORBIDDEN_WINDOWS_INSTALL_DIR_ERROR_CODE,
+  DATA_BASE_DIR_MIGRATION_CORRUPT_ERROR_CODE,
+  DATA_BASE_DIR_MIGRATION_SYMLINK_ERROR_CODE,
+  DATA_BASE_DIR_MIGRATION_UNVERIFIED_ERROR_CODE,
+} from "./settings-errors.js";
 /* eslint-disable max-lines -- 运行时 schema 当前集中在共享包入口，外部 relay payload 校验加入后先保持单一导出面。 */
 import { z } from "zod";
 
@@ -977,7 +983,40 @@ export const hostCredentialCipherRequestResponseSchema = credentialCipherRequest
   .strict();
 
 /** 目标数据根路径上限：覆盖 Windows 长路径，同时限制私有通道载荷。 */
-const CREDENTIAL_KEY_SHARE_TARGET_MAX_CHARS = 32_767;
+const DATA_BASE_DIR_PATH_MAX_CHARS = 32_767;
+export const updateDataBaseDirPathSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(DATA_BASE_DIR_PATH_MAX_CHARS)
+  .refine((path) => !path.includes("\0"))
+  .optional();
+
+export const hostUpdateDataBaseDirMessageSchema = z
+  .object({
+    type: z.literal("update-data-base-dir"),
+    requestId: z.uuid(),
+    dataBaseDir: updateDataBaseDirPathSchema,
+  })
+  .strict();
+
+export const hostDataBaseDirUpdateResultResponseSchema = z
+  .object({
+    type: z.literal("data-base-dir-update-result"),
+    requestId: z.uuid(),
+    ok: z.boolean(),
+    errorCode: z
+      .enum([
+        DATA_BASE_DIR_FORBIDDEN_WINDOWS_INSTALL_DIR_ERROR_CODE,
+        DATA_BASE_DIR_MIGRATION_CORRUPT_ERROR_CODE,
+        DATA_BASE_DIR_MIGRATION_SYMLINK_ERROR_CODE,
+        DATA_BASE_DIR_MIGRATION_UNVERIFIED_ERROR_CODE,
+      ])
+      .optional(),
+  })
+  .strict();
+export type HostDataBaseDirUpdateResult = z.infer<typeof hostDataBaseDirUpdateResultResponseSchema>;
+
 export const CREDENTIAL_KEY_SHARE_UNAVAILABLE_ERROR_CODE = "CREDENTIAL_SECURE_STORAGE_UNAVAILABLE";
 
 // Host → Main：数据存储路径切换后请求登记系统密钥。路径保持原值，不做 trim 等改写。
@@ -985,7 +1024,7 @@ export const hostCredentialKeyShareRequestResponseSchema = z
   .object({
     type: z.literal("credential-key-share-request"),
     requestId: z.string().uuid(),
-    targetBaseDir: z.string().min(1).max(CREDENTIAL_KEY_SHARE_TARGET_MAX_CHARS),
+    targetBaseDir: z.string().min(1).max(DATA_BASE_DIR_PATH_MAX_CHARS),
   })
   .strict();
 
@@ -1187,6 +1226,7 @@ export const hostIncomingMessageSchema = z.discriminatedUnion("type", [
   hostLocalMediaPreviewPathAuthorizeResultMessageSchema,
   hostCredentialCipherResultMessageSchema,
   hostCredentialKeyShareResultMessageSchema,
+  hostUpdateDataBaseDirMessageSchema,
   hostPluginSandboxRegisterResultMessageSchema,
   hostCuaPipFocusChangedMessageSchema,
   hostApplicationLocaleChangedMessageSchema,
@@ -1814,6 +1854,7 @@ export const hostResponseMessageSchema = z.discriminatedUnion("type", [
   hostLocalMediaPreviewPathAuthorizeRequestResponseSchema,
   hostCredentialCipherRequestResponseSchema,
   hostCredentialKeyShareRequestResponseSchema,
+  hostDataBaseDirUpdateResultResponseSchema,
   hostPluginSandboxRegisterRequestResponseSchema,
   hostNetworkTelemetryBatchResponseSchema,
   hostProviderProvisioningSourceChangedResponseSchema,

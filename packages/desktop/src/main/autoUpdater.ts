@@ -71,7 +71,7 @@ let downloadingUpdateChannel: ElectronReleaseChannel | null = null;
 let downloadCancellationToken: CancellationToken | null = null;
 let readyUpdateChannel: ElectronReleaseChannel | null = null;
 let pendingManifestReleaseChannelRefresh: ElectronReleaseChannel | null = null;
-let onBeforeQuitAndInstall: (() => void | Promise<void>) | undefined;
+let onBeforeQuitAndInstall: (() => void | boolean | Promise<void | boolean>) | undefined;
 const acknowledgedPostUpdateReleaseNotesVersions = new Set<string>();
 const cancelledDownloadTokens = new WeakSet<CancellationToken>();
 let pendingCancelledDownloadErrorCount = 0;
@@ -130,7 +130,7 @@ let forceAutoUpdateLastLoggedProgressBucket: number | null = null;
 
 interface InitAutoUpdaterOptions {
   enabled?: boolean;
-  onBeforeQuitAndInstall?: () => void | Promise<void>;
+  onBeforeQuitAndInstall?: () => void | boolean | Promise<void | boolean>;
   settingService?: SettingServiceLike;
   locale?: Locale;
   updateFeedSource?: RuntimeUpdateFeedSource;
@@ -611,7 +611,17 @@ async function quitAndInstallUpdate(rejectUnavailable = false, showLinuxAuthoriz
     // 若 quitAndInstall 先于 host/agent 子进程完成退出，安装器可能在文件仍被占用时开始覆盖，
     // 最终留下“应用能启动但 bundled agent 丢失”的半更新状态。
     // 这里显式等待主进程完成退出准备，再进入安装器，尽量把资源替换和子进程回收时序拉直。
-    await onBeforeQuitAndInstall?.();
+    const canInstall = await onBeforeQuitAndInstall?.();
+    if (canInstall === false) {
+      // 尚未进入退出屏障。迁移/退出确认占用时保留已下载包，不能走会直接重启的失败恢复路径。
+      quitAndInstallState = "idle";
+      if (rejectUnavailable) {
+        throw new Error(
+          "Update installation is deferred during data directory migration or quit confirmation",
+        );
+      }
+      return;
+    }
   } catch (error) {
     // 安装前退出准备是释放 host/agent 与 resources/glm 文件锁的硬前置条件。
     // 如果这里失败后仍启动安装器，Windows 可能在资源仍被占用时覆盖安装目录，形成半更新。
