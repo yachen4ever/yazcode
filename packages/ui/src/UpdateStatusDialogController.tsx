@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { useConfirmDialog } from "@/hooks/useConfirmDialog.js";
 import { UpdateStatusDialog } from "@/UpdateStatusDialog.js";
+import { logger } from "@/logger.js";
 import { formatUpdateReleaseDate, getLocalizedUpdateReleaseNotes } from "@/updateReleaseNotes.js";
 import {
   deriveUpdateStatusViewModel,
@@ -232,9 +233,10 @@ export function UpdateStatusDialogController({
     setUpdateActionInFlight("restart");
     try {
       await platform.quitAndInstallUpdate();
-    } catch (error) {
+    } catch {
+      // main 在拒绝安装 IPC 前广播状态（例如等待 pending 确认）；这里只释放本次请求的锁，不关窗或覆盖广播状态。
       setUpdateActionInFlight(null);
-      throw error;
+      logger.debug("[update-status] restart request rejected");
     }
   }, [displayVersion, intl, platform, requestConfirmation, setUpdateActionInFlight]);
 
