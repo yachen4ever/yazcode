@@ -45,6 +45,7 @@ import type {
   ModelRequestAdmission,
   Model,
   ModelNetworkStatusEvent,
+  ModelAnomalyGuardMarker,
   ModelMessageContentBlock,
   ModelReasoningContentBlock,
   ModelTextContentBlock,
@@ -1028,8 +1029,12 @@ export interface RunModelTextRequestOptions {
   onStreamReasoningDelta?: (text: string) => void;
   onStreamTextDelta?: (text: string) => void;
   onStreamToolCall?: (toolCall: ModelToolCall) => void;
+  /** 工具参数的流式增量（按 toolCallId）；重复循环检测读取，不改变 UI 投影。 */
+  onStreamToolInputDelta?: (toolCallId: string, delta: string) => void;
   onModelNetworkStatus?: (event: ModelNetworkStatusEvent) => void;
   streamRecovery?: ModelStreamRecoveryStatus;
+  /** 模型异常兜底标记，经调用上下文写入 `x-zcode-anomaly-guard` header。 */
+  anomalyGuardMarkers?: readonly ModelAnomalyGuardMarker[];
   tools: ModelToolContract[];
   traceContext: TraceContext;
   /**

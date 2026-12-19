@@ -139,6 +139,7 @@ export type {
   ModelSelectionOrigin,
   ModelNetworkStatusEvent,
   ModelAnomalyGuardConfig,
+  ModelAnomalyGuardMarker,
   Model,
   ModelEvent,
   ModelInvocationContext,

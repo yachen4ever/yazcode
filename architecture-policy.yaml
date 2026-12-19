@@ -2297,6 +2297,13 @@ exceptions:
       - packages/ui/src/settings/sourceServerDeviceList.ts
       - packages/ui/src/lib/remoteConnectionPresentation.ts
     reason: Settings remote device list (RDUX-13) splits the presentational row and pure ordering/search helpers out of the existing SourceServerManagementPanel, and removes the now-unused settings navigation status aggregate from the admitted presentation model; adopting packages/ui/src/settings or packages/ui/src/lib needs a separate module boundary refactor (same pattern as settings-machine-unmanaged-edit).
+  - id: v42-model-anomaly-repetition-guard
+    rule: unmanaged-new-file
+    paths:
+      - apps/zcode-cli/packages/adapters/src/model/model-request-headers.ts
+      - apps/zcode-cli/packages/core/src/runtime/helpers/repetition-loop.ts
+      - apps/zcode-cli/packages/core/src/runtime/methods/turn-repetition-guard.ts
+    reason: 上游 v4.2.0 #104 移植模型重复循环/重复工具结果异常防护：新增流式重复检测器与请求级守卫两个纯函数文件，并在已准入的 model-request-headers.ts 追加 x-zcode-anomaly-guard 头常量及 context-owned 白名单；不改变模块边界或状态 owner，接管整个 zcode-cli 不在本单范围。
   - id: workflow-share-unmanaged-new-files
     rule: unmanaged-new-file
     paths:

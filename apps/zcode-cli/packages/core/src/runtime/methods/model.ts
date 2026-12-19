@@ -275,6 +275,9 @@ async function runModelTextRequestAttempt(
     // 必须把 recovery 次数带过去，才能把 idle timeout 从首请求窗口逐次递增。
     streamIdleTimeoutRetryNumber: projectedOptions.streamRecovery?.retryNumber,
     streamRecovery: projectedOptions.streamRecovery,
+    ...(projectedOptions.anomalyGuardMarkers && projectedOptions.anomalyGuardMarkers.length > 0
+      ? { anomalyGuardMarkers: projectedOptions.anomalyGuardMarkers }
+      : {}),
   };
   const modelRequest = {
     messages: projectedOptions.messages,
@@ -574,6 +577,7 @@ async function runModelTextRequestAttempt(
         }
 
         case "tool_input_delta": {
+          options.onStreamToolInputDelta?.(event.id, event.delta);
           await appendToolInputDelta(event.id as ToolCallId, event.delta);
           break;
         }

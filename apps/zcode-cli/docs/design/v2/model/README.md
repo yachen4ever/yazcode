@@ -388,6 +388,10 @@ OpenAI-compatible 回放一致的契约：
 - `x-zcode-session-features`：本会话至今用过的能力标签（如 `workflow_cmd`、`workflow_auto`），
   逗号分隔、字典序、只增不减。没有标签或值不合法时省略；工作区独立请求不发送；provider 静态
   同名 header 被剔除。owner、继承与冷恢复规则见 [session-features-header.md](session-features-header.md)。
+- `x-zcode-anomaly-guard`：本次请求由模型异常兜底触发时发送，供线上统计识别；其他请求不发送，provider 静态
+  同名 header 被剔除。取值：`repetition_loop_resend`（上一次回复陷入重复循环被丢弃，这是原样重发的请求）、
+  `repeated_tool_result_reminder`（本次请求携带「相同调用拿到相同结果」的提醒）。两者同时成立时以逗号分隔、
+  字典序拼接。触发规则见 [../loop/model-anomaly-fallbacks.md](../loop/model-anomaly-fallbacks.md) §4.3、§5。
 
 模型请求的来源 header（`buildCliZCodeSourceHeaders`，以及 provider endpoint routing 配置 GET
 复用的共享来源 header）中，`X-Client-Language` 按以下优先级取值：
