@@ -1188,14 +1188,17 @@ export function SettingsPage({
         featureId: "settings.storage",
         action: "change_data_directory",
         trigger: "button",
-        operation: () => localHostServices.settingService.updateDataBaseDir(dir || undefined),
+        operation: () =>
+          platform.updateDataBaseDir
+            ? platform.updateDataBaseDir(dir || undefined)
+            : localHostServices.settingService.updateDataBaseDir(dir || undefined),
         completed: { resultSource: "setting_service", requiresRestart: true },
         failureStage: "data_directory_update",
       });
       // Bugfix: 迁移失败时不能先把本地状态改成失败路径，否则设置页会误显示为已切换。
       setDataBaseDir(dir);
     },
-    [localHostServices.settingService],
+    [localHostServices.settingService, platform],
   );
   const handleTaskAutoArchiveEnabledChange = useCallback(
     async (enabled: boolean) => {

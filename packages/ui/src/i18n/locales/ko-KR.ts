@@ -3688,6 +3688,12 @@ const koKR: Record<string, string> = {
   "settings.dataBaseDirSave": "저장",
   "settings.dataBaseDirCopying": "데이터를 복사하는 중입니다. 앱을 닫지 마세요...",
   "settings.dataBaseDirCopyFailed": "데이터 복사에 실패했습니다. 경로가 변경되지 않았습니다.",
+  "settings.dataBaseDirMigrationCorrupt":
+    "데이터베이스 무결성 검사에 실패했습니다. 경로는 변경되지 않았고 기존 파일은 보존됩니다.",
+  "settings.dataBaseDirMigrationSymlink":
+    "원본 데이터 디렉터리에 심볼릭 링크가 포함되어 있습니다. 경로는 변경되지 않았습니다. 마이그레이션할 링크를 실제 파일이나 폴더로 바꾼 후 다시 시도하세요.",
+  "settings.dataBaseDirMigrationUnverified":
+    "마이그레이션 데이터의 무결성을 확인할 수 없습니다. 경로는 변경되지 않았습니다. 기존 파일을 보관한 채 확인 후 다시 시도하거나 다른 폴더를 선택하세요.",
   "settings.dataBaseDirForbiddenInstallDir":
     "Windows에서는 데이터 디렉터리를 yazcode 설치 폴더로 지정할 수 없습니다. 앱 설치 위치 밖의 폴더를 선택하세요.",
   "settings.dataBaseDirRestartRequired":

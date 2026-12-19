@@ -14,6 +14,7 @@ import {
   type HostAgentProcessReadyResponse,
   type HostAgentProcessSpawnedResponse,
   type HostCuaOperationStateResponse,
+  type HostDataBaseDirUpdateResult,
   type ProviderProvisioningLaneStatus,
   type RemoteTarget,
   type TaskRealtimeHostDeliveryKind,
@@ -192,6 +193,10 @@ export function spawnHostProcess(
     onAgentProcessException?: (event: HostAgentProcessExceptionResponse) => void;
     onAgentProcessReady?: (event: HostAgentProcessReadyResponse) => void;
     onAgentProcessSpawned?: (event: HostAgentProcessSpawnedResponse) => void;
+    onDataBaseDirUpdateResult?: (
+      child: ElectronUtilityProcess,
+      result: HostDataBaseDirUpdateResult,
+    ) => void;
     onCuaOperationStateChanged?: (
       source: ElectronUtilityProcess,
       event: HostCuaOperationStateResponse,
@@ -377,6 +382,10 @@ export function spawnHostProcess(
     }
     if (result.data.type === HostResponseTypes.NetworkCaptureBatch) {
       ingestHostNetworkCapture(result.data.batch, child.pid ?? 0);
+      return;
+    }
+    if (result.data.type === HostResponseTypes.DataBaseDirUpdateResult) {
+      dependencies.onDataBaseDirUpdateResult?.(child, result.data);
       return;
     }
     // CLI 自采的 60 秒样本：按 services 打的 lane 归入 cli_chat / cli_aux 角色。

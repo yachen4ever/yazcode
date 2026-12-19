@@ -3759,6 +3759,12 @@ const ruRU: Record<string, string> = {
   "settings.dataBaseDirSave": "Сохранить",
   "settings.dataBaseDirCopying": "Копирование данных, не закрывайте приложение...",
   "settings.dataBaseDirCopyFailed": "Не удалось скопировать данные. Путь не изменён.",
+  "settings.dataBaseDirMigrationCorrupt":
+    "Проверка целостности базы данных не пройдена. Путь не изменён, исходные файлы сохранены.",
+  "settings.dataBaseDirMigrationSymlink":
+    "Исходный каталог данных содержит символическую ссылку. Путь не изменён. Замените ссылки на реальные файлы или папки и повторите попытку.",
+  "settings.dataBaseDirMigrationUnverified":
+    "Не удалось подтвердить целостность перенесённых данных. Путь не изменён. Сохраните исходные файлы и повторите попытку после проверки или выберите другую папку.",
   "settings.dataBaseDirForbiddenInstallDir":
     "В Windows папка данных не может совпадать с папкой установки yazcode. Выберите папку вне места установки приложения.",
   "settings.dataBaseDirRestartRequired":

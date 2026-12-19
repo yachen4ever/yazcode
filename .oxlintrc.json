@@ -164,7 +164,9 @@
         "src/runtime/agent-runtime.ts",
         "src/tool/executor/call-runner.ts",
         "src/runtime/methods/compact-active.ts",
-        "**/packages/ui/src/remote-connection-flow/index.ts"
+        "**/packages/ui/src/remote-connection-flow/index.ts",
+        // 数据目录迁移/恢复与本地 .yazcode 旧根复制适配集中在 paths.ts，沿上游职责边界不机械拆分。
+        "**/packages/services/src/paths.ts"
       ],
       "rules": {
         "max-lines": ["warn", { "max": 800, "skipBlankLines": true, "skipComments": true }]

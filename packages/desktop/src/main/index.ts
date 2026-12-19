@@ -92,7 +92,9 @@ import {
 } from "@zcode/services/node";
 import {
   desktopMenuMessageIds,
+  dataBaseDirRecoveryRequestSchema,
   type HostQuitBlocker,
+  type HostDataBaseDirUpdateResult,
   type Locale,
   type AppSettings,
   type appSettingsPatchSchema,
@@ -733,6 +735,122 @@ const windowWorkspaceMap = new Map<number, Set<string>>();
 const windowTaskRealtimeHostIdMap = new Map<number, string>();
 const windowUnreadCountMap = new Map<number, number>();
 const windowHostProcessMap = new Map<number, ElectronUtilityProcess>();
+const closingWindows = new WeakSet<BrowserWindow>();
+let quitConfirmationOpen = false;
+let activeDataBaseDirMigration: {
+  host: ElectronUtilityProcess;
+  requestId: string;
+  settle: (error?: Error) => void;
+} | null = null;
+
+function updateDataBaseDirForWindow(win: BrowserWindow, dataBaseDir: string | undefined) {
+  if (forceQuitRef.current || quitConfirmationOpen || activeDataBaseDirMigration) {
+    throw new Error("Data directory migration or shutdown is already in progress");
+  }
+  const host = windowHostProcessMap.get(win.webContents.id);
+  if (!host?.pid || closingWindows.has(win) || listDisposingHostProcesses().includes(host)) {
+    throw new Error("Data directory migration requires a live window Host");
+  }
+
+  return new Promise<void>((resolve, reject) => {
+    const requestId = randomUUID();
+    const windowId = win.webContents.id;
+    const { port1, port2 } = new MessageChannelMain();
+    const promptAbort = new AbortController();
+    const closeConfirmation = () => {
+      promptAbort.abort();
+      port1.close();
+    };
+    const canConfirm = () =>
+      activeDataBaseDirMigration?.requestId === requestId &&
+      activeDataBaseDirMigration.host === host &&
+      windowHostProcessMap.get(windowId) === host &&
+      !win.isDestroyed() &&
+      !closingWindows.has(win) &&
+      !promptAbort.signal.aborted &&
+      !forceQuitRef.current &&
+      !quitConfirmationOpen;
+    const onExit = () => settle(new Error("Window Host exited during data directory migration"));
+    const settle = (error?: Error) => {
+      if (activeDataBaseDirMigration?.requestId !== requestId) return;
+      activeDataBaseDirMigration = null;
+      host.off("exit", onExit);
+      win.off("closed", closeConfirmation);
+      closeConfirmation();
+      logger.info(`[data-directory-migration] ${error ? "failed" : "completed"} (${requestId})`);
+      if (error) reject(error);
+      else resolve();
+    };
+    // Renderer 的保存状态不随窗口/Host 生命周期延续。先在 Main 同步登记，再向唯一 Host 发令；
+    // 不因 Renderer 重载、隐藏或超时释放，只接受同一 Host 的对应结果或真实退出。
+    activeDataBaseDirMigration = { host, requestId, settle };
+    host.once("exit", onExit);
+    win.once("closed", closeConfirmation);
+    port1.once("message", ({ data }) => {
+      const request = dataBaseDirRecoveryRequestSchema.safeParse(data);
+      if (
+        !canConfirm() ||
+        !request.success ||
+        request.data.requestId !== requestId ||
+        request.data.dataBaseDir !== dataBaseDir
+      ) {
+        closeConfirmation();
+        return;
+      }
+      const isZh = currentApplicationLocale === "zh-CN";
+      void dialog
+        .showMessageBox(win, {
+          type: "warning",
+          title: isZh ? "恢复数据存储路径" : "Recover data directory",
+          message: isZh
+            ? "目标任务库已损坏。要移开它并继续吗？"
+            : "The target task database is corrupt. Move it aside and continue?",
+          detail: isZh
+            ? "原有任务库及其配套文件将保留在同一磁盘的恢复目录。迁移不会合并坏库中的数据。"
+            : "The original database and its companion files will stay in a recovery folder on the same drive. Migration does not merge data from the corrupt database.",
+          buttons: isZh
+            ? ["移开坏库并继续", "取消"]
+            : ["Move corrupt database and continue", "Cancel"],
+          defaultId: 1,
+          cancelId: 1,
+          noLink: true,
+          signal: promptAbort.signal,
+        })
+        .then(({ response }) => {
+          // 弹窗等待不改变迁移归属。旧窗口/Host 退出后，即便原生弹窗晚返回也不能授权。
+          if (canConfirm())
+            port1.postMessage({ requestId, dataBaseDir, confirmed: response === 0 });
+          else closeConfirmation();
+        })
+        .catch((error) => {
+          logger.warn(`[data-directory-migration] confirmation unavailable (${requestId})`, error);
+          closeConfirmation();
+        });
+    });
+    port1.start();
+    logger.info(`[data-directory-migration] admitted (${requestId}), webContents=${windowId}`);
+    try {
+      host.postMessage({ type: HostMessageTypes.UpdateDataBaseDir, requestId, dataBaseDir }, [
+        port2,
+      ]);
+    } catch {
+      port2.close();
+      settle(new Error("Could not request data directory migration from window Host"));
+    }
+  });
+}
+
+function onDataBaseDirUpdateResult(
+  host: ElectronUtilityProcess,
+  result: HostDataBaseDirUpdateResult,
+) {
+  const migration = activeDataBaseDirMigration;
+  if (!migration || migration.host !== host || migration.requestId !== result.requestId) return;
+  migration.settle(
+    result.ok ? undefined : new Error(result.errorCode ?? "Data directory migration failed"),
+  );
+}
+
 const cuaPipFocusRouter = createCuaPipFocusRouter({
   send: (windowId, event) => {
     windowHostProcessMap.get(windowId)?.postMessage({
@@ -1576,6 +1694,7 @@ function shouldConfirmAppQuit() {
   // 开发环境里的普通会话经常需要重启 Electron，只在 production 下拦截，避免打断调试。
   // 正在创建的 worktree 关闭后无法恢复，任何环境都要确认。
   return (
+    activeDataBaseDirMigration !== null ||
     (ZCODE_ENV === "production" && getRunningAgentSessionCount() > 0) ||
     getCreatingWorktreeCount() > 0
   );
@@ -1588,26 +1707,51 @@ function worktreeCreatingDetailLine(count: number, isZh: boolean): string | null
     : `Tasks starting in new worktrees: ${count}. They will be lost after closing.`;
 }
 
-/** 只关闭一个窗口时：仅当该窗口的 Host 有正在创建的 worktree 才确认，否则直接放行。 */
+function dataBaseDirMigrationQuitDetail(isZh: boolean): string {
+  return isZh
+    ? "正在迁移数据目录。继续关闭会中断迁移。"
+    : "Data directory migration is in progress. Closing will interrupt it.";
+}
+
+/** 只关闭一个窗口时：仅当该窗口的 Host 有正在创建的 worktree 或数据目录迁移才确认，否则直接放行。 */
 function confirmWindowCloseWithQuitBlockers(win: BrowserWindow): boolean {
-  const host = windowHostProcessMap.get(win.id);
+  if (quitConfirmationOpen) return false;
+  // Host map 以 webContents.id 为键，不是 BrowserWindow.id；混用会漏掉本窗口的退出保护。
+  const host = windowHostProcessMap.get(win.webContents.id);
   const count = host ? getCreatingWorktreeCount([host]) : 0;
-  if (count === 0) return true;
+  const migration = host && activeDataBaseDirMigration?.host === host;
+  if (count === 0 && !migration) return true;
   const isZh = currentApplicationLocale === "zh-CN";
-  const result = dialog.showMessageBoxSync(win, {
-    type: "question",
-    buttons: isZh ? ["关闭", "取消"] : ["Close", "Cancel"],
-    defaultId: 1,
-    cancelId: 1,
-    title: isZh ? "关闭确认" : "Confirm Close",
-    message: isZh ? "确认关闭这个窗口？" : "Close this window?",
-    detail: worktreeCreatingDetailLine(count, isZh) ?? "",
-    icon: nativeImage.createFromPath(iconPath),
-  });
-  return result === 0;
+  const detailLines = [
+    worktreeCreatingDetailLine(count, isZh),
+    migration ? dataBaseDirMigrationQuitDetail(isZh) : null,
+  ].filter((line): line is string => line !== null);
+  quitConfirmationOpen = true;
+  try {
+    const result = dialog.showMessageBoxSync(win, {
+      type: "question",
+      buttons: isZh ? ["关闭", "取消"] : ["Close", "Cancel"],
+      defaultId: 1,
+      cancelId: 1,
+      title: isZh ? "关闭确认" : "Confirm Close",
+      message: isZh ? "确认关闭这个窗口？" : "Close this window?",
+      detail: detailLines.join("\n"),
+      icon: nativeImage.createFromPath(iconPath),
+    });
+    if (result !== 0) return false;
+  } finally {
+    quitConfirmationOpen = false;
+  }
+  // close 已获准，但 closed 尚未清理 Host：不能让此间隙内的旧 renderer 再发起迁移。
+  if (!closingWindows.has(win) && !win.isDestroyed()) {
+    closingWindows.add(win);
+    win.webContents.once("will-prevent-unload", () => closingWindows.delete(win));
+  }
+  return true;
 }
 
 function confirmAppQuit(originWindow?: BrowserWindow | null) {
+  if (quitConfirmationOpen) return false;
   if (!shouldConfirmAppQuit()) {
     logger.info(`[app-quit] quit confirmation skipped in ${ZCODE_ENV}`);
     return true;
@@ -1622,6 +1766,7 @@ function confirmAppQuit(originWindow?: BrowserWindow | null) {
         : `In-progress sessions: ${runningAgentSessionCount}. They will be interrupted after quitting.`
       : null,
     worktreeCreatingDetailLine(getCreatingWorktreeCount(), isZh),
+    activeDataBaseDirMigration ? dataBaseDirMigrationQuitDetail(isZh) : null,
   ].filter((line): line is string => line !== null);
   const targetWindow =
     originWindow && !originWindow.isDestroyed()
@@ -1640,10 +1785,15 @@ function confirmAppQuit(originWindow?: BrowserWindow | null) {
     icon: nativeImage.createFromPath(iconPath),
   };
 
-  const result = targetWindow
-    ? dialog.showMessageBoxSync(targetWindow, dialogOptions)
-    : dialog.showMessageBoxSync(dialogOptions);
-  return result === 0;
+  quitConfirmationOpen = true;
+  try {
+    const result = targetWindow
+      ? dialog.showMessageBoxSync(targetWindow, dialogOptions)
+      : dialog.showMessageBoxSync(dialogOptions);
+    return result === 0;
+  } finally {
+    quitConfirmationOpen = false;
+  }
 }
 
 async function executeDesktopCommandForApp(
@@ -1664,11 +1814,19 @@ async function executeDesktopCommandForApp(
     onZCodeEndpointChanged: handleZCodeEndpointChanged,
     zcodeEndpointEnvBaseOrigin: resolveZCodeEndpointEnvBaseOrigin(hostProcessLocalEnv),
     onRelaunchApp: async () => {
+      if (quitConfirmationOpen || (activeDataBaseDirMigration && !confirmAppQuit(senderWindow))) {
+        return;
+      }
       await prepareAppQuit("desktop-command-relaunch");
       app.relaunch();
       app.quit();
     },
-    beforeClearAllData: () => prepareAppQuit("desktop-command-clear-all-data"),
+    beforeClearAllData: () => {
+      if (activeDataBaseDirMigration || quitConfirmationOpen || forceQuitRef.current) {
+        throw new Error("Cannot clear data during data directory migration or shutdown");
+      }
+      return prepareAppQuit("desktop-command-clear-all-data");
+    },
     credentialsDir: getCredentialsDir(),
     currentApplicationLocale,
     pullMobileLogs: (windowId) =>
@@ -2005,7 +2163,7 @@ function createWindowInstance(startupBootstrap: StartupWindowBootstrap = {}) {
         isLastWindow: getMainApplicationWindows().length === 1,
         label,
         logger,
-        shouldConfirmQuit: shouldConfirmAppQuit(),
+        shouldConfirmQuit: quitConfirmationOpen || shouldConfirmAppQuit(),
         confirmQuit: () => confirmAppQuit(win),
         confirmWindowClose: () => confirmWindowCloseWithQuitBlockers(win),
         requestQuit: () => {
@@ -2039,6 +2197,7 @@ function createWindowInstance(startupBootstrap: StartupWindowBootstrap = {}) {
           windowHostProcessMap,
           hostRunningTaskCountMap,
           hostQuitBlockersMap,
+          onDataBaseDirUpdateResult,
           onCuaOperationStateChanged: (source, event) =>
             windowsCuaOperationIndicator.handleState(source, event),
           onCuaOperationStateSourceExited: (source) =>
@@ -2396,6 +2555,13 @@ app.whenReady().then(async () => {
   void initAutoUpdater({
     enabled: ZCODE_PRODUCT_FLAVOR === "production" && ZCODE_AUTO_UPDATE_ENABLED,
     onBeforeQuitAndInstall: async () => {
+      // 更新安装不弹第二个退出框。若迁移/退出确认先获准，保留已下载更新，等用户稍后重试。
+      if (activeDataBaseDirMigration || quitConfirmationOpen) {
+        logger.info(
+          "[auto-update] install deferred during data directory migration or quit confirmation",
+        );
+        return false;
+      }
       await prepareAppQuit("auto-update quitAndInstall", "update-install");
       if (process.platform === "win32") {
         await prepareWindowsProcessesForUpdateInstall();
@@ -2473,6 +2639,7 @@ app.whenReady().then(async () => {
   registerPlatformIpcHandlers({
     fetchHelpConfig: readHelpConfig,
     logger,
+    updateDataBaseDir: updateDataBaseDirForWindow,
     confirmExecutableFileOpen,
     // CDP-on-guest pivot：renderer `<webview>` dom-ready 上报 guest webContentsId → attach。
     attachBrowserGuest: (key, webContentsId, options) => {

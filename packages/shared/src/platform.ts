@@ -957,6 +957,9 @@ export interface IPlatformService {
   /** 打开系统目录选择框，返回选中路径或 null */
   selectDirectory(): Promise<string | null>;
 
+  /** Desktop Main 负责准入，交由发起窗口的 Host 迁移数据目录。 */
+  updateDataBaseDir?(dataBaseDir: string | undefined): Promise<void>;
+
   /** 打开系统多目录选择框，返回 Host 可访问的本地路径；取消返回空数组，Web 不提供 */
   selectDirectories?(): Promise<string[]>;
 

@@ -4222,6 +4222,12 @@ const enUS: Record<string, string> = {
   "settings.dataBaseDirSave": "Save",
   "settings.dataBaseDirCopying": "Copying data, please do not close the app...",
   "settings.dataBaseDirCopyFailed": "Data copy failed. Path was not changed.",
+  "settings.dataBaseDirMigrationCorrupt":
+    "The database failed its integrity check. The path and original files were not changed.",
+  "settings.dataBaseDirMigrationSymlink":
+    "The source data directory contains a symbolic link. The path was not changed. Replace the links you want to migrate with actual files or folders, then try again.",
+  "settings.dataBaseDirMigrationUnverified":
+    "The migration could not be verified. The path was not changed. Keep the original files and try again after checking them, or choose another folder.",
   "settings.dataBaseDirForbiddenInstallDir":
     "The data directory cannot be the yazcode installation folder on Windows. Choose a folder outside the app install location.",
   "settings.dataBaseDirRestartRequired": "Data saved. Please restart the app to take effect.",

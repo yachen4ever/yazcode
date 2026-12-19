@@ -233,6 +233,8 @@ export const PlatformChannels = {
   PluginSandboxOwnerWebContentsId: "zcode:plugin-sandbox-owner-web-contents-id",
   /** 打开系统目录选择框 */
   SelectDirectory: "zcode:select-directory",
+  /** Renderer → Main：登记并执行数据目录迁移。 */
+  UpdateDataBaseDir: "zcode:update-data-base-dir",
   /** 打开系统多目录选择框 */
   SelectDirectories: "zcode:select-directories",
   /** 打开系统文件选择框 */
@@ -663,6 +665,8 @@ export const HostMessageTypes = {
   CredentialCipherResult: "credential-cipher-result",
   /** Main → Host：数据存储路径切换时的系统密钥登记结果，只含受控错误码。 */
   CredentialKeyShareResult: "credential-key-share-result",
+  /** Main → 发起窗口的 Host：执行已准入的数据目录迁移。 */
+  UpdateDataBaseDir: "update-data-base-dir",
   /** main → Host：准备手机项目目录，只复用已在线物理 Source。 */
   PrepareProjectWorkspace: "prepare-project-workspace",
   DatabaseStartupControl: "database-startup-control",
@@ -738,6 +742,8 @@ export const HostResponseTypes = {
    * 只传目标数据根，Main 自行推导凭据路径；不读出密钥，也不开放对目标目录的加解密。
    */
   CredentialKeyShareRequest: "credential-key-share-request",
+  /** 发起窗口的 Host → Main：通知登记的迁移已完成或失败。 */
+  DataBaseDirUpdateResult: "data-base-dir-update-result",
   /** Host → main：已准入的目录与 scope，main 不解释项目业务。 */
   ProjectWorkspacePrepared: "project-workspace-prepared",
   DatabaseStartupState: "database-startup-state",
@@ -847,6 +853,10 @@ export interface PlatformChannelMap {
   [PlatformChannels.SelectDirectory]: {
     request: void;
     response: string | null;
+  };
+  [PlatformChannels.UpdateDataBaseDir]: {
+    request: string | undefined;
+    response: void;
   };
   [PlatformChannels.SelectDirectories]: {
     request: void;
