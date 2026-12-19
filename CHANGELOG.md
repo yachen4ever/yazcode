@@ -11,6 +11,15 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 
 每个版本的完整产物与说明见 [Releases](https://github.com/yachen4ever/yazcode/releases)。
 
+## 26.7.0
+
+- **模型重复循环与重复工具结果异常防护（上游 v4.2.0，#104 / PR #109）**：按上游 §4.3 增加「相同工具调用返回相同结果」提醒，按 §5 增加流式重复循环检测与重发控制（`repetition-loop` 检测器、`turn-repetition-guard`、模型步骤 wiring 与可选 chat-completions 请求头 `x-zcode-anomaly-guard`）；异常标记经 contracts/runtime/adapters 传递并校验，重复循环失败不触发执行 Selection 降级，默认开启、无新增 UI 开关，保留本仓视觉桥接与 `.yazcode` 配置路径。
+- **任务索引启动完整性与数据目录迁移/恢复加固（上游 v4.2.0，#105 / PR #111）**：新增启动完整性检查（已知缺失二级索引原位 `REINDEX`、主表损坏/未知索引 fail-closed）、数据目录迁移凭据校验、SQLite 快照与坏目标恢复、锁/硬链接及并发保护；保留 `.yazcode`、`ZCODE_DATA_BASE_DIR` 与旧数据根迁移适配，未带入 `unarchived_at` schema 变更；桌面设置区补齐迁移错误提示与确认流。
+- **Windows 安装器所有权清单与 autoUpdater pending 回滚修复（上游 v4.2.0，#106 / PR #112）**：Windows 构建统一生成并严格校验 `.zcode-install-manifest`（跳过清单自身、覆盖更新与普通卸载/诊断/原始字节恢复），保留 `yazcode` 日志与产品名适配；`autoUpdater` 对持久化 pending 先经 manifest 确认，远端撤回时清除伪 ready/pending 回到 idle，确认期间拒绝安装并保留提示状态；新增 4 场景回滚 smoke。原生 Authenticode 验签/helper（B2）按用户决定暂缓，未随本版引入。
+- **Summary 文件安全撤销加固（上游 v4.2.0，#107 / PR #113）**：移植 102-A/102-B 契约、runtime/tool settlement、checkpoint 与 Summary 版本/`discontinuous` 投影、`logEpoch`/版本缓存键与 5 locale「分段编辑」文案；强化文件撤销预检、缺口合并、删除/移动/覆盖还原、在途 IO 结算与失败隔离；保留现有协议名，排除 Goal 回退、编辑 UX、状态栏 capsule 等无关项。
+- **反馈与日志导出隐私脱敏加固（上游 v4.2.0，#108 / PR #110）**：统一 `packages/shared/src/feedback-privacy`（含 `sanitizeSensitiveLogChunk`、`redactDiagnosticLogText`、计数键白名单）并接入桌面导出/反馈归档与 adapters 日志序列化；日志导出 rollout 增加 `contentPolicy: "model-io"`，修复畸形内容 fail-closed 与两处遗留 `.zcode` archivePrefix，保留 `.yazcode` 数据根与官方服务门禁。
+- **发布目标**：本版启用 `legacy_platforms=true`（含 Linux x64 / amd64 AppImage 供 minttest 双盲）；Windows 仍为一等验收平台，默认 Windows-only 口径不变。
+
 ## 26.6.3
 
 - **OpenViking 客户端集成 1.0.1 → 1.0.4（上游 v0.5.9）**：同步 `examples/agent-hook-plugin` 与 `examples/memory-plugin-shared/lib`（commit `bcb3127477e645ac2d3198b7ece9f1f28a9520b2`）到 `vendor/openviking`：原生 Windows 支持（`lib/home.mjs` 按 `USERPROFILE` 解析用户目录、`win-path.mjs`、`atomic-write.mjs`、`hook-io.mjs`、`plugin-tags.mjs`、`cli-launch.mjs`、`flow/entry.mjs`）、OpenClaw/Hermes/Magpie 共享 flow 收敛与 install 辅助更新；`INTEGRATION_VERSION` 与 hooks 版本对账同步 1.0.4（旧版本存量配置启动时自动重写）；保留本 fork `hosts/zcode/host.mjs` 的 `locate()` 数据根适配（`OPENVIKING_TRANSCRIPT_ROOT` → `~/.yazcode` → `~/.zcode`，复用上游 `userHome()`）。

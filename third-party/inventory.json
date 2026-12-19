@@ -1019,7 +1019,7 @@
     "apps/zcode-cli/tools/prompt-trajectory/package.json": "a8374fef7b1f1814d91dfe5ef5f3d369de8d12f73601dbed6e026f2b12bcca0d",
     "apps/zcode-cli/tools/provider-regression/package.json": "65065e1cba48ffbac435ae7490623b2ccb79f664e813892592de3fca4fce099c",
     "apps/zcode-cli/tools/typescript/package.json": "23d7e50d2089d205ce3022c5bafbb6b3e31d000e41ac678a5934e0b72627cf3a",
-    "package.json": "a4edb830ac36653b54346d677433b1047399ffd0687de3e9233cb0e8024fe5e7",
+    "package.json": "bd15eadfa0a3af92e5455228fd707fd9787b3e1187ee8dd7570048baf09e45ee",
     "packages/client/package.json": "e76f441549130dc3e5e68072a36b6cb9044e19a6625f1e813f19a4def2b1b689",
     "packages/design-runtime/package.json": "b6dc98000617715d546d33c1c2b349dad61953f81ce81b3e549c6fa9eb632879",
     "packages/desktop/package.json": "b2a54ab866302645df6d3aedaa683408b5fa14504eb150aa4d1df5266b75c37f",
