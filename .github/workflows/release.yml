@@ -22,6 +22,11 @@ on:
         required: false
         type: boolean
         default: false
+      linux_amd64:
+        description: "额外构建 Linux x64（amd64）桌面 AppImage（仅特定版本按需，如 minttest 双盲；不包含 macOS；默认只构建 Windows）"
+        required: false
+        type: boolean
+        default: false
       keep_draft:
         description: "保持 draft 不公开（用于上游审计自动构建的测试版本；勾选后即使全部成功也不发布）"
         required: false
@@ -45,7 +50,8 @@ jobs:
     outputs:
       tag: ${{ steps.validate.outputs.tag }}
       version: ${{ steps.validate.outputs.version }}
-      # 桌面构建矩阵：默认只有 Windows；legacy_platforms=true 时才加入 macOS/Linux（job 级 if 不能引用 matrix，故用动态矩阵）
+      # 桌面构建矩阵：默认只有 Windows；legacy_platforms=true 加入 macOS/Linux 全矩阵，
+      # linux_amd64=true 仅加入 Linux x64（job 级 if 不能引用 matrix，故用动态矩阵）
       desktop_matrix: ${{ steps.validate.outputs.desktop_matrix }}
     steps:
       - uses: actions/checkout@v4
@@ -59,6 +65,7 @@ jobs:
           VERSION: ${{ inputs.version }}
           PRERELEASE: ${{ inputs.prerelease }}
           LEGACY_PLATFORMS: ${{ inputs.legacy_platforms }}
+          LINUX_AMD64: ${{ inputs.linux_amd64 }}
         run: |
           set -euo pipefail
           # 版本命名：
@@ -100,7 +107,8 @@ jobs:
           # 桌面构建用完整版本（不带 v 前缀）注入 ZCODE_APP_VERSION，让安装包文件名带审计序号。
           echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
           # 桌面构建矩阵：默认只构建 Windows（一等平台，发布与验收都看它）；macOS/Linux 仅在
-          # legacy_platforms=true 的特定版本按需加入。job 级 if 不能引用 matrix，所以在这里
+          # legacy_platforms=true 的特定版本按需加入；linux_amd64=true 仅额外加入 Linux x64
+          # （用于 minttest 双盲等场景，不携带 macOS）。job 级 if 不能引用 matrix，所以在这里
           # 直接生成矩阵 JSON 供 desktop 作业消费。
           #   macos-14 已于 2026-11-02 退役（actions/runner-images#13518，上游 ZCodium #108 同款迁移）。
           #   macos-15 是 ARM64 原生 runner；本仓已移除 Intel mac 构建，无需 macos-15-intel。
@@ -112,6 +120,8 @@ jobs:
           LINUX_ARM_ENTRY='{"runner":"ubuntu-24.04-arm","target":"linux","arch":"arm64","glob":"*.AppImage"}'
           if [ "$LEGACY_PLATFORMS" = "true" ]; then
             DESKTOP_MATRIX="{\"include\":[$MAC_ENTRY,$WIN_ENTRY,$LINUX_X64_ENTRY,$LINUX_ARM_ENTRY]}"
+          elif [ "$LINUX_AMD64" = "true" ]; then
+            DESKTOP_MATRIX="{\"include\":[$WIN_ENTRY,$LINUX_X64_ENTRY]}"
           else
             DESKTOP_MATRIX="{\"include\":[$WIN_ENTRY]}"
           fi
@@ -303,7 +313,8 @@ jobs:
   desktop:
     needs: release
     # 默认只构建 Windows（一等平台）；macOS/Linux 仅在 legacy_platforms=true 时由 release 作业
-    # 输出的动态矩阵加入（job 级 if 不能引用 matrix 上下文，不能用逐项 if 过滤）。
+    # 输出的动态矩阵加入；linux_amd64=true 仅加入 Linux x64（job 级 if 不能引用 matrix 上下文，
+    # 不能用逐项 if 过滤）。
     if: ${{ inputs.build_artifacts }}
     strategy:
       fail-fast: false
@@ -489,6 +500,7 @@ jobs:
       - name: Merge checksum fragments
         env:
           LEGACY_PLATFORMS: ${{ inputs.legacy_platforms }}
+          LINUX_AMD64: ${{ inputs.linux_amd64 }}
         run: |
           set -euo pipefail
           shopt -s nullglob
@@ -509,7 +521,8 @@ jobs:
           cat sha256.txt
           # 回归保护：清单必须覆盖本次构建的平台安装包与 CLI 侧文件；缺任一类都说明
           # 上传或片段生成出了问题，阻止发布而不是发布不完整的清单。
-          # Windows 是默认发布平台；macOS/Linux 只在 legacy_platforms=true 时构建与校验。
+          # Windows 是默认发布平台；macOS/Linux 只在 legacy_platforms=true 时构建与校验；
+          # linux_amd64=true 仅额外要求 Linux x64 AppImage。
           required_patterns=(
             '^[0-9a-f]{64}  yazcode-[^ ]+\.tar\.gz$'
             '^[0-9a-f]{64}  install\.sh$'
@@ -519,6 +532,10 @@ jobs:
             required_patterns+=(
               '^[0-9a-f]{64}  yazcode-[^ ]+\.dmg$'
               '^[0-9a-f]{64}  yazcode-[^ ]+\.zip$'
+              '^[0-9a-f]{64}  yazcode-[^ ]+\.AppImage$'
+            )
+          elif [ "${LINUX_AMD64}" = "true" ]; then
+            required_patterns+=(
               '^[0-9a-f]{64}  yazcode-[^ ]+\.AppImage$'
             )
           fi
@@ -549,7 +566,7 @@ jobs:
 
   # 只有 CLI、本次构建的桌面平台产物与完整校验清单都成功才公开 release；任一构建失败则保持 draft，
   # 由人工排查后重跑或删除，避免不完整的版本出现在 Releases 与官网下载页。
-  # 默认只构建 Windows；macOS/Linux 由 legacy_platforms=true 的特定版本按需构建。
+  # 默认只构建 Windows；macOS/Linux 由 legacy_platforms=true 或 linux_amd64=true 的特定版本按需构建。
   # keep_draft=true（上游审计自动构建的测试版）：即使全部成功也保持 draft，不公开、不进入自动更新。
   publish:
     needs: [release, build, desktop, remote-assets, checksums]

@@ -18,7 +18,7 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 - **Windows 安装器所有权清单与 autoUpdater pending 回滚修复（上游 v4.2.0，#106 / PR #112）**：Windows 构建统一生成并严格校验 `.zcode-install-manifest`（跳过清单自身、覆盖更新与普通卸载/诊断/原始字节恢复），保留 `yazcode` 日志与产品名适配；`autoUpdater` 对持久化 pending 先经 manifest 确认，远端撤回时清除伪 ready/pending 回到 idle，确认期间拒绝安装并保留提示状态；新增 4 场景回滚 smoke。原生 Authenticode 验签/helper（B2）按用户决定暂缓，未随本版引入。
 - **Summary 文件安全撤销加固（上游 v4.2.0，#107 / PR #113）**：移植 102-A/102-B 契约、runtime/tool settlement、checkpoint 与 Summary 版本/`discontinuous` 投影、`logEpoch`/版本缓存键与 5 locale「分段编辑」文案；强化文件撤销预检、缺口合并、删除/移动/覆盖还原、在途 IO 结算与失败隔离；保留现有协议名，排除 Goal 回退、编辑 UX、状态栏 capsule 等无关项。
 - **反馈与日志导出隐私脱敏加固（上游 v4.2.0，#108 / PR #110）**：统一 `packages/shared/src/feedback-privacy`（含 `sanitizeSensitiveLogChunk`、`redactDiagnosticLogText`、计数键白名单）并接入桌面导出/反馈归档与 adapters 日志序列化；日志导出 rollout 增加 `contentPolicy: "model-io"`，修复畸形内容 fail-closed 与两处遗留 `.zcode` archivePrefix，保留 `.yazcode` 数据根与官方服务门禁。
-- **发布目标**：本版启用 `legacy_platforms=true`（含 Linux x64 / amd64 AppImage 供 minttest 双盲）；Windows 仍为一等验收平台，默认 Windows-only 口径不变。
+- **发布目标**：本版启用 `linux_amd64=true`（Linux x64 / amd64 AppImage 供 minttest 双盲）；Windows 仍为一等验收平台，默认 Windows-only 口径不变。
 
 ## 26.6.3
 

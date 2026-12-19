@@ -4,9 +4,10 @@
 // runner 未来再退役时由本测试先行失败暴露。上轮调研依据 docs/upstream-port-tasks-20261105.md。
 //
 // 2026-12-14 起矩阵由 release 作业的 validate 步骤动态生成（默认只 Windows；
-// legacy_platforms=true 才加入 macOS/Linux）：GitHub Actions 的 job 级 `if`
-// 不能引用 matrix 上下文，无法按矩阵项过滤，故用 fromJSON(needs.release.outputs...)。
-// 本测试直接执行 workflow 里的矩阵生成片段，锁住 runner 映射与默认平台口径。
+// legacy_platforms=true 加入 macOS/Linux 全矩阵；linux_amd64=true 仅额外加入 Linux x64）：
+// GitHub Actions 的 job 级 `if` 不能引用 matrix 上下文，无法按矩阵项过滤，故用
+// fromJSON(needs.release.outputs...)。本测试直接执行 workflow 里的矩阵生成片段，
+// 锁住 runner 映射与默认平台口径。
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -30,7 +31,7 @@ function matrixGenerationScript() {
   return validate.run.slice(start, end + marker.length);
 }
 
-async function computeDesktopMatrix(legacyPlatforms) {
+async function computeDesktopMatrix(legacyPlatforms, linuxAmd64 = false) {
   const dir = await mkdtemp(join(tmpdir(), "zcode-matrix-test-"));
   const githubOutput = join(dir, "github-output");
   await writeFile(githubOutput, "");
@@ -44,6 +45,7 @@ async function computeDesktopMatrix(legacyPlatforms) {
             ...process.env,
             GITHUB_OUTPUT: githubOutput,
             LEGACY_PLATFORMS: legacyPlatforms ? "true" : "false",
+            LINUX_AMD64: linuxAmd64 ? "true" : "false",
           },
         },
         (error) => (error ? rejectRun(error) : resolveRun()),
@@ -73,6 +75,29 @@ test("默认只构建 Windows；mac 仅在 legacy_platforms=true 时加入且绑
   assert.deepEqual(macTargets, [
     { runner: "macos-15", target: "mac", arch: "arm64", glob: "*.dmg" },
   ]);
+  assert.deepEqual(
+    legacy.include.filter((target) => target.target === "linux"),
+    [
+      { runner: "ubuntu-latest", target: "linux", arch: "x64", glob: "*.AppImage" },
+      { runner: "ubuntu-24.04-arm", target: "linux", arch: "arm64", glob: "*.AppImage" },
+    ],
+  );
+});
+
+test("linux_amd64=true 只加入 Linux x64，不携带 macOS 或 Linux arm64", async () => {
+  const linuxAmd64 = await computeDesktopMatrix(false, true);
+  assert.deepEqual(linuxAmd64.include, [
+    { runner: "windows-latest", target: "win", arch: "x64", glob: "*.exe" },
+    { runner: "ubuntu-latest", target: "linux", arch: "x64", glob: "*.AppImage" },
+  ]);
+  const input = workflow.on.workflow_dispatch.inputs.linux_amd64;
+  assert.equal(input.type, "boolean");
+  assert.equal(input.default, false);
+  const checksums = workflow.jobs.checksums.steps.find(
+    (step) => step.name === "Merge checksum fragments",
+  );
+  assert.match(checksums.env.LINUX_AMD64, /inputs\.linux_amd64/);
+  assert.match(checksums.run, /elif \[ "\$\{LINUX_AMD64\}" = "true" \]/);
 });
 
 test("desktop job 的 runner 与 bundle 命令由动态 matrix 驱动", () => {
