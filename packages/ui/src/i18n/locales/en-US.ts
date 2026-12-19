@@ -3795,6 +3795,7 @@ const enUS: Record<string, string> = {
     "The session is running or has a pending request. You can undo after it finishes.",
   "chat.changeSummary.reapply": "Reapply",
   "chat.changeSummary.reverted": "Undone",
+  "chat.changeSummary.separateEdits": "Separate edits",
   "chat.changeSummary.rewindDialog.title": "Undo file changes",
   "chat.changeSummary.rewindDialog.description":
     "yazcode checks current file content again before writing. If another process changed a file, no files will be written.",

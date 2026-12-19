@@ -2567,6 +2567,7 @@ export function SessionPane({
         options.cachePolicy === "in-flight"
           ? current.revision
           : (options.fileChangesState ?? "unknown"),
+        options.fileChangesVersion,
         target.rowId,
         target.entityId,
       ]);

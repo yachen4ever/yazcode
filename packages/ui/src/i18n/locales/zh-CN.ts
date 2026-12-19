@@ -3536,6 +3536,7 @@ const zhCN: Record<string, string> = {
   "chat.changeSummary.rewindLocked": "会话正在运行或有待处理的请求，完成后可撤销",
   "chat.changeSummary.reapply": "重新应用",
   "chat.changeSummary.reverted": "已撤销",
+  "chat.changeSummary.separateEdits": "独立修改片段",
   "chat.changeSummary.rewindDialog.title": "撤销文件改动",
   "chat.changeSummary.rewindDialog.description":
     "撤销前会重新检查当前文件内容；如果文件已被其他进程改过，本次不会写入任何文件。",

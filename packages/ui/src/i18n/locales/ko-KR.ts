@@ -3297,6 +3297,7 @@ const koKR: Record<string, string> = {
     "세션이 실행 중이거나 대기 중인 요청이 있습니다. 완료된 후 실행 취소할 수 있습니다.",
   "chat.changeSummary.reapply": "다시 적용",
   "chat.changeSummary.reverted": "실행 취소됨",
+  "chat.changeSummary.separateEdits": "개별 변경",
   "chat.changeSummary.rewindDialog.title": "파일 변경 사항 실행 취소",
   "chat.changeSummary.rewindDialog.description":
     "yazcode는 쓰기 전에 현재 파일 내용을 다시 확인합니다. 다른 프로세스가 파일을 변경했다면 어떤 파일도 쓰지 않습니다.",

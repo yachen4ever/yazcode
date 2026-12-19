@@ -18,7 +18,10 @@ import {
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { FileDisplayInline } from "@/lib/fileDisplay.js";
 import { toWorkspaceRelativePath } from "@/lib/taskChangeSummary.js";
-import { buildChangeSummaryFilePreviewSource } from "@/messageChangeSummaryPreview.js";
+import {
+  buildChangeSummaryFilePreviewSource,
+  formatConversationFilePatch,
+} from "@/messageChangeSummaryPreview.js";
 import { OpenSplitButton } from "@/OpenSplitButton.js";
 import { logger } from "@/logger.js";
 import { collectGenUiSourcePaths, matchesGenUiSourcePath } from "@/gen-ui/contract.js";
@@ -39,18 +42,6 @@ interface ConversationFileSummaryPanelProps {
   assistantText?: string;
 }
 
-function formatPatch(path: string, patches: FileChangeItem["patches"]): string {
-  if (patches.length === 0) return "";
-  const lines = [`--- a/${path}`, `+++ b/${path}`];
-  for (const patch of patches) {
-    lines.push(
-      `@@ -${patch.oldStart},${patch.oldLines} +${patch.newStart},${patch.newLines} @@`,
-      ...patch.lines,
-    );
-  }
-  return lines.join("\n");
-}
-
 function openDiff(
   item: FileChangeItem,
   context: Pick<
@@ -58,7 +49,7 @@ function openDiff(
     "workspacePath" | "workspaceIdentity" | "workspaceRemoteSessionId" | "onOpenCodeViewer"
   >,
 ) {
-  const patch = formatPatch(item.path, item.patches);
+  const patch = formatConversationFilePatch(item.path, item.patches);
   const { workspacePath, workspaceIdentity, workspaceRemoteSessionId, onOpenCodeViewer } = context;
   if (!patch || !onOpenCodeViewer) return;
   const relativePath = toWorkspaceRelativePath(workspacePath, item.path);
@@ -101,6 +92,7 @@ export function ConversationFileSummaryPanel({
     context.workspaceIdentity?.trim() || context.workspacePath,
     context.workspaceRemoteSessionId,
     context.sessionId,
+    context.logEpoch,
     header.rowId,
     header.entityId,
     cachePolicy,
@@ -144,44 +136,45 @@ export function ConversationFileSummaryPanel({
     [header.entityId, header.rowId],
   );
   const needsDetails = open || filtersSources;
+  const fetchFileChanges = context.fetchFileChanges;
 
   useEffect(() => {
-    if (!needsDetails || !context.fetchFileChanges || !target) return;
+    if (!needsDetails || !fetchFileChanges || !target) return;
 
     let disposed = false;
     // 运行中的 fileChanges 是某个 projection revision 的局部结果；turn
     // 进入终态后必须废弃局部 details，并用可持久缓存的终态策略重新读取。
     // requestKey 已同步隔离旧结果；同一摘要展开重读时保留已加载内容，避免卸载按钮丢失焦点。
     setLoadingDetails(true);
-    void context
-      .fetchFileChanges(target, {
-        cachePolicy,
-        fileChangesState,
-      })
-      .then(
-        (result) => {
-          if (disposed) return;
-          setLoadedDetails({ key: requestKey, result });
-          setLoadingDetails(false);
-        },
-        (loadError: unknown) => {
-          if (disposed) return;
-          logger.warn("[ConversationFileSummaryPanel] 读取文件变更详情失败", {
-            error: loadError instanceof Error ? loadError.message : String(loadError),
-            rowId: target.rowId,
-          });
-          setLoadedDetails({ key: requestKey, result: null });
-          setLoadingDetails(false);
-        },
-      );
+    void fetchFileChanges(target, {
+      cachePolicy,
+      fileChangesState,
+      fileChangesVersion: header.fileChanges?.version,
+    }).then(
+      (result) => {
+        if (disposed) return;
+        setLoadedDetails({ key: requestKey, result });
+        setLoadingDetails(false);
+      },
+      (loadError: unknown) => {
+        if (disposed) return;
+        logger.warn("[ConversationFileSummaryPanel] 读取文件变更详情失败", {
+          error: loadError instanceof Error ? loadError.message : String(loadError),
+          rowId: target.rowId,
+        });
+        setLoadedDetails({ key: requestKey, result: null });
+        setLoadingDetails(false);
+      },
+    );
 
     return () => {
       disposed = true;
     };
   }, [
     cachePolicy,
-    context.fetchFileChanges,
+    fetchFileChanges,
     fileChangesState,
+    header.fileChanges?.version,
     needsDetails,
     open,
     requestKey,
@@ -266,10 +259,16 @@ export function ConversationFileSummaryPanel({
                 )}
               />
               <span className="min-w-0 truncate font-medium">{filesChangedLabel}</span>
-              <span className="shrink-0 tabular-nums">
-                <span className="text-diff-added">+{summary.additions}</span>{" "}
-                <span className="text-diff-removed">-{summary.deletions}</span>
-              </span>
+              {summary.discontinuous ? (
+                <span className="text-ui-sm text-foreground-subtle">
+                  {intl.formatMessage({ id: "chat.changeSummary.separateEdits" })}
+                </span>
+              ) : (
+                <span className="shrink-0 tabular-nums">
+                  <span className="text-diff-added">+{summary.additions}</span>{" "}
+                  <span className="text-diff-removed">-{summary.deletions}</span>
+                </span>
+              )}
               {isReverted ? (
                 <span className="shrink-0 rounded-sm bg-input px-1.5 py-0.5 text-ui-xs text-foreground-subtle">
                   {intl.formatMessage({ id: "chat.changeSummary.reverted" })}

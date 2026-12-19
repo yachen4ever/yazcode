@@ -876,7 +876,10 @@ export interface WorkspaceCheckpointSummary {
 }
 
 export interface RuntimeTurnFileChangeEntry {
-  afterContent?: string;
+  checkpointMissing?: boolean;
+  messageId?: string;
+  discontinuous?: boolean;
+  afterContent?: string | null;
   beforeContent: string | null;
   fallbackAdditions: number;
   fallbackDeletions: number;
@@ -918,6 +921,7 @@ export interface PermissionDecisionResult {
 }
 
 export interface ExecuteToolsOptions {
+  onFileMutation?: import("../tool/executor/types.js").ToolExecuteOptions["onFileMutation"];
   toolSearch?: ToolSearchExecutionContext;
   pluginDiscoveryUi?: boolean;
   /** 产生这批调用的 assistant 回复；未注册 MCP 工具的等待预算按它共享。 */
@@ -931,6 +935,8 @@ export interface ExecuteToolsOptions {
   subagentModelOverride?: import("@zcode/contracts").SubagentRunOptions["modelOverride"];
   model?: Model;
   onBatchStart?: (toolCallIds: string[]) => Promise<void>;
+  /** 已完成副作用的结果必须在批次事件异步保存之前同步交回唯一事实源。 */
+  onBatchResults?: (results: ToolExecutionResult[]) => void;
 }
 
 export interface ExecuteToolsResult {

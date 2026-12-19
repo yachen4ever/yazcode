@@ -30,7 +30,14 @@ import {
   recordCompletedToolBatch,
 } from "./turn-loop-state.js";
 import type { ToolCallInput } from "../../agent/message-history.js";
-import { settleToolResults, type ToolResultPart } from "./tool-result-settlement.js";
+import {
+  settleToolResults,
+  registerToolFileChanges,
+  registerToolFileMutation,
+  markPendingFileCheckpointsMissing,
+  type PendingFileCheckpoints,
+  type ToolResultPart,
+} from "./tool-result-settlement.js";
 import { withUserStoppedToolResultContent } from "./interrupt-marker.js";
 
 export async function executeToolCallsForModelStep(
@@ -140,6 +147,7 @@ export async function executeToolCallsForModelStep(
     (toolCall) => !streamedResultsById.has(toolCall.id as ToolCallId),
   );
   let pendingExecutionResults: ToolExecutionResult[] = [];
+  const registeredCheckpoints: PendingFileCheckpoints = new Map();
   state.turnMachine = new TurnMachineImpl(state.turnMachine.startToolExecution());
   if (pendingToolCalls.length > 0) {
     const pendingSchedule =
@@ -168,6 +176,19 @@ export async function executeToolCallsForModelStep(
       tools: pendingToolCalls.map((tc) => tc.name),
     });
     const execution = await this.executeTools(pendingToolCalls, pendingSchedule, {
+      onFileMutation: (toolCallId, toolName, mutation) => {
+        registerToolFileMutation(
+          this,
+          String(state.userMessageId),
+          toolCallId,
+          toolName,
+          mutation,
+          registeredCheckpoints,
+        );
+      },
+      onBatchResults: (results) => {
+        registerToolFileChanges(this, String(state.userMessageId), results, registeredCheckpoints);
+      },
       pluginDiscoveryUi: state.pluginDiscoveryUi,
       automationTurn: isAutomationMutationRestrictedTurn(state),
       automationId: state.automationId,
@@ -227,6 +248,9 @@ export async function executeToolCallsForModelStep(
           });
         }
       },
+    }).catch((error: unknown) => {
+      markPendingFileCheckpointsMissing(this, String(state.userMessageId), registeredCheckpoints);
+      throw error;
     });
     pendingExecutionResults = execution.results;
     state.events.push(...execution.events);
@@ -247,6 +271,7 @@ export async function executeToolCallsForModelStep(
   );
   try {
     await settleToolResults.call(this, state, {
+      registeredCheckpoints,
       assistantMessageId: options.assistantMessageId,
       modelTraceContext: options.modelTraceContext,
       results,

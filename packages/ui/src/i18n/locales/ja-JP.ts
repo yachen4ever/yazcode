@@ -3386,6 +3386,7 @@ const jaJP: Record<string, string> = {
     "セッションの実行中、または保留中のリクエストがあります。完了後に元に戻せます。",
   "chat.changeSummary.reapply": "再適用",
   "chat.changeSummary.reverted": "元に戻しました",
+  "chat.changeSummary.separateEdits": "個別の変更",
   "chat.changeSummary.rewindDialog.title": "ファイルの変更を元に戻す",
   "chat.changeSummary.rewindDialog.description":
     "yazcode は書き込む前に現在のファイル内容を再確認します。別のプロセスがファイルを変更していた場合、ファイルは一切書き込まれません。",
