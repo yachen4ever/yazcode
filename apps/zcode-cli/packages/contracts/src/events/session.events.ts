@@ -180,6 +180,7 @@ export const SessionEventType = {
   MicrocompactBoundary: "microcompact_boundary",
   RewindTriggered: "rewind_triggered",
   CheckpointCreated: "checkpoint_created",
+  WorkspaceFileChangeSummary: "workspace_file_change_summary",
   TargetChanged: "target_changed",
   TargetCompletionVerification: "target_completion_verification",
   SubagentSpawned: "subagent_spawned",
@@ -911,6 +912,9 @@ export interface ModelCompletePayload {
 }
 
 export interface TurnFileChangeSummary {
+  messageId?: string;
+  discontinuous?: boolean;
+  version?: number;
   additions: number;
   deletions: number;
   files: number;
@@ -918,6 +922,8 @@ export interface TurnFileChangeSummary {
 }
 
 export interface TurnFileChangeSummaryItem {
+  checkpointMissing?: boolean;
+  discontinuous?: boolean;
   additions: number;
   deletions: number;
   path: string;

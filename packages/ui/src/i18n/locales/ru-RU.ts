@@ -3359,6 +3359,7 @@ const ruRU: Record<string, string> = {
     "Сеанс выполняется или есть ожидающий запрос. Отменить можно после завершения.",
   "chat.changeSummary.reapply": "Применить снова",
   "chat.changeSummary.reverted": "Отменено",
+  "chat.changeSummary.separateEdits": "Отдельные изменения",
   "chat.changeSummary.rewindDialog.title": "Отменить изменения файлов",
   "chat.changeSummary.rewindDialog.description":
     "Перед записью yazcode повторно проверяет текущее содержимое файлов. Если файл изменил другой процесс, ни один файл не будет записан.",

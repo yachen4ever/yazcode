@@ -216,6 +216,7 @@ export interface ConversationFileChangesRequestOptions {
   cachePolicy: "in-flight" | "terminal";
   /** rewind 会在同一 logEpoch 内切换 active/reverted，终态缓存必须按该语义状态隔离。 */
   fileChangesState?: ConversationFileChangesState;
+  fileChangesVersion?: number;
 }
 
 export type ConversationReasoningVisibility = Pick<

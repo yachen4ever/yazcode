@@ -1,3 +1,4 @@
+import { settleTurnFileChanges } from "./workspace-checkpoint-persistence.js";
 import {
   PLUGIN_DISCOVERY_INPUT,
   beginLocalTurnPreparation,
@@ -1164,6 +1165,16 @@ export async function executeTurnCommand(
     );
 
   return turnTelemetry.run(execute).finally(async () => {
+    try {
+      await settleTurnFileChanges(this, turnTraceContext);
+    } catch (error) {
+      // 辅助结算异常不能阻断轮次锁、配额和取消监听释放，也不能覆盖原有终态。
+      this.logger?.warn("File change settlement failed during turn cleanup", {
+        event: "file_change_summary.cleanup.failed",
+        turnId: String(turnId),
+        errorMessage: error instanceof Error ? error.message : String(error),
+      });
+    }
     disposeProjectMemoryRecallPrefetch(this);
     if (targetRunHeartbeat) {
       clearInterval(targetRunHeartbeat);

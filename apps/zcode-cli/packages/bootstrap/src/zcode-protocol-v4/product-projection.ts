@@ -1,3 +1,7 @@
+import {
+  parseCheckpointCreatedPayload,
+  turnFileChangeSummarySchema,
+} from "@zcode/contracts";
 import { normalizeGenUiInput } from "@zcode/core";
 import { PERMISSION_FULL_ACCESS_OPTION_ID } from "@zcode/shared/zcode-protocol-v4";
 // ProductProjection —— CLI 权威投影第二 reducer。
@@ -1431,6 +1435,46 @@ export class ProductProjection {
     return deltas;
   }
 
+  private onFileChanges(event: SessionEvent): ConversationDelta[] {
+    if (String(event.sessionId) !== this.snapshot.sessionId) return [];
+    const checkpoint =
+      event.type === SessionEventType.CheckpointCreated
+        ? parseCheckpointCreatedPayload(event.payload)
+        : undefined;
+    const summary = checkpoint
+      ? checkpoint.fileChanges
+      : turnFileChangeSummarySchema.parse(event.payload);
+    if (!summary || summary.files === 0) return [];
+    const messageId = checkpoint
+      ? String(checkpoint.targetMessageId ?? checkpoint.messageId)
+      : (summary as { messageId?: string }).messageId;
+    if (!messageId) return [];
+    // 按稳定消息归属，不能把迟到 checkpoint 归到当前 runtime 的新 queue 轮。
+    const target = [...this.messageIdByRowId].find(([, id]) => id === messageId);
+    const turnId = target ? this.findRow(target[0])?.turnId : undefined;
+    const rowId = turnId ? this.turnHeaderRowIdByTurnId.get(turnId) : undefined;
+    const row = rowId === undefined ? undefined : this.findRow(rowId);
+    if (row?.kind !== "turnHeader") return [];
+    if ((row.fileChanges?.version ?? 0) >= (summary.version ?? 0)) return [];
+    return [
+      {
+        op: "row.upserted",
+        // 收尾可能晚于 Stop/TurnError，不重开结束行，也不清除已撤销状态。
+        row: {
+          ...row,
+          fileChanges: {
+            files: summary.files,
+            additions: summary.additions,
+            deletions: summary.deletions,
+            version: summary.version,
+            ...(summary.discontinuous ? { discontinuous: true } : {}),
+            state: row.fileChanges?.state ?? "active",
+          },
+        },
+      },
+    ];
+  }
+
   private applyEventInternal(
     event: SessionEvent,
     materializeActions: boolean,
@@ -1453,20 +1497,23 @@ export class ProductProjection {
     const streamingAppend = materializeActions && this.establishedStreamingAppend(event) !== null;
     const firstNewRowId = this.nextRowId;
     const reduced =
-      event.type === SessionEventType.AssistantFeedbackUpdated
-        ? this.onAssistantFeedbackUpdated(event)
-        : event.type === SessionEventType.HighspeedMetricsUpdated
-          ? this.onHighspeedMetricsUpdated(event)
-          : event.type === SessionEventType.TurnExecutionModelFallback
-            ? this.onTurnExecutionModelFallback(event)
-            : (() => {
-                const fact = normalizeConversationEvent(event, {
-                  productTurnId,
-                  openAssistantSegments: this.openAssistantSegments(),
-                });
-                this.normalizationDiagnostics.push(...fact.diagnostics);
-                return this.reduce(fact);
-              })();
+      event.type === SessionEventType.CheckpointCreated ||
+      event.type === SessionEventType.WorkspaceFileChangeSummary
+        ? this.onFileChanges(event)
+        : event.type === SessionEventType.AssistantFeedbackUpdated
+          ? this.onAssistantFeedbackUpdated(event)
+          : event.type === SessionEventType.HighspeedMetricsUpdated
+            ? this.onHighspeedMetricsUpdated(event)
+            : event.type === SessionEventType.TurnExecutionModelFallback
+              ? this.onTurnExecutionModelFallback(event)
+              : (() => {
+                  const fact = normalizeConversationEvent(event, {
+                    productTurnId,
+                    openAssistantSegments: this.openAssistantSegments(),
+                  });
+                  this.normalizationDiagnostics.push(...fact.diagnostics);
+                  return this.reduce(fact);
+                })();
     // 只有真实输入已接纳才收起上一轮结束明细；保留权威记录和运行项，供目录与冷恢复使用。
     // Goal/Todo 属于会话常驻状态，不随 Activity 的展示阶段变化。
     const hasNewUserInput = reduced.some(
@@ -5853,9 +5900,15 @@ export class ProductProjection {
     const headerRow = headerRowId !== undefined ? this.findRow(headerRowId) : undefined;
     if (headerRow?.kind === "turnHeader") {
       const fileChanges =
-        supportsFileChangeSummary && payload.fileChanges && payload.fileChanges.files > 0
+        supportsFileChangeSummary &&
+        payload.fileChanges &&
+        payload.fileChanges.files > 0 &&
+        (!headerRow.fileChanges?.version ||
+          (payload.fileChanges.version ?? 0) > headerRow.fileChanges.version)
           ? {
               fileChanges: {
+                version: payload.fileChanges.version,
+                ...(payload.fileChanges.discontinuous ? { discontinuous: true } : {}),
                 additions: payload.fileChanges.additions,
                 deletions: payload.fileChanges.deletions,
                 files: payload.fileChanges.files,

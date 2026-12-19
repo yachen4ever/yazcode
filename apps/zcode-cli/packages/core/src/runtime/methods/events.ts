@@ -28,6 +28,7 @@ import { writeDynamicWorkflowActivationEntryIfActivated } from "./dynamic-workfl
 import { writeSessionFeaturesEntryAfterFirstPersist } from "../session-features/contract.js";
 import {
   persistWorkspaceCheckpointEntry,
+  persistFileChangeSummaryEntry,
   persistWorkspaceFileRewindEntry,
 } from "./workspace-checkpoint-persistence.js";
 
@@ -282,6 +283,10 @@ async function persistDurableSessionEvent(
       timeUpdated: event.timestamp.getTime(),
     });
     return;
+  }
+
+  if (event.type === SessionEventType.WorkspaceFileChangeSummary) {
+    await persistFileChangeSummaryEntry(this, event);
   }
 
   if (event.type === SessionEventType.CheckpointCreated) {
