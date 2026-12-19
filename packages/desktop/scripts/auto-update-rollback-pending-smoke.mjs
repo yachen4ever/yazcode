@@ -424,6 +424,9 @@ async function runPhase(phase, root, scenario) {
     NODE_PATH: resolve(repoRoot, "node_modules"),
     // electron-updater 的缓存根目录取自系统目录，不随隔离的 userData 走。
     // 指到场景目录内：每次运行从空缓存开始，也不碰本机真实的更新缓存。
+    // macOS 上 getAppCacheDir() 固定取 os.homedir()/Library/Caches（忽略 XDG/LOCALAPPDATA），
+    // 必须同时隔离 HOME，否则不同 scenario 会复用真实缓存并误报重新下载。
+    HOME: root,
     LOCALAPPDATA: root,
     XDG_CACHE_HOME: root,
   };
