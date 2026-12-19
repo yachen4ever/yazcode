@@ -195,6 +195,9 @@ async function writeWindowsInstallManifest(context) {
   const visit = async (directory, relativeDirectory = "") => {
     for (const entry of await readdir(directory, { withFileTypes: true })) {
       const relativePath = relativeDirectory ? `${relativeDirectory}/${entry.name}` : entry.name;
+      // 清单自身不计入清单：旧构建残留或重复打包时避免自引用条目。
+      if (!relativeDirectory && entry.name.toLowerCase() === WINDOWS_INSTALL_MANIFEST_NAME)
+        continue;
       const absolutePath = join(directory, entry.name);
       if (entry.isDirectory()) {
         await visit(absolutePath, relativePath);
@@ -800,6 +803,9 @@ export default {
           electronVersion: desktopElectronVersion,
         }),
       );
+    }
+    if (actualWindowsTarget) {
+      // 所有 Windows 包都必须带所有权清单，不依赖可选的 Computer Use Helper。
       await runTimedAsync("afterPack:writeWindowsInstallManifest", () =>
         writeWindowsInstallManifest(context),
       );
