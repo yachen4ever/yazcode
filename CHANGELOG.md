@@ -20,6 +20,18 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 - **反馈与日志导出隐私脱敏加固（上游 v4.2.0，#108 / PR #110）**：统一 `packages/shared/src/feedback-privacy`（含 `sanitizeSensitiveLogChunk`、`redactDiagnosticLogText`、计数键白名单）并接入桌面导出/反馈归档与 adapters 日志序列化；日志导出 rollout 增加 `contentPolicy: "model-io"`，修复畸形内容 fail-closed 与两处遗留 `.zcode` archivePrefix，保留 `.yazcode` 数据根与官方服务门禁。
 - **发布目标**：本版启用 `linux_amd64=true`（Linux x64 / amd64 AppImage 供 minttest 双盲）；Windows 仍为一等验收平台，默认 Windows-only 口径不变。
 
+## 26.7.0 验收结论
+
+- **minttest 双盲（Linux x86_64，2026-12-20）PASS**：issue #117 V1–V6 验证通过、无阻断缺陷；V2-1 目标符号链接经 `canonicalPath` 解析为真实目录（源数据树 symlink 才拒绝，属任务书口径过宽）、V2-2 `setting.json` 留原处为 bootstrap 定位设计、V6-1 `project.not-found` 为切回目录后未按「重启后生效」提示重启导致新旧运行根分裂（非迁移丢项目）；两条非阻断 UX 建议已记录。`yazcode-26.7.0-linux-x86_64.AppImage` 311,026,080 B，sha256 `1f82f7ab9ca3bfca72fa8bc24e6ad0f830cb71777264138634b7fa4d434fce1c`（GitHub digest = 本地 = minttest）。
+- **CI 与 Release**：Release run `50515037088`（`linux_amd64=true`，Windows + Linux x64）全 job success（`publish` 按 `keep_draft=true` 跳过）；licenses-notices run `50515014348` success；tests run `50515014261` attempt 2 success（首轮 1 例 dynamic-workflow 测试时序竞态，同代码本地 15/15 通过，重跑全绿，非本批代码回归）。tag `v26.7.0` @ `9d986b0a5`。
+- **workwin 一等实机验收（Windows，2026-12-20）**：Windows exe 265,409,977 B，sha256 `3eab7035e107bbe0a36298913d1cccf0a94e84e51777b75524e012d9f376b4a9`（GitHub `sha256.txt` = 本地预下载 = workwin 暂存哈希三端一致）。用户放行并授权停进程（部署前 0 进程）→ 备份 `setting.json` / `provider_config.json` / `cli/config.json` / `tasks-index.sqlite` 为 `*.pre-2670-20261220-234452` → 静默安装 exit 0 / 37.6s → `DisplayVersion=26.7.0` / `ProductVersion=26.7.0.0` / `FileVersion=26.7.0`。
+- **安装器清单（#106 A）**：安装目录生成 `.zcode-install-manifest`（185,911 B / 2,480 行，sha256 `0c8c76a5e0c9fa233c777c4d2918bb4d2f67639b960f7b33f556736e6baabb3f`），UTF-8/CRLF/尾部完整，含 `yazcode.exe` 与 `resources\glm\zcode.cjs`、不含清单自身；Windows 包生成不再依赖 CUA helper 门禁。
+- **升级保留与运行回归**：`provider_config.json` 升级前后哈希一致；`setting.json` 核心字段保持（`locale=zh-CN`、`memoryProvider=openviking`、`dataBaseDir` 空）；`hide-ai-copilot.user.js` hash `0a538a70dcdd3a9ad9bc0787f5b8225c006e54adac2ec4a3925ce2bbee8391c0` 保持；CLI config `OPENVIKING_INTEGRATION_VERSION=1.0.4` ×4 与 `OPENVIKING_TRANSCRIPT_ROOT` 保持；任务库 5,414,912 B 打开正常、历史任务列表可见；UI 底部 `yazcode` / `v26.7.0`、无登录墙，设置-常规「数据存储路径」界面渲染正常。
+- **真实模型与工具回合**：UI 发送「请只回复：收到」约 6s 返回「收到」；随后发送 Bash 工具任务 `echo yazcode-2670-ok` 约 10s 返回 `yazcode-2670-ok`（1 命令），验证模型请求与工具结算链路。
+- **收尾**：停止验收调试实例 → 无调试端口干净重启（17 进程，9229 不监听，计划任务已注销，workwin 暂存目录已清理，配置备份保留）；`v26.7.0` 已转 official Latest（2026-12-20T15:54:03Z），tag 已回推内网 origin（两侧各 45 个 tag 一致）。
+- **未执行/观察**：`test:installer-preserve-files` / `test:installer-nsh-smoke` 未在 workwin 运行（需 NSIS 工具链/夹具，且未做卸载以免移除在用安装）；自动更新源撤回 pending 实机未模拟（m5air 隔离 smoke 4/4 PASS）；数据目录迁移的破坏性 Windows 场景（硬链接/junction/占用重试）未在 workwin 变更真实数据目录。启动日志中的 legacy `bot-config.v3.json`（`provider=astrbot`）初始化失败与 BroadcastHub invalid host response 警告在 12/14、12/16 历史日志同样出现，非本版引入，未影响启动/对话/工具。
+- **验收副作用**：`work_agent` 项目新增一条验收任务「请只回复：收到」（含工具调用测试），UI 无删除入口未强删。
+
 ## 26.6.3
 
 - **OpenViking 客户端集成 1.0.1 → 1.0.4（上游 v0.5.9）**：同步 `examples/agent-hook-plugin` 与 `examples/memory-plugin-shared/lib`（commit `bcb3127477e645ac2d3198b7ece9f1f28a9520b2`）到 `vendor/openviking`：原生 Windows 支持（`lib/home.mjs` 按 `USERPROFILE` 解析用户目录、`win-path.mjs`、`atomic-write.mjs`、`hook-io.mjs`、`plugin-tags.mjs`、`cli-launch.mjs`、`flow/entry.mjs`）、OpenClaw/Hermes/Magpie 共享 flow 收敛与 install 辅助更新；`INTEGRATION_VERSION` 与 hooks 版本对账同步 1.0.4（旧版本存量配置启动时自动重写）；保留本 fork `hosts/zcode/host.mjs` 的 `locate()` 数据根适配（`OPENVIKING_TRANSCRIPT_ROOT` → `~/.yazcode` → `~/.zcode`，复用上游 `userHome()`）。
