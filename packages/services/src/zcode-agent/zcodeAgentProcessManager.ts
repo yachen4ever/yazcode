@@ -29,6 +29,7 @@ import {
   ZCODE_AGENT_RUNTIME,
   ZCODE_AGENT_PROVIDER,
   ZCODE_RUNTIME_ENV_KEY,
+  isPackagedDesktopRuntime,
   resolveWorkspaceKey,
   resolveZCodeRuntimeEnv,
   sanitizeZCodeRuntimeEnv,
@@ -36,6 +37,8 @@ import {
 import {
   findZCodeAgentRuntimeBinary,
   findZCodeAgentRuntimeNodeBundle,
+  resolveZCodeAgentRuntimePathFacts,
+  type ZCodeAgentRuntimePathFacts,
 } from "../runtime-tools/providerRuntimeResolver.js";
 import { isEffectiveDevelopmentNodeEnv } from "#src/runtime-tools/nodeEnv.js";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
@@ -309,11 +312,15 @@ function parseArgsJson(raw: string | undefined): string[] | undefined {
   return parsed;
 }
 
-function findUpward(relativePath: string): string | null {
-  let current = process.cwd();
+function findUpward(
+  relativePath: string,
+  startDir: string = process.cwd(),
+  exists: (candidate: string) => boolean = existsSync,
+): string | null {
+  let current = startDir;
   while (true) {
     const candidate = join(current, relativePath);
-    if (existsSync(candidate)) {
+    if (exists(candidate)) {
       return candidate;
     }
     const parent = dirname(current);
@@ -354,22 +361,83 @@ async function buildZCodeAgentSpawnPreflight(
   };
 }
 
+/**
+ * 命令解析事实（可注入，便于单测；默认取真实进程事实）。
+ * spec：docs/specs/packaged-desktop-cli-isolation.md。打包态只认 ZCODE_DESKTOP_PACKAGED
+ * 标记，cwd 源码产物与 ~/.yazcode 已部署 binary 一律不参与。
+ */
+export interface ZCodeAgentCommandResolutionFacts {
+  readonly env: Readonly<Record<string, string | undefined>>;
+  readonly isPackaged: boolean;
+  readonly cwd: string;
+  readonly execPath: string;
+  /** 是否存在 Electron Node runtime 闸门（`process.versions.electron`）。 */
+  readonly hasElectronRuntime: boolean;
+  /** 测试注入；默认取真实进程事实。 */
+  readonly resourcesPath?: string | null;
+  readonly homeDir?: string;
+  readonly moduleDir?: string | null;
+  readonly platform?: NodeJS.Platform;
+  readonly arch?: string;
+  /** 测试注入；默认 existsSync。 */
+  readonly exists?: (candidate: string) => boolean;
+}
+
+export function resolveZCodeAgentCommandResolutionFacts(
+  overrides: Partial<ZCodeAgentCommandResolutionFacts> = {},
+): ZCodeAgentCommandResolutionFacts {
+  const env = overrides.env ?? process.env;
+  return {
+    env,
+    isPackaged: overrides.isPackaged ?? isPackagedDesktopRuntime(env),
+    cwd: overrides.cwd ?? process.cwd(),
+    execPath: overrides.execPath ?? process.execPath,
+    hasElectronRuntime: overrides.hasElectronRuntime ?? Boolean(process.versions.electron),
+    resourcesPath: overrides.resourcesPath,
+    homeDir: overrides.homeDir,
+    moduleDir: overrides.moduleDir,
+    platform: overrides.platform,
+    arch: overrides.arch,
+    exists: overrides.exists,
+  };
+}
+
+/** 把命令解析事实折算成 services runtime 路径解析事实（同一份隔离判定）。 */
+function toRuntimePathFacts(facts: ZCodeAgentCommandResolutionFacts): ZCodeAgentRuntimePathFacts {
+  return resolveZCodeAgentRuntimePathFacts({
+    env: facts.env,
+    isPackaged: facts.isPackaged,
+    cwd: facts.cwd,
+    exists: facts.exists,
+    ...(facts.resourcesPath !== undefined ? { resourcesPath: facts.resourcesPath } : {}),
+    ...(facts.homeDir !== undefined ? { homeDir: facts.homeDir } : {}),
+    ...(facts.moduleDir !== undefined ? { moduleDir: facts.moduleDir } : {}),
+    ...(facts.platform !== undefined ? { platform: facts.platform } : {}),
+    ...(facts.arch !== undefined ? { arch: facts.arch } : {}),
+  });
+}
+
 function resolveBundledWorkspaceZCodeAgentCommand(
   context: ZCodeAgentCommandResolverContext,
+  facts: ZCodeAgentCommandResolutionFacts = resolveZCodeAgentCommandResolutionFacts(),
 ): ZCodeAgentCommand | null {
-  const distEntrypoint = findUpward("apps/zcode-cli/packages/cli/dist/zcode.cjs");
+  const exists = facts.exists ?? existsSync;
+  const distEntrypoint = findUpward(
+    "apps/zcode-cli/packages/cli/dist/zcode.cjs",
+    facts.cwd,
+    exists,
+  );
   if (distEntrypoint) {
-    const useBytecode =
-      process.versions.electron && process.env.ZCODE_DESKTOP_AGENT_BYTECODE === "1";
+    const useBytecode = facts.hasElectronRuntime && facts.env.ZCODE_DESKTOP_AGENT_BYTECODE === "1";
     const entrypoint = useBytecode
       ? join(dirname(distEntrypoint), "zcode.bytecode.cjs")
       : distEntrypoint;
     // 此同步 command resolver 沿用既有 existsSync 契约；显式试验不能静默回退成 JS。
-    if (useBytecode && !existsSync(entrypoint)) {
+    if (useBytecode && !exists(entrypoint)) {
       throw new Error("桌面 Agent 字节码入口缺失，请运行 pnpm build:desktop-agent:bytecode");
     }
     return {
-      command: process.execPath,
+      command: facts.execPath,
       args: [entrypoint, "app-server", "--stdio"],
       // Worker 与 Electron Node 子进程的 V8 snapshot 可不同；临时存储准备继续用 JS。
       storagePreparationEntry: distEntrypoint,
@@ -380,8 +448,8 @@ function resolveBundledWorkspaceZCodeAgentCommand(
     };
   }
 
-  const sourceEntrypoint = findUpward("apps/zcode-cli/packages/cli/src/main.ts");
-  const tsxEntrypoint = findUpward("node_modules/.bin/tsx");
+  const sourceEntrypoint = findUpward("apps/zcode-cli/packages/cli/src/main.ts", facts.cwd, exists);
+  const tsxEntrypoint = findUpward("node_modules/.bin/tsx", facts.cwd, exists);
   if (!sourceEntrypoint || !tsxEntrypoint) {
     return null;
   }
@@ -394,6 +462,7 @@ function resolveBundledWorkspaceZCodeAgentCommand(
 
 function resolveDeployedZCodeAgentBinaryCommand(
   context: ZCodeAgentCommandResolverContext,
+  facts: ZCodeAgentCommandResolutionFacts = resolveZCodeAgentCommandResolutionFacts(),
 ): ZCodeAgentCommand | null {
   // 旧 resolver 只识别 ZCODE_AGENT_SERVER_COMMAND env 和 monorepo 源码树。
   // SSH 远端把 zcode-server.cjs 单文件部署到 ~/.yazcode/server/，宿主进程的 cwd 不在仓库内、
@@ -402,7 +471,8 @@ function resolveDeployedZCodeAgentBinaryCommand(
   // 这里复用 findZCodeAgentRuntimeBinary 的候选链（含 GLM_BINARY_PATH env、
   // packagedResourcesPath、~/.yazcode/server/agents/glm、bundled-agents 等），
   // 把已部署的原生 binary 当成最终兜底，远端/桌面打包形态都能命中。
-  const binaryPath = findZCodeAgentRuntimeBinary();
+  // 打包态该兜底不参与（调用方已在 resolveDefaultZCodeAgentCommand 跳过）。
+  const binaryPath = findZCodeAgentRuntimeBinary(toRuntimePathFacts(facts));
   if (!binaryPath) {
     return null;
   }
@@ -415,6 +485,7 @@ function resolveDeployedZCodeAgentBinaryCommand(
 
 function resolveElectronRuntimeZCodeAgentCommand(
   context: ZCodeAgentCommandResolverContext,
+  facts: ZCodeAgentCommandResolutionFacts = resolveZCodeAgentCommandResolutionFacts(),
 ): ZCodeAgentCommand | null {
   // 桌面打包态：host 跑在 Electron utility process 里，process.execPath 指向 Electron Helper，
   // 它内置的 Node runtime 与 zcode-cli 目标版本一致（Electron 41 = Node 24.x）。
@@ -422,15 +493,15 @@ function resolveElectronRuntimeZCodeAgentCommand(
   // 不再随包内置一份独立 Node 二进制（体积从 ~180MB 降到 ~16MB，且跨平台同一份 JS）。
   // 用 process.versions.electron 作为闸门：远端 SSH/WSL host 由系统 Node 运行、没有 electron，
   // 会跳过这里继续走原生二进制兜底，桌面/远端两条链路互不影响。
-  if (!process.versions.electron) {
+  if (!facts.hasElectronRuntime) {
     return null;
   }
-  const bundlePath = findZCodeAgentRuntimeNodeBundle();
+  const bundlePath = findZCodeAgentRuntimeNodeBundle(toRuntimePathFacts(facts));
   if (!bundlePath) {
     return null;
   }
   return {
-    command: process.execPath,
+    command: facts.execPath,
     args: [bundlePath, ...ZCODE_AGENT_RUNTIME.spawnArgs],
     storagePreparationEntry: bundlePath,
     cwd: context.workspacePath,
@@ -441,28 +512,39 @@ function resolveElectronRuntimeZCodeAgentCommand(
 
 export function resolveDefaultZCodeAgentCommand(
   context: ZCodeAgentCommandResolverContext,
+  facts: ZCodeAgentCommandResolutionFacts = resolveZCodeAgentCommandResolutionFacts(),
 ): ZCodeAgentCommand | null {
-  const command = process.env.ZCODE_AGENT_SERVER_COMMAND?.trim();
+  const command = facts.env.ZCODE_AGENT_SERVER_COMMAND?.trim();
   if (command) {
     return applyPresentationSurfaceToCommand(
       {
         command,
-        args: parseArgsJson(process.env.ZCODE_AGENT_SERVER_ARGS_JSON) ?? ["app-server", "--stdio"],
-        cwd: process.env.ZCODE_AGENT_SERVER_CWD?.trim() || context.workspacePath,
+        args: parseArgsJson(facts.env.ZCODE_AGENT_SERVER_ARGS_JSON) ?? ["app-server", "--stdio"],
+        cwd: facts.env.ZCODE_AGENT_SERVER_CWD?.trim() || context.workspacePath,
       },
       context.presentationSurface,
     );
   }
 
-  // 顺序：env 显式覆盖 → monorepo dev 源码/dist（dev 改源码立刻生效，不会被远端历史装的 native binary
-  // 抢先匹配）→ 桌面打包态 Electron Node runtime 跑 zcode.cjs → 已部署 native binary（远端 SSH 兜底）。
-  const bundled =
-    resolveBundledWorkspaceZCodeAgentCommand(context) ??
-    resolveElectronRuntimeZCodeAgentCommand(context);
+  // 打包态（ZCODE_DESKTOP_PACKAGED=1）：只走 App 自带的 Electron Node runtime 跑
+  // resources/glm/zcode.cjs；cwd 源码产物与 ~/.yazcode 已部署 binary 都不参与，
+  // 防止打包应用从源码仓库目录启动时串用旧 CLI（spec：packaged-desktop-cli-isolation）。
+  // 开发态顺序不变：monorepo dev 源码/dist（dev 改源码立刻生效，不会被远端历史装的
+  // native binary 抢先匹配）→ 桌面 Electron Node runtime → 已部署 native binary（远端兜底）。
+  const bundled = facts.isPackaged
+    ? resolveElectronRuntimeZCodeAgentCommand(context, facts)
+    : (resolveBundledWorkspaceZCodeAgentCommand(context, facts) ??
+      resolveElectronRuntimeZCodeAgentCommand(context, facts));
+  if (facts.isPackaged) {
+    return applyPresentationSurfaceToCommand(
+      bundled ? { ...bundled, supportsStorageStartup: true } : null,
+      context.presentationSurface,
+    );
+  }
   return applyPresentationSurfaceToCommand(
     bundled
       ? { ...bundled, supportsStorageStartup: true }
-      : resolveDeployedZCodeAgentBinaryCommand(context),
+      : resolveDeployedZCodeAgentBinaryCommand(context, facts),
     context.presentationSurface,
   );
 }

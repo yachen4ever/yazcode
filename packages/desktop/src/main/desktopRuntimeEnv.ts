@@ -8,7 +8,6 @@ import { DEV_HELPER_APP_NAME, HELPER_APP_NAME } from "@zcode/zcode-cua/broker/he
 import {
   ZCODE_APP_VERSION_ENV,
   ZCODE_BUILD_COMMIT_ID_ENV,
-  ZCODE_AGENT_RUNTIME,
   ZCODE_COMMIT,
   ZCODE_DYNAMIC_WORKFLOW_MODE_ENV,
   ZCODE_ENV,
@@ -37,6 +36,10 @@ import {
   type ResolveRemoteCdnOptions,
 } from "./remoteCdn.js";
 import { getElectronAppPath, isElectronAppPackaged } from "./desktopElectronApp.js";
+import {
+  applyDesktopPackagedMarkerToHostEnv,
+  findBundledZCodeAgentBinaryPath,
+} from "./desktopAgentRuntimePaths.js";
 import { omitDesktopTelemetryEnvironment } from "./desktopTelemetryPolicy.js";
 
 declare const __ZCODE_PACKAGED_AGENT_TELEMETRY_ENV__: Readonly<Record<string, string>> | undefined;
@@ -360,42 +363,16 @@ export function resolveRemoteAssetDirs(
 }
 
 function resolveBundledZCodeAgentBinaryPath(): string | undefined {
-  const runtime = ZCODE_AGENT_RUNTIME;
-  const entrySegments = runtime.resolveEntrySegments(process.platform);
-  const platformKey = resolvePlatformKeyForPackagedApp();
-  const candidates = [
-    isElectronAppPackaged()
-      ? join(process.resourcesPath, runtime.bundledResourceDir, ...entrySegments)
-      : null,
-    // desktop 开发态的启动 cwd 可能是 packages/desktop，也可能是仓库根，
-    // 之前这里只按 import.meta.dirname 的相对路径推导 bundled-agents，
-    // 这里补齐和 services 侧一致的多候选根目录，避免开发/构建/重启入口不同导致资源解析漂移。
-    join(
-      process.cwd(),
-      "bundled-agents",
-      platformKey,
-      runtime.bundledResourceDir,
-      ...entrySegments,
-    ),
-    join(
-      process.cwd(),
-      "packages",
-      "desktop",
-      "bundled-agents",
-      platformKey,
-      runtime.bundledResourceDir,
-      ...entrySegments,
-    ),
-    join(
-      import.meta.dirname,
-      "../../bundled-agents",
-      platformKey,
-      runtime.bundledResourceDir,
-      ...entrySegments,
-    ),
-  ].filter((candidate): candidate is string => Boolean(candidate));
-
-  return candidates.find((candidate) => existsSync(candidate));
+  // 打包态只查 process.resourcesPath（缺失即 undefined，不回退 cwd/导入目录），
+  // 隔离实现见 desktopAgentRuntimePaths.ts 与 packaged-desktop-cli-isolation spec。
+  return findBundledZCodeAgentBinaryPath({
+    isPackaged: isElectronAppPackaged(),
+    platform: process.platform,
+    platformKey: resolvePlatformKeyForPackagedApp(),
+    resourcesPath: process.resourcesPath,
+    cwd: process.cwd(),
+    moduleDir: import.meta.dirname,
+  });
 }
 
 function resolveBundledRuntimeToolBinaryPath(
@@ -582,6 +559,9 @@ export function buildHostProcessEnv(hostProcessLocalEnv: Record<string, string>)
   // 三层里有两层不写这个键，空对象无法覆盖 inheritedEnv，所以先无条件删掉继承值再按决策 spread 回去。
   // 少了这一行，production 包和 dev 的非法取值都会原样穿透到 Host。
   delete inheritedEnv[ZCODE_DYNAMIC_WORKFLOW_MODE_ENV];
+  // 打包态标记同理：Main 是唯一决策者。继承的 shell 值（含伪造 "1"）一律删除，
+  // 只在打包态写回 "1"，Host/Agent 子进程据此做 runtime 解析隔离。
+  applyDesktopPackagedMarkerToHostEnv(inheritedEnv, { isPackaged: packagedDesktop });
 
   return {
     ...inheritedEnv,

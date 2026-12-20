@@ -2637,3 +2637,7 @@ exceptions:
     rule: unmanaged-new-file
     paths: [packages/desktop/src/main/desktopCuaDriverHost.ts]
     reason: macOS Computer Use 嵌入宿主装配（Electron main 起 cua-driver daemon、把 socket 注入 node_repl host），非 macOS fail-closed；只被同目录 desktop main 生命周期调用，不新增模块边界或渲染层依赖。
+  - id: packaged-desktop-cli-isolation-paths
+    rule: unmanaged-new-file
+    paths: [packages/desktop/src/main/desktopAgentRuntimePaths.ts]
+    reason: 桌面打包态 Agent 二进制候选与打包标记写入的纯函数（docs/specs/packaged-desktop-cli-isolation.md），刻意 electron-free 以便 node:test 直测；只被同目录 desktopRuntimeEnv.ts 调用，不新增模块边界或渲染层依赖。接管整个 desktop 未受管模块不在本次范围内。
