@@ -2418,7 +2418,7 @@ The original import revisions of copied components are not recorded in the curre
 
 - minimax-code pdf skill (MIT): .agents/skills/pdf-ops. License reference: https://raw.githubusercontent.com/MiniMaxAI/minimax-code/564e9166d81f87b0b767b005e4779d4697b512be/LICENSE. Original import revision: 564e9166d81f87b0b767b005e4779d4697b512be.
 
-- openviking-client-integration (Apache-2.0): vendor/openviking/zcode, vendor/openviking/memory-plugin-shared. License reference: https://raw.githubusercontent.com/volcengine/OpenViking/bcb3127477e645ac2d3198b7ece9f1f28a9520b2/examples/LICENSE. Original import revision: bcb3127477e645ac2d3198b7ece9f1f28a9520b2.
+- openviking-client-integration (Apache-2.0): vendor/openviking/zcode, vendor/openviking/memory-plugin-shared. License reference: https://raw.githubusercontent.com/volcengine/OpenViking/c188ad71c27e755c1a662213a910faf65b4bdb4e/examples/LICENSE. Original import revision: c188ad71c27e755c1a662213a910faf65b4bdb4e.
 
 - zai-pdf-plugin (Apache-2.0): apps/zcode-cli/packages/pdf-plugin/.zcode-plugin, apps/zcode-cli/packages/pdf-plugin/skills, apps/zcode-cli/packages/pdf-plugin/scripts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/aac4755666d09fdcd70272fcf063c077a639015f/apps/zcode-cli/packages/pdf-plugin/skills/pdf/LICENSE.txt. Original import revision: aac4755666d09fdcd70272fcf063c077a639015f.
 
@@ -55210,7 +55210,7 @@ SOFTWARE.
 
 ### Notice 081a54b68d890cdbcfdfb97b79f32504b4ed320f52d5f8abdae806e5cbee2ad6
 
-- openviking-client-integration: https://raw.githubusercontent.com/volcengine/OpenViking/bcb3127477e645ac2d3198b7ece9f1f28a9520b2/examples/LICENSE
+- openviking-client-integration: https://raw.githubusercontent.com/volcengine/OpenViking/c188ad71c27e755c1a662213a910faf65b4bdb4e/examples/LICENSE
 
 
 

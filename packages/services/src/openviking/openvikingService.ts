@@ -84,7 +84,7 @@ function packagedHostRootOrThrow(): string {
   return path.join(root, "zcode");
 }
 
-/** 包内 integration.json 的版本锚点（与 vendored 版本一致，当前 1.0.4）。 */
+/** 包内 integration.json 的版本锚点（与 vendored 版本一致，当前 1.0.8）。 */
 function readPackagedIntegrationVersion(runtimeRoot: string): string | undefined {
   const integration = readJsonFile(
     path.join(runtimeRoot, "zcode", "hosts", "zcode", "openviking.integration.json"),
