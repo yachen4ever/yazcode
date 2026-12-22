@@ -10,13 +10,31 @@ OpenViking」档位使用。
 - 许可：**Apache License 2.0**（OpenViking 官方 README 的分组件许可声明：
   Main Project = AGPLv3，而 `examples/` = Apache 2.0）
 - 来源仓库：https://github.com/volcengine/OpenViking
-- 当前同步基线：**release tag `v0.5.9`**（integration **1.0.4**，commit
-  `bcb3127477e645ac2d3198b7ece9f1f28a9520b2`）
+- 当前同步基线：**上游 main commit `c188ad71c27e755c1a662213a910faf65b4bdb4e`**
+  （2026-12-21，`fix(plugins): probe and scope legacy peer recall under actor scope (#9312)`；
+  integration **1.0.8**）。注意：release tag `v0.5.10`
+  （`99824bb7179d3963b83e48dc147426f0e25a516b`）内的集成版本是 1.0.6 而非 latest，
+  本次按 1.0.8 同步并 pin 到该 commit。
 - 同步自：`examples/agent-hook-plugin`（裁剪为 zcode host）+
   `examples/memory-plugin-shared/lib/install`
 
 **AGPL-3.0 不适用于本目录**：主项目的 AGPL 只覆盖 server 端，本目录是 Apache-2.0
 的客户端集成代码，可随本项目闭源分发，只需保留版权与许可声明。
+
+## 1.0.8 变化（相对 1.0.4）
+
+9 个文件变更、无新增/删除（均按上游原样同步；`host.mjs`、`decode.mjs`、`hooks.json`、
+`.mcp.json`、`server-features.json` 字节未变）：
+
+- `plugin.json` / `openviking.integration.json`：1.0.4 → 1.0.8（plugin 描述新增 MiniMax Code）。
+- `lib/config-schema.mjs`：新增 mcode harness 默认值。
+- `lib/doctor-core.mjs`：识别 cmd.exe 双引号 hook 路径（`"%USERPROFILE%/…"` / 盘符），
+  `sweepEnv` 支持 `debugHint`。
+- `lib/recall-core.mjs`：legacy peer recall 在 actor scope 下排除共享根与已见 URI（#9312）。
+- `lib/seal-core.mjs`：隐私提示改走 `ov privacy upsert` CLI，适配 0.5.10 MCP 工具精简。
+- `lib/uri-guard.mjs`：argv / `ov` 命令识别重写（#9440）。
+- `scripts/ov-memory-doctor.mjs`：mcode 支持与 doctor 文案。
+- `memory-plugin-shared/lib/install/registrations.mjs`：1.0.8 安装登记适配。
 
 ## 1.0.4 变化（相对 1.0.1）
 
@@ -39,7 +57,8 @@ OpenViking」档位使用。
 
 ## 同步方式
 
-1. 取上游 **`v0.5.9` tag**（release 对应的 integration 为 1.0.4；同步时以 release tag 为基线）。
+1. 取上游 **main commit `c188ad71c27e755c1a662213a910faf65b4bdb4e`**（integration 1.0.8；
+   注意不要取 `v0.5.10` tag——其内是 1.0.6，早于 main 的 1.0.8 改动）。
 2. 按目录映射复制：
    - `examples/agent-hook-plugin/hosts/zcode/` → `zcode/hosts/zcode/`
      （`.mcp.json` / `hooks.json` / `openviking.integration.json` / `host.mjs` /
@@ -67,7 +86,7 @@ OpenViking」档位使用。
    `MANIFEST`（1.0.1 只剩 `install/`）。
 4. `openviking.integration.json` 上游已是纯模板（无机器信息），原样保留；
    安装服务以 `openvikingService.ts` 的 `INTEGRATION_VERSION` 常量保持版本对齐
-   （当前 `1.0.4`）。
+   （当前 `1.0.8`）。
 5. 同步后更新 `third-party/copied-components.json` 的 referenceRevision/importRevision
    与 provenance（release / integration 版本）。
 6. **重新应用本 fork 修改**：`zcode/hosts/zcode/host.mjs` 的 `locate()` 带
@@ -95,7 +114,7 @@ OpenViking」档位使用。
 
 ```
 zcode/                      → <OPENVIKING_HOME>/agent-integrations/zcode/
-  plugin.json               upstream 插件清单（1.0.4）
+  plugin.json               upstream 插件清单（1.0.8）
   scripts/hook.mjs          4 个事件的统一入口
   scripts/uri-guard.mjs     viking:// 路径守卫
   scripts/ov-memory-doctor.mjs  运行时体检

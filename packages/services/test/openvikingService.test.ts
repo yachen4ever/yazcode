@@ -80,7 +80,7 @@ function writeFakeRuntime(runtimeRoot: string): void {
     JSON.stringify({
       schemaVersion: 1,
       id: "openviking-memory",
-      version: "1.0.4",
+      version: "1.0.8",
       clients: ["zcode"],
       capabilities: ["hooks", "mcp"],
     }),
@@ -198,7 +198,7 @@ test("install：hooks/MCP 指向包内运行时，零复制，握手自检通过
     const service = createOpenVikingService();
     const status = await service.install({ url: sandbox.url, userKey: "user-key" });
     assert.equal(status.installed, true);
-    assert.equal(status.version, "1.0.4");
+    assert.equal(status.version, "1.0.8");
     assert.equal(status.source, "packaged");
 
     const config = JSON.parse(fs.readFileSync(sandbox.cliConfig, "utf8")) as {
@@ -253,12 +253,12 @@ test("renderHooks：win32 → cmd set 链形态；linux/darwin → POSIX 内联�
 
     const transcriptRoot = "/tmp/yazcode-data/.yazcode/cli/rollout";
     const winSessionStart = firstHookCommand(
-      { events: renderHooks(hostRoot, "1.0.4", "win32", transcriptRoot) },
+      { events: renderHooks(hostRoot, "1.0.8", "win32", transcriptRoot) },
       "SessionStart",
     );
     // Windows 是唯一生产环境：保持 cmd set 链形态（与 26.5.12 生成一致，无回归）
     assert.match(winSessionStart, /^set "OPENVIKING_INTEGRATION_ID=openviking-memory"/u);
-    assert.match(winSessionStart, /set "OPENVIKING_INTEGRATION_VERSION=1\.0\.4"/u);
+    assert.match(winSessionStart, /set "OPENVIKING_INTEGRATION_VERSION=1\.0\.8"/u);
     assert.match(winSessionStart, /set "OPENVIKING_HOOK_SOURCE=zcode"/u);
     assert.ok(
       winSessionStart.includes(`set "OPENVIKING_TRANSCRIPT_ROOT=${transcriptRoot}"`),
@@ -268,11 +268,11 @@ test("renderHooks：win32 → cmd set 链形态；linux/darwin → POSIX 内联�
 
     const expectedPrefix =
       "OPENVIKING_INTEGRATION_ID='openviking-memory' " +
-      "OPENVIKING_INTEGRATION_VERSION='1.0.4' " +
+      "OPENVIKING_INTEGRATION_VERSION='1.0.8' " +
       "OPENVIKING_HOOK_SOURCE='zcode' " +
       `OPENVIKING_TRANSCRIPT_ROOT='${transcriptRoot}' node `;
     for (const platform of ["linux", "darwin"] as const) {
-      const rendered = renderHooks(hostRoot, "1.0.4", platform, transcriptRoot);
+      const rendered = renderHooks(hostRoot, "1.0.8", platform, transcriptRoot);
       for (const event of ["SessionStart", "UserPromptSubmit", "PreToolUse", "Stop"] as const) {
         const command = firstHookCommand({ events: rendered }, event);
         assert.ok(
@@ -336,7 +336,7 @@ test("getStatus：配置指向当前包路径时判定已安装并报告包内�
     await service.install({ url: sandbox.url, userKey: "user-key" });
     const status = await service.getStatus();
     assert.equal(status.installed, true);
-    assert.equal(status.version, "1.0.4");
+    assert.equal(status.version, "1.0.8");
     assert.equal(status.source, "packaged");
   });
 });
@@ -385,11 +385,11 @@ test("reconcileStartup：未启用 no-op；旧路径重写为包内；已一致�
   });
 });
 
-test("reconcileStartup：hooks 版本标记冻结（0.5.36≠包内 1.0.4）→ 触发重写 ×4（#54）", async () => {
+test("reconcileStartup：hooks 版本标记冻结（0.5.36≠包内 1.0.8）→ 触发重写 ×4（#54）", async () => {
   await withSandbox(async (sandbox) => {
     const service = createOpenVikingService();
     await service.install({ url: sandbox.url, userKey: "user-key" });
-    // 模拟 26.5.9 时代 install 写入的旧标记：包内已 1.0.4，config 四事件仍标 0.5.36
+    // 模拟 26.5.9 时代 install 写入的旧标记：包内已 1.0.8，config 四事件仍标 0.5.36
     // （workwin 26.5.12 部署验收实证的冻结形态；旧 configPointsAt 只校验路径 → 永不重写）。
     const config = JSON.parse(fs.readFileSync(sandbox.cliConfig, "utf8")) as {
       hooks: { events: Record<string, Array<{ hooks: Array<{ command: string }> }>> };
@@ -398,9 +398,9 @@ test("reconcileStartup：hooks 版本标记冻结（0.5.36≠包内 1.0.4）→ 
     for (const groups of Object.values(config.hooks.events)) {
       for (const group of groups) {
         for (const hook of group.hooks) {
-          if (hook.command.includes("OPENVIKING_INTEGRATION_VERSION='1.0.4'")) {
+          if (hook.command.includes("OPENVIKING_INTEGRATION_VERSION='1.0.8'")) {
             hook.command = hook.command.replaceAll(
-              "OPENVIKING_INTEGRATION_VERSION='1.0.4'",
+              "OPENVIKING_INTEGRATION_VERSION='1.0.8'",
               "OPENVIKING_INTEGRATION_VERSION='0.5.36'",
             );
             staleCount += 1;
@@ -417,7 +417,7 @@ test("reconcileStartup：hooks 版本标记冻结（0.5.36≠包内 1.0.4）→ 
       ...rewritten.matchAll(/OPENVIKING_INTEGRATION_VERSION=+'?([^'"&\s\\]+)/gu),
     ].map((match) => match[1] ?? "");
     assert.equal(versions.length, 4, `四事件都应带版本标记: ${versions.join(",")}`);
-    assert.deepEqual([...new Set(versions)], ["1.0.4"]);
+    assert.deepEqual([...new Set(versions)], ["1.0.8"]);
     assert.ok(!rewritten.includes("0.5.36"), "陈旧版本标记应被全部重写");
     assert.equal((await service.getStatus()).installed, true);
   });
