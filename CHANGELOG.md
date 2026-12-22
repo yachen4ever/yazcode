@@ -11,6 +11,10 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 
 每个版本的完整产物与说明见 [Releases](https://github.com/yachen4ever/yazcode/releases)。
 
+## 26.7.1
+
+- **OpenViking 客户端集成 1.0.4 → 1.0.8（上游 c188ad71；#123 / PR #124）**：同步 `examples/agent-hook-plugin` 与 `examples/memory-plugin-shared/lib` 的 9 个变更文件（commit `c188ad71c27e755c1a662213a910faf65b4bdb4e`，2026-12-21）到 `vendor/openviking`：`plugin.json` / `openviking.integration.json` 升到 1.0.8，`recall-core.mjs` 收敛 legacy peer recall（#9312）、`seal-core.mjs` 隐私提示改走 `ov privacy upsert` CLI、`uri-guard.mjs` 重写 argv/`ov` 命令识别（#9440）、`doctor-core.mjs` 识别 cmd.exe 双引号 hook 路径，`config-schema.mjs` / `ov-memory-doctor.mjs` / `registrations.mjs` 同步；`INTEGRATION_VERSION` 与 hooks 版本对账同步 1.0.8（旧版本存量配置启动时自动重写）；保留本 fork `hosts/zcode/host.mjs` 的 `locate()` 数据根适配。为升级 OpenViking 服务端 0.5.10 做准备。
+
 ## 26.7.0
 
 - **模型重复循环与重复工具结果异常防护（上游 v4.2.0，#104 / PR #109）**：按上游 §4.3 增加「相同工具调用返回相同结果」提醒，按 §5 增加流式重复循环检测与重发控制（`repetition-loop` 检测器、`turn-repetition-guard`、模型步骤 wiring 与可选 chat-completions 请求头 `x-zcode-anomaly-guard`）；异常标记经 contracts/runtime/adapters 传递并校验，重复循环失败不触发执行 Selection 降级，默认开启、无新增 UI 开关，保留本仓视觉桥接与 `.yazcode` 配置路径。
