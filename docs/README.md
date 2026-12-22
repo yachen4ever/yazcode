@@ -131,6 +131,7 @@ spec 记录的是**契约与不变量**——「必须被记住的规则」，�
 | `docs/specs/browser-cookies-tool.md`                     | Browser cookies 工具（get/set，跨后端 session 注入）                                                                                 |
 | `docs/specs/assistant-directive-tolerant-parsing.md`     | 助手指令单/三冒号与弯引号兼容、跨行 fail-closed 与本地预览 URL 边界                                                                  |
 | `docs/specs/remote-install-timeout-classification.md`    | 远端安装/重启阶段超时文本归类为安装失败，`ETIMEDOUT` 保持连接超时                                                                    |
+| `docs/specs/packaged-desktop-cli-isolation.md`           | 打包态 CLI 解析隔离：`ZCODE_DESKTOP_PACKAGED` 标记、只认包内 `resources/glm`、缺失 fail-closed、dev 候选链保持                       |
 
 ## 可执行门禁（规则的代码形态）
 

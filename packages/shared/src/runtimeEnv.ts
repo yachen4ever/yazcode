@@ -28,10 +28,22 @@ export const ZCODE_CUA_NODE_REPL_HOST_ENV_KEY = "ZCODE_CUA_NODE_REPL_HOST";
 // incantation. 这些开关只在未打包本地构建生效；正式 desktop/Helper bundle 会在编译期关闭并在
 // main→host 边界删除，不能用于 signed release 的 runtime override。
 export const ZCODE_CUA_DEV_MODE_ENV_KEY = "ZCODE_CUA_DEV_MODE";
+/**
+ * 桌面打包态标记（spec：docs/specs/packaged-desktop-cli-isolation.md）。
+ * 由 Desktop Main 在 `buildHostProcessEnv` 里唯一权威下发（值 `"1"`），Host 与 Agent
+ * 子进程据此把 Agent runtime 解析收敛到 App 自带的 `resources/glm`，不再串用启动
+ * cwd 的源码产物、`~/.yazcode/server/agents` 历史部署或 dev 源码入口。
+ * 判定严格等于 `"1"`：`"true"`/`"on"` 等宽松真值不算，避免用户 shell 残留误开隔离。
+ */
+export const ZCODE_DESKTOP_PACKAGED_ENV_KEY = "ZCODE_DESKTOP_PACKAGED";
 
 export type ZCodeRuntimeEnv = "development" | "production" | "test";
 
 type EnvRecord = Record<string, string | undefined>;
+
+export function isPackagedDesktopRuntime(env: EnvRecord = process.env): boolean {
+  return env[ZCODE_DESKTOP_PACKAGED_ENV_KEY]?.trim() === "1";
+}
 
 export function isCuaDevModeRequested(env: EnvRecord = process.env): boolean {
   const explicit = env[ZCODE_CUA_DEV_MODE_ENV_KEY]?.trim().toLowerCase();
