@@ -15,6 +15,13 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 
 - **OpenViking 客户端集成 1.0.4 → 1.0.8（上游 c188ad71；#123 / PR #124）**：同步 `examples/agent-hook-plugin` 与 `examples/memory-plugin-shared/lib` 的 9 个变更文件（commit `c188ad71c27e755c1a662213a910faf65b4bdb4e`，2026-12-21）到 `vendor/openviking`：`plugin.json` / `openviking.integration.json` 升到 1.0.8，`recall-core.mjs` 收敛 legacy peer recall（#9312）、`seal-core.mjs` 隐私提示改走 `ov privacy upsert` CLI、`uri-guard.mjs` 重写 argv/`ov` 命令识别（#9440）、`doctor-core.mjs` 识别 cmd.exe 双引号 hook 路径，`config-schema.mjs` / `ov-memory-doctor.mjs` / `registrations.mjs` 同步；`INTEGRATION_VERSION` 与 hooks 版本对账同步 1.0.8（旧版本存量配置启动时自动重写）；保留本 fork `hosts/zcode/host.mjs` 的 `locate()` 数据根适配。为升级 OpenViking 服务端 0.5.10 做准备。
 
+## 26.7.1 验收结论
+
+- **CI 与 Release（Windows-only，2026-12-23）**：tests run `51176819467` success、licenses-notices run `51176818911` success、Release run `51176847331` success（默认 Windows-only；`keep_draft=true` 下 `publish` 按设计跳过）；tag `v26.7.1` @ `e13120bd4`。产物含 `yazcode-26.7.1-win-x64.exe` 265,421,990 B（sha256 `3f74a95c4fa3fba300e51bb34998ba9c8fccb42ad11785420e8ac0311029e2a2`）、CLI `yazcode-26.7.1.tar.gz` 91,899,115 B（sha256 `c4a1809e5f2b9a2e51d5d181563eec535e7f2d5adeec30ef21ddf77c2587d099`）与四平台 remote assets，共 12 项。
+- **workwin 一等实机验收（Windows，2026-12-23）**：GitHub `sha256.txt` = m5air 下载副本 = workwin 暂存哈希三端一致（`3f74a95c…`）。部署前 0 进程 → 备份 `setting.json` / `provider_config.json` / `cli/config.json` / `tasks-index.sqlite` 为 `*.pre-2671-20261223-060049` → 静默安装 exit 0 / 90.5s → `DisplayVersion=26.7.1` / `ProductVersion=26.7.1.0` / `FileVersion=26.7.1`；随包 `resources/openviking` 的 `plugin.json` / `openviking.integration.json` 均为 1.0.8。启动后 CLI config 自动对账：hooks 标记 `OPENVIKING_INTEGRATION_VERSION` 由 1.0.4×4 → 1.0.8×4（无 1.0.4 残留），hooks/MCP 继续指向包内 `resources/openviking/zcode`，`OPENVIKING_TRANSCRIPT_ROOT` 保留；真实 MCP 握手（包内 1.0.8 `mcp-proxy.mjs` × 现役服务端 0.5.9）返回 28 tools（含 `session_history`）。UI 底部显示 `yazcode` / `v26.7.1`，历史任务列表可见、无登录墙；基线保留：`setting.json` / `provider_config.json` / `hide-ai-copilot.user.js` 哈希与升级前一致，`locale=zh-CN`、`memoryProvider=openviking`、`dataBaseDir` 空。
+- **收尾**：停止验收调试实例 → 无调试端口干净重启（15 进程，9229 不监听），workwin 暂存目录已清理、配置备份保留；`v26.7.1` 已转 official Latest（2026-12-22T22:12:07Z），tag 已回推内网 origin（两侧各 46 个 tag 一致）。
+- **未执行/说明**：本版仅 Windows 产物，按平台口径跳过 minttest 双盲；OpenViking 服务端仍为 0.5.9，服务端 0.5.10 升级与联调不在本版验收范围（1.0.8 客户端已随包就绪）。
+
 ## 26.7.0
 
 - **模型重复循环与重复工具结果异常防护（上游 v4.2.0，#104 / PR #109）**：按上游 §4.3 增加「相同工具调用返回相同结果」提醒，按 §5 增加流式重复循环检测与重发控制（`repetition-loop` 检测器、`turn-repetition-guard`、模型步骤 wiring 与可选 chat-completions 请求头 `x-zcode-anomaly-guard`）；异常标记经 contracts/runtime/adapters 传递并校验，重复循环失败不触发执行 Selection 降级，默认开启、无新增 UI 开关，保留本仓视觉桥接与 `.yazcode` 配置路径。
