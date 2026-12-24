@@ -144,9 +144,9 @@ test("pickComparisonTarget：release/main 版本匹配时仍优先于 baseline",
   assert.equal(mainMatch.kind, "main");
 });
 
-test("readLocalIntegrationVersion：读到 vendored 的 1.0.8", async () => {
+test("readLocalIntegrationVersion：读到 vendored 的 1.0.10", async () => {
   const { readLocalIntegrationVersion } = await import("../check-vendor-openviking.mjs");
-  assert.equal(readLocalIntegrationVersion(), "1.0.8");
+  assert.equal(readLocalIntegrationVersion(), "1.0.10");
 });
 
 test("登记修改：host.mjs 在 modifiedFiles 且带行内 Modified by ZCode 声明（#61）", () => {
