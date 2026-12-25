@@ -11,6 +11,10 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 
 每个版本的完整产物与说明见 [Releases](https://github.com/yachen4ever/yazcode/releases)。
 
+## 26.7.2
+
+- **OpenViking 客户端集成 1.0.8 → 1.0.10（上游 f0b6cdcd / v0.6.0；#127 / PR #128）**：同步 `examples/agent-hook-plugin` 的 4 个变更文件（commit `f0b6cdcd98aa08606d2037ca0ca7e2b34e75b9fe`，2026-12-24；官方 latest bundle `20261224-f0b6cdcd98`，`v0.6.0` tag `b8340cc3` 内 vendored 文件一致）到 `vendor/openviking`：`plugin.json` / `openviking.integration.json` 升到 1.0.10；`lib/recall-core.mjs` 下线已弃用的 `/api/v1/search/recall` 端点调用与旧版降级链（上游 #9810），只保留 `/api/v1/search/search` context 路径（服务端 0.6.0 已移除 `/recall`）；`lib/doctor-core.mjs` 同步移除 `/search/recall` 降级检查。`INTEGRATION_VERSION` 与 hooks 版本对账同步 1.0.10（旧版本存量配置启动时自动重写）；`host.mjs` 等未变，保留本 fork `hosts/zcode/host.mjs` 的 `locate()` 数据根适配。为升级 OpenViking 服务端 0.6.0 做准备。
+
 ## 26.7.1
 
 - **OpenViking 客户端集成 1.0.4 → 1.0.8（上游 c188ad71；#123 / PR #124）**：同步 `examples/agent-hook-plugin` 与 `examples/memory-plugin-shared/lib` 的 9 个变更文件（commit `c188ad71c27e755c1a662213a910faf65b4bdb4e`，2026-12-21）到 `vendor/openviking`：`plugin.json` / `openviking.integration.json` 升到 1.0.8，`recall-core.mjs` 收敛 legacy peer recall（#9312）、`seal-core.mjs` 隐私提示改走 `ov privacy upsert` CLI、`uri-guard.mjs` 重写 argv/`ov` 命令识别（#9440）、`doctor-core.mjs` 识别 cmd.exe 双引号 hook 路径，`config-schema.mjs` / `ov-memory-doctor.mjs` / `registrations.mjs` 同步；`INTEGRATION_VERSION` 与 hooks 版本对账同步 1.0.8（旧版本存量配置启动时自动重写）；保留本 fork `hosts/zcode/host.mjs` 的 `locate()` 数据根适配。为升级 OpenViking 服务端 0.5.10 做准备。
