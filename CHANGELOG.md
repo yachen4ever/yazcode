@@ -11,6 +11,12 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 
 每个版本的完整产物与说明见 [Releases](https://github.com/yachen4ever/yazcode/releases)。
 
+## 26.7.3
+
+- **恢复设置「数据与统计」归档/项目/分享管理入口（#131）**：修复 26.6.0 重基线冲突处理丢失 `projects` / `archives` / `shares` setting section 的问题，恢复归档管理、项目管理、分享管理入口与设置搜索可达性；已归档会话数据仍在 Host `tasks-index`，未丢失。
+- **补齐设置 › Worktrees 设备级管理页（上游 v4.2.0，#132 / PR #133）**：按上游 v4.2.0 增加仅桌面端的 Worktrees 设置页（设备 Scope、按项目分组的受管 worktree 列表、占用空间、打开任务、异步删除/移除记录）；项目菜单 › Worktrees 改为跳转设置页并预选设备/项目，旧的 project-scoped `ManagedWorktreesDialog` 收敛移除。配套补齐 `IManagedWorktreeInventoryService` 设备级 inventory 通道与服务、desktop/source-settings/renderer 代理、`/api/server-info` 的 `managedWorktrees` 能力声明与 Web/手机 channel stub 拒绝；解除远端 worktree local-only 限制并补齐 CLI 远程 worktree cwd/归属/冷恢复/永久删除校验（session owner_project_path 迁移 0027）、Host 退出保护与 Source Server 运行中 worktree 任务提示，保留 `.yazcode` 数据根与既有 worktree 创建/分叉行为；5 语言文案同步。
+- **发布目标**：本版启用 `linux_amd64=true`（Windows + Linux x64 AppImage，供 minttest 双盲）；Windows 仍为一等验收平台，默认 Windows-only 口径不变。
+
 ## 26.7.2
 
 - **OpenViking 客户端集成 1.0.8 → 1.0.10（上游 f0b6cdcd / v0.6.0；#127 / PR #128）**：同步 `examples/agent-hook-plugin` 的 4 个变更文件（commit `f0b6cdcd98aa08606d2037ca0ca7e2b34e75b9fe`，2026-12-24；官方 latest bundle `20261224-f0b6cdcd98`，`v0.6.0` tag `b8340cc3` 内 vendored 文件一致）到 `vendor/openviking`：`plugin.json` / `openviking.integration.json` 升到 1.0.10；`lib/recall-core.mjs` 下线已弃用的 `/api/v1/search/recall` 端点调用与旧版降级链（上游 #9810），只保留 `/api/v1/search/search` context 路径（服务端 0.6.0 已移除 `/recall`）；`lib/doctor-core.mjs` 同步移除 `/search/recall` 降级检查。`INTEGRATION_VERSION` 与 hooks 版本对账同步 1.0.10（旧版本存量配置启动时自动重写）；`host.mjs` 等未变，保留本 fork `hosts/zcode/host.mjs` 的 `locate()` 数据根适配。为升级 OpenViking 服务端 0.6.0 做准备。
