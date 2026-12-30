@@ -8838,6 +8838,74 @@ const jaJP: Record<string, string> = {
   "remoteSync.providers.error.sessionUnavailable": "リモート接続は利用できなくなりました",
   "remoteSync.providers.error.hostExecutionFailed": "このデバイスで同期を実行できませんでした",
   "remoteSync.providers.error.unknown": "不明なエラー",
+  "git.managedWorktree.manage.allProjects": "すべてのプロジェクト",
+  "git.managedWorktree.manage.archived": "アーカイブ済み",
+  "git.managedWorktree.manage.confirm.background":
+    "削除はバックグラウンドで実行されます。他の操作を続けられます。",
+  "git.managedWorktree.manage.confirm.directory": "この worktree ディレクトリが削除されます。",
+  "git.managedWorktree.manage.confirm.discardChanges":
+    "コミットされていない変更と未追跡ファイルは完全に削除され、yazcode から復元できません。",
+  "git.managedWorktree.manage.confirm.ignored":
+    "依存関係やビルド成果物など無視されたファイルも削除されます。",
+  "git.managedWorktree.manage.confirm.removalLeftover":
+    "前回の削除が完了しませんでした。残っているディレクトリを削除します。",
+  "git.managedWorktree.manage.confirm.sourceMissing":
+    "ソースリポジトリが存在しないため、未コミットの変更を確認できません。削除後は元に戻せません。",
+  "git.managedWorktree.manage.confirm.tasks":
+    "使用しているタスクは残りますが、読み取り専用になります。",
+  "git.managedWorktree.manage.confirm.title": "worktree {name} を削除しますか？",
+  "git.managedWorktree.manage.created": "作成 {time}",
+  "git.managedWorktree.manage.delete": "削除",
+  "git.managedWorktree.manage.detached": "detached @ {sha}",
+  "git.managedWorktree.manage.empty": "worktree はまだありません",
+  "git.managedWorktree.manage.emptyFiltered": "このプロジェクトには worktree がありません",
+  "git.managedWorktree.manage.error.creating": "この worktree はまだ作成中です",
+  "git.managedWorktree.manage.error.dirty": "worktree にコミットされていない変更があります",
+  "git.managedWorktree.manage.error.generic": "worktree を削除できませんでした",
+  "git.managedWorktree.manage.error.removing": "この worktree は削除中です",
+  "git.managedWorktree.manage.error.running": "タスクが実行中です",
+  "git.managedWorktree.manage.error.sessionClose":
+    "この worktree を使用しているタスクをアンロードできませんでした。worktree は保持されました。",
+  "git.managedWorktree.manage.error.tasks": "この worktree を使用しているタスクがあります",
+  "git.managedWorktree.manage.error.terminal":
+    "このディレクトリで実行中のターミナルを先に閉じてください",
+  "git.managedWorktree.manage.loadFailed": "worktree 一覧を読み込めませんでした",
+  "git.managedWorktree.manage.measuring": "計算中…",
+  "git.managedWorktree.manage.modified": "更新 {time}",
+  "git.managedWorktree.manage.more": "その他の操作",
+  "git.managedWorktree.manage.nav": "Worktrees",
+  "git.managedWorktree.manage.openInEditorFailed": "{editor} で開けませんでした",
+  "git.managedWorktree.manage.openTask": "タスクを開く",
+  "git.managedWorktree.manage.projectFilter": "プロジェクトで絞り込み",
+  "git.managedWorktree.manage.prune": "レコードを削除",
+  "git.managedWorktree.manage.pruneFailed": "レコードを削除できませんでした",
+  "git.managedWorktree.manage.refresh": "更新",
+  "git.managedWorktree.manage.sizeEstimate":
+    "ファイルサイズからの推定です。ハードリンクやコピーオンライトのファイルは二重に数えられる場合があります。",
+  "git.managedWorktree.manage.status.creating": "作成中",
+  "git.managedWorktree.manage.status.dirty": "変更あり",
+  "git.managedWorktree.manage.status.missing": "ディレクトリなし",
+  "git.managedWorktree.manage.status.noTasks": "タスクなし",
+  "git.managedWorktree.manage.status.removalLeftover": "削除未完了",
+  "git.managedWorktree.manage.status.removeFailed": "削除失敗",
+  "git.managedWorktree.manage.status.removing": "削除中",
+  "git.managedWorktree.manage.status.sourceMissing": "ソースリポジトリなし",
+  "git.managedWorktree.manage.summary": "{count} 件 · 約 {size}",
+  "git.managedWorktree.manage.summary.one": "{count} 件 · 約 {size}",
+  "git.managedWorktree.manage.summaryCount": "{count} 件",
+  "git.managedWorktree.manage.summaryCount.one": "{count} 件",
+  "git.managedWorktree.manage.unassigned": "プロジェクトなし",
+  "git.managedWorktree.manage.unsupportedDevice":
+    "このデバイスの yazcode バージョンでは worktree を管理できません。先にリモートサービスを更新してください。",
+  "git.managedWorktree.manage.untitledTask": "無題のタスク",
+  "git.managedWorktree.error.unborn-head":
+    "このリポジトリにはコミットがありません。空の初回コミットを作成して続行できます。ステージされたファイルはコミットされません。",
+  "git.managedWorktree.creation.initialize": "空のコミットを作成して続行",
+  "git.managedWorktree.error.source-offline":
+    "このプロジェクトがあるデバイスに接続されていません。接続してから再試行してください。",
+  "remote.runningTask.worktreeCreating": "新しい worktree で開始中のタスク",
+  "remote.runningTask.worktreeRemoving": "削除中の worktree",
+  "appHeader.editorName.explorer": "エクスプローラー",
 };
 
 export default jaJP;

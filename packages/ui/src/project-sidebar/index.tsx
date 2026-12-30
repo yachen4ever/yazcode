@@ -48,8 +48,6 @@ import {
 } from "@/project-sidebar/ProjectSidebarNode.js";
 import { ProjectCreation } from "@/project-sidebar/ProjectCreation.js";
 import { ProjectEditor } from "@/project-sidebar/ProjectEditor.js";
-import { ManagedWorktreesDialog } from "@/project-sidebar/ManagedWorktreesDialog.js";
-import { useManagedWorktreeService } from "@/project-sidebar/useManagedWorktrees.js";
 import { RemoteProjectPicker } from "@/project-sidebar/RemoteProjectPicker.js";
 import { ProjectSections } from "@/project-sidebar/ProjectSections.js";
 import { ProjectSidebarListHeader } from "@/project-sidebar/ProjectSidebarListHeader.js";
@@ -105,12 +103,6 @@ export const ProjectSidebar = memo(function ProjectSidebar(props: ProjectSidebar
   const [groupedSticky, setGroupedSticky] = useState<HTMLDivElement | null>(null);
   const [editor, setEditor] = useState<{ project: VirtualProject | null } | null>(null);
   const [creating, setCreating] = useState(false);
-  const [worktreeProject, setWorktreeProject] = useState<VirtualProject | null>(null);
-  const managedWorktreeService = useManagedWorktreeService();
-  // 入口条件：桌面、非手机远控壳、Host 提供服务；是否 Git 仓库交给弹窗空状态表达。
-  const canManageWorktrees = Boolean(
-    managedWorktreeService && props.isDesktop && !props.isWebRemoteControl,
-  );
   // 当前任务只影响远端“创建项目”的默认设备；分组继承在点击时读，
   // 避免本地会话/草稿切换让全部项目的菜单与 Tooltip 重渲染。
   const hasActiveRemoteTask = useZCodeSessionStore((state) =>
@@ -215,7 +207,6 @@ export const ProjectSidebar = memo(function ProjectSidebar(props: ProjectSidebar
       onEdit={setEditor}
       onViewFiles={openFiles}
       remoteActions={remoteSync.actions}
-      onOpenWorktrees={canManageWorktrees ? setWorktreeProject : undefined}
     />
   );
   const openSettings = useCallback(() => {
@@ -399,15 +390,6 @@ export const ProjectSidebar = memo(function ProjectSidebar(props: ProjectSidebar
               onClose={() => setEditor(null)}
               onSaved={refresh}
               onDeleted={refresh}
-            />
-          ) : null}
-          {worktreeProject && managedWorktreeService ? (
-            <ManagedWorktreesDialog
-              key={projectKey(worktreeProject)}
-              project={worktreeProject}
-              service={managedWorktreeService}
-              onClose={() => setWorktreeProject(null)}
-              onOpenTask={onSelectTask}
             />
           ) : null}
           {remoteSync.dialog}

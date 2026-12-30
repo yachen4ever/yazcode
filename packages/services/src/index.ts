@@ -365,8 +365,8 @@ export type {
 
 export { IProjectService, LEGACY_SINGLE_ROOT_PROJECT_PREFIX } from "#src/project/contract.js";
 export {
+  IManagedWorktreeInventoryService,
   IManagedWorktreeService,
-  type ManagedWorktreeGroup,
   type ManagedWorktreeWorkspace,
   type StartManagedWorktreeCreationResult,
 } from "#src/managed-worktree-tasks/contract.js";

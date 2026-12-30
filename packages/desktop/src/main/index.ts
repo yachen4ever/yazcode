@@ -1679,32 +1679,51 @@ async function prepareWindowsProcessesForUpdateInstall() {
   logWindowsPackagedResourceWritableProbe("after-taskkill");
 }
 
-/** 正在新 worktree 中启动的任务数；hosts 缺省为全部 Host（docs/git/worktree.md §6.4）。 */
-function getCreatingWorktreeCount(
+type WorktreeQuitBlockerCounts = Record<HostQuitBlocker["kind"], number>;
+
+/** 正在新 worktree 中启动的任务数与正在删除的 worktree 数；hosts 缺省为全部 Host（docs/git/worktree.md §6.4）。 */
+function getWorktreeQuitBlockerCounts(
   hosts: Iterable<ElectronUtilityProcess> = hostQuitBlockersMap.keys(),
-) {
-  let count = 0;
+): WorktreeQuitBlockerCounts {
+  const counts: WorktreeQuitBlockerCounts = { "worktree-creating": 0, "worktree-removing": 0 };
   for (const host of hosts)
     for (const blocker of hostQuitBlockersMap.get(host) ?? [])
-      if (blocker.kind === "worktree-creating") count += blocker.count;
-  return count;
+      counts[blocker.kind] += blocker.count;
+  return counts;
+}
+
+function hasWorktreeQuitBlockers(counts: WorktreeQuitBlockerCounts): boolean {
+  return counts["worktree-creating"] > 0 || counts["worktree-removing"] > 0;
 }
 
 function shouldConfirmAppQuit() {
   // 开发环境里的普通会话经常需要重启 Electron，只在 production 下拦截，避免打断调试。
-  // 正在创建的 worktree 关闭后无法恢复，任何环境都要确认。
+  // 正在创建或删除的 worktree 关闭后无法恢复，任何环境都要确认。
   return (
     activeDataBaseDirMigration !== null ||
     (ZCODE_ENV === "production" && getRunningAgentSessionCount() > 0) ||
-    getCreatingWorktreeCount() > 0
+    hasWorktreeQuitBlockers(getWorktreeQuitBlockerCounts())
   );
 }
 
-function worktreeCreatingDetailLine(count: number, isZh: boolean): string | null {
-  if (count <= 0) return null;
-  return isZh
-    ? `正在新 worktree 中启动的任务：${count} 个，关闭后会丢失。`
-    : `Tasks starting in new worktrees: ${count}. They will be lost after closing.`;
+function worktreeQuitBlockerDetailLines(
+  counts: WorktreeQuitBlockerCounts,
+  isZh: boolean,
+): string[] {
+  const creating = counts["worktree-creating"];
+  const removing = counts["worktree-removing"];
+  return [
+    creating > 0
+      ? isZh
+        ? `正在新 worktree 中启动的任务：${creating} 个，关闭后会丢失。`
+        : `Tasks starting in new worktrees: ${creating}. They will be lost after closing.`
+      : null,
+    removing > 0
+      ? isZh
+        ? `正在删除的 worktree：${removing} 个，关闭后删除会中断。`
+        : `Worktrees being deleted: ${removing}. Deletion will be interrupted after closing.`
+      : null,
+  ].filter((line): line is string => line !== null);
 }
 
 function dataBaseDirMigrationQuitDetail(isZh: boolean): string {
@@ -1713,17 +1732,19 @@ function dataBaseDirMigrationQuitDetail(isZh: boolean): string {
     : "Data directory migration is in progress. Closing will interrupt it.";
 }
 
-/** 只关闭一个窗口时：仅当该窗口的 Host 有正在创建的 worktree 或数据目录迁移才确认，否则直接放行。 */
+/** 只关闭一个窗口时：仅当该窗口的 Host 有正在创建或删除的 worktree 或数据目录迁移才确认，否则直接放行。 */
 function confirmWindowCloseWithQuitBlockers(win: BrowserWindow): boolean {
   if (quitConfirmationOpen) return false;
   // Host map 以 webContents.id 为键，不是 BrowserWindow.id；混用会漏掉本窗口的退出保护。
   const host = windowHostProcessMap.get(win.webContents.id);
-  const count = host ? getCreatingWorktreeCount([host]) : 0;
+  const worktreeCounts = host
+    ? getWorktreeQuitBlockerCounts([host])
+    : { "worktree-creating": 0, "worktree-removing": 0 };
   const migration = host && activeDataBaseDirMigration?.host === host;
-  if (count === 0 && !migration) return true;
+  if (!hasWorktreeQuitBlockers(worktreeCounts) && !migration) return true;
   const isZh = currentApplicationLocale === "zh-CN";
   const detailLines = [
-    worktreeCreatingDetailLine(count, isZh),
+    ...worktreeQuitBlockerDetailLines(worktreeCounts, isZh),
     migration ? dataBaseDirMigrationQuitDetail(isZh) : null,
   ].filter((line): line is string => line !== null);
   quitConfirmationOpen = true;
@@ -1765,7 +1786,7 @@ function confirmAppQuit(originWindow?: BrowserWindow | null) {
         ? `正在进行的会话：${runningAgentSessionCount} 个，退出后会被中断。`
         : `In-progress sessions: ${runningAgentSessionCount}. They will be interrupted after quitting.`
       : null,
-    worktreeCreatingDetailLine(getCreatingWorktreeCount(), isZh),
+    ...worktreeQuitBlockerDetailLines(getWorktreeQuitBlockerCounts(), isZh),
     activeDataBaseDirMigration ? dataBaseDirMigrationQuitDetail(isZh) : null,
   ].filter((line): line is string => line !== null);
   const targetWindow =

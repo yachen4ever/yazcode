@@ -90,17 +90,16 @@ function tableExists(db: DatabaseSync, name: string): boolean {
 
 /**
  * worktree 任务的放置：workspace 是项目，cwd 位于受管 worktree 内（docs/git/worktree.md §6.6.1）。
- * 只允许本地、有项目归属、cwd 在 worktree 根内的组合；其他组合说明调用方装配错误，直接拒绝。
+ * 只允许有项目归属、cwd 在 worktree 根内的组合；其他组合说明调用方装配错误，直接拒绝。
+ * 本地与远程相同（§3.13）：远程项目的 Host 是 Source Server Core，worktree 在它所在的机器上。
  */
 function resolveWorktreePlacement(input: {
-  task: { workspaceIdentity?: string };
   projectId: string | null;
   cwd?: string;
   worktreeRoot?: string;
 }): { cwd: string; worktreeRoot: string } | null {
   if (input.cwd === undefined && input.worktreeRoot === undefined) return null;
   if (!input.cwd || !input.worktreeRoot) throw new Error("project.worktree-placement-incomplete");
-  if (input.task.workspaceIdentity?.trim()) throw new Error("project.worktree-local-only");
   if (!input.projectId) throw new Error("project.worktree-requires-project");
   const relativeCwd = relative(input.worktreeRoot, input.cwd);
   if (relativeCwd.startsWith("..") || isAbsolute(relativeCwd))
@@ -147,6 +146,7 @@ function resolveDirectories(
     typeof row?.execution_directories === "string"
       ? executionDirectoriesSchema.parse(JSON.parse(row.execution_directories))
       : [],
+    typeof row?.worktree_root === "string" ? row.worktree_root : null,
   );
   return {
     workspacePath,
@@ -697,8 +697,9 @@ export class ProjectRepository implements ProjectRepositoryContract, ProjectData
         assertRemoteTaskDirectories(
           this.ownerHostId,
           input.projectId ? requireProject(this.db, input.projectId) : null,
-          task.workspacePath,
+          placement?.cwd ?? inherited?.rootPath ?? task.workspacePath,
           input.additionalDirectories,
+          placement?.worktreeRoot ?? inherited?.worktreeRoot ?? null,
         );
         if (input.projectId) {
           const project = requireProject(this.db, input.projectId);
@@ -774,10 +775,11 @@ export class ProjectRepository implements ProjectRepositoryContract, ProjectData
     input: Parameters<ProjectRepositoryContract["listTasksByWorktree"]>[0],
   ): ReturnType<ProjectRepositoryContract["listTasksByWorktree"]> {
     // 精确匹配 worktree_root（部分索引 idx_tasks_host_worktree）；包含尚无 CLI 事实的预留行，
-    // 删除检查必须把正在创建的任务也算作"使用中"。
+    // 删除检查必须把正在创建的任务也算作"使用中"。按创建时间升序：第一个是创建 worktree 的任务，
+    // 设置页用它的标题作为主标题（docs/git/worktree.md §3.10）。
     return this.db
       .prepare(
-        "SELECT task_id,workspace_path,workspace_identity,project_id,cli_title,title,archived FROM tasks WHERE host_id=? AND worktree_root=? AND deleted=0 AND coalesce(cli_deleted,0)=0 ORDER BY cli_updated_at DESC,task_id",
+        "SELECT task_id,workspace_path,workspace_identity,project_id,cli_title,title,archived,created_at FROM tasks WHERE host_id=? AND worktree_root=? AND deleted=0 AND coalesce(cli_deleted,0)=0 ORDER BY created_at,task_id",
       )
       .all(this.ownerHostId ?? "local", input.worktreeRoot)
       .map((row) => ({
@@ -789,6 +791,7 @@ export class ProjectRepository implements ProjectRepositoryContract, ProjectData
         projectId: typeof row.project_id === "string" ? row.project_id : null,
         title: String(row.cli_title || row.title || ""),
         archived: Number(row.archived) === 1,
+        createdAt: Number(row.created_at),
       }));
   }
 }

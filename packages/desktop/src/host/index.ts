@@ -65,6 +65,8 @@ import {
   IPluginManagementService,
   IWindowControllerService,
   IConversationShareService,
+  IManagedWorktreeService,
+  type IServiceAccessor,
   IPromptAttachmentTransferService,
   IZCodeAgentService,
   IZCodeTaskService,
@@ -98,9 +100,11 @@ import {
   createSettingServiceWithMigrations,
   createDeviceSyncStateService,
   createHostProviderProvisioningStatus,
+  createManagedWorktreeRouter,
   createWindowHostExtensions,
   getPluginUserOptionsReader,
   type AppControlServiceHandle,
+  type ManagedWorktreeRouter,
   type WindowHostExtensions,
   getAppConfigDir,
   getZCodeDataRootDir,
@@ -1325,11 +1329,15 @@ const runtimeTaskReporter = {
   },
 } satisfies NonNullable<Parameters<typeof createLocalServices>[0]>["taskRuntimeReporter"];
 
-const quitBlockerReporter = {
-  onQuitBlockersChanged(blockers) {
+/** 本机正在进行的 worktree 操作按类型计数为阻止退出事项（docs/git/worktree.md §6.4）。 */
+const worktreeActivityReporter = {
+  onDidChangeWorktreeActivities(activities) {
+    const blockers = (["worktree-creating", "worktree-removing"] as const)
+      .map((kind) => ({ kind, count: activities.filter((item) => item.kind === kind).length }))
+      .filter((blocker) => blocker.count > 0);
     parentPort?.postMessage({ type: HostResponseTypes.QuitBlockersChanged, blockers });
   },
-} satisfies NonNullable<Parameters<typeof createLocalServices>[0]>["quitBlockerReporter"];
+} satisfies NonNullable<Parameters<typeof createLocalServices>[0]>["worktreeActivityReporter"];
 
 const cuaOperationStateReporter = {
   onStateChanged(event) {
@@ -1842,6 +1850,8 @@ let sourceServerManagementService: SourceServerManagementService | null = null;
 let sourceServerArtifactPolicy: SourceServerArtifactPolicy = "release-versioned";
 const sourceServerDisplayNameById = new Map<string, string>();
 let sourceSettingsStateSubscription: IDisposable | null = null;
+/** base attachment 上的 worktree router（docs/git/worktree.md §6.1）：本机服务 + 各在线远端设备。 */
+let managedWorktreeRouter: ManagedWorktreeRouter | null = null;
 const activeWorkspaceBindRequestIds = new Set<string>();
 const cancelledWorkspaceBindRequestIds = new Set<string>();
 const workspaceBindAbortControllers = new Map<string, AbortController>();
@@ -1853,6 +1863,36 @@ function notifyProjectChange(): void {
     ?.get(IBroadcastService)
     .send({ channel: "state:projects", payload: {} })
     .catch((error) => logger.warn("failed to notify project change", error));
+}
+
+/**
+ * 在线、且握手声明 managedWorktrees 能力的远端设备的 worktree 服务（docs/git/worktree.md §8.4）。
+ * SSH/WSL/Docker 的连接由 Manager 持有，Server 直连由窗口连接表持有；两者都是同一个 Core 的连接。
+ */
+function listManagedWorktreeSources(): Map<string, IManagedWorktreeService> {
+  const sources = new Map<string, IManagedWorktreeService>();
+  const add = (sourceServerId: string | undefined, owner: object | undefined) => {
+    const service = (owner as IServiceAccessor | undefined)?.managedWorktreeService;
+    if (sourceServerId && service && !sources.has(sourceServerId))
+      sources.set(sourceServerId, service);
+  };
+  for (const state of sourceServerConnectionManager?.listStates() ?? []) {
+    if (state.state !== "online" || !state.sourceServerId) continue;
+    add(
+      state.sourceServerId,
+      sourceServerConnectionManager?.getOnlineConnection(state.sourceServerId)?.services,
+    );
+  }
+  for (const connection of windowRemoteConnectionRegistry.listConnections()) {
+    if (connection.state !== "online" || !connection.sourceServerId) continue;
+    add(
+      connection.sourceServerId,
+      windowRemoteConnectionRegistry
+        .getOnlineSource(connection.sourceServerId)
+        ?.capabilities?.physicalOwner?.(),
+    );
+  }
+  return sources;
 }
 
 /** Bot 只取得当前 Source 代际，不拥有连接，也不创建 logical tab。 */
@@ -2282,7 +2322,11 @@ const windowRemoteConnectionRegistry = createWindowRemoteConnectionRegistry<
 >({
   connect: (request) => createWindowRemoteConnectionHandle(request),
   createId: randomUUID,
-  onConnectionChanged: notifyProjectChange,
+  onConnectionChanged: () => {
+    notifyProjectChange();
+    // Server 直连的上线、换代与断开只经这里通知；worktree router 按当前连接重新订阅（§8.4）。
+    managedWorktreeRouter?.syncSources();
+  },
   resolveSourceServerId: (handle) => handle.capabilities?.sourceServerId,
   shouldKeepConnectionAlive: (handle) => handle.capabilities?.persistentSourceConnection === true,
   prepareWorkspaceIdentity: async (handle, input) => {
@@ -2895,8 +2939,15 @@ const windowHostAttachmentRegistry = createWindowHostAttachmentRegistry<
       if (!configServices) {
         throw new Error(`Source Server is offline: ${scope.sourceServerId}`);
       }
+      // inventory 代理在物理连接上，只在握手声明 managedWorktrees 时存在（serverRemoteConnection.ts）。
+      const physicalServices =
+        connection?.services ??
+        (registered?.capabilities?.physicalOwner?.() as IServiceAccessor | undefined);
       return {
-        services: createSourceSettingsServiceCollection(configServices),
+        services: createSourceSettingsServiceCollection(
+          configServices,
+          physicalServices?.managedWorktreeInventoryService,
+        ),
         generation:
           sourceServerConnectionManager
             ?.listStates()
@@ -2977,6 +3028,9 @@ async function disposeHostResources(reason: string): Promise<HostShutdownResult>
       activeSessionRealtimePort.dispose();
       activeSessionRealtimePort = null;
     }
+    // worktree router 先于远端连接释放：之后的连接变化不再订阅设备。
+    managedWorktreeRouter?.dispose();
+    managedWorktreeRouter = null;
 
     const servicesToDispose = activeServices;
     activeServices = null;
@@ -4311,7 +4365,7 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
               zcodeBuiltinProviderConfigFilePath: msg.zcodeBuiltinProviderConfigFilePath,
               processLifecycleReporter: runtimeProcessLifecycleReporter,
               taskRuntimeReporter: runtimeTaskReporter,
-              quitBlockerReporter,
+              worktreeActivityReporter,
               feedback: {
                 apiBaseUrl: msg.feedbackApiBase,
                 createFullLogArchive: createFullFeedbackLogArchiveViaMain,
@@ -4355,6 +4409,17 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
             },
           );
           services.register(IZCodeTaskService, reportingZCodeTaskService);
+        }
+        // base attachment 的 managed-worktrees 换成 router（docs/git/worktree.md §6.1）：本地与远程项目
+        // 走同一个频道，router 按 workspaceIdentity 选设备。必须在 base attachment 暴露服务之前注册。
+        const localManagedWorktrees = services.getOptional(IManagedWorktreeService);
+        if (localManagedWorktrees) {
+          managedWorktreeRouter?.dispose();
+          managedWorktreeRouter = createManagedWorktreeRouter({
+            local: localManagedWorktrees,
+            sources: listManagedWorktreeSources,
+          });
+          services.register(IManagedWorktreeService, managedWorktreeRouter);
         }
         sourceServerDirectory = new SourceServerDirectory({
           settingService: services.get(ISettingService),
@@ -4410,6 +4475,7 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
             if (!hostId) throw new Error("remote-project.invalid-host-identity");
             await services.get(IRemoteProjectService).removeHost(hostId);
             windowHostAttachmentRegistry.detachSourceSettingsAttachments(sourceServerId);
+            managedWorktreeRouter?.forgetSource(sourceServerId);
             sourceServerDisplayNameById.delete(sourceServerId);
           },
           releaseUnboundProfileHost: async (profile, profiles) =>
@@ -4425,6 +4491,9 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
             if (state.sourceServerId && shouldDetachSourceSettingsAttachment(state.state)) {
               windowHostAttachmentRegistry.detachSourceSettingsAttachments(state.sourceServerId);
             }
+            // 设备上线、换代、离线都会经过这里（Manager 先更新在线表再发布状态）：worktree router
+            // 按当前连接重新订阅或冻结记录（docs/git/worktree.md §8.4）。
+            managedWorktreeRouter?.syncSources();
           },
         );
         services.register(ISourceServerManagementService, sourceServerManagementService);

@@ -147,6 +147,7 @@ export interface MessageProjectionAnchor {
 }
 
 export interface SessionInfo {
+  ownerProjectPath?: string;
   id: SessionId;
   projectID: ProjectId;
   workspaceID?: WorkspaceId;
@@ -178,6 +179,7 @@ export interface SessionInfo {
 }
 
 export interface CreateSessionInput {
+  ownerProjectPath?: string;
   id: SessionId;
   projectID: ProjectId;
   workspaceID?: WorkspaceId;
@@ -1202,6 +1204,7 @@ export interface SessionDeletionReference {
   referrers: Array<{ sessionId: SessionId; title: string }>;
 }
 export interface SessionDeletionSnapshot {
+  ownerProjectPath?: string;
   workspacePath?: string;
   workspaceIdentity?: string;
   revision: string;
@@ -1219,6 +1222,8 @@ export interface SessionDeletionSnapshot {
  * （删除凭据仍有保留附件时照样扫描）。缺省为 true。预检、执行与写锁内复检必须传同一判定。
  */
 export interface SessionDeletionInspectOptions {
+  /** Project path proven at deletion admission; persisted in the purge receipt. */
+  verifiedProjectPath?: string;
   scanArtifactReferences?: boolean;
 }
 

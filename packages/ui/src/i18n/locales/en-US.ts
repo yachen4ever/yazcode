@@ -9060,6 +9060,74 @@ const enUS: Record<string, string> = {
   "voiceInput.error.audio_limit_exceeded":
     "The recording reached the maximum length. The recognized text was kept.",
   "voiceInput.error.failed": "Speech recognition failed. Try again.",
+  "git.managedWorktree.error.unborn-head":
+    "This repository has no commits. Create an empty initial commit to continue; staged files won't be committed.",
+  "git.managedWorktree.creation.initialize": "Create empty commit and continue",
+  "git.managedWorktree.error.source-offline":
+    "The device that hosts this project isn't connected. Connect it and try again.",
+  "git.managedWorktree.manage.unsupportedDevice":
+    "This device's yazcode version can't manage worktrees. Update the remote service first.",
+  "git.managedWorktree.manage.summary.one": "{count} worktree · about {size}",
+  "git.managedWorktree.manage.summaryCount.one": "{count} worktree",
+  "git.managedWorktree.manage.nav": "Worktrees",
+  "git.managedWorktree.manage.summary": "{count} worktrees · about {size}",
+  "git.managedWorktree.manage.summaryCount": "{count} worktrees",
+  "git.managedWorktree.manage.allProjects": "All projects",
+  "git.managedWorktree.manage.projectFilter": "Filter by project",
+  "git.managedWorktree.manage.unassigned": "No project",
+  "git.managedWorktree.manage.refresh": "Refresh",
+  "git.managedWorktree.manage.loadFailed": "Couldn't load worktrees",
+  "git.managedWorktree.manage.empty": "No worktrees yet",
+  "git.managedWorktree.manage.emptyFiltered": "This project has no worktrees",
+  "git.managedWorktree.manage.detached": "detached @ {sha}",
+  "git.managedWorktree.manage.created": "Created {time}",
+  "git.managedWorktree.manage.modified": "Modified {time}",
+  "git.managedWorktree.manage.measuring": "Calculating…",
+  "git.managedWorktree.manage.sizeEstimate":
+    "Estimated from file sizes. Hard links and copy-on-write files can be counted twice.",
+  "git.managedWorktree.manage.status.dirty": "Modified",
+  "git.managedWorktree.manage.status.missing": "Directory missing",
+  "git.managedWorktree.manage.status.sourceMissing": "Source repository missing",
+  "git.managedWorktree.manage.status.removalLeftover": "Removal incomplete",
+  "git.managedWorktree.manage.status.noTasks": "No tasks",
+  "git.managedWorktree.manage.status.creating": "Creating",
+  "git.managedWorktree.manage.status.removing": "Deleting",
+  "git.managedWorktree.manage.status.removeFailed": "Delete failed",
+  "git.managedWorktree.manage.openTask": "Open task",
+  "git.managedWorktree.manage.untitledTask": "Untitled task",
+  "git.managedWorktree.manage.archived": "Archived",
+  "git.managedWorktree.manage.more": "More actions",
+  "git.managedWorktree.manage.delete": "Delete",
+  "git.managedWorktree.manage.prune": "Remove record",
+  "git.managedWorktree.manage.pruneFailed": "Couldn't remove the record",
+  "git.managedWorktree.manage.openInEditorFailed": "Couldn't open in {editor}",
+  "git.managedWorktree.manage.confirm.title": "Delete worktree {name}?",
+  "git.managedWorktree.manage.confirm.directory": "The worktree directory will be deleted.",
+  "git.managedWorktree.manage.confirm.ignored":
+    "Ignored files, such as dependencies and build output, are also deleted.",
+  "git.managedWorktree.manage.confirm.tasks":
+    "Tasks that use it are kept, but they become read-only.",
+  "git.managedWorktree.manage.confirm.discardChanges":
+    "Uncommitted changes and untracked files will be permanently deleted. yazcode cannot restore them.",
+  "git.managedWorktree.manage.confirm.sourceMissing":
+    "The source repository no longer exists, so uncommitted changes can't be checked. You can't undo this.",
+  "git.managedWorktree.manage.confirm.removalLeftover":
+    "The last removal did not finish. The remaining folder will be deleted.",
+  "git.managedWorktree.manage.confirm.background":
+    "Deletion runs in the background. You can keep working.",
+  "git.managedWorktree.manage.error.dirty": "The worktree has uncommitted changes",
+  "git.managedWorktree.manage.error.running": "A task is running",
+  "git.managedWorktree.manage.error.terminal":
+    "Close the terminals running in this directory first",
+  "git.managedWorktree.manage.error.creating": "This worktree is still being created",
+  "git.managedWorktree.manage.error.generic": "Couldn't delete the worktree",
+  "git.managedWorktree.manage.error.tasks": "A task is using this worktree",
+  "git.managedWorktree.manage.error.removing": "This worktree is being deleted",
+  "git.managedWorktree.manage.error.sessionClose":
+    "Couldn't unload the tasks using this worktree. The worktree was kept.",
+  "remote.runningTask.worktreeCreating": "Task starting in a new worktree",
+  "remote.runningTask.worktreeRemoving": "Worktree being deleted",
+  "appHeader.editorName.explorer": "File Explorer",
   ...requestSecurityMessagesEnUS,
 };
 

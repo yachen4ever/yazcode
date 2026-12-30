@@ -387,13 +387,16 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
     }
     const localSettingStore = asLocalSettingStore(sessionStore);
     // 受管 worktree 会话的项目身份（权限 project_id、项目记忆）映射回源仓库路径，与 Hook Trust
-    // 继承同一 resolver（docs/git/worktree.md §6.6.3）。远程 workspace 的 Trust identity 是
-    // 不透明身份而不是目录，保持按工作目录派生；映射失败时 resolver 已退回工作目录。
-    const projectDirectory =
-      !options.runtimeConfig?.memory?.workspaceIdentity?.trim() &&
-      workspaceHookTrustIdentity !== workingDirectory
-        ? workspaceHookTrustIdentity
-        : undefined;
+    // 继承同一 resolver（docs/git/worktree.md §6.6.3）。远程 workspace 相同（§3.13）：它的 Trust
+    // identity 是不透明身份而不是目录，所以单独按工作目录解析（CLI 运行在仓库所在的机器上）；
+    // 映射失败时 resolver 已退回工作目录。远程的项目记忆按 identity 派生，本来就与项目共用。
+    const sourceDirectory = options.runtimeConfig?.memory?.workspaceIdentity?.trim()
+      ? await resolveWorkspaceHookTrustIdentityForWorkspace({
+          workspacePath: workingDirectory,
+          ...(options.env ? { env: options.env } : {}),
+        })
+      : workspaceHookTrustIdentity;
+    const projectDirectory = sourceDirectory !== workingDirectory ? sourceDirectory : undefined;
     const projectID = projectIdFromDirectory(projectDirectory ?? workingDirectory);
     const persistedMode = options.runtimeConfig?.mode
       ? undefined

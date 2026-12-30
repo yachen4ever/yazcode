@@ -1,12 +1,14 @@
-// 受管 worktree 任务（docs/git/worktree.md §12 WT-01 / WT-05 / WT-08 / WT-09 / WT-29 / WT-30 / WT-34 / WT-35）
-// manual-review E2E。
+// 受管 worktree 任务（docs/git/worktree.md §12 WT-01 / WT-05 / WT-08 / WT-09 / WT-29 / WT-30 / WT-34 / WT-35
+// / WT-42 / WT-43 / WT-44 / WT-45 / WT-46）manual-review E2E。
 // worktree 只是会话 cwd：workspace 始终是项目主目录，worktree 在发送后由 Host 创建。
-// 只覆盖本地桌面主路径；Radix 菜单需要 pointerdown 手势才能打开，统一经 openRadixMenu。
+// 管理在设置 › Worktrees（项目菜单 › Worktrees 预选项目）。只覆盖本地桌面主路径；
+// Radix 菜单需要 pointerdown 手势才能打开，统一经 openRadixMenu。
 import { execFile } from "node:child_process";
-import { mkdir, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative, sep } from "node:path";
 import { promisify } from "node:util";
 import {
+  TID_SETTINGS_BACK_BUTTON,
   TID_TASK_ROW_WORKTREE_ICON,
   TID_V4_FORK,
   TID_V4_FORK_HERE,
@@ -30,7 +32,7 @@ import {
 const execGit = promisify(execFile);
 const TEST_TIMEOUT_MS = 180_000;
 // E2E 的 ZCODE_DATA_BASE_DIR 即 DEFAULT_WORKSPACE 的父目录；受管根目录与 Host 同一规则推导。
-const MANAGED_ROOT = join(dirname(DEFAULT_WORKSPACE), ".zcode", "worktrees");
+const MANAGED_ROOT = join(dirname(DEFAULT_WORKSPACE), ".yazcode", "worktrees");
 const BASELINE_FILE = join(".zcode-e2e", "managed-worktree", "baseline.md");
 const WORKTREE_MENU_ACTION = "worktrees";
 
@@ -80,6 +82,23 @@ async function clickMenuItem(selector: string, timeoutMsg: string): Promise<void
     timeoutMsg: `${timeoutMsg}（菜单项一直禁用）`,
   });
   await item.click();
+}
+
+const rowSelector = (path: string) =>
+  `[data-testid="managed-worktree-row"][data-path=${JSON.stringify(path)}]`;
+
+/** 项目菜单 › Worktrees：打开设置页 Worktrees 分区（§3.10）。 */
+async function openWorktreesSettings(): Promise<void> {
+  await openProjectMenuAction(DEFAULT_WORKSPACE, WORKTREE_MENU_ACTION);
+  await $(`[data-testid="worktrees-settings-section"]`).waitForDisplayed({
+    timeout: 15_000,
+    timeoutMsg: "设置 › Worktrees 没有打开",
+  });
+}
+
+async function leaveSettings(): Promise<void> {
+  const back = $(`[data-testid="${TID_SETTINGS_BACK_BUTTON}"]`);
+  if (await back.isExisting()) await back.click();
 }
 
 /** 受管根目录下现有的 worktree 根目录（<受管根>/<bucket>/<仓库名>）。 */
@@ -323,30 +342,114 @@ describe("受管 worktree 任务 manual-review E2E", () => {
     expect(await listManagedWorktrees()).toEqual(known);
   });
 
-  it("WT-08/WT-09: 管理弹窗中有改动的 worktree 不可删除，干净的 worktree 删除后目录消失", async function () {
+  it("WT-42 / WT-44 / WT-45 / WT-46: 设置页按设备列出 worktree，项目菜单预选项目，遗留与源仓库不存在的条目可删除", async function () {
     this.timeout(TEST_TIMEOUT_MS);
-    // 依赖 WT-01/WT-05 产出的路径；缺失时直接失败，避免把脏文件写到进程 cwd。
+    if (!isUnderManagedRoot(firstWorktree) || !isUnderManagedRoot(forkWorktree))
+      throw new Error("前置用例没有产出受管 worktree 路径");
+    // 遗留 worktree：源仓库不属于任何项目，从它在受管根目录下手动创建一个 worktree。
+    const orphanRepo = await mkdtemp(join(dirname(DEFAULT_WORKSPACE), "orphan-repo-"));
+    await execGit("git", ["init", "-q", "-b", "main"], { cwd: orphanRepo });
+    await git(orphanRepo, "config", "user.email", "zcode-e2e@example.invalid");
+    await git(orphanRepo, "config", "user.name", "ZCode E2E");
+    await writeFile(join(orphanRepo, "orphan.md"), "orphan\n", "utf8");
+    await git(orphanRepo, "add", "orphan.md");
+    await git(orphanRepo, "commit", "-qm", "test: orphan baseline");
+    const orphanWorktree = join(MANAGED_ROOT, "ffee", basename(orphanRepo));
+    await git(orphanRepo, "worktree", "add", "--detach", orphanWorktree, "HEAD");
+
+    await openWorktreesSettings();
+    // WT-46：从项目菜单进入时预选该项目，只显示它的 worktree。
+    await $(rowSelector(firstWorktree)).waitForDisplayed({ timeout: 30_000 });
+    await $(rowSelector(forkWorktree)).waitForDisplayed({ timeout: 30_000 });
+    expect(await $(rowSelector(orphanWorktree)).isExisting()).toBe(false);
+
+    // WT-42：主标题是任务名而不是路径；显示分支 / 提交说明与创建时间；占用空间逐行算出。
+    const firstRow = $(rowSelector(firstWorktree));
+    const firstText = await firstRow.getText();
+    expect(firstText).not.toContain(firstWorktree);
+    expect(firstText).toContain("test: managed worktree baseline");
+    await browser.waitUntil(
+      async () =>
+        Number(
+          await $(
+            `${rowSelector(firstWorktree)} [data-testid="managed-worktree-size"]`,
+          ).getAttribute("data-bytes"),
+        ) > 0,
+      { timeout: 60_000, timeoutMsg: "worktree 占用空间没有算出" },
+    );
+
+    // WT-44：切到全部项目后，遗留 worktree 归入"未关联项目"。
+    await $(`[data-testid="worktrees-project-filter"]`).click();
+    await $(`[data-testid="worktrees-project-filter-all"]`).click();
+    await $(rowSelector(orphanWorktree)).waitForDisplayed({ timeout: 30_000 });
+    expect(
+      await browser.execute(
+        (path) =>
+          document
+            .querySelector(
+              `[data-testid="managed-worktree-row"][data-path=${JSON.stringify(path)}]`,
+            )
+            ?.closest('[data-testid="managed-worktree-group"]')
+            ?.getAttribute("data-project-id"),
+        orphanWorktree,
+      ),
+    ).toBe("");
+
+    // WT-45：源仓库被删除后条目显示为"源仓库不存在"，没有任务使用时可以删除。
+    await rm(orphanRepo, { recursive: true, force: true });
+    await $(`[data-testid="worktrees-refresh"]`).click();
+    await browser.waitUntil(
+      async () =>
+        (await $(rowSelector(orphanWorktree)).getAttribute("data-state")) === "source-missing",
+      { timeout: 30_000, timeoutMsg: "遗留 worktree 没有显示为源仓库不存在" },
+    );
+    await $(`${rowSelector(orphanWorktree)} [data-testid="managed-worktree-delete"]`).click();
+    const confirm = $(`[data-testid="managed-worktree-delete-confirm-action"]`);
+    await confirm.waitForDisplayed({ timeout: 15_000, timeoutMsg: "删除确认框没有出现" });
+    await confirm.click();
+    await $(rowSelector(orphanWorktree)).waitForExist({
+      reverse: true,
+      timeout: 60_000,
+      timeoutMsg: "源仓库不存在的 worktree 删除后仍在列表中",
+    });
+    expect(
+      await stat(orphanWorktree).then(
+        () => false,
+        () => true,
+      ),
+    ).toBe(true);
+    await leaveSettings();
+  });
+
+  it("WT-08 / WT-09 / WT-43: 有改动的 worktree 经确认删除，取消保留文件；干净的 worktree 在后台删除", async function () {
+    this.timeout(TEST_TIMEOUT_MS);
     if (!isUnderManagedRoot(firstWorktree) || !isUnderManagedRoot(forkWorktree))
       throw new Error("前置用例没有产出受管 worktree 路径");
     const dirtyFile = join(forkWorktree, "e2e-dirty.txt");
     await writeFile(dirtyFile, "dirty\n", "utf8");
-    await openProjectMenuAction(DEFAULT_WORKSPACE, WORKTREE_MENU_ACTION);
-    await $(`[data-testid="managed-worktrees-dialog"]`).waitForDisplayed({
-      timeout: 15_000,
-      timeoutMsg: "Worktrees 管理弹窗没有打开",
-    });
-    const rowSelector = (path: string) =>
-      `[data-testid="managed-worktree-row"][data-path=${JSON.stringify(path)}]`;
+    await openWorktreesSettings();
     await $(rowSelector(firstWorktree)).waitForDisplayed({ timeout: 30_000 });
     await $(rowSelector(forkWorktree)).waitForDisplayed({ timeout: 30_000 });
+    await $(`[data-testid="worktrees-refresh"]`).click();
 
+    // 脏 worktree 需要先看到丢弃提示，取消后文件保留。
     const dirtyDelete = $(`${rowSelector(forkWorktree)} [data-testid="managed-worktree-delete"]`);
-    expect(await dirtyDelete.getAttribute("aria-disabled")).toBe("true");
+    await dirtyDelete.click();
+    const warning = $('[data-testid="managed-worktree-discard-warning"]');
+    await warning.waitForDisplayed({ timeout: 15_000 });
+    await $('[data-testid="managed-worktree-delete-cancel"]').click();
+    expect((await stat(dirtyFile)).isFile()).toBe(true);
 
+    // 干净的 worktree 在后台删除；确认框立即关闭，行消失且目录被清理。
     await $(`${rowSelector(firstWorktree)} [data-testid="managed-worktree-delete"]`).click();
     const confirm = $(`[data-testid="managed-worktree-delete-confirm-action"]`);
     await confirm.waitForDisplayed({ timeout: 15_000, timeoutMsg: "删除确认框没有出现" });
     await confirm.click();
+    await $(`[data-testid="managed-worktree-delete-confirm"]`).waitForExist({
+      reverse: true,
+      timeout: 5_000,
+      timeoutMsg: "确认框没有立即关闭",
+    });
     await $(rowSelector(firstWorktree)).waitForExist({
       reverse: true,
       timeout: 60_000,
@@ -358,5 +461,6 @@ describe("受管 worktree 任务 manual-review E2E", () => {
     );
     expect(removed).toBe(true);
     await rm(dirtyFile, { force: true });
+    await leaveSettings();
   });
 });

@@ -106,5 +106,51 @@ describe("remotePolicy", () => {
         assertRemoteTaskDirectories(remoteHost, project(remoteHost, "/a"), "/a", []),
       );
     });
+
+    it("远端 worktree 任务：cwd 位于 worktree 根内才允许，根外或其他项目拒绝", () => {
+      const projectRecord = project(remoteHost, "/repo");
+      assert.doesNotThrow(() =>
+        assertRemoteTaskDirectories(
+          remoteHost,
+          projectRecord,
+          "/data/worktrees/abcd/repo",
+          [],
+          "/data/worktrees/abcd/repo",
+        ),
+      );
+      assert.doesNotThrow(() =>
+        assertRemoteTaskDirectories(
+          remoteHost,
+          projectRecord,
+          "/data/worktrees/abcd/repo/sub",
+          [],
+          "/data/worktrees/abcd/repo",
+        ),
+      );
+      assert.doesNotThrow(() =>
+        assertRemoteTaskDirectories(
+          remoteHost,
+          projectRecord,
+          "/data/worktrees/abcd/repo",
+          [],
+          "/data/worktrees/abcd/repo/",
+        ),
+      );
+      assert.throws(
+        () =>
+          assertRemoteTaskDirectories(
+            remoteHost,
+            projectRecord,
+            "/data/worktrees/abcd/other",
+            [],
+            "/data/worktrees/abcd/repo",
+          ),
+        /project.cwd-not-in-roots/,
+      );
+      assert.throws(
+        () => assertRemoteTaskDirectories(remoteHost, projectRecord, "/outside", []),
+        /project.cwd-not-in-roots/,
+      );
+    });
   });
 });

@@ -26,6 +26,8 @@ import {
   IZCodeAgentService,
   createZCodeAgentConnectionScope,
   IBotsService,
+  IManagedWorktreeInventoryService,
+  IManagedWorktreeService,
   IProviderProvisioningTargetService,
 } from "@zcode/services";
 import {
@@ -132,6 +134,25 @@ function setupChannelServer(
       },
     });
   }
+  // 受管 worktree 的创建与设备级管理只给受信 Desktop Host（docs/git/worktree.md §6.1）：/ws 上的
+  // Web / 手机 replayable 客户端没有对应界面，知道频道名也只能拿到抛错 stub，不能创建或删除 worktree。
+  if (clientMode !== "desktop-continuous") {
+    const rejectWorktree = async () => {
+      throw new Error("worktree.desktop-only");
+    };
+    const noEvent = () => ({ dispose() {} });
+    const stub = new Proxy(
+      {},
+      {
+        get: (_target, key) =>
+          typeof key !== "string" ? undefined : /^on[A-Z]/.test(key) ? noEvent : rejectWorktree,
+      },
+    );
+    if (services.getOptional(IManagedWorktreeService))
+      overrides.set(IManagedWorktreeService.channelName, stub);
+    if (services.getOptional(IManagedWorktreeInventoryService))
+      overrides.set(IManagedWorktreeInventoryService.channelName, stub);
+  }
   services.exposeOnChannelServer(server, overrides);
   socket.onClose(() => {
     peer?.dispose();
@@ -198,6 +219,7 @@ function createServerInfo(options: HttpServerOptions): ServerRemoteInfo {
       websocketRpc: true,
       ...(options.virtualProjects ? { virtualProjects: true } : {}),
       processResourceTelemetry: true,
+      managedWorktrees: true,
     },
   });
 }
