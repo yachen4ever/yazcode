@@ -11,6 +11,14 @@ yazcode 使用年份号段 `26.y.z`（y = 引入上游变更的批次，z = 纯�
 
 每个版本的完整产物与说明见 [Releases](https://github.com/yachen4ever/yazcode/releases)。
 
+## 26.7.3 验收结论
+
+- **CI 与 Release（Windows + Linux x64，2026-12-31）**：tests run `52781696506` success、licenses-notices run `52781695884` success、Release run `52781725518` success（`linux_amd64=true`，Windows + Linux x64 AppImage，14 项产物；`keep_draft=true` 下 `publish` 按设计跳过）；tag `v26.7.3` @ `80c0fac57`。产物：Windows exe `yazcode-26.7.3-win-x64.exe` 265,421,091 B（sha256 `13dd9e4f1e56ab8164ae0a47f0b6dd3798c41656fdb46f5ca1e73e31c38cde28`）、Linux x64 AppImage `yazcode-26.7.3-linux-x86_64.AppImage` 311,059,960 B（sha256 `9b24ad6f587757c33aadacec5f8e7fc8591e863b84af10677ba38b693b702c74`）、CLI `yazcode-26.7.3.tar.gz` 91,942,784 B（sha256 `a818bd198cd8aaf920af5829089ab2251d6562c6939cb097db7902b3a587e0c7`）与四平台 remote assets。
+- **minttest 双盲（Linux x86_64，2026-12-31，issue #135）PASS**：AppImage sha256 与 GitHub 资产一致；V1 启动/版本 `v26.7.3`/既有数据与重启 PASS；V2 设置「数据与统计」入口（数据同步、使用统计、项目管理、Worktrees、归档管理、分享管理）与归档管理全链路（搜索、项目筛选、取消归档、永久删除确认与计数）PASS；V3 Worktrees 设置页（设备/项目筛选、worktree 列表/计数/占用空间、删除确认与刷新）+ 项目菜单跳转预选且无旧弹窗 PASS；V4 对话/Bash 工具/会话切换 + OpenViking 0.6.0 连接与 1.0.10 hooks/召回 PASS。严重 0。一般 1 条为恢复旧数据后 pending draft 目录缺失的首击报错（既有 `prepareSession(reuseDraft)` 契约，非本版改动；记录待修）；建议 2 条记录（worktree 删除后任务仍显示 Worktree 标识、按项目视图未归类草稿不可见）。
+- **workwin 一等实机验收（Windows，2026-12-31）**：部署前 0 进程 → 备份 `setting.json` / `provider_config.json` / `cli/config.json` / `tasks-index.sqlite` 为 `*.pre-2673-20261231-014028` → 安装包三端哈希一致（`13dd9e4f…de28`）→ 静默安装 exit 0 / 77.2s → `DisplayVersion=26.7.3` / `ProductVersion=26.7.3.0` / `FileVersion=26.7.3`；随包 `resources/openviking/zcode/plugin.json` 为 1.0.10，`.zcode-install-manifest` 185,911 B / 2,480 行（sha256 `0c8c76a5…`）保持；启动后 CLI config 的 hooks/MCP 仍指向包内 `resources/openviking/zcode`、`OPENVIKING_INTEGRATION_VERSION=1.0.10` ×4 与 `OPENVIKING_TRANSCRIPT_ROOT` 保持；UI 底部显示 `yazcode` / `v26.7.3`，历史任务列表可见、无登录墙；通过 CDP 实测设置「数据与统计」导航含 项目管理 / Worktrees / 归档管理 / 分享管理，归档管理页正常渲染（21 + 68 + 8 + 11 个已归档会话分组与自动归档设置）、Worktrees 页正常渲染（本机 · 用户，0 个 · 约 0 B，空态）；基线保留：`setting.json` / `provider_config.json` / `hide-ai-copilot.user.js` 哈希与升级前一致，locale=zh-CN、memoryProvider=openviking、dataBaseDir 空，任务库 5,984,256 B。
+- **收尾**：无调试端口干净重启（15 进程，9229 不监听），workwin 暂存目录已清理、配置备份保留；`v26.7.3` 已转 official Latest（2026-12-30T17:45:10Z），tag 已回推内网 origin（两侧各 48 个 tag 一致）。
+- **未执行/说明**：workwin 验收以 CDP DOM/导航实测为主，未做完整鼠标交互式 Worktrees/归档操作（由 minttest V2/V3 覆盖）；`tasks-index.sqlite` 运行中无法计算哈希，仅核大小；双盲发现的一般项（pending draft 目录缺失）与两条建议记录待后续版本评估处理。
+
 ## 26.7.3
 
 - **恢复设置「数据与统计」归档/项目/分享管理入口（#131）**：修复 26.6.0 重基线冲突处理丢失 `projects` / `archives` / `shares` setting section 的问题，恢复归档管理、项目管理、分享管理入口与设置搜索可达性；已归档会话数据仍在 Host `tasks-index`，未丢失。
