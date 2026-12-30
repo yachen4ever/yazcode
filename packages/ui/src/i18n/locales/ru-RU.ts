@@ -8802,6 +8802,74 @@ const ruRU: Record<string, string> = {
   "remoteSync.providers.error.hostExecutionFailed":
     "Синхронизацию не удалось выполнить на этом устройстве",
   "remoteSync.providers.error.unknown": "Неизвестная ошибка",
+  "git.managedWorktree.manage.allProjects": "Все проекты",
+  "git.managedWorktree.manage.archived": "В архиве",
+  "git.managedWorktree.manage.confirm.background":
+    "Удаление выполняется в фоне. Можно продолжать работу.",
+  "git.managedWorktree.manage.confirm.directory": "Каталог worktree будет удалён.",
+  "git.managedWorktree.manage.confirm.discardChanges":
+    "Незакоммиченные изменения и неотслеживаемые файлы будут удалены безвозвратно. yazcode не сможет их восстановить.",
+  "git.managedWorktree.manage.confirm.ignored":
+    "Игнорируемые файлы, такие как зависимости и результаты сборки, тоже будут удалены.",
+  "git.managedWorktree.manage.confirm.removalLeftover":
+    "Предыдущее удаление не завершилось. Оставшийся каталог будет удалён.",
+  "git.managedWorktree.manage.confirm.sourceMissing":
+    "Исходный репозиторий больше не существует, поэтому проверить незакоммиченные изменения нельзя. Отменить удаление не получится.",
+  "git.managedWorktree.manage.confirm.tasks":
+    "Задачи, использующие его, сохранятся, но станут доступны только для чтения.",
+  "git.managedWorktree.manage.confirm.title": "Удалить worktree {name}?",
+  "git.managedWorktree.manage.created": "Создано {time}",
+  "git.managedWorktree.manage.delete": "Удалить",
+  "git.managedWorktree.manage.detached": "detached @ {sha}",
+  "git.managedWorktree.manage.empty": "Worktree пока нет",
+  "git.managedWorktree.manage.emptyFiltered": "У этого проекта нет worktree",
+  "git.managedWorktree.manage.error.creating": "Этот worktree ещё создаётся",
+  "git.managedWorktree.manage.error.dirty": "В worktree есть незакоммиченные изменения",
+  "git.managedWorktree.manage.error.generic": "Не удалось удалить worktree",
+  "git.managedWorktree.manage.error.removing": "Этот worktree сейчас удаляется",
+  "git.managedWorktree.manage.error.running": "Выполняется задача",
+  "git.managedWorktree.manage.error.sessionClose":
+    "Не удалось выгрузить задачи, использующие этот worktree. Worktree сохранён.",
+  "git.managedWorktree.manage.error.tasks": "Этот worktree используется задачей",
+  "git.managedWorktree.manage.error.terminal":
+    "Сначала закройте терминалы, работающие в этом каталоге",
+  "git.managedWorktree.manage.loadFailed": "Не удалось загрузить список worktree",
+  "git.managedWorktree.manage.measuring": "Расчёт…",
+  "git.managedWorktree.manage.modified": "Изменено {time}",
+  "git.managedWorktree.manage.more": "Другие действия",
+  "git.managedWorktree.manage.nav": "Worktrees",
+  "git.managedWorktree.manage.openInEditorFailed": "Не удалось открыть в {editor}",
+  "git.managedWorktree.manage.openTask": "Открыть задачу",
+  "git.managedWorktree.manage.projectFilter": "Фильтр по проекту",
+  "git.managedWorktree.manage.prune": "Удалить запись",
+  "git.managedWorktree.manage.pruneFailed": "Не удалось удалить запись",
+  "git.managedWorktree.manage.refresh": "Обновить",
+  "git.managedWorktree.manage.sizeEstimate":
+    "Оценка по размерам файлов. Жёсткие ссылки и файлы copy-on-write могут учитываться дважды.",
+  "git.managedWorktree.manage.status.creating": "Создаётся",
+  "git.managedWorktree.manage.status.dirty": "Изменён",
+  "git.managedWorktree.manage.status.missing": "Каталог отсутствует",
+  "git.managedWorktree.manage.status.noTasks": "Нет задач",
+  "git.managedWorktree.manage.status.removalLeftover": "Удаление не завершено",
+  "git.managedWorktree.manage.status.removeFailed": "Ошибка удаления",
+  "git.managedWorktree.manage.status.removing": "Удаляется",
+  "git.managedWorktree.manage.status.sourceMissing": "Нет исходного репозитория",
+  "git.managedWorktree.manage.summary": "{count} шт. · около {size}",
+  "git.managedWorktree.manage.summary.one": "{count} шт. · около {size}",
+  "git.managedWorktree.manage.summaryCount": "{count} шт.",
+  "git.managedWorktree.manage.summaryCount.one": "{count} шт.",
+  "git.managedWorktree.manage.unassigned": "Без проекта",
+  "git.managedWorktree.manage.unsupportedDevice":
+    "Эта версия yazcode на устройстве не умеет управлять worktree. Сначала обновите удалённый сервис.",
+  "git.managedWorktree.manage.untitledTask": "Задача без названия",
+  "git.managedWorktree.error.unborn-head":
+    "В репозитории нет коммитов. Создайте пустой начальный коммит, чтобы продолжить; индексированные файлы не будут закоммичены.",
+  "git.managedWorktree.creation.initialize": "Создать пустой коммит и продолжить",
+  "git.managedWorktree.error.source-offline":
+    "Устройство с этим проектом не подключено. Подключите его и повторите попытку.",
+  "remote.runningTask.worktreeCreating": "Задача запускается в новом worktree",
+  "remote.runningTask.worktreeRemoving": "Worktree удаляется",
+  "appHeader.editorName.explorer": "Проводник",
 };
 
 export default ruRU;

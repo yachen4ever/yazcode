@@ -65,6 +65,8 @@ export type ProjectNodeProps = {
   hasUnread?: boolean;
   additionalActions?: ProjectRowAction[];
   onCreate(): void;
+  /** 与 onCreate 同一路径打开项目草稿，就绪后调用 onReady；"创建 worktree 中"行用它展示创建记录。 */
+  onOpenProjectDraft(onReady: () => void): void;
   onViewFiles?(rootPath: string): void;
   onEdit(): void;
   onDelete(): void;
@@ -91,6 +93,7 @@ export const ProjectNodeContent = memo(function ProjectNodeContent({
   tasks,
   hasUnread = false,
   onCreate,
+  onOpenProjectDraft,
   onViewFiles,
   onEdit,
   onDelete,
@@ -418,7 +421,10 @@ export const ProjectNodeContent = memo(function ProjectNodeContent({
         {/* 原因：旧任务文字的 34px 缩进外只需 8px 留白，空态与项目名称保持对齐。 */}
         <div className="pl-2 pt-1">
           {/* 正在新 worktree 中启动的任务排在真实任务前面（docs/git/worktree.md §3.3）。 */}
-          <ManagedWorktreeCreatingRows projectId={project.id} />
+          <ManagedWorktreeCreatingRows
+            projectId={project.id}
+            onOpenProjectDraft={onOpenProjectDraft}
+          />
           <ProjectTaskRows tasks={tasks} onSelect={onSelect} refresh={refresh} />
         </div>
       </CollapsibleContent>

@@ -1677,6 +1677,8 @@ modules:
       - shared
       - ui
       - conversation-user-input-presentation
+      - settings-scope
+      - resource-manager
     publicEntrypoints:
       - packages/ui/src/managed-worktrees/index.ts
       - packages/ui/src/managed-worktrees/contract.ts

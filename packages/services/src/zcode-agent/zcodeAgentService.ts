@@ -596,15 +596,14 @@ function buildWorkspaceRef(params: ZCodeAgentWorkspaceTarget): ZCodeWorkspaceRef
  * 会触发冷恢复的 V4 查询与命令信封带上当前 attachment 的 workspace（docs/git/worktree.md §9.3）。
  * 修复原因：只有 subscribe 带它；runtime 卸载后先到的计划目录、行分页、附件等查询让 CLI 按存储的
  * cwd 重建身份，受管 worktree 会话的 key 变成 worktree 路径，之后的反向请求被判为"不属于本 CLI"，
- * 任务打不开也不能发送。只对本地 workspace 注入：远程 Source Server 可能是不认识该字段的旧版本
- * （部分 schema 是 strict），worktree 也只支持本地。
+ * 任务打不开也不能发送。本地与远程 workspace 都注入（§3.13）：本服务运行在 workspace 所在设备的 Host
+ * （本机 Window Host 或远端 Source Server Core），它与它启动的 CLI 来自同一 release。只有经旧主链
+ * remoteSessionId 转发、由另一个版本处理的请求不注入。
  */
 function coldResumeWorkspace(params: ZCodeAgentWorkspaceTarget): {
   workspace?: ZCodeWorkspaceRef;
 } {
-  return params.workspaceIdentity?.trim() || params.remoteSessionId
-    ? {}
-    : { workspace: buildWorkspaceRef(params) };
+  return params.remoteSessionId ? {} : { workspace: buildWorkspaceRef(params) };
 }
 
 // 已保存工作流的 target 是否带 workspace：项目档、以及
@@ -1607,6 +1606,13 @@ export function createZCodeAgentService(
           (typeof ref.workspaceIdentity === "string" && ref.workspaceIdentity.trim()) ||
           ref.workspacePath;
     }
+    // 同上的 Bug：interaction/browserList、browserExecute 等请求的参数是顶层
+    // workspaceKey/workspacePath/workspaceIdentity（无 workspace 对象），worktree 任务下 workspacePath
+    // 是 worktree 目录，按 identity || path 算出的 key 与 clientSessions 登记的项目 key 不一致，被误拒为
+    // "Request workspace is not owned by this CLI"。顶层 workspaceKey 同样作为唯一身份优先；
+    // 仍须与 session 登记 key 一致且存在于 workspaces，不会放行他人工作区。
+    if (!key && typeof data.workspaceKey === "string" && data.workspaceKey.trim())
+      key = data.workspaceKey;
     if (!key && typeof data.workspacePath === "string") {
       key =
         (typeof data.workspaceIdentity === "string" && data.workspaceIdentity.trim()) ||
@@ -6408,14 +6414,21 @@ export function createZCodeAgentService(
     },
 
     async releaseSessionsUnderDirectory(params) {
-      // 绝不为卸载拉起 CLI：没有进程时没有驻留会话。
-      const client = processManager.getExistingClient(params);
-      if (!client || client.isDisposed) return { released: [], busy: [] };
-      return await client.request(
-        zcodeProtocolMethods.sessionReleaseUnderDirectory,
-        { directory: params.directory },
-        zcodeSessionReleaseUnderDirectoryResultSchema,
-      );
+      // 绝不为卸载拉起 CLI：没有进程时没有驻留会话。询问全部存活进程，不按 workspace 寻址。
+      // 修复原因：曾按任务与项目 root 的路径找进程；远程设备上进程以 identity 为 key，按路径找不到
+      // 进程会被当作"没有驻留会话"，删除会在会话驻留时继续（docs/git/worktree.md §8.3）。
+      const released: string[] = [];
+      for (const runtime of processManager.listManagedProcesses()) {
+        if (runtime.client.isDisposed) continue;
+        const result = await runtime.client.request(
+          zcodeProtocolMethods.sessionReleaseUnderDirectory,
+          { directory: params.directory },
+          zcodeSessionReleaseUnderDirectoryResultSchema,
+        );
+        if (result.busy.length > 0) return { released, busy: result.busy };
+        released.push(...result.released);
+      }
+      return { released, busy: [] };
     },
 
     async queryCommandResult(params) {
@@ -7736,14 +7749,17 @@ export function createZCodeAgentService(
           });
         }
       }
-      // 本地 worktree 任务的 cwd 不是 workspace 目录，CLI 按 directory 冷扫描看不到它们；
-      // 从 tasks-index 精确提供 id（docs/git/worktree.md §6.6.2）。读取失败只影响这些任务的摘要。
+      // worktree 任务的 cwd 不是 workspace 目录，CLI 按 directory 冷扫描看不到它们；从 tasks-index
+      // 精确提供 id（docs/git/worktree.md §6.6.2）。本地与远程相同（§3.13）。读取失败只影响这些任务的摘要。
       let worktreeSessionIds: string[] = [];
-      if (!params.workspaceIdentity?.trim()) {
+      if (!params.remoteSessionId) {
         try {
           worktreeSessionIds = (
             await automationTaskIndexRepo.listTaskMetas({
               workspacePath: params.workspacePath,
+              ...(params.workspaceIdentity?.trim()
+                ? { workspaceIdentity: params.workspaceIdentity.trim() }
+                : {}),
               provider: "glm",
             })
           )

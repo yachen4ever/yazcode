@@ -269,6 +269,7 @@ describe("virtual project CLI session facts", () => {
       20,
       JSON.stringify({ type: "text", text: "正文保留" }),
     );
+    // 0027 会给 session 追加可空列 owner_project_path；旧数据该列为 null，原有列必须逐字段不变。
     const oldSession = db.prepare("SELECT * FROM session").get();
     try {
       const store = await createSqliteSessionStore({ dbPath });
@@ -282,7 +283,10 @@ describe("virtual project CLI session facts", () => {
             own.id,
           ]),
         );
-        expect(db.prepare("SELECT * FROM session").get()).toEqual(oldSession);
+        expect(db.prepare("SELECT * FROM session").get()).toEqual({
+          ...oldSession,
+          owner_project_path: null,
+        });
         expect(await store.listSessions()).toEqual([]);
         expect((await store.messages({ sessionID }))[0]).toMatchObject({
           info: { modelSelection: { providerId: "legacy-p", modelId: "legacy-m" } },
@@ -303,7 +307,10 @@ describe("virtual project CLI session facts", () => {
       const reopened = await createSqliteSessionStore({ dbPath });
       reopened.close();
       expect(db.prepare("SELECT * FROM schema_migration ORDER BY id").all()).toEqual(before);
-      expect(db.prepare("SELECT * FROM session").get()).toEqual(oldSession);
+      expect(db.prepare("SELECT * FROM session").get()).toEqual({
+          ...oldSession,
+          owner_project_path: null,
+        });
     } finally {
       db.close();
       await rm(root, { recursive: true, force: true });

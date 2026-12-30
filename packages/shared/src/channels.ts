@@ -120,8 +120,10 @@ export const ServiceChannels = {
   /** ZCode session 应用服务 */
   ZCodeSession: "zcode-session",
   Project: "project",
-  /** 受管 worktree 任务管理（列表、删除、起点、fork 到新 worktree），仅本地桌面 Host。 */
+  /** 受管 worktree 的创建编排（新建任务、fork、重试、放弃、起点），由 worktree 所在设备的 Host 提供。 */
   ManagedWorktrees: "managed-worktrees",
+  /** 受管 worktree 的设备级管理（设置页列表、占用空间、异步删除），由 worktree 所在设备的 Host 提供。 */
+  ManagedWorktreeInventory: "managed-worktree-inventory",
   TaskGroups: "task-groups",
   RemoteProjects: "remote-projects",
   /** 手机远端 attachment 的窗口目录；原 project 继续属于工作区。 */

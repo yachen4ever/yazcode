@@ -21,12 +21,18 @@ export function assertRemoteProjectRoots(
     throw new Error("project.remote-root-immutable");
 }
 
-/** 新建、移动和恢复共用约束；固定执行配置也不能给远端会话增加第二个目录。 */
+/**
+ * 新建、移动和恢复共用约束；固定执行配置也不能给远端会话增加第二个目录。
+ * cwd 只能是项目 root，或者该 root 映射到任务受管 worktree 后的路径（docs/git/worktree.md §6.6.1、§3.13）：
+ * `<worktreeRoot>/<root 相对源仓库的路径>`。worktree 中的路径由 Host 在预留时写入，这里只核对它确实
+ * 位于该任务的 worktree 根内，不接受其他目录。
+ */
 export function assertRemoteTaskDirectories(
   ownerHostId: string | undefined,
   project: ProjectRecord | null | undefined,
   workspacePath: string,
   additionalDirectories: readonly string[] = [],
+  worktreeRoot?: string | null,
 ): void {
   if (!ownerHostId || ownerHostId === "local") return;
   if (!project) throw new Error("project.remote-project-required");
@@ -35,7 +41,20 @@ export function assertRemoteTaskDirectories(
     project.roots.map((root) => root.rootPath),
   );
   if (additionalDirectories.length) throw new Error("project.remote-single-root-required");
-  if (project.roots[0]?.rootPath !== workspacePath) throw new Error("project.cwd-not-in-roots");
+  if (project.roots[0]?.rootPath === workspacePath) return;
+  // 本模块被根 barrel 值导出到 renderer 模块图，不能引入 node:path（browserSafeBarrel 守卫）；
+  // 用纯字符串判定 workspacePath 是否位于 worktreeRoot 内（等价于 relative 不含 .. 且非绝对路径）。
+  if (worktreeRoot && isPathWithin(worktreeRoot, workspacePath)) return;
+  throw new Error("project.cwd-not-in-roots");
+}
+
+function isPathWithin(parent: string, candidate: string): boolean {
+  const normalize = (value: string) => value.replaceAll("\\", "/").replace(/\/+$/u, "");
+  const normalizedParent = normalize(parent);
+  const normalizedCandidate = normalize(candidate);
+  if (normalizedCandidate === normalizedParent) return true;
+  const prefix = normalizedParent.endsWith("/") ? normalizedParent : `${normalizedParent}/`;
+  return normalizedCandidate.startsWith(prefix) && normalizedCandidate.length > prefix.length;
 }
 
 /**

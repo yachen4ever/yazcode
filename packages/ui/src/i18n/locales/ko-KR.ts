@@ -8628,6 +8628,73 @@ const koKR: Record<string, string> = {
   "remoteSync.providers.error.sessionUnavailable": "원격 연결을 더 이상 사용할 수 없습니다",
   "remoteSync.providers.error.hostExecutionFailed": "이 기기에서 동기화를 실행할 수 없습니다",
   "remoteSync.providers.error.unknown": "알 수 없는 오류",
+  "git.managedWorktree.manage.allProjects": "모든 프로젝트",
+  "git.managedWorktree.manage.archived": "보관됨",
+  "git.managedWorktree.manage.confirm.background":
+    "삭제는 백그라운드에서 진행됩니다. 다른 작업을 계속할 수 있습니다.",
+  "git.managedWorktree.manage.confirm.directory": "이 worktree 디렉터리가 삭제됩니다.",
+  "git.managedWorktree.manage.confirm.discardChanges":
+    "커밋되지 않은 변경 사항과 추적되지 않은 파일이 영구 삭제되며 yazcode에서 복원할 수 없습니다.",
+  "git.managedWorktree.manage.confirm.ignored":
+    "의존성, 빌드 산출물 등 무시된 파일도 함께 삭제됩니다.",
+  "git.managedWorktree.manage.confirm.removalLeftover":
+    "이전 삭제가 완료되지 않았습니다. 남은 폴더가 삭제됩니다.",
+  "git.managedWorktree.manage.confirm.sourceMissing":
+    "원본 저장소가 더 이상 없어 커밋되지 않은 변경 사항을 확인할 수 없습니다. 삭제 후 되돌릴 수 없습니다.",
+  "git.managedWorktree.manage.confirm.tasks":
+    "이 worktree를 사용하는 작업은 유지되지만 읽기 전용이 됩니다.",
+  "git.managedWorktree.manage.confirm.title": "worktree {name}을(를) 삭제할까요?",
+  "git.managedWorktree.manage.created": "생성 {time}",
+  "git.managedWorktree.manage.delete": "삭제",
+  "git.managedWorktree.manage.detached": "detached @ {sha}",
+  "git.managedWorktree.manage.empty": "아직 worktree가 없습니다",
+  "git.managedWorktree.manage.emptyFiltered": "이 프로젝트에는 worktree가 없습니다",
+  "git.managedWorktree.manage.error.creating": "이 worktree는 아직 생성 중입니다",
+  "git.managedWorktree.manage.error.dirty": "worktree에 커밋되지 않은 변경 사항이 있습니다",
+  "git.managedWorktree.manage.error.generic": "worktree를 삭제하지 못했습니다",
+  "git.managedWorktree.manage.error.removing": "이 worktree는 삭제 중입니다",
+  "git.managedWorktree.manage.error.running": "실행 중인 작업이 있습니다",
+  "git.managedWorktree.manage.error.sessionClose":
+    "이 worktree를 사용하는 작업을 언로드하지 못했습니다. worktree는 유지되었습니다.",
+  "git.managedWorktree.manage.error.tasks": "이 worktree를 사용하는 작업이 있습니다",
+  "git.managedWorktree.manage.error.terminal": "이 디렉터리에서 실행 중인 터미널을 먼저 닫으세요",
+  "git.managedWorktree.manage.loadFailed": "worktree 목록을 불러오지 못했습니다",
+  "git.managedWorktree.manage.measuring": "계산 중…",
+  "git.managedWorktree.manage.modified": "수정 {time}",
+  "git.managedWorktree.manage.more": "더 많은 작업",
+  "git.managedWorktree.manage.nav": "Worktrees",
+  "git.managedWorktree.manage.openInEditorFailed": "{editor}에서 열지 못했습니다",
+  "git.managedWorktree.manage.openTask": "작업 열기",
+  "git.managedWorktree.manage.projectFilter": "프로젝트별 필터",
+  "git.managedWorktree.manage.prune": "기록 제거",
+  "git.managedWorktree.manage.pruneFailed": "기록을 제거하지 못했습니다",
+  "git.managedWorktree.manage.refresh": "새로고침",
+  "git.managedWorktree.manage.sizeEstimate":
+    "파일 크기로 추정한 값입니다. 하드 링크와 copy-on-write 파일은 두 번 계산될 수 있습니다.",
+  "git.managedWorktree.manage.status.creating": "생성 중",
+  "git.managedWorktree.manage.status.dirty": "수정됨",
+  "git.managedWorktree.manage.status.missing": "디렉터리 없음",
+  "git.managedWorktree.manage.status.noTasks": "작업 없음",
+  "git.managedWorktree.manage.status.removalLeftover": "삭제 미완료",
+  "git.managedWorktree.manage.status.removeFailed": "삭제 실패",
+  "git.managedWorktree.manage.status.removing": "삭제 중",
+  "git.managedWorktree.manage.status.sourceMissing": "원본 저장소 없음",
+  "git.managedWorktree.manage.summary": "{count}개 · 약 {size}",
+  "git.managedWorktree.manage.summary.one": "{count}개 · 약 {size}",
+  "git.managedWorktree.manage.summaryCount": "{count}개",
+  "git.managedWorktree.manage.summaryCount.one": "{count}개",
+  "git.managedWorktree.manage.unassigned": "프로젝트 없음",
+  "git.managedWorktree.manage.unsupportedDevice":
+    "이 기기의 yazcode 버전은 worktree를 관리할 수 없습니다. 먼저 원격 서비스를 업데이트하세요.",
+  "git.managedWorktree.manage.untitledTask": "제목 없는 작업",
+  "git.managedWorktree.error.unborn-head":
+    "저장소에 커밋이 없습니다. 빈 초기 커밋을 만들어 계속할 수 있으며, 스테이지된 파일은 커밋되지 않습니다.",
+  "git.managedWorktree.creation.initialize": "빈 커밋 만들고 계속",
+  "git.managedWorktree.error.source-offline":
+    "이 프로젝트가 있는 기기가 연결되어 있지 않습니다. 연결 후 다시 시도하세요.",
+  "remote.runningTask.worktreeCreating": "새 worktree에서 시작 중인 작업",
+  "remote.runningTask.worktreeRemoving": "삭제 중인 worktree",
+  "appHeader.editorName.explorer": "파일 탐색기",
 };
 
 export default koKR;

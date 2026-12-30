@@ -132,7 +132,7 @@ spec 记录的是**契约与不变量**——「必须被记住的规则」，�
 | `docs/specs/assistant-directive-tolerant-parsing.md`     | 助手指令单/三冒号与弯引号兼容、跨行 fail-closed 与本地预览 URL 边界                                                                  |
 | `docs/specs/remote-install-timeout-classification.md`    | 远端安装/重启阶段超时文本归类为安装失败，`ETIMEDOUT` 保持连接超时                                                                    |
 | `docs/specs/packaged-desktop-cli-isolation.md`           | 打包态 CLI 解析隔离：`ZCODE_DESKTOP_PACKAGED` 标记、只认包内 `resources/glm`、缺失 fail-closed、dev 候选链保持                       |
-| `docs/specs/settings-data-stats-sections.md`             | 设置「数据与统计」恢复项目管理/归档管理/分享管理入口（26.6.0 重基线冲突消失的回归修复）                                              |
+| `docs/specs/settings-data-stats-sections.md`             | 设置「数据与统计」恢复项目管理/归档管理/分享管理入口，并补齐设备级 Worktrees 设置页（上游 v4.2.0）                                   |
 
 ## 可执行门禁（规则的代码形态）
 

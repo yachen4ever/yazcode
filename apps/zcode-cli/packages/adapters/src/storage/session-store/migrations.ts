@@ -1109,4 +1109,25 @@ export const SQLITE_MIGRATIONS: readonly SqliteMigration[] = [
     // 追加迁移而不修改已发布 SQL，保留现有数据及 checksum。
     sql: `create index if not exists dwf_run_parent_session_idx on dwf_run(parent_session_id);`,
   },
+  {
+    id: "0027_session_owner_project_path",
+    appVersion: "0.17.3",
+    touchedTables: ["session", "session_purge"],
+    // 结构已存在但迁移未记账（或账本被回退重放）时只补缺失列；原 SQL 保持为已发布 checksum 输入。
+    apply: (db) => {
+      const columnsOf = (table: string) =>
+        new Set(
+          db
+            .prepare(`pragma table_info(${table})`)
+            .all()
+            .map((row) => row.name),
+        );
+      if (!columnsOf("session").has("owner_project_path"))
+        db.exec("alter table session add column owner_project_path text");
+      if (!columnsOf("session_purge").has("owner_project_path"))
+        db.exec("alter table session_purge add column owner_project_path text");
+    },
+    sql: `alter table session add column owner_project_path text;
+          alter table session_purge add column owner_project_path text;`,
+  },
 ];

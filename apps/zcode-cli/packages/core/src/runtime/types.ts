@@ -819,6 +819,7 @@ export type StableConversationForkChildMetadata = ForkChildSessionMetadata;
  * docs/git/worktree.md §8.2）。bootstrap 负责解析并校验；core 只写入子会话。
  */
 export interface StableConversationForkTargetCwd {
+  ownerProjectPath?: string;
   /** 子会话 cwd，同时写入 session.directory / path。workspaceID 沿用父会话（本地为空）。 */
   directory: string;
   /** 权限与记忆使用的项目 ID：由 cwd 映射回源仓库路径派生（§6.6.3），映射失败时按 cwd。 */

@@ -1162,6 +1162,10 @@ export const hostProjectWorkspacePreparedValueSchema = z
     hostId: nonEmptyStringSchema,
     projectId: nonEmptyStringSchema.nullable(),
     workspacePath: nonEmptyStringSchema,
+    // Bug 原因：ProjectDirectories 为受管 worktree 任务新增了可选 cwd，本 schema 是它的严格镜像却没有同步，
+    // main 解析失败后丢弃整条响应，手机/Web 跨项目打开 worktree 任务时永远收不到 bridge-ready。
+    // 修复：镜像补上同一可选字段；main 仍只使用 workspacePath 打开 workspace，不解释 cwd。
+    cwd: nonEmptyStringSchema.optional(),
     workspaceIdentity: nonEmptyStringSchema.optional(),
     additionalDirectories: z.array(nonEmptyStringSchema),
     remote: windowHostRemoteWorkspaceDescriptorSchema.optional(),
@@ -1505,11 +1509,11 @@ export const hostAgentRunningTaskCountChangedResponseSchema = z.object({
 });
 
 /**
- * 关闭窗口或退出应用会中断、且无法恢复的 Host 事项（docs/git/worktree.md §6.4）。
- * 第一版只有"正在新 worktree 中启动的任务"；以后可加入其他会被关闭中断的 Host 任务。
+ * 关闭窗口或退出应用会中断、且无法恢复的 Host 事项（docs/git/worktree.md §6.4）：
+ * 正在新 worktree 中启动的任务、正在后台删除的 worktree；以后可加入其他会被关闭中断的 Host 任务。
  */
 export const hostQuitBlockerSchema = z.object({
-  kind: z.enum(["worktree-creating"]),
+  kind: z.enum(["worktree-creating", "worktree-removing"]),
   count: z.number().int().positive(),
 });
 export type HostQuitBlocker = z.infer<typeof hostQuitBlockerSchema>;
