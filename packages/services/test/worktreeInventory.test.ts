@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -35,7 +35,8 @@ test("inventory scans .yazcode worktrees, groups by project/tasks, measures and 
       dataBaseDir: () => root,
     }).create({ sourcePath: projectRoot, ref: null });
     assert.ok(created.ok, JSON.stringify(created));
-    assert.ok(created.worktree.path.startsWith(join(worktreeRoot, "")));
+    // macOS tmpdir（/var）与 realpath（/private/var）不同：比较真实路径，避免平台符号链接差异。
+    assert.ok((await realpath(created.worktree.path)).startsWith(join(await realpath(worktreeRoot), "")));
 
     const project = {
       id: "project-1",
